@@ -60,6 +60,45 @@ button:disabled{opacity:.4;cursor:default}
 .modes button b{display:block;font-size:16px}
 .modes button span{font-size:12px;opacity:.8;font-weight:400}
 .modes button[aria-pressed=true]{background:var(--acc);color:#1d2414}
+/* splash: mismo terracota que la pantalla de carga de la app, así el paso es invisible */
+#splash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 38% 30%,#d9824a,#b85a30);transition:opacity .7s ease}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateY(-3vh)}
+.mark{width:min(44vw,220px);height:auto;overflow:visible}
+.mark .dog,.mark .sheep{transform-box:view-box}
+body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:0!important;pointer-events:none!important;transition:none}
+.mark .ring{stroke-dasharray:100;stroke-dashoffset:100;animation:ring 1.5s cubic-bezier(.45,.05,.3,1) .25s forwards}
+.mark .dog{transform-origin:512px 512px;transform:rotate(8deg);opacity:0;animation:dogrun 1.5s cubic-bezier(.45,.05,.3,1) .25s forwards}
+.mark .sheep{animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ring{to{stroke-dashoffset:22}}
+@keyframes dogrun{0%{opacity:0}10%{opacity:1}100%{opacity:1;transform:rotate(287deg)}}
+@keyframes pop{0%{transform:translate(512px,556px) scale(.2);opacity:0}100%{transform:translate(512px,556px) scale(.92);opacity:1}}
+.sp-title{font:700 clamp(30px,9vw,44px)/1 Outfit,system-ui,sans-serif;color:#f5ebd9;letter-spacing:.01em;opacity:0;animation:fadeup .8s ease 1s forwards}
+.sp-load{font-size:13px;color:#f5ebd9;opacity:0;animation:fadeup .8s ease 1.6s forwards,breathe 1.6s ease-in-out 2.4s infinite}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:.95;transform:none}}
+@keyframes breathe{50%{opacity:.5}}
+/* pantalla de inicio: el paisaje de verdad detrás, el título arriba y lo justo para jugar abajo */
+.home{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;
+ padding:max(28px,calc(env(safe-area-inset-top) + 18px)) max(20px,env(safe-area-inset-right)) max(22px,calc(env(safe-area-inset-bottom) + 12px)) max(20px,env(safe-area-inset-left));
+ background:linear-gradient(180deg,rgba(74,36,18,.72) 0%,rgba(74,36,18,.18) 30%,rgba(0,0,0,0) 48%,rgba(52,28,14,.25) 62%,rgba(52,28,14,.82) 100%);color:#f5ebd9;animation:homein .8s ease both}
+.home.on{display:flex}
+@keyframes homein{from{opacity:0}to{opacity:1}}
+.h-top .mark{width:min(30vw,128px);filter:drop-shadow(0 4px 14px rgba(40,18,6,.45))}
+.mark.still .ring{animation:none;stroke-dashoffset:22}.mark.still .dog{animation:none;opacity:1;transform:rotate(287deg)}.mark.still .sheep{animation:none}
+.h-top h1{font-size:clamp(40px,12vw,60px);line-height:1;margin:8px 0 4px;letter-spacing:.01em;text-shadow:0 2px 18px rgba(40,18,6,.55)}
+.h-top p{margin:0;font-size:15px;opacity:.9;text-shadow:0 1px 8px rgba(40,18,6,.6)}
+.h-bot{width:min(420px,100%);display:flex;flex-direction:column;gap:10px}
+.home button{font-family:Outfit,system-ui,sans-serif;border:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.h-play{min-height:68px;border-radius:20px;background:#efbb5c;color:#3a2619;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 8px 28px rgba(40,18,6,.4)}
+.h-play b{font-size:22px;font-weight:700}.h-play span{font-size:13px;font-weight:500;opacity:.78}
+.h-play:hover{background:#f5c76b}
+.h-sec{min-height:52px;border-radius:16px;background:rgba(58,38,25,.6);color:#f5ebd9;font-size:16px;border:1px solid rgba(245,235,217,.2)!important}
+.h-opts{display:flex;gap:8px}
+.h-seg{flex:1;display:flex;background:rgba(58,38,25,.55);border-radius:14px;padding:4px;gap:4px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.h-seg button{flex:1;min-height:38px;border-radius:10px;padding:0 6px;background:transparent;color:#f5ebd9;font-size:14px;font-weight:600;backdrop-filter:none;-webkit-backdrop-filter:none}
+.h-seg button[aria-pressed=true]{background:#f5ebd9;color:#3a2619}
+.h-note{margin:2px 0 0;font-size:12.5px;opacity:.8;min-height:1.2em}
+@media (prefers-reduced-motion:reduce){.mark *,.sp-title,.sp-load,.home{animation:none!important;opacity:1!important}.mark .ring{stroke-dashoffset:22}.mark .dog{transform:rotate(287deg)}}
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;background:rgba(40,22,14,.78);color:#fff3e6;font-size:15px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;z-index:5;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .stormbar[hidden]{display:none}
@@ -149,6 +188,17 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+ <div class="sp-in"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+  <circle class="ring" cx="512" cy="512" r="345" fill="none" stroke="#efbb5c" stroke-width="34" stroke-linecap="round" pathLength="100" transform="rotate(-82 512 512)"/>
+  <g class="sheep" transform="translate(512 556) scale(.92)"><g fill="#f5ebd9"><circle cx="-92" cy="-68" r="76"/><circle cx="0" cy="-96" r="80"/><circle cx="92" cy="-68" r="76"/><circle cx="-106" cy="38" r="76"/><circle cx="106" cy="38" r="76"/><circle cx="-40" cy="96" r="78"/><circle cx="48" cy="96" r="78"/><circle cx="0" cy="0" r="122"/></g>
+   <ellipse cx="-50" cy="-178" rx="34" ry="16" fill="#3a2619" transform="rotate(-25 -50 -178)"/><ellipse cx="50" cy="-178" rx="34" ry="16" fill="#3a2619" transform="rotate(25 50 -178)"/><ellipse cx="0" cy="-182" rx="44" ry="56" fill="#3a2619"/></g>
+  <g class="dog"><g transform="translate(512 167) scale(1.45)"><path d="M -56 0 Q -86 -4 -100 -24" stroke="#3a2619" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse rx="60" ry="32" fill="#3a2619"/><path d="M 30 -30 Q 42 0 30 30" stroke="#f5ebd9" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="62" r="28" fill="#3a2619"/><ellipse cx="56" cy="-24" rx="10" ry="15" fill="#3a2619" transform="rotate(-30 56 -24)"/><ellipse cx="56" cy="24" rx="10" ry="15" fill="#3a2619" transform="rotate(30 56 24)"/></g></g>
+ </svg>
+  <div class="sp-title">Gos d'atura</div>
+  <div class="sp-load">Cargando paisajes…</div>
+ </div>
+</div>
 <canvas id="c" aria-label="Paisaje visto desde arriba con un rebaño de ovejas y perros pastores"></canvas>
 
 <div class="hud">
@@ -197,6 +247,26 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
  </div>
 </div>
 
+<div class="home" id="home" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+ <div class="h-top"><svg class="mark still" viewBox="0 0 1024 1024" aria-hidden="true">
+  <circle class="ring" cx="512" cy="512" r="345" fill="none" stroke="#efbb5c" stroke-width="34" stroke-linecap="round" pathLength="100" transform="rotate(-82 512 512)"/>
+  <g class="sheep" transform="translate(512 556) scale(.92)"><g fill="#f5ebd9"><circle cx="-92" cy="-68" r="76"/><circle cx="0" cy="-96" r="80"/><circle cx="92" cy="-68" r="76"/><circle cx="-106" cy="38" r="76"/><circle cx="106" cy="38" r="76"/><circle cx="-40" cy="96" r="78"/><circle cx="48" cy="96" r="78"/><circle cx="0" cy="0" r="122"/></g>
+   <ellipse cx="-50" cy="-178" rx="34" ry="16" fill="#3a2619" transform="rotate(-25 -50 -178)"/><ellipse cx="50" cy="-178" rx="34" ry="16" fill="#3a2619" transform="rotate(25 50 -178)"/><ellipse cx="0" cy="-182" rx="44" ry="56" fill="#3a2619"/></g>
+  <g class="dog"><g transform="translate(512 167) scale(1.45)"><path d="M -56 0 Q -86 -4 -100 -24" stroke="#3a2619" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse rx="60" ry="32" fill="#3a2619"/><path d="M 30 -30 Q 42 0 30 30" stroke="#f5ebd9" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="62" r="28" fill="#3a2619"/><ellipse cx="56" cy="-24" rx="10" ry="15" fill="#3a2619" transform="rotate(-30 56 -24)"/><ellipse cx="56" cy="24" rx="10" ry="15" fill="#3a2619" transform="rotate(30 56 24)"/></g></g>
+ </svg>
+  <h1 id="hTitle">Gos d'atura</h1>
+  <p>Pastorea rebaños por todo el mundo</p>
+ </div>
+ <div class="h-bot">
+  <button id="hPlay" class="h-play" type="button"><b>Jugar</b><span id="hLevel"></span></button>
+  <button id="hLevels" class="h-sec" type="button">Elegir paisaje</button>
+  <div class="h-opts">
+   <div class="h-seg" id="hMode" role="group" aria-label="Modo de juego"><button type="button" data-m="calma">Calma</button><button type="button" data-m="monte">Monte</button></div>
+   <div class="h-seg" id="hFlock" role="group" aria-label="Ovejas"><button type="button" data-n="220">220</button><button type="button" data-n="500">500</button><button type="button" data-n="1000">1000</button></div>
+  </div>
+  <p class="h-note" id="hNote"></p>
+ </div>
+</div>
 <div class="ov menu" id="menu">
  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="home-head"><h2 id="mTitle">Gos d'atura</h2><p class="tag">Pastorea rebaños por todo el mundo</p></div>
@@ -823,9 +893,9 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0012),.35,2.2)},{passive:false});
 const keys=new Set();
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeRadial();endAim();return}const k=e.key.toLowerCase();
- if(k==='p'&&phase==='play'&&!$('menu').classList.contains('on')){e.preventDefault();setPause(!paused);return}if(paused)return;
- if(!$('menu').classList.contains('on')&&phase==='play'){if(k==='v'){e.preventDefault();introT=0;setView(!overview);return}
- const o={' ':'quieto',q:'ccw',e:'cw',r:'camina',f:'libre'}[k];if(o&&!(radialDog&&k===' ')){e.preventDefault();initAudio();applyOrder(lastDog||dogs[0],o);hideHint();return}}if(k.length===1&&'wasd'.includes(k)&&!$('menu').classList.contains('on')){keys.add(k);initAudio();hideHint();e.preventDefault()}});
+ if(k==='p'&&phase==='play'&&!($('menu').classList.contains('on')||homeOn())){e.preventDefault();setPause(!paused);return}if(paused)return;
+ if(!($('menu').classList.contains('on')||homeOn())&&phase==='play'){if(k==='v'){e.preventDefault();introT=0;setView(!overview);return}
+ const o={' ':'quieto',q:'ccw',e:'cw',r:'camina',f:'libre'}[k];if(o&&!(radialDog&&k===' ')){e.preventDefault();initAudio();applyOrder(lastDog||dogs[0],o);hideHint();return}}if(k.length===1&&'wasd'.includes(k)&&!($('menu').classList.contains('on')||homeOn())){keys.add(k);initAudio();hideHint();e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function keyboard(){const d=dogs[1]||dogs[0];if(!d)return;
@@ -1289,14 +1359,29 @@ $('flock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function modesUI(){for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',String(b.dataset.m===MODE))}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===MODE)return;MODE=b.dataset.m;try{localStorage.setItem('gos.modo',MODE)}catch(e2){}modesUI();initAudio();closeMenu();reset();
  showHint(MODE==='monte'?'<h2>Modo Monte</h2><p>Cuidado: hay lobos, barrancos, sustos y tormentas. Mantén el rebaño unido y tranquilo; si un lobo se lleva una oveja, manda un perro a por él.</p>':'<h2>Modo Calma</h2><p>Sin peligros: ninguna oveja se pierde.</p>',6)});
+// ---------- pantalla de inicio ----------
+let fromHome=false;
+const homeOn=()=>$('home').classList.contains('on');
+function homeUI(){const e=LEVELS[LI];$('hLevel').textContent=e?(PROG[e.file]?'Seguir · ':'')+e.name:'';
+ for(const b of document.querySelectorAll('#hMode button'))b.setAttribute('aria-pressed',String(b.dataset.m===MODE));
+ for(const b of document.querySelectorAll('#hFlock button'))b.setAttribute('aria-pressed',String(+b.dataset.n===N));
+ $('hNote').textContent=MODE==='monte'?'Monte: lobos, barrancos, sustos y tormentas.':'Calma: sin peligros, ninguna oveja se pierde.'}
+function openHome(){homeUI();document.body.classList.add('homing');$('home').classList.add('on');$('hPlay').focus({preventScroll:true})}
+function closeHome(){$('home').classList.remove('on');document.body.classList.remove('homing')}
+$('hPlay').onclick=()=>{initAudio();closeHome();bootHome=true;closeMenu()};
+$('hLevels').onclick=()=>{initAudio();closeHome();fromHome=true;openMenu(true)};
+$('hMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===MODE)return;MODE=b.dataset.m;try{localStorage.setItem('gos.modo',MODE)}catch(e2){}reset();hideHint();homeUI()});
+$('hFlock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.n===N)return;N=+b.dataset.n;try{localStorage.setItem('gos.ovejas',String(N))}catch(e2){}loadLevel(LI);hideHint();homeUI()});
+function hideSplash(){const sp=$('splash');if(!sp||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),800)}
+const SPLASH_T0=performance.now();
 function openMenu(home){modesUI();flockUI();VIEW=home?-1:capOf(LI);cards();
  const e=LEVELS[LI];$('bCont').textContent=e?(PROG[e.file]?'Seguir jugando':'Jugar')+` · ${e.name}`:'Jugar';$('bReset').hidden=!!home;
  $('menu').classList.add('on');$('bCont').focus({preventScroll:true})}
 let bootHome=false;
 const TUTO=()=>`<h2>${L.name}</h2><p>Arrastra para dibujar un camino: el perro más cercano lo sigue y se queda quieto al final. Toca un perro para darle órdenes: quieto, camina, rodea o libre.</p><p>Cada dedo guía a un perro, así que podéis jugar varios a la vez. En ordenador: WASD mueve otro perro; Espacio quieto, R camina, Q/E rodea, F libre, V ver todo el nivel, P pausa.</p>`;
-function closeMenu(){$('menu').classList.remove('on');if(bootHome){bootHome=false;introT=3.2;let seen=false;try{seen=!!localStorage.getItem('gos.tuto');localStorage.setItem('gos.tuto','1')}catch(e){}showHint(seen?`<h2>${L.name}</h2><p>${L.desc}</p>`:TUTO(),seen?5:0)}}
+function closeMenu(){if(homeOn())return;$('menu').classList.remove('on');if(fromHome&&!homeOn()&&bootHome){fromHome=false;openHome();return}fromHome=false;if(bootHome){bootHome=false;introT=3.2;let seen=false;try{seen=!!localStorage.getItem('gos.tuto');localStorage.setItem('gos.tuto','1')}catch(e){}showHint(seen?`<h2>${L.name}</h2><p>${L.desc}</p>`:TUTO(),seen?5:0)}}
 $('cards').addEventListener('click',e=>{const r=e.target.closest('.region');if(r){VIEW=+r.dataset.c;cards();$('cards').scrollTop=0;return}
- const b=e.target.closest('.card');if(!b)return;initAudio();bootHome=false;closeMenu();loadLevel(+b.dataset.i)});
+ const b=e.target.closest('.card');if(!b)return;initAudio();bootHome=false;fromHome=false;closeMenu();loadLevel(+b.dataset.i)});
 $('bCont').onclick=()=>{initAudio();closeMenu()};
 $('bMenu').onclick=()=>{initAudio();openMenu(false)};
 $('bClose').onclick=closeMenu;
@@ -1353,8 +1438,10 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 showHint('<p>Cargando paisajes…</p>',0);
-loadLevels().then(ls=>{LEVELS=ls;let i0=0;try{const u=localStorage.getItem('gos.ultimo');const k=ls.findIndex(e=>e.file===u);if(k>0)i0=k}catch(e){}return fetchLevel(ls[i0]).catch(()=>{i0=0}).then(()=>{loadLevel(i0);requestAnimationFrame(frame);if(!/[?&]probar=1/.test(location.search)){hideHint();bootHome=true;openMenu(true)}})})
- .catch(()=>showHint('<h2>No se han podido cargar los paisajes</h2><p>El juego lee los niveles de la carpeta <b>niveles</b>. Ábrelo desde un servidor local: en la carpeta gos-datura ejecuta <b>python3 -m http.server</b> y entra en localhost:8000/prototipo/.</p>',0));
+loadLevels().then(ls=>{LEVELS=ls;let i0=0;try{const u=localStorage.getItem('gos.ultimo');const k=ls.findIndex(e=>e.file===u);if(k>0)i0=k}catch(e){}return fetchLevel(ls[i0]).catch(()=>{i0=0}).then(()=>{loadLevel(i0);requestAnimationFrame(frame);if(!/[?&]probar=1/.test(location.search)){hideHint();bootHome=true;openHome()}
+  // la splash se queda al menos lo que dura su animación
+  setTimeout(hideSplash,Math.max(0,2300-(performance.now()-SPLASH_T0)))})})
+ .catch(()=>{hideSplash();showHint('<h2>No se han podido cargar los paisajes</h2><p>El juego lee los niveles de la carpeta <b>niveles</b>. Ábrelo desde un servidor local: en la carpeta gos-datura ejecuta <b>python3 -m http.server</b> y entra en localhost:8000/prototipo/.</p>',0)});
 }
 </script>
 </body>
