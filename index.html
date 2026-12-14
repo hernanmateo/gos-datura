@@ -428,16 +428,19 @@ function drawCanopy(g=cg,list=obs,clear=list===obs){
  }}
 
 /* ---------- audio ---------- */
+const MUSV=2;   // volumen de la música (antes .75: casi no se oía)
 let AC=null,master=null,revIn=null,musBus=null,padLP=null,windLvl=null,waterG=null,soundOn=true,musicOn=true;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function initAudio(){
  if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
- master=AC.createGain();master.gain.value=soundOn?.9:0;master.connect(AC.destination);
+ master=AC.createGain();master.gain.value=soundOn?.9:0;
+ // limitador: la música va más alta y así nunca satura
+ {const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.005;lim.release.value=.25;master.connect(lim).connect(AC.destination)}
  // reverb
  const rl=AC.sampleRate*3.6,ir=AC.createBuffer(2,rl,AC.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,2.6)}
  const rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.5;revIn=AC.createGain();revIn.connect(rev).connect(rg).connect(master);
- musBus=AC.createGain();musBus.gain.value=musicOn?.75:0;musBus.connect(master);const ms=AC.createGain();ms.gain.value=.8;musBus.connect(ms).connect(revIn);
+ musBus=AC.createGain();musBus.gain.value=musicOn?MUSV:0;musBus.connect(master);const ms=AC.createGain();ms.gain.value=.8;musBus.connect(ms).connect(revIn);
  padLP=AC.createBiquadFilter();padLP.type='lowpass';padLP.frequency.value=900;padLP.Q.value=.4;padLP.connect(musBus);
  // wind + water
  const len=AC.sampleRate*3,buf=AC.createBuffer(1,len,AC.sampleRate),dd=buf.getChannelData(0);let b=0;for(let i=0;i<len;i++){b=b*.985+(Math.random()*2-1)*.06;dd[i]=b}
@@ -1305,7 +1308,7 @@ $('bReset').onclick=()=>{initAudio();closeMenu();reset()};
 $('bAgain').onclick=()=>{initAudio();reset()};
 $('bNext').onclick=()=>{initAudio();loadLevel((LI+1)%LEVELS.length)};
 $('bSound').onclick=()=>{soundOn=!soundOn;initAudio();if(master)master.gain.setTargetAtTime(soundOn?.9:0,AC.currentTime,.1);$('bSound').textContent='Sonido: '+(soundOn?'sí':'no');$('bSound').setAttribute('aria-pressed',String(soundOn))};
-$('bMusic').onclick=()=>{musicOn=!musicOn;initAudio();if(musBus)musBus.gain.setTargetAtTime(musicOn?.75:0,AC.currentTime,.4);if(musicOn&&AC)mNext=AC.currentTime+.2;$('bMusic').textContent='Música: '+(musicOn?'sí':'no');$('bMusic').setAttribute('aria-pressed',String(musicOn))};
+$('bMusic').onclick=()=>{musicOn=!musicOn;initAudio();if(musBus)musBus.gain.setTargetAtTime(musicOn?MUSV:0,AC.currentTime,.4);if(musicOn&&AC)mNext=AC.currentTime+.2;$('bMusic').textContent='Música: '+(musicOn?'sí':'no');$('bMusic').setAttribute('aria-pressed',String(musicOn))};
 $('bDogLess').onclick=()=>{if(dogs.length<=1)return;const d=dogs.pop();for(const [k,v] of ptrs)if(v===d)ptrs.delete(k);chips()};
 $('bDog').onclick=()=>{if(dogs.length>=DOGDEF.length)return;initAudio();const i=dogs.length,side=(dogs[0]?dogs[0].side:backSide())+(i%2?1:-1)*Math.PI*.55;dogs.push(placeDog(i,side));chips()};
 
