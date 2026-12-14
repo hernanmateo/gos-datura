@@ -662,6 +662,12 @@ function newDog(i,side,x,y){const D=DOGDEF[i];
 function backSide(){return Math.atan2(START.y-route[1][1],START.x-route[1][0])}
 function placeDog(i,side){return newDog(i,side,clamp(F.cx+Math.cos(side)*(F.r+170),30,W-30),clamp(F.cy+Math.sin(side)*(F.r+170),30,H-30))}
 function spawnDogs(n){dogs=[];const b=backSide();for(let i=0;i<n;i++)dogs.push(placeDog(i,b+(i-(n-1)/2)*.75))}
+// varios perros en libre se reparten los flancos: mantienen su orden alrededor del rebaño pero separados ~80°,
+// centrados en el lado que ya cubrían entre todos (si uno va a por una rezagada, los demás se reparten sin él)
+let FREE_N=0;
+function balanceSides(dt){FREE_N=0;if(!F.n)return;const fr=dogs.filter(d=>d.order==='libre'&&!d.path.length&&!d.key&&d.ptr===null&&d.mode!=='recoge'&&d.mode!=='lobo');FREE_N=fr.length;if(fr.length<2)return;
+ let sx=0,sy=0;for(const d of fr){sx+=Math.cos(d.side);sy+=Math.sin(d.side)}const m=Math.atan2(sy,sx),spread=Math.min(1.4,4.4/fr.length);
+ fr.sort((a,b)=>adiff(m,a.side)-adiff(m,b.side));fr.forEach((d,k)=>{const tgt=m+(k-(fr.length-1)/2)*spread;d.side+=adiff(d.side,tgt)*Math.min(1,dt*.8)})}
 function freeDogNear(s){let b=null,bd=1e9;for(const d of dogs){if(d.order!=='libre'||d.path.length||d.key||d.ptr!==null)continue;const dd=Math.hypot(d.x-s.x,d.y-s.y);if(dd<bd){bd=dd;b=d}}return b}
 
 function updDog(d,dt){
@@ -681,19 +687,22 @@ function updDog(d,dt){
   if(d.stuck>1.1){d.stuck=0;if(d.path.length>1)d.path.shift();else if(!d.drawing){d.path.length=0;d.order='quieto'}}
  }
  else if(!hasF){mode='descansa';const gx=PEN.gate==='left'?PEN.x0-70:PEN.x0-60,gy=PEN.gate==='top'?PEN.y0-60:PEN.y1+60;tx=gx-d.i*34;ty=gy+(d.i%2)*30;const dist=Math.hypot(tx-d.x,ty-d.y);want=dist>26?95:0;if(dist<=26)lie=true}
- else if(d.order==='quieto'){mode='quieto';lie=true}
+ else if(d.order==='quieto'){mode='quieto';lie=true;
+  // la oveja que se escapa (la que corre desbocada o la más rezagada) se lleva su mirada
+  let es=null,ed=700;for(const s of sheep){if(!(s.bolt>0))continue;const dd=Math.hypot(s.x-d.x,s.y-d.y);if(dd<ed){ed=dd;es=s}}
+  if(!es&&F.strag&&Math.hypot(F.strag.x-d.x,F.strag.y-d.y)<900)es=F.strag;look=es}
  else if(d.order==='camina'&&!lostWalk(d)){mode='camina';tx=d.x+Math.cos(d.wa)*100;ty=d.y+Math.sin(d.wa)*100;const gapD=Math.min(Math.sqrt(nd)-(44+d.calm*25),Math.hypot(d.x-F.cx,d.y-F.cy)-(F.r*.95+30));want=clamp(gapD*1.6,0,(12+d.ws*62)*(1+(1-d.calm)*.15));if(want<6&&F.n)d.h+=adiff(d.h,Math.atan2(F.cy-d.y,F.cx-d.x))*Math.min(1,dt*2)}
  else if(d.order==='rodea'){mode='rodea';const ac=Math.atan2(d.y-F.cy,d.x-F.cx),a=ac+d.dir*.5,rr=rayWall(F.cx,F.cy,a,F.r+150);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=150*d.spd}
  else if(MON&&(wv=huntWolf(d))){mode='lobo';d.lying=false;tx=wv.x;ty=wv.y;want=250*d.spd;look=wv}
  else{
   const fetcher=F.strag?freeDogNear(F.strag):null;
-  if(fetcher===d&&(d.mode==='recoge'||F.stragD>F.r*2.1+60)){
+  if(fetcher===d){
    mode='recoge';const s=F.strag,ux=(s.x-F.cx)/F.stragD,uy=(s.y-F.cy)/F.stragD;
    const ahead=(d.x-s.x)*ux+(d.y-s.y)*uy<0&&Math.hypot(d.x-s.x,d.y-s.y)<160;
    tx=ahead?s.x-uy*120+ux*40:s.x+ux*80;ty=ahead?s.y+ux*120+uy*40:s.y+uy*80;want=205*d.spd;look=s}
   else{
    const ac=Math.atan2(d.y-F.cy,d.x-F.cx),del=adiff(ac,d.side);
-   if(Math.abs(del)>.38){mode='lrodea';d.lying=false;const a=ac+clamp(del,-.6,.6),rr=rayWall(F.cx,F.cy,a,F.r+120);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=210*d.spd}
+   if(Math.abs(del)>(FREE_N>1?.16:.38)){mode='lrodea';d.lying=false;const a=ac+clamp(del,-.6,.6),rr=rayWall(F.cx,F.cy,a,F.r+120);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=210*d.spd}
    else if(d.lying){mode='ojo';lie=true;d.timer-=dt;if(d.timer<=0&&ls<.24){d.lying=false;d.timer=rnd(2.5,5)}}
    else{
     mode='acecho';const rr=F.r*.4;tx=F.cx+Math.cos(d.side)*rr;ty=F.cy+Math.sin(d.side)*rr;
@@ -703,6 +712,9 @@ function updDog(d,dt){
   }
  }
  if(want>0&&!d.key){const dz=detour(d,{x:tx,y:ty});if(dz){tx=dz.x;ty=dz.y}}
+ // rebaño nervioso cerca: el perro se agacha, aprieta menos y avanza despacio (como un perro de verdad con ovejas asustadas)
+ {const near=F.n&&Math.hypot(d.x-F.cx,d.y-F.cy)<F.r+260,nerv=Math.max(ls,near?F.st:0),wantC=(mode==='rodea'||mode==='lrodea'||mode==='acecho'||mode==='recoge'||mode==='camina')&&!d.swim?clamp((nerv-.16)*3.2,0,1):0;
+  d.crouch=(d.crouch||0)+(wantC-(d.crouch||0))*Math.min(1,dt*(wantC>(d.crouch||0)?3:1.5));want*=1-d.crouch*(mode==='recoge'?.3:.5)}
  d.mode=mode;
  if(d.swim)lie=false;
  d.lie+=((lie?1:0)-d.lie)*Math.min(1,dt*(lie?3.5:7));
@@ -711,7 +723,7 @@ function updDog(d,dt){
  const dx=tx-d.x,dy=ty-d.y,dist=Math.hypot(dx,dy);if(dist<4)want=0;
  const hd=Math.atan2(dy,dx);
  if(want>0){const tr=(3+4/(1+d.cur/110))*dt;d.h+=clamp(adiff(d.h,hd),-tr,tr);want*=Math.max(.25,Math.cos(clamp(adiff(d.h,hd),-1.5,1.5)))}
- else if(F.n&&d.lie>.5)d.h+=adiff(d.h,Math.atan2(F.cy-d.y,F.cx-d.x))*Math.min(1,dt*1.3);
+ else if(F.n&&d.lie>.5){const fx=look?look.x:F.cx,fy=look?look.y:F.cy,da=adiff(d.h,Math.atan2(fy-d.y,fx-d.x));if(!look||Math.abs(da)>1)d.h+=da*Math.min(1,dt*(look?.9:1.3))}
  d.cur+=(want-d.cur)*Math.min(1,dt*(want>d.cur?2.6:4.5));
  d.lx=d.x;d.ly=d.y;d.vx=Math.cos(d.h)*d.cur;d.vy=Math.sin(d.h)*d.cur;d.x+=d.vx*dt;d.y+=d.vy*dt;collide(d,9,true);
  const was=d.swim;d.swim=!!river&&!onBridge(d.x,d.y,0)&&riverD(d.x,d.y)[0]<river.w/2-6;
@@ -727,7 +739,7 @@ function updDog(d,dt){
  if(d.lookAway>0)la=d.lookA;else if(look)la=Math.atan2(look.y-d.y,look.x-d.x);else if(mode==='orden'||d.swim)la=d.h;else if(F.n)la=Math.atan2(F.cy-d.y,F.cx-d.x);else la=d.h;
  d.yaw+=(clamp(adiff(d.h,la),-1.2,1.2)-d.yaw)*Math.min(1,dt*5);
  const run=Math.min(1,d.cur/220);
- d.press=(d.lie>.5?86:132)*(1.22-d.calm*.4)*(1+run*.3);
+ d.press=(d.lie>.5?86:132)*(1.22-d.calm*.4)*(1+run*.3)*(1-.15*(d.crouch||0));
  d.fear=2.2*(1.35-d.calm*.6)*(.55+run*.9)*(d.lie>.5?.45:1);
 }
 // distancia desde (cx,cy) en dirección a hasta el primer muro (menos su margen), como máximo maxR
@@ -820,9 +832,93 @@ function keyboard(){const d=dogs[1]||dogs[0];if(!d)return;
 
 /* ---------- atmosphere ---------- */
 let clouds=[],fogs=[],flakes=[],motes=[],sparks=[],gusts=[],birds=null,birdT=12;
+/* ---------- luz con carácter: cada paisaje tiene su hora ---------- */
+// sun: dirección de la que viene la luz (en pantalla); wash: luz cálida del lado del sol; shade: sombra fría del otro lado;
+// rays: intensidad de los rayos de sol; spark: color de los destellos del agua
+const HORAS={
+ alba:  {sun:-2.3,wash:'255,186,160',wa:.3,shade:'70,85,150',sa:.2,rays:.2,ray:'255,226,205',spark:'255,225,215',grade:'255,170,175',ga:.4},
+ dia:   {sun:-2.1,wash:'255,248,220',wa:.12,shade:'40,60,90',sa:.08,rays:.08,ray:'255,250,230',spark:'235,250,250',grade:null,ga:0},
+ dorada:{sun:-2.6,wash:'255,178,80',wa:.38,shade:'90,45,100',sa:.22,rays:.24,ray:'255,206,130',spark:'255,226,160',grade:'255,170,95',ga:.42},
+ tarde: {sun:-2.9,wash:'255,128,96',wa:.34,shade:'45,35,105',sa:.34,rays:.14,ray:'255,170,130',spark:'255,190,170',grade:'200,110,150',ga:.6}};
+let HORA='dia',HL=HORAS.dia,rays=[];
+function pickHora(){const tx=((L.name||'')+' '+(L.desc||'')).toLowerCase();
+ if(/amanec|alba|aurora|madrug|mañana|rocío|primera luz/.test(tx))return 'alba';
+ if(/anochec|noche|luna|estrell|crepús|ocaso/.test(tx))return 'tarde';
+ if(/tarde|atardec|poniente|dorad|verano/.test(tx))return 'dorada';
+ if(L.snow||L.fog)return 'dia';
+ const f=(LEVELS[LI]&&LEVELS[LI].file)||'';let h=7;for(const c of f)h=(h*31+c.charCodeAt(0))>>>0;
+ return ['dia','dorada','alba','dia','tarde','dorada','dia','alba'][h%8]}
+window.setHora=h=>{HORA=h;HL=HORAS[h]};   // para probar las horas desde la consola
+function drawLight(t){if(!HL)return;const a=HL.sun,cx=RW/2-Math.cos(a)*Math.max(RW,RH)*.9,cy=RH/2-Math.sin(a)*Math.max(RW,RH)*.9,ex=RW-cx,ey=RH-cy;
+ ctx.save();
+ // viraje de color de toda la escena (luz rosada del alba, dorada de la tarde, malva del atardecer)
+ if(HL.grade){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(${HL.grade},${HL.ga})`;ctx.fillRect(0,0,RW,RH)}
+ // lado del sol: luz cálida (screen); lado contrario: sombra fría (multiply)
+ ctx.globalCompositeOperation='screen';let g=ctx.createLinearGradient(cx,cy,ex,ey);g.addColorStop(0,`rgba(${HL.wash},${HL.wa})`);g.addColorStop(.5,`rgba(${HL.wash},0)`);ctx.fillStyle=g;ctx.fillRect(0,0,RW,RH);
+ ctx.globalCompositeOperation='multiply';g=ctx.createLinearGradient(cx,cy,ex,ey);g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,`rgba(${HL.shade},${HL.sa*2.2})`);ctx.fillStyle=g;ctx.fillRect(0,0,RW,RH);
+ // rayos de sol: haces diagonales que respiran y se desplazan muy despacio
+ if(!reduce&&HL.rays>0){ctx.globalCompositeOperation='screen';const L2=Math.hypot(RW,RH)*1.3,ang=a+Math.PI/2;
+  for(const r of rays){const k=HL.rays*r.a*(.55+.45*Math.sin(t*r.f+r.ph));if(k<.005)continue;const off=(r.o+Math.sin(t*.03+r.ph)*.05)*Math.hypot(RW,RH),w=r.w*Math.max(RW,RH);
+   ctx.save();ctx.translate(cx+Math.cos(a+Math.PI/2)*off,cy+Math.sin(a+Math.PI/2)*off);ctx.rotate(a-Math.PI/2);
+   const gl=ctx.createLinearGradient(0,0,0,L2);gl.addColorStop(0,`rgba(${HL.ray},${k})`);gl.addColorStop(.55,`rgba(${HL.ray},${k*.45})`);gl.addColorStop(1,`rgba(${HL.ray},0)`);ctx.fillStyle=gl;
+   for(const q of [1,.6,.3]){ctx.globalAlpha=.45;ctx.fillRect(-w*q/2,0,w*q,L2)}ctx.restore()}}
+ ctx.restore()}
+
+/* ---------- más vida: hierba al viento, flores, mariposas, pajarillos, ondas en el agua ---------- */
+let tuftC=new Map(),flies=[],perch=[],ripples=[],ripT=0,perchT=3;
+const hsh=(x,y)=>{let h=(x*374761393+y*668265263)>>>0;h=((h^(h>>>13))*1274126177)>>>0;return (h^(h>>>16))/4294967296};
+function tuftAt(ix,iy){const k=ix*100003+iy;let c=tuftC.get(k);if(c)return c;const G=L.ground,dens=Math.min(1,(G.grassN||4000)/9000);
+ const h=hsh(ix,iy),x=ix*64+hsh(iy,ix)*64,y=iy*64+hsh(ix+7,iy+3)*64;c={x,y,ok:h<.75*dens+.08,fl:h>.78&&G.flowers&&G.flowers.length?G.flowers[(hsh(ix+1,iy)*G.flowers.length)|0]:null,n:4+(hsh(ix,iy+9)*4|0),l:10+hsh(ix+3,iy)*9,ph:h*TAU};
+ if(x>PEN.x0-8&&x<PEN.x1+8&&y>PEN.y0-8&&y<PEN.y1+8)c.ok=false,c.fl=null;else if(routeDist(x,y)<34)c.ok=false,c.fl=null;else if(river&&riverD(x,y)[0]<river.w/2+18)c.ok=false,c.fl=null;else if(L.pond&&Math.hypot(x-L.pond.x,y-L.pond.y)<L.pond.r+10)c.ok=false,c.fl=null;
+ tuftC.set(k,c);return c}
+function windAt(x,y,t){let b=.28*Math.sin(t*1.5+x*.006+y*.003)+.12*Math.sin(t*2.7+y*.011);const c=Math.cos(.5),s=Math.sin(.5),u=c*x-s*y;
+ for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=.9*Math.exp(-d*d*2)}return b}
+function drawTufts(t){if(reduce||cam.s<.32||L.snow)return;const a=toWorld(0,0),b=toWorld(vw,vh),x0=Math.floor(Math.min(a.x,b.x)/64)-1,x1=Math.ceil(Math.max(a.x,b.x)/64),y0=Math.floor(Math.min(a.y,b.y)/64)-1,y1=Math.ceil(Math.max(a.y,b.y)/64);
+ if((x1-x0)*(y1-y0)>2600)return;const G=L.grass?L.ground:L.ground,al=Math.min(1,(cam.s-.32)/.25);
+ ctx.globalAlpha=.9*al;ctx.lineWidth=1.9;ctx.lineCap='round';const flw=[];
+ for(const col of [0,1]){ctx.strokeStyle=col?G.grass[1]:G.grass[0];ctx.beginPath();
+  for(let iy=y0;iy<=y1;iy++)for(let ix=x0;ix<=x1;ix++){const c=tuftAt(ix,iy);if(!c.ok)continue;if(col===0&&c.fl)flw.push(c);const w=windAt(c.x,c.y,t);
+   for(let k=col;k<c.n;k+=2){const bx=c.x+(k-c.n/2)*2.2,lean=-1.57+(k-c.n/2)*.22+w*.9,l=c.l*(1-.06*k);ctx.moveTo(bx,c.y);ctx.quadraticCurveTo(bx+Math.cos(lean)*l*.5,c.y+Math.sin(lean)*l*.5,bx+Math.cos(lean+w*.5)*l,c.y+Math.sin(lean+w*.5)*l)}}
+  ctx.stroke()}
+ for(const c of flw){const w=windAt(c.x,c.y,t),fx=c.x+Math.cos(-1.57+w)*c.l*1.2,fy=c.y+Math.sin(-1.57+w)*c.l*1.2;ctx.strokeStyle=G.grass[1];ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(fx,fy);ctx.stroke();
+  ctx.fillStyle=c.fl;for(let p=0;p<5;p++){const q=p/5*TAU+c.ph;ctx.beginPath();ctx.arc(fx+Math.cos(q)*2.2,fy+Math.sin(q)*2.2,1.7,0,TAU);ctx.fill()}ctx.fillStyle='#f4d35e';ctx.beginPath();ctx.arc(fx,fy,1.3,0,TAU);ctx.fill()}
+ ctx.globalAlpha=1}
+function viewPt(m){const a=toWorld(0,0),b=toWorld(vw,vh);return {x:rnd(Math.min(a.x,b.x)-m,Math.max(a.x,b.x)+m),y:rnd(Math.min(a.y,b.y)-m,Math.max(a.y,b.y)+m)}}
+function inView(x,y,m){const a=toWorld(0,0),b=toWorld(vw,vh);return x>Math.min(a.x,b.x)-m&&x<Math.max(a.x,b.x)+m&&y>Math.min(a.y,b.y)-m&&y<Math.max(a.y,b.y)+m}
+function scaredBy(x,y,r){for(const d of dogs)if(Math.hypot(d.x-x,d.y-y)<r)return d;if(F.n&&Math.hypot(F.cx-x,F.cy-y)<F.r+r*.6)return F;for(const w of wolves)if(Math.hypot(w.x-x,w.y-y)<r)return w;return null}
+function walkable(x,y){if(x<BX0+40||x>BX1-40||y<BY0+40||y>BY1-40)return false;if(river&&riverD(x,y)[0]<river.w/2+20)return false;if(L.pond&&Math.hypot(x-L.pond.x,y-L.pond.y)<L.pond.r+20)return false;return true}
+function updLife(dt){if(reduce)return;const night=HORA==='tarde',cold=L.snow;
+ // mariposas: revolotean cerca de la cámara y se apartan de perros, ovejas y lobos
+ const nF=cold?0:night?2:7;while(flies.length<nF){const p=viewPt(-40);if(!walkable(p.x,p.y)||scaredBy(p.x,p.y,160))break;const G=L.ground;flies.push({x:p.x,y:p.y,vx:0,vy:0,h:rnd(0,TAU),ph:rnd(0,TAU),c:(G.flowers&&G.flowers[(Math.random()*G.flowers.length)|0])||'#f4d35e',z:rnd(.8,1.2)})}
+ for(let i=flies.length-1;i>=0;i--){const f=flies[i];f.ph+=dt;f.h+=Math.sin(f.ph*1.7)*dt*2.2+rnd(-1,1)*dt*2;let sp=26;const s=scaredBy(f.x,f.y,110);
+  if(s){const a=Math.atan2(f.y-s.y,f.x-s.x);f.h+=adiff(f.h,a)*Math.min(1,dt*5);sp=80}
+  f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;if(!inView(f.x,f.y,260)||f.ph>90)flies.splice(i,1)}
+ // pajarillos en el suelo: picotean y salen volando si se acerca alguien
+ perchT-=dt;if(perchT<=0&&perch.filter(b=>!b.fly).length<(cold?3:8)){perchT=rnd(2,5);const p=viewPt(-60);if(walkable(p.x,p.y)&&!scaredBy(p.x,p.y,260)){const n=2+(Math.random()*4|0);for(let k=0;k<n;k++)perch.push({x:p.x+rnd(-26,26),y:p.y+rnd(-20,20),h:rnd(0,TAU),hop:0,peck:rnd(0,3),fly:false,vx:0,vy:0,t:0,c:Math.random()<.5?'#6b4f36':'#4a4038'})}}
+ for(let i=perch.length-1;i>=0;i--){const b=perch[i];b.t+=dt;
+  if(!b.fly){const s=scaredBy(b.x,b.y,95);if(s){b.fly=true;const a=Math.atan2(b.y-s.y,b.x-s.x)+rnd(-.5,.5);b.vx=Math.cos(a)*rnd(170,230);b.vy=Math.sin(a)*rnd(170,230);b.h=a;if(Math.random()<.5&&inView(b.x,b.y,0))chirp();continue}
+   b.peck-=dt;if(b.peck<=0){b.peck=rnd(.6,2.2);if(Math.random()<.45){b.hop=.25;b.h+=rnd(-1.2,1.2)}}
+   if(b.hop>0){b.hop-=dt;b.x+=Math.cos(b.h)*40*dt;b.y+=Math.sin(b.h)*40*dt}
+   if(!inView(b.x,b.y,400))perch.splice(i,1)}
+  else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy-=0;if(b.t>60||!inView(b.x,b.y,200))perch.splice(i,1)}}
+ // ondas en el agua
+ ripT-=dt;if(ripT<=0&&(river||L.pond)){ripT=rnd(.25,.6);for(let k=0;k<4;k++){const p=viewPt(0);let ok=false;if(river&&!onBridge(p.x,p.y,10)&&riverD(p.x,p.y)[0]<river.w*.38)ok=true;if(L.pond&&Math.hypot(p.x-L.pond.x,p.y-L.pond.y)<L.pond.r*.85)ok=true;if(ok){ripples.push({x:p.x,y:p.y,t:0,m:rnd(14,26)});break}}}
+ for(let i=ripples.length-1;i>=0;i--){const r=ripples[i];r.t+=dt;if(river){const [d,tx,ty]=riverT(r.x,r.y);if(d<river.w/2){r.x+=tx*30*dt;r.y+=ty*30*dt}}if(r.t>2.4)ripples.splice(i,1)}}
+function drawRipples(){if(!ripples.length)return;ctx.lineWidth=1.2;for(const r of ripples){const k=r.t/2.4,rad=4+k*r.m;ctx.strokeStyle=`rgba(${HL.spark},${(1-k)*.5})`;ctx.beginPath();ctx.ellipse(r.x,r.y,rad,rad*.6,0,0,TAU);ctx.stroke()}}
+function drawPerch(t){for(const b of perch){if(b.fly){const z=6,fl=Math.sin(t*22+b.x)*.7,c=Math.cos(b.h),s=Math.sin(b.h);ctx.strokeStyle=b.c;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(b.x-s*z+c*z*fl*.4,b.y+c*z+s*z*fl*.4);ctx.lineTo(b.x+c*2,b.y+s*2);ctx.lineTo(b.x+s*z+c*z*fl*.4,b.y-c*z+s*z*fl*.4);ctx.stroke();continue}
+  const pk=b.peck<.18?2.2:0,c=Math.cos(b.h),s=Math.sin(b.h);ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(b.x+1.5,b.y+2,4,2.5,b.h,0,TAU);ctx.fill();
+  ctx.fillStyle=b.c;ctx.beginPath();ctx.ellipse(b.x,b.y,4,2.7,b.h,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(b.x+c*(3.6+pk),b.y+s*(3.6+pk),1.9,0,TAU);ctx.fill();
+  ctx.fillStyle='#e8a23a';ctx.beginPath();ctx.arc(b.x+c*(5.6+pk),b.y+s*(5.6+pk),.8,0,TAU);ctx.fill()}}
+function drawFlies(t){for(const f of flies){const fl=Math.abs(Math.sin(t*16+f.ph*3)),c=Math.cos(f.h),s=Math.sin(f.h),z=f.z;
+  ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(f.x+10,f.y+14,3*z,2*z,0,0,TAU);ctx.fill();
+  ctx.fillStyle=f.c;for(const sd of [-1,1]){const wx=f.x-s*sd*3*z*fl,wy=f.y+c*sd*3*z*fl;ctx.beginPath();ctx.ellipse(wx,wy,3.4*z*(.35+.65*fl),2.6*z,f.h+.4*sd,0,TAU);ctx.fill()}
+  ctx.fillStyle='#2a2420';ctx.beginPath();ctx.ellipse(f.x,f.y,2*z,.8*z,f.h,0,TAU);ctx.fill()}}
 function initFx(){
  clouds=Array.from({length:14},()=>({x:rnd(XA,XB),y:rnd(YA,YB),r:rnd(240,440),v:rnd(8,16)}));
- fogs=L.fog?Array.from({length:26},()=>({x:rnd(XA,XB),y:rnd(YA,YB),r:rnd(280,560),v:rnd(9,20),a:rnd(.55,1),ph:rnd(0,TAU)})):[];
+ HORA=pickHora();HL=HORAS[HORA];rays=Array.from({length:6},(_,k)=>({o:-.35+k*.16+rnd(-.04,.04),w:rnd(.05,.12),a:rnd(.5,1),f:rnd(.08,.18),ph:rnd(0,TAU)}));
+ tuftC=new Map();flies=[];perch=[];ripples=[];perchT=2;
+ // niebla de valle: siempre en los paisajes con niebla; al amanecer, bancos bajos más suaves
+ fogs=(L.fog||HORA==='alba')?Array.from({length:L.fog?26:18},()=>({x:rnd(XA,XB),y:rnd(YA,YB),r:rnd(280,560),v:rnd(9,20),a:rnd(.55,1)*(L.fog?1:.55),ph:rnd(0,TAU)})):[];
  flakes=L.snow?Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:rnd(.8,2.4),v:rnd(.025,.06),ph:rnd(0,TAU)})):[];
  motes=L.motes?Array.from({length:44},()=>({x:Math.random(),y:Math.random(),r:rnd(1,2.6),vx:rnd(-.006,.006),vy:rnd(-.012,-.003),ph:rnd(0,TAU)})):[];
  sparks=river?Array.from({length:170},()=>({s:rnd(0,river.len),o:rnd(-.38,.38)*river.w,v:rnd(26,48),a:rnd(.35,1)})):[];
@@ -839,6 +935,7 @@ function updFx(dt){
  for(const m of motes){m.x+=m.vx*dt+Math.sin(T*.5+m.ph)*.003*dt;m.y+=m.vy*dt;if(m.y<-.02){m.y=1.02;m.x=Math.random()}if(m.x<-.02)m.x=1.02;if(m.x>1.02)m.x=-.02}
  for(const s of sparks)s.s+=s.v*dt;
  for(const g of gusts){g.p+=g.v*dt;if(g.p>W+H+600){g.p=rnd(-900,-300);g.w=rnd(220,420)}}
+ updLife(dt);
  birdT-=dt;if(!birds&&birdT<=0)spawnBirds();
  if(birds){birds.x+=Math.cos(birds.a)*birds.v*dt;birds.y+=Math.sin(birds.a)*birds.v*dt;birds.life+=dt;if(birds.life>22){birds=null;birdT=rnd(18,40)}}
 }
@@ -1009,7 +1106,7 @@ const volOf=(x,y)=>clamp(1-Math.hypot(x-cam.x,y-cam.y)*cam.s/Math.max(vw,vh),.15
 
 /* ---------- drawing ---------- */
 function drawDog(d,t){
- const L2=d.lie,run=Math.min(1,d.cur/200);
+ const L2=d.lie,run=Math.min(1,d.cur/200),Lv=Math.max(L2,(d.crouch||0)*.6);
  if(d.swim){ctx.strokeStyle='rgba(220,240,240,.45)';ctx.lineWidth=1.5;for(let k=0;k<2;k++){const r=12+((t*14+k*9)%18);ctx.globalAlpha=1-((t*14+k*9)%18)/18;ctx.beginPath();ctx.arc(d.x,d.y,r,0,TAU);ctx.stroke()}ctx.globalAlpha=1}
  else{ctx.fillStyle=L.shadow;ctx.beginPath();ctx.ellipse(d.x+4,d.y+5,13,6+L2*1.5,d.h,0,TAU);ctx.fill()}
  {const sel=d.ptr!==null||d.key||radialDog===d,px=1/cam.s,rr=Math.max(sel?22:19,(sel?17:15)*px)+(sel?Math.sin(t*6)*2:0),lw=Math.max(sel?3:2.4,(sel?2.6:2)*px);
@@ -1022,12 +1119,12 @@ function drawDog(d,t){
  ctx.lineCap='round';ctx.strokeStyle=d.main;ctx.lineWidth=4.2;ctx.beginPath();ctx.moveTo(-11,0);ctx.quadraticCurveTo(-18,wag*5,tl,wag*11);ctx.stroke();
  ctx.strokeStyle=d.chest;ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(tl+2.2,wag*10);ctx.lineTo(tl,wag*11);ctx.stroke();
  const pant=1+Math.sin(t*15)*.035*d.pant;
- ctx.fillStyle=d.main;ctx.beginPath();ctx.ellipse(0,0,(14-L2*2)*pant,(6.4+L2*2)*pant,0,0,TAU);ctx.fill();
+ ctx.fillStyle=d.main;ctx.beginPath();ctx.ellipse(0,0,(14-Lv*2)*pant,(6.4+Lv*2)*pant,0,0,TAU);ctx.fill();
  ctx.fillStyle=d.chest;ctx.beginPath();ctx.ellipse(8.5,0,3.6,5.6+L2,0,0,TAU);ctx.fill();
  ctx.globalAlpha=A0;
- ctx.save();ctx.translate(11-L2,0);ctx.rotate(d.yaw);if(d.sniff>0)ctx.translate(1.5+Math.sin(t*24)*1.3,0);
+ ctx.save();ctx.translate(11-Lv*1.6,0);ctx.rotate(d.yaw);if(d.sniff>0)ctx.translate(1.5+Math.sin(t*24)*1.3,0);
  ctx.fillStyle=d.main;ctx.beginPath();ctx.arc(3,0,5.6,0,TAU);ctx.fill();
- const ear=d.mode==='acecho'||d.mode==='ojo'||d.mode==='quieto'||d.mode==='camina'?1.3:0;
+ const ear=(d.crouch||0)>.4?2.4:d.mode==='acecho'||d.mode==='ojo'||d.mode==='quieto'||d.mode==='camina'?1.3:0;
  ctx.beginPath();ctx.moveTo(1,-3.6);ctx.lineTo(-3-ear,-7.6);ctx.lineTo(4,-5.2);ctx.closePath();ctx.fill();
  ctx.beginPath();ctx.moveTo(1,3.6);ctx.lineTo(-3-ear,7.6);ctx.lineTo(4,5.2);ctx.closePath();ctx.fill();
  ctx.fillStyle=d.chest;ctx.fillRect(1,-.9,6,1.8);ctx.beginPath();ctx.ellipse(8.6,0,3.8,2.7,0,0,TAU);ctx.fill();
@@ -1056,8 +1153,10 @@ function draw(t){
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=L.bg;ctx.fillRect(0,0,cv.width,cv.height);
  const S=cam.s*dpr,X=cam.x+cam.ox,Y=cam.y+cam.oy;ctx.setTransform(S,0,0,S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  ctx.drawImage(ground,XA,YA,WW,HH);
- if(sparks.length){ctx.strokeStyle='rgba(235,250,250,.5)';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const s of sparks){const [x,y,tx,ty]=riverAt(s.s),px=x-ty*s.o,py=y+tx*s.o;if(onBridge(px,py,0))continue;const l=4+s.a*6*(.6+.4*Math.sin(t*3+s.o));ctx.moveTo(px-tx*l,py-ty*l);ctx.lineTo(px+tx*l,py+ty*l)}ctx.stroke()}
+ if(sparks.length){ctx.strokeStyle=`rgba(${HL.spark},.5)`;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const s of sparks){const [x,y,tx,ty]=riverAt(s.s),px=x-ty*s.o,py=y+tx*s.o;if(onBridge(px,py,0))continue;const l=4+s.a*6*(.6+.4*Math.sin(t*3+s.o));ctx.moveTo(px-tx*l,py-ty*l);ctx.lineTo(px+tx*l,py+ty*l)}ctx.stroke()}
+ drawRipples();
  ctx.drawImage(trail,0,0,W,H);
+ drawTufts(t);drawPerch(t);
  // gusts of wind over the grass
  if(!reduce&&L.gust){ctx.save();ctx.rotate(-.5);for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,L.gust);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
  if(endK>0){ctx.fillStyle=`rgba(${L.light[3]},${.6*endK})`;ctx.fillRect(0,0,W,H);ctx.globalAlpha=endK;ctx.drawImage(paint,0,0,W,H);ctx.globalAlpha=1}
@@ -1071,6 +1170,7 @@ function draw(t){
  drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  drawHazards(t);
  for(const d of dogs)drawDog(d,t);
+ drawFlies(t);
  ctx.drawImage(canopy,XA,YA,WW,HH);
  // perros bajo un árbol: se ven a través de la copa (silueta tenue y aro en su color)
  for(const d of dogs){let u=0;for(const o of obs){if(o.kind!=='tree')continue;const dx=d.x-o.x,dy=d.y-o.y,R=o.cr*(L.trees.kind==='acacia'?1.25:1)+8;if(dx*dx+dy*dy<R*R){u=1;break}}
@@ -1091,6 +1191,7 @@ function draw(t){
  drawStorm(t,X,Y);
  let g=ctx.createLinearGradient(0,0,RW,RH);g.addColorStop(0,L.light[0]);g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,L.light[1]);ctx.fillStyle=g;ctx.fillRect(0,0,RW,RH);
  g=ctx.createRadialGradient(RW/2,RH/2,Math.min(RW,RH)*.35,RW/2,RH/2,Math.max(RW,RH)*.75);g.addColorStop(0,`rgba(${L.light[3]},0)`);g.addColorStop(1,`rgba(${L.light[3]},${L.light[2]})`);ctx.fillStyle=g;ctx.fillRect(0,0,RW,RH);
+ drawLight(t);
  if(motes.length){for(const m of motes){const a=.35+.35*Math.sin(t*1.3+m.ph);ctx.fillStyle=L.motes+a.toFixed(2)+')';ctx.beginPath();ctx.arc(m.x*RW,m.y*RH,m.r,0,TAU);ctx.fill()}}
  if(flakes.length){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();for(const f of flakes){const x=f.x*RW,y=f.y*RH;ctx.moveTo(x+f.r,y);ctx.arc(x,y,f.r,0,TAU)}ctx.fill()}
  if(phase==='play'){const px=(PENC.x-X)*cam.s+RCX,py=(PENC.y-Y)*cam.s+RCY;
@@ -1230,7 +1331,7 @@ function frame(now){
  const dt=Math.min(.033,(now-last)/1000)||.016;last=now;
  if(paused){draw(T);requestAnimationFrame(frame);return}
  T+=dt;
- keyboard();flockStats();for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt);
+ keyboard();flockStats();balanceSides(dt);for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt);
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}
  else endK=Math.min(1,endK+dt*.35);
  updFx(dt);updCam(dt);
