@@ -2115,7 +2115,7 @@ window.setHora=h=>{HORA=h;HL=HORAS[h]};
 window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}}
  return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
 window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
-window.simScr=p=>scr(p);window.simShep=()=>SH;window.simSheep=()=>sheep;
+window.simScr=p=>scr(p);window.simShep=()=>SH;window.simBreed=()=>({LI,b:sheepBreed(),caps:CAPS.map(c=>[c.pais,c.from,c.to])});window.simGallery=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.style.cssText='position:fixed;inset:0;z-index:99;background:#6a9a3f';document.body.appendChild(c);const g=c.getContext('2d');let row=0;g.font='16px sans-serif';for(const k of Object.keys(SB)){sheepSprites(k);g.fillStyle='#fff';g.fillText(k,10,40+row*72);for(let i=0;i<10;i++){const V=SPR.var[i%SPR.var.length],x=170+i*100,y=30+row*72;g.save();g.translate(x,y);g.rotate(-.3);g.drawImage(SPR.shadow,-30+9,-24+12,60,48);g.drawImage(V.body,-30,-24,60,48);g.drawImage(V.head,-18+V.off*3,-18,36,36);g.restore()}row++}SPR.body=null};window.simSheep=()=>sheep;
 // prueba de sonido: graba ladridos de varias razas en un WAV (solo para depurar)
 window.simBarks=async(list)=>{const sr=44100,dur=list.length*1.1+.5,oc=new OfflineAudioContext(2,sr*dur,sr),sv=[AC,master,revIn,soundOn,lastBarkT];
  AC=oc;master=oc.createGain();master.gain.value=.9;master.connect(oc.destination);revIn=oc.createGain();soundOn=true;
@@ -2525,17 +2525,54 @@ const EC=[],ES=[];for(let k=0;k<14;k++){EC.push(Math.cos(k*TAU/14));ES.push(Math
 function pell(x,y,a,b,h){const c=Math.cos(h),s=Math.sin(h);ctx.moveTo(x+a*c,y+a*s);for(let k=1;k<14;k++){const u=a*EC[k],v=b*ES[k];ctx.lineTo(x+u*c-v*s,y+u*s+v*c)}ctx.closePath()}
 // ovejas como imágenes pre-pintadas: miles de drawImage son mucho más rápidos que un trazado enorme
 const SPR={};
-function sheepSprites(){const R=6,mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w*R;c.height=h*R;const g=c.getContext('2d');g.scale(R,R);g.translate(w/2,h/2);f(g);return c};
+// ---------- ovejas de cada tierra: forma, lana y cara cambian según el país (se dibujan una vez; el coste por oveja no cambia) ----------
+// v: variantes {p:peso, L:largo, W:ancho, wool:[base,claro], tex:'rizo'|'rastas'|'liso', face, ear:'cae'|'lado', horn:0..2, spots, muzzle, tail}
+const SB={
+ ripollesa:[{p:.75,L:1.1,W:.86,wool:null,tex:'rizo',face:'#efe5d4',spots:'#4a3a2e',ear:'cae'},{p:.25,L:1.02,W:1,wool:['#e2d6bf','#efe6d2'],tex:'rastas',face:'#2f2622',ear:'lado'}],
+ blackface:[{p:1,L:1,W:1.06,wool:['#d9d1c2','#e9e3d7'],tex:'rastas',face:'#1f1a18',muzzle:'#e9e2d4',ear:'lado',horn:2}],
+ islandesa:[{p:.45,L:1,W:1.04,wool:['#ece6da','#f8f4ec'],tex:'rastas',face:'#e8e0d2',ear:'lado',horn:1},{p:.2,L:1,W:1.04,wool:['#6e5440','#8a6c52'],tex:'rastas',face:'#5a4434',ear:'lado',horn:1},
+  {p:.15,L:1,W:1.04,wool:['#3a3230','#544a45'],tex:'rastas',face:'#2a2422',ear:'lado'},{p:.2,L:1,W:1.04,wool:['#9a948a','#b5afa5'],tex:'rastas',face:'#7a746b',ear:'lado',horn:1}],
+ atlas:[{p:1,L:1.06,W:.9,wool:['#e6d9bd','#f2e8d2'],tex:'rizo',face:'#6b4a30',ear:'cae'}],
+ marwari:[{p:1,L:1.12,W:.82,wool:['#ece6da','#f7f3ea'],tex:'liso',face:'#1f1a18',ear:'cae'}],
+ changthangi:[{p:.8,L:1,W:1.02,wool:['#efe9de','#faf7f0'],tex:'rastas',face:'#e9e1d2',ear:'lado',horn:2},{p:.2,L:1,W:1.02,wool:['#7a6656','#957f6c'],tex:'rastas',face:'#5e4c3e',ear:'lado',horn:2}],
+ mongola:[{p:1,L:.98,W:1.12,wool:['#e8dcc4','#f4ecdc'],tex:'rizo',face:'#3a2c24',ear:'cae',tail:1}],
+ merino:[{p:1,L:1.02,W:1.14,wool:['#ebe3cf','#f8f2e3'],tex:'rizo',face:'#f2e7de',ear:'lado',dense:1}],
+ romney:[{p:1,L:1.02,W:1.1,wool:['#eee8dc','#faf6ee'],tex:'rizo',face:'#f0e9df',ear:'lado'}],
+ criolla:[{p:.5,L:1.04,W:.94,wool:['#ece4d4','#f8f2e6'],tex:'rizo',face:'#e8dfd0',ear:'cae'},{p:.3,L:1.04,W:.94,wool:['#7e6048','#987a60'],tex:'rizo',face:'#5e4836',ear:'cae'},{p:.2,L:1.04,W:.94,wool:['#ece4d4','#f8f2e6'],tex:'rizo',face:'#2a2220',spots:'#2a2220',ear:'cae'}]};
+const SB_PAIS={Pirineos:'ripollesa',Catalunya:'ripollesa',Escocia:'blackface',Islandia:'islandesa',Marruecos:'atlas',India:'marwari',Himalaya:'changthangi',Mongolia:'mongola',Argentina:'merino','Nueva Zelanda':'romney',Australia:'merino','Perú':'criolla'};
+function sheepBreed(){if(L&&L.casa)return 'ripollesa';const c=CAPS.find(c=>LI>=c.from&&LI<c.to);return SB_PAIS[(c&&c.pais)||'']||'ripollesa'}
+function sheepSprites(bk){const R=6,mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w*R;c.height=h*R;const g=c.getContext('2d');g.scale(R,R);g.translate(w/2,h/2);f(g);return c};
+ const br=SB[bk||sheepBreed()]||SB.ripollesa,rr=seeded('oveja');
  SPR.shadow=mk(20,16,g=>{g.fillStyle=L.sheepShadow;g.beginPath();g.ellipse(0,0,8.4,6.2,0,0,TAU);g.fill()});
- SPR.body=mk(20,16,g=>{g.fillStyle=L.wool[0];g.beginPath();g.ellipse(0,0,8,6,0,0,TAU);g.fill();g.fillStyle=L.wool[1];g.beginPath();g.ellipse(-1,-1.3,5.4,3.9,0,0,TAU);g.fill()});
- SPR.bodyB=mk(20,16,g=>{g.fillStyle='#3a3230';g.beginPath();g.ellipse(0,0,8,6,0,0,TAU);g.fill();g.fillStyle='#544a45';g.beginPath();g.ellipse(-1,-1.3,5.4,3.9,0,0,TAU);g.fill()});
- SPR.head=mk(8,6,g=>{g.fillStyle='#2f2925';g.beginPath();g.ellipse(0,0,3,2.3,0,0,TAU);g.fill()})}
-function stamp(img,w,h,S,ox,oy,x,y,a,k){const c=Math.cos(a)*S*k,s=Math.sin(a)*S*k;ctx.setTransform(c,s,-s,c,ox+S*x,oy+S*y);ctx.drawImage(img,-w/2,-h/2,w,h)}
+ const body=(v,dark)=>mk(20,16,g=>{const w0=dark?['#3a3230','#544a45']:(v.wool||L.wool),a=8*v.L,b=6*v.W;
+  if(v.tail){g.fillStyle=shade(w0[0],-.05);g.beginPath();g.ellipse(-a+.6,0,2.8,2.4,0,0,TAU);g.fill()}
+  // base con borde algo más oscuro (volumen)
+  g.fillStyle=shade(w0[0],-.12);g.beginPath();g.ellipse(0,0,a,b,0,0,TAU);g.fill();g.fillStyle=w0[0];g.beginPath();g.ellipse(-.2,-.25,a*.93,b*.9,0,0,TAU);g.fill();
+  if(v.tex==='rizo'){const n=v.dense?70:48;for(let i=0;i<n;i++){const t=rr()*TAU,r=Math.sqrt(rr())*.88,x=Math.cos(t)*a*r,y=Math.sin(t)*b*r,k=rr();
+    g.fillStyle=k<.45?shade(w0[0],-.08):k<.8?w0[1]:shade(w0[1],.04);g.beginPath();g.arc(x,y,.75+rr()*.7,0,TAU);g.fill()}}
+  else if(v.tex==='rastas'){// lana larga en mechones: borde desflecado y rizos sueltos
+   g.lineCap='round';for(let i=0;i<34;i++){const t=i/34*TAU+rr()*.15,c=Math.cos(t),s2=Math.sin(t),l=1.2+rr()*1.4;g.strokeStyle=rr()<.5?shade(w0[0],-.16):w0[0];g.lineWidth=1+rr()*.5;
+    g.beginPath();g.moveTo(c*a*.82,s2*b*.82);g.quadraticCurveTo(c*(a+l*.5)+s2*.8,s2*(b+l*.5)-c*.8,c*(a+l*.6),s2*(b+l*.6));g.stroke()}
+   for(let i=0;i<40;i++){const t=rr()*TAU,r=Math.sqrt(rr())*.8,x=Math.cos(t)*a*r,y=Math.sin(t)*b*r,o=rr()*TAU;g.strokeStyle=rr()<.55?shade(w0[0],-.13):w0[1];g.lineWidth=.55+rr()*.35;
+    g.beginPath();g.arc(x,y,.7+rr()*.5,o,o+3.6);g.stroke()}}
+  else{for(let i=0;i<30;i++){const t=rr()*TAU,r=Math.sqrt(rr())*.85;g.fillStyle=rr()<.5?shade(w0[0],-.06):w0[1];g.globalAlpha=.6;g.beginPath();g.arc(Math.cos(t)*a*r,Math.sin(t)*b*r,.9+rr()*.8,0,TAU);g.fill()}g.globalAlpha=1}
+  // luz de arriba a la izquierda
+  g.fillStyle=w0[1];g.globalAlpha=.75;g.beginPath();g.ellipse(-a*.15,-b*.25,a*.62,b*.58,0,0,TAU);g.fill();g.globalAlpha=1});
+ const head=(v,dark)=>mk(12,12,g=>{const f=dark?'#1f1a18':v.face;
+  if(v.horn){g.strokeStyle='#bba98a';g.lineCap='round';g.lineWidth=v.horn>1?1.1:.8;for(const sg of [-1,1]){g.beginPath();g.arc(-.6,sg*2.6,v.horn>1?1.7:1.2,sg>0?-1.2:1.2,sg>0?3.6:-3.6,sg<0);g.stroke()}}
+  g.fillStyle=shade(f,-.1);for(const sg of [-1,1]){g.beginPath();if(v.ear==='cae')g.ellipse(-.4,sg*2.5,1.6,.75,sg*.5,0,TAU);else g.ellipse(-.9,sg*3.1,1.7,.7,sg*.15,0,TAU);g.fill()}
+  g.fillStyle=f;g.beginPath();g.ellipse(.3,0,3.1,2.2,0,0,TAU);g.fill();
+  if(v.muzzle){g.fillStyle=v.muzzle;g.beginPath();g.ellipse(2.4,0,1,1.3,0,0,TAU);g.fill()}
+  if(v.spots&&!dark){g.fillStyle=v.spots;for(let i=0;i<5;i++){g.beginPath();g.arc(-.6+rr()*3,(rr()-.5)*3,.32+rr()*.28,0,TAU);g.fill()}}
+  g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.ellipse(-.3,-.6,1.6,.8,0,0,TAU);g.fill()});
+ SPR.var=br.map(v=>({p:v.p,body:body(v),head:head(v),off:7.3*v.L}));SPR.dark={body:body(br[0],true),head:head(br[0],true),off:7.3*br[0].L};SPR.body=SPR.var[0].body}
+function sheepVar(s){if(s.v===undefined||s.v>=SPR.var.length){let r=Math.random(),k=0;for(;k<SPR.var.length-1;k++){r-=SPR.var[k].p;if(r<=0)break}s.v=k}return s.black?SPR.dark:SPR.var[s.v]}
 function drawSheep(S,ox,oy){if(!SPR.body)sheepSprites();
  for(const s of sheep)stamp(SPR.shadow,20,16,S,ox,oy,s.x+3,s.y+4,s.h,s.sz);
- for(const s of sheep)stamp(s.black?SPR.bodyB:SPR.body,20,16,S,ox,oy,s.x,s.y,s.h,s.sz);
- for(const s of sheep){const graze=s.st<.15?Math.sin(s.ph*2)*.9+1:0,o=(7.3+graze)*s.sz;stamp(SPR.head,8,6,S,ox,oy,s.x+Math.cos(s.h)*o,s.y+Math.sin(s.h)*o,s.h,s.sz)}
+ for(const s of sheep)stamp(sheepVar(s).body,20,16,S,ox,oy,s.x,s.y,s.h,s.sz);
+ for(const s of sheep){const V=sheepVar(s),graze=s.st<.15?Math.sin(s.ph*2)*.9+1:0,o=(V.off+graze)*s.sz;stamp(V.head,12,12,S,ox,oy,s.x+Math.cos(s.h)*o,s.y+Math.sin(s.h)*o,s.h,s.sz)}
  ctx.setTransform(S,0,0,S,ox,oy)}
+function stamp(img,w,h,S,ox,oy,x,y,a,k){const c=Math.cos(a)*S*k,s=Math.sin(a)*S*k;ctx.setTransform(c,s,-s,c,ox+S*x,oy+S*y);ctx.drawImage(img,-w/2,-h/2,w,h)}
 function ell(list,dx,dy,rx,ry,col){ctx.fillStyle=col;ctx.beginPath();for(const s of list)pell(s.x+dx,s.y+dy,rx*s.sz,ry*s.sz,s.h);ctx.fill()}
 function draw(t){
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=L.bg;ctx.fillRect(0,0,cv.width,cv.height);
@@ -2668,7 +2705,7 @@ function reset(){
  herdReset();if(paused)setPause(false);closeRadial();endAim();sheep=Array.from({length:N},newSheep);{const b=sheep[(Math.random()*sheep.length)|0];b.black=true;b.sz=Math.max(b.sz,1);b.sp=Math.max(.95,Math.min(1.05,b.sp))}   // la oveja negra: siempre hay una
  tg.clearRect(0,0,W,H);pg.clearRect(0,0,W,H);
  phase='play';t0=T;calmAcc=0;calmT=0;endK=0;resetHaz();
- flockStats();spawnDogs(dogs.length||2);ptrs.clear();shepReset();if(SH){let n=0;try{n=+localStorage.getItem('gos.pastor')||0;localStorage.setItem('gos.pastor',n+1)}catch(e){}if(n<3)setTimeout(()=>{if(phase==='play'&&SH)toast(t('shep.intro'),6)},n?4200:6500)}
+ flockStats();spawnDogs(dogs.length||2);ptrs.clear();shepReset();if(SH&&!homeOn()){let n=0;try{n=+localStorage.getItem('gos.pastor')||0}catch(e){}if(n<3)setTimeout(()=>{if(phase==='play'&&SH&&!homeOn()){toast(t('shep.intro'),6);try{localStorage.setItem('gos.pastor',n+1)}catch(e){}}},n?4200:6500)}
  setView(false);if(reduce){introT=0;cam.x=F.cx;cam.y=F.cy;cam.s=Math.max(vw,vh)/1180*cam.z}else{introT=3.2;cam.x=W/2;cam.y=H/2;cam.s=Math.min(vw/W,vh/H)*.97}$('end').classList.remove('on');chips();wolfWarn();
  if(yardOn){SH=null;sheep=[];flockStats();sheep=yardSheep();phase='yard';moving.length=0;introT=0;yardDogs();const c=YC();cam.x=c.x;cam.y=c.y;cam.s=yardScale();endK=0}
 }
@@ -2918,7 +2955,7 @@ function updYard(d,dt){if(yardFull&&yardSel===d&&!(d.mimo>0)){d.pet=Math.max(d.p
   case 'duerme':{const dd=Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y);if(dd>14)go(d.tgt,55*sp);else{lie=true;wagS=.6;d.en=Math.min(1,d.en+dt*.05)}break}
   case 'come':case 'bebe':{const dd=Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y);if(dd>10)go(d.tgt,70*sp);else{look={x:d.bowl[0],y:d.bowl[1]};d.h+=adiff(d.h,Math.atan2(d.bowl[1]-d.y,d.bowl[0]-d.x))*Math.min(1,dt*4);if(d.sniff<=0)d.sniff=.6;wagS=7;if(d.ya==='bebe')d.pant=Math.max(0,d.pant-dt*.2)}break}
   case 'pasea':{if(Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y)<16){d.tgt=Math.random()<.5?yardPt(0,d.zone):d.tgt;if(Math.random()<.4)d.sniff=rnd(.8,1.6)}go(d.tgt,(45+35*d.act)*sp);break}
-  case 'olfatea':{if(Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y)<12){const a=rnd(0,TAU);d.tgt={x:clamp(d.x+Math.cos(a)*50,L.casa.zona[0]+20,L.casa.zona[2]-20),y:clamp(d.y+Math.sin(a)*50,L.casa.zona[1]+20,L.casa.zona[3]-20)};d.sniff=rnd(1,2)}if(d.sniff<=0)go(d.tgt,30*sp);break}
+  case 'olfatea':{if(Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y)<12){const a=rnd(0,TAU);{const z=d.zone||L.casa.zona;d.tgt={x:clamp(d.x+Math.cos(a)*50,z[0]+20,z[2]-20),y:clamp(d.y+Math.sin(a)*50,z[1]+20,z[3]-20)}};d.sniff=rnd(1,2)}if(d.sniff<=0)go(d.tgt,30*sp);break}
   case 'mira':{if(d.lookAway<=0){d.lookAway=rnd(1,2.5);d.lookA=d.h+rnd(-1.5,1.5)}wagS=2.5;break}
   case 'mentor':{const m=d.pal;if(m){const a=Math.atan2(d.y-m.y,d.x-m.x),p={x:m.x+Math.cos(a)*24,y:m.y+Math.sin(a)*24};if(Math.hypot(p.x-d.x,p.y-d.y)>10)go(p,70*sp);else{lie=true;wagS=1.2}}break}
   case 'juega':{const p=d.pal;if(!p)break;const dd=Math.hypot(p.x-d.x,p.y-d.y);wagS=16;
