@@ -101,6 +101,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .h-play:hover{background:#f5c76b}
 .h-sec{min-height:52px;border-radius:16px;background:rgba(58,38,25,.6);color:#f5ebd9;font-size:16px;border:1px solid rgba(245,235,217,.2)!important}
 .h-opts{display:flex;gap:8px}
+.home .h-link{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#f5ebd9;font-size:14px;font-weight:500;min-height:34px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(245,235,217,.45);opacity:.92}
 .h-seg{flex:1;display:flex;background:rgba(58,38,25,.55);border-radius:14px;padding:4px;gap:4px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .h-seg button{flex:1;min-height:38px;border-radius:10px;padding:0 6px;background:transparent;color:#f5ebd9;font-size:14px;font-weight:600;backdrop-filter:none;-webkit-backdrop-filter:none}
 .h-seg button[aria-pressed=true]{background:#f5ebd9;color:#3a2619}
@@ -221,6 +222,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
   <button id="bCam" type="button" aria-pressed="false" hidden>Cámara: cenital</button>
   <button id="bDogLess" type="button" aria-label="Quitar un perro">− Perro</button>
   <button id="bDog" type="button">+ Perro</button>
+  <button id="bAuto" type="button" aria-pressed="false">Que lo hagan solos</button>
   <button id="bMusic" type="button" aria-pressed="true">Música: sí</button>
   <button id="bSound" type="button" aria-pressed="true">Sonido: sí</button>
   </div>
@@ -264,6 +266,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
  <div class="h-bot">
   <button id="hPlay" class="h-play" type="button"><b>Jugar</b><span id="hLevel"></span></button>
   <button id="hLevels" class="h-sec" type="button">Elegir paisaje</button>
+  <button id="hWatch" class="h-link" type="button">Mirar cómo trabajan los perros solos</button>
   <div class="h-opts">
    <div class="h-seg" id="hMode" role="group" aria-label="Modo de juego"><button type="button" data-m="calma">Calma</button><button type="button" data-m="monte">Monte</button></div>
    <div class="h-seg" id="hFlock" role="group" aria-label="Ovejas"><button type="button" data-n="220">220</button><button type="button" data-n="500">500</button><button type="button" data-n="1000">1000</button></div>
@@ -367,6 +370,10 @@ function catmull(c,n){const o=[];for(let i=0;i<c.length-1;i++){const p0=c[Math.m
  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3);o.push([f(0),f(1)])}}
  o.push(c[c.length-1]);return o}
 function riverD(x,y){let m=1e9,qx=0,qy=0;const p=river.pts;for(let i=0;i<p.length-1;i++){const r=segDist(x,y,p[i][0],p[i][1],p[i+1][0],p[i+1][1]);if(r[0]<m){m=r[0];qx=r[1];qy=r[2]}}return [m,qx,qy]}
+// por dónde se entra al puente desde (x,y): su extremo de este lado; ya en la entrada, el extremo de enfrente
+function bridgeAim(x,y){const b=river.bridge,ym=(b.y0+b.y1)/2,sd=riverSide(x,y),A=[b.x0,ym],B=[b.x1,ym],near=riverSide(A[0]-30,ym)===sd?A:B,far=near===A?B:A;
+ return Math.hypot(x-near[0],y-near[1])<70||onBridge(x,y,10)?far:near}
+function riverSide(x,y){const [d,tx,ty,qx,qy]=riverT(x,y);return tx*(y-qy)-ty*(x-qx)>=0?1:-1}
 function onBridge(x,y,p){const b=river&&river.bridge;return !!b&&x>b.x0-p&&x<b.x1+p&&y>b.y0&&y<b.y1}
 // cada oveja recuerda su orilla: solo cambia por el puente o arrastrada por la corriente
 function keepSide(s){const [d,tx,ty,qx,qy]=riverT(s.x,s.y),side=tx*(s.y-qy)-ty*(s.x-qx)>=0?1:-1;
@@ -655,11 +662,11 @@ function collide(o,rad,isDog,ox,oy){const old=ox!==undefined;
  if(river&&!isDog&&!onBridge(o.x,o.y,0)){const [d,qx,qy]=riverD(o.x,o.y),m=river.w/2+rad;if(d<m){const nx=d?(o.x-qx)/d:1,ny=d?(o.y-qy)/d:0;o.x=qx+nx*m;o.y=qy+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
  o.x=clamp(o.x,BX0+rad,BX1-rad);o.y=clamp(o.y,BY0+rad,BY1-rad)}
 
-const F={cx:0,cy:0,r:90,st:0,n:N,strag:null,stragD:0,inPen:0};
+const F={cx:0,cy:0,r:90,st:0,n:N,strag:null,stragD:0,inPen:0,vx:0,vy:0};
 function flockStats(){let n=0,cx=0,cy=0,st=0,ip=0;
- for(const s of sheep){if(s.inPen){ip++;continue}n++;cx+=s.x;cy+=s.y;st+=s.st}
- F.inPen=ip;F.n=n;if(!n){F.st=0;F.strag=null;return}
- cx/=n;cy/=n;let r2=0,far=null,fd=0;
+ let vx=0,vy=0;for(const s of sheep){if(s.inPen){ip++;continue}n++;cx+=s.x;cy+=s.y;st+=s.st;vx+=s.vx;vy+=s.vy}
+ F.inPen=ip;F.n=n;if(!n){F.st=0;F.strag=null;F.vx=F.vy=0;return}
+ cx/=n;cy/=n;F.vx=vx/n;F.vy=vy/n;let r2=0,far=null,fd=0;
  for(const s of sheep){if(s.inPen)continue;const d2=(s.x-cx)*(s.x-cx)+(s.y-cy)*(s.y-cy);r2+=d2;if(d2>fd){fd=d2;far=s}}
  F.cx=cx;F.cy=cy;F.r=Math.max(40,Math.sqrt(r2/n)*1.35);F.st=st/n;fd=Math.sqrt(fd);F.stragD=fd;F.strag=fd>F.r*1.9+50?far:null}
 
@@ -730,7 +737,7 @@ const DOGDEF=[
  {name:'Bruc',main:'#5b3a21',chest:'#f1e5d0',ring:'#ff8f5e',spd:1.15,obed:.78,calm:.42},
  {name:'Lluna',main:'#7b8089',chest:'#f7f5f0',ring:'#8fd6ff',spd:.92,obed:.9,calm:.88},
  {name:'Pirata',main:'#2b2420',chest:'#d8a46c',ring:'#d2a8ff',spd:1.22,obed:.68,calm:.35}];
-const LIB={lrodea:'rodea',acecho:'al acecho',ojo:'mirada fija',recoge:'va a por una oveja',lobo:'¡a por el lobo!'};
+const LIB={lrodea:'rodea',acecho:'lleva el rebaño',empuja:'empuja',ojo:'mirada fija',recoge:'va a por una oveja',lobo:'¡a por el lobo!'};
 function chipText(d){if(d.swim)return 'nadando';if(d.mode==='orden')return 'sigue tu trazo';if(d.mode==='descansa')return 'descansa';
  if(d.order==='libre')return 'libre · '+(LIB[d.mode]||'');if(d.order==='rodea')return d.dir>0?'rodea ↻':'rodea ↺';return d.order}
 function newDog(i,side,x,y){const D=DOGDEF[i];
@@ -739,12 +746,99 @@ function newDog(i,side,x,y){const D=DOGDEF[i];
 function backSide(){return Math.atan2(START.y-route[1][1],START.x-route[1][0])}
 function placeDog(i,side){return newDog(i,side,clamp(F.cx+Math.cos(side)*(F.r+170),30,W-30),clamp(F.cy+Math.sin(side)*(F.r+170),30,H-30))}
 function spawnDogs(n){dogs=[];const b=backSide();for(let i=0;i<n;i++)dogs.push(placeDog(i,b+(i-(n-1)/2)*.75))}
-// varios perros en libre se reparten los flancos: mantienen su orden alrededor del rebaño pero separados ~80°,
-// centrados en el lado que ya cubrían entre todos (si uno va a por una rezagada, los demás se reparten sin él)
+// ---------- pastoreo automático (perros en «libre») ----------
+// Como un perro de verdad: el rebaño se lleva por la ruta del nivel hasta la puerta del corral.
+// · Punto de equilibrio: los perros se colocan detrás del rebaño, al otro lado de hacia donde tiene que ir;
+//   con varios, en abanico (los de las alas sujetan los flancos para que no se abra).
+// · Si el rebaño se tuerce, el punto de equilibrio gira y el perro corrige rodeando por fuera, abierto
+//   y sin cruzar nunca por delante (eso lo haría volver atrás).
+// · Presión: si el rebaño avanza, mantienen distancia y le siguen el paso; si se para, se acercan despacio;
+//   si se asusta, se apartan y se echan («ojo») hasta que se calma.
+// · La rezagada la recoge el perro libre más cercano. Si no hay progreso en un rato, prueban por un lado.
 let FREE_N=0;
-function balanceSides(dt){FREE_N=0;if(!F.n)return;const fr=dogs.filter(d=>d.order==='libre'&&!d.path.length&&!d.key&&d.ptr===null&&d.mode!=='recoge'&&d.mode!=='lobo');FREE_N=fr.length;if(fr.length<2)return;
- let sx=0,sy=0;for(const d of fr){sx+=Math.cos(d.side);sy+=Math.sin(d.side)}const m=Math.atan2(sy,sx),spread=Math.min(1.4,4.4/fr.length);
- fr.sort((a,b)=>adiff(m,a.side)-adiff(m,b.side));fr.forEach((d,k)=>{const tgt=m+(k-(fr.length-1)/2)*spread;d.side+=adiff(d.side,tgt)*Math.min(1,dt*.8)})}
+const HERD={s:0,best:0,stall:0,gx:0,gy:0,ux:1,uy:0,push:.4,bias:0,biasT:0,init:false,pts:null,cum:null};
+function herdPath(){const g=PEN.gate,mx=(PEN.a+PEN.b)/2,gc=g==='left'?[PEN.x0,mx]:g==='right'?[PEN.x1,mx]:g==='top'?[mx,PEN.y0]:[mx,PEN.y1];
+ const pts=route.map(p=>[p[0],p[1]]);pts.push(gc,[PENC.x,PENC.y]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));HERD.pts=pts;HERD.cum=cum}
+function herdProject(x,y,lo,hi){const P=HERD.pts,C=HERD.cum;let bs=0,bd=1e9;
+ for(let i=0;i<P.length-1;i++){if(C[i+1]<lo||C[i]>hi)continue;const [d,qx,qy]=segDist(x,y,P[i][0],P[i][1],P[i+1][0],P[i+1][1]);if(d<bd){bd=d;bs=C[i]+Math.hypot(qx-P[i][0],qy-P[i][1])}}return bs}
+// como herdProject, pero solo vale un punto de la ruta que la oveja «ve» (sin muro entre medias):
+// así una oveja en el pasillo de al lado no cuenta como si estuviera en la ruta. Devuelve [s, distancia, x, y]
+function herdProjectVis(x,y){const P=HERD.pts,C=HERD.cum,c=[];
+ for(let i=0;i<P.length-1;i++){const [d,qx,qy]=segDist(x,y,P[i][0],P[i][1],P[i+1][0],P[i+1][1]);c.push([d,C[i]+Math.hypot(qx-P[i][0],qy-P[i][1]),qx,qy])}
+ c.sort((a,b)=>a[0]-b[0]);
+ for(let j=0;j<Math.min(4,c.length);j++){const q=c[j];let ok=true;for(const w of walls)if(crosses(x,y,q[2],q[3],w)){ok=false;break}if(ok)return [q[1],q[0],q[2],q[3]]}
+ return [c[0][1],c[0][0]+400,c[0][2],c[0][3]]}
+function herdAt(t){const P=HERD.pts,C=HERD.cum;t=clamp(t,0,C[C.length-1]);for(let i=0;i<P.length-1;i++)if(t<=C[i+1]){const k=(t-C[i])/Math.max(1,C[i+1]-C[i]);return [P[i][0]+(P[i+1][0]-P[i][0])*k,P[i][1]+(P[i+1][1]-P[i][1])*k]}return P[P.length-1]}
+function herdReset(){HERD.init=false;HERD.pts=null;HERD.off=null}
+function herdPlan(dt){FREE_N=0;if(!F.n||phase!=='play')return;HERD.clk=(HERD.clk||0)+dt;
+ const fr=dogs.filter(d=>d.order==='libre'&&!d.path.length&&!d.key&&d.ptr===null&&d.mode!=='recoge'&&d.mode!=='lobo');FREE_N=fr.length;
+ if(!fr.length&&!dogs.some(d=>d.order==='libre'))return;
+ if(!HERD.pts)herdPath();
+ // se trabaja la cola: las ovejas más atrasadas en la ruta (si el rebaño se parte, p. ej. en un puente,
+ // los perros van a por las de atrás y las de delante esperan, como en un arreo de verdad)
+ const end=HERD.cum[HERD.cum.length-1],ps=[];
+ for(const q of sheep){if(q.inPen||q.bolt>0)continue;const v=herdProjectVis(q.x,q.y);q.rt=v;ps.push([v[0]-1.5*Math.max(0,v[1]-150),q.x,q.y,v[1],q,v[0]])}   // las que se apartan de la ruta cuentan como más atrasadas
+ if(!ps.length)return;ps.sort((a,b)=>a[0]-b[0]);
+ // cola: las más atrasadas en la ruta (desde la última, sin contar sueltas, hasta una ventana del tamaño de un rebaño)
+ const split=F.r>9*Math.sqrt(ps.length)+30;let k=ps.length;
+ // un grupito rezagado (menos del 12 %) no se lleva a todos los perros: uno va a por ellas y los demás siguen con el rebaño
+ let i0=0;
+ if(split){const q=ps[Math.min(ps.length-1,Math.floor(ps.length*.12))][0],Wn=Math.max(130,8*Math.sqrt(ps.length));while(i0<ps.length-1&&ps[i0][0]<q-Wn*.5)i0++;k=i0;while(k<ps.length&&ps[k][0]<=q+Wn)k++;k=Math.max(i0+1,k)}
+ const kn=k-i0;let rx=0,ry=0;for(let i=i0;i<k;i++){rx+=ps[i][1];ry+=ps[i][2]}rx/=kn;ry/=kn;let r2=0;for(let i=i0;i<k;i++)r2+=(ps[i][1]-rx)**2+(ps[i][2]-ry)**2;
+ const rr=Math.max(40,Math.sqrt(r2/kn)*1.35);
+ // la que más se ha salido de la ruta (p. ej. por un pasillo sin salida) y lejos del grupo: un perro la devuelve
+ {let bo=null,bd=Math.max(260,rr*1.6+120);for(const p of ps){if(p[3]>bd&&Math.hypot(p[1]-rx,p[2]-ry)>rr*2+150&&!(p[4].skipT>HERD.clk)){bd=p[3];bo=p[4]}}
+  // si no hay ninguna fuera de la ruta, la más atrasada del grupito rezagado
+  if(!bo)for(let i=0;i<i0;i++)if(!(ps[i][4].skipT>HERD.clk)){bo=ps[i][4];bd=0;break}
+  const behind=new Set();for(let i=0;i<i0;i++)behind.add(ps[i][4]);
+  if(HERD.off&&(HERD.off.inPen||HERD.off.rt[1]<170&&!behind.has(HERD.off)))HERD.off=null;if(bo&&(!HERD.off||bd>HERD.off.rt[1]+150))HERD.off=bo;
+  // hacia dónde llevarla: de vuelta a la ruta, o por la ruta adelante (hasta donde se ve) si ya está en ella
+  if(HERD.off){const o=HERD.off;o.ft=[o.rt[2],o.rt[3]];if(o.rt[1]<170){for(let a=260;a>40;a-=60){const g=herdAt(o.rt[0]+a);if(!walls.some(w=>crosses(o.x,o.y,g[0],g[1],w))){o.ft=g;break}}}}
+  // si en un rato no consigue acercarla a la ruta (inalcanzable), la deja estar y vuelve con el rebaño
+  const o=HERD.off;if(o){const m=o.rt[1]-o.rt[0];if(o!==HERD.offS){HERD.offS=o;HERD.offB=m;HERD.offT=0}HERD.offT+=dt;if(m<HERD.offB-40){HERD.offB=m;HERD.offT=0}
+   if(HERD.offT>15){o.skipT=HERD.clk+40;HERD.off=null}}}
+ if(!HERD.init){HERD.cx=rx;HERD.cy=ry;HERD.r=rr}
+ const kc=Math.min(1,dt*2);HERD.cx+=(rx-HERD.cx)*kc;HERD.cy+=(ry-HERD.cy)*kc;HERD.r+=(rr-HERD.r)*kc;
+ const sNow=ps.slice(i0,k).map(p=>p[5]).sort((a,b)=>a-b)[Math.floor(kn*.5)];
+ if(!HERD.init){HERD.s=sNow;HERD.best=HERD.s;HERD.stall=0;HERD.init=true;const g=herdAt(HERD.s+300);HERD.gx=g[0];HERD.gy=g[1]}
+ else HERD.s+=(sNow-HERD.s)*Math.min(1,dt*1.5);
+ const C={x:HERD.cx,y:HERD.cy,r:HERD.r};
+ if(HERD.s>HERD.best+25){HERD.best=HERD.s;HERD.stall=0}else HERD.stall+=dt;
+ // a dónde tiene que ir: un poco por delante en la ruta (más lejos cuanto más grande el rebaño)
+ // mira adelante por la ruta, pero solo hasta donde se ve sin muro de por medio (no corta esquinas contra la roca)
+ let look=clamp(C.r*1.1+170,200,460),g=herdAt(HERD.s+look);
+ const vis=(x,y)=>{for(const w of walls)if(crosses(C.x,C.y,x,y,w))return false;return true};
+ while(look>60&&!vis(g[0],g[1])){look-=40;g=herdAt(HERD.s+look)}
+ // la puerta: primero ponerlas delante de la puerta y luego, solo entonces, empujar hacia dentro
+ if(end-HERD.s<C.r+380){const G=PEN.gate,nx=G==='left'?1:G==='right'?-1:0,ny=G==='top'?1:G==='bottom'?-1:0,gc=HERD.pts[HERD.pts.length-2],half=(PEN.b-PEN.a)/2;
+  const ox=C.x-gc[0],oy=C.y-gc[1],dn=ox*nx+oy*ny,lat=Math.abs(-ox*ny+oy*nx);
+  if(lat<half+15+C.r*.25&&dn>-(C.r+300))g=[PENC.x,PENC.y];
+  else{const back=dn>-60?C.r+190:C.r+90;g=[gc[0]-nx*back,gc[1]-ny*back]}HERD.gate=true}else HERD.gate=false;
+ // el río separa la cola de su destino: primero al puente
+ if(river&&river.bridge&&!onBridge(C.x,C.y,30)&&riverSide(C.x,C.y)!==riverSide(g[0],g[1]))g=bridgeAim(C.x,C.y);
+ HERD.gx+=(g[0]-HERD.gx)*Math.min(1,dt*1.2);HERD.gy+=(g[1]-HERD.gy)*Math.min(1,dt*1.2);
+ let ux=HERD.gx-C.x,uy=HERD.gy-C.y;const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
+ // atascado contra algo: empujar un rato desde un lado
+ if(HERD.stall>14&&HERD.biasT<=0){HERD.bias=(Math.random()<.5?-1:1)*.6;HERD.biasT=7;HERD.stall=6}
+ if(HERD.biasT>0){HERD.biasT-=dt;const c=Math.cos(HERD.bias),sn=Math.sin(HERD.bias),x=ux*c-uy*sn;uy=ux*sn+uy*c;ux=x}else HERD.bias=0;
+ HERD.ux+=(ux-HERD.ux)*Math.min(1,dt*1.5);HERD.uy+=(uy-HERD.uy)*Math.min(1,dt*1.5);
+ // presión: ¿avanza el rebaño hacia donde debe?
+ const vp=F.vx*HERD.ux+F.vy*HERD.uy,near=end-HERD.s<C.r+260;
+ // si no avanza, el perro va acortando distancia poco a poco (despacio y firme) hasta que se mueve
+ HERD.sq=clamp((HERD.sq||0)+(vp<10&&F.st<.4?dt*12:-dt*30),0,170);
+ const pt=F.st>.5?0:F.st>.35?.3:vp<14?1:vp>34?.25:.6;HERD.push+=(pt-HERD.push)*Math.min(1,dt*(pt>HERD.push?.5:.8));
+ // abanico detrás del rebaño, cada perro en su sitio (por orden alrededor, así nunca se cruzan)
+ if(!fr.length)return;
+ // pocas ovejas no necesitan muchos perros: trabajan los más cercanos y los demás esperan echados, mirando
+ const use=Math.max(1,Math.min(fr.length,Math.ceil(ps.length/25)));
+ if(use<fr.length){fr.sort((a,b)=>Math.hypot(a.x-C.x,a.y-C.y)-Math.hypot(b.x-C.x,b.y-C.y));for(const d of fr.splice(use))d.hold=true}
+ for(const d of fr)d.hold=false;
+ const back=Math.atan2(-HERD.uy,-HERD.ux),n=fr.length,W=n===1?0:Math.min(near?.95:1.25,.55+.3*(n-2));
+ fr.sort((a,b)=>adiff(back,Math.atan2(a.y-C.y,a.x-C.x))-adiff(back,Math.atan2(b.y-C.y,b.x-C.x)));
+ fr.forEach((d,k)=>{const off=n===1?0:-W+2*W*k/(n-1),wing=Math.abs(off)>.7;
+  let gap=(wing?120:125)-90*HERD.push-HERD.sq*(wing?.5:1)+(F.st>.45?55:0)+(near?20:0);
+  d.slotA=back+off;d.slotR=C.r+Math.max(-C.r*.2,gap);d.slotWing=wing})}
+
 function freeDogNear(s){let b=null,bd=1e9;for(const d of dogs){if(d.order!=='libre'||d.path.length||d.key||d.ptr!==null)continue;const dd=Math.hypot(d.x-s.x,d.y-s.y);if(dd<bd){bd=dd;b=d}}return b}
 
 function updDog(d,dt){
@@ -772,23 +866,49 @@ function updDog(d,dt){
  else if(d.order==='rodea'){mode='rodea';const ac=Math.atan2(d.y-F.cy,d.x-F.cx),a=ac+d.dir*.5,rr=rayWall(F.cx,F.cy,a,F.r+150);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=150*d.spd}
  else if(MON&&(wv=huntWolf(d))){mode='lobo';d.lying=false;tx=wv.x;ty=wv.y;want=250*d.spd;look=wv}
  else{
-  const fetcher=F.strag?freeDogNear(F.strag):null;
+  const sg=(F.strag&&!(F.strag.skipT>HERD.clk)?F.strag:null)||HERD.off,fetcher=sg?freeDogNear(sg):null;
   if(fetcher===d){
-   mode='recoge';const s=F.strag,ux=(s.x-F.cx)/F.stragD,uy=(s.y-F.cy)/F.stragD;
+   // la rezagada se lleva hacia el grupo; si el río las separa, hacia el puente (nunca contra la orilla)
+   mode='recoge';const s=sg;let ax=HERD.init?HERD.cx:F.cx,ay=HERD.init?HERD.cy:F.cy;
+   if(s!==F.strag&&s.ft){ax=s.ft[0];ay=s.ft[1]}   // la que se salió de la ruta: de vuelta a la ruta
+   if(river&&river.bridge&&!onBridge(s.x,s.y,10)&&riverSide(s.x,s.y)!==riverSide(ax,ay)){[ax,ay]=bridgeAim(s.x,s.y)}
+   const sl=Math.hypot(s.x-ax,s.y-ay)||1,ux=(s.x-ax)/sl,uy=(s.y-ay)/sl;
    const ahead=(d.x-s.x)*ux+(d.y-s.y)*uy<0&&Math.hypot(d.x-s.x,d.y-s.y)<160;
-   tx=ahead?s.x-uy*120+ux*40:s.x+ux*80;ty=ahead?s.y+ux*120+uy*40:s.y+uy*80;want=205*d.spd;look=s}
-  else{
-   const ac=Math.atan2(d.y-F.cy,d.x-F.cx),del=adiff(ac,d.side);
-   if(Math.abs(del)>(FREE_N>1?.16:.38)){mode='lrodea';d.lying=false;const a=ac+clamp(del,-.6,.6),rr=rayWall(F.cx,F.cy,a,F.r+120);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=210*d.spd}
-   else if(d.lying){mode='ojo';lie=true;d.timer-=dt;if(d.timer<=0&&ls<.24){d.lying=false;d.timer=rnd(2.5,5)}}
-   else{
-    mode='acecho';const rr=F.r*.4;tx=F.cx+Math.cos(d.side)*rr;ty=F.cy+Math.sin(d.side)*rr;
-    const gapD=Math.sqrt(nd)-(42+d.calm*28);want=clamp(gapD*1.8,0,50+(1-d.calm)*45);
-    d.timer-=dt;if(ls>.36||(d.timer<=0&&ls>.2)){d.lying=true;d.timer=rnd(1.4,3.2)*(.6+d.calm)}
-   }
+   tx=ahead?s.x-uy*120+ux*40:s.x+ux*80;ty=ahead?s.y+ux*120+uy*40:s.y+uy*80;
+   // junto al río: el perro se pone siempre por el lado de tierra (si no, la oveja se queda pegada a la orilla)
+   if(river){const sd=riverSide(s.x,s.y),wet=(x,y)=>riverSide(x,y)!==sd||riverT(x,y)[0]<river.w/2+25;
+    if(wet(tx,ty)){let best=null;for(const a of [.5,-.5,1,-1,1.5,-1.5]){const c=Math.cos(a),sn=Math.sin(a),vx=ux*c-uy*sn,vy=ux*sn+uy*c,px=s.x+vx*85,py=s.y+vy*85;if(!wet(px,py)){best=[px,py];break}}
+     if(best){tx=best[0];ty=best[1]}}}
+   // si en un rato no consigue acercarla, la deja estar y vuelve al trabajo
+   {const dd=s===F.strag?Math.hypot(s.x-ax,s.y-ay):s.rt[1]-s.rt[0];if(d.fS!==s){d.fS=s;d.fB=dd;d.fT=0}d.fT+=dt;if(dd<d.fB-40){d.fB=dd;d.fT=0}if(d.fT>15){s.skipT=(HERD.clk||0)+40;if(HERD.off===s)HERD.off=null;d.fS=null}}
+   want=205*d.spd;look=s;d.flank=false;d.stx=undefined}
+  else if(d.hold){mode='ojo';lie=true;d.flank=false;d.stx=undefined}
+  else if(d.slotA!==undefined){
+   // en su sitio del abanico, o rodeando por fuera para llegar a él
+   // si rodeando no consigue llegar a su sitio (un muro en medio), trabaja un rato desde donde está
+   if(d.ovT>0)d.ovT-=dt;
+   const Cx=HERD.cx,Cy=HERD.cy,Cr=HERD.r,ac=Math.atan2(d.y-Cy,d.x-Cx),slotA=d.ovT>0?d.ovA:d.slotA,del=adiff(ac,slotA),front=slotA+Math.PI,fspd=Math.hypot(F.vx,F.vy);
+   if(!d.flank&&Math.abs(del)>.6){d.flank=true;let dir=Math.sign(del)||1;const fd=adiff(ac,front);if(Math.sign(fd)===dir&&Math.abs(fd)<Math.abs(del))dir=-dir;d.fdir=dir}
+   else if(d.flank&&Math.abs(del)<.2)d.flank=false;
+   if(d.flank){d.flT=(d.flT||0)+dt;if(d.flB===undefined||Math.abs(del)<d.flB-.3){d.flB=Math.abs(del);d.flT=0}
+    if(d.flT>8){d.flank=false;d.ovA=ac;d.ovT=7;d.flT=0;d.flB=undefined}}else{d.flT=0;d.flB=undefined}
+   let T;
+   if(d.flank){mode='lrodea';d.lying=false;const a=ac+d.fdir*Math.min(.7,Math.abs(del)+.15),rr=rayWall(Cx,Cy,a,Cr+200);T=[Cx+Math.cos(a)*rr,Cy+Math.sin(a)*rr];want=(F.st>.45?150:200)*d.spd}
+   else{const rr=rayWall(Cx,Cy,slotA,d.slotR);T=[Cx+Math.cos(slotA)*rr,Cy+Math.sin(slotA)*rr];
+    const e=Math.hypot(T[0]-d.x,T[1]-d.y),close=Math.sqrt(nd)<70;
+    // rebaño asustado y perro encima: se echa y espera a que se calme (como hacen los border collies)
+    if(d.lieT>0){d.lieT-=dt;mode='ojo';lie=true}
+    else if(F.st>.55&&close&&!d.slotWing){d.lieT=rnd(1.6,2.6);mode='ojo';lie=true}
+    else{mode=HERD.push>.6?'empuja':'acecho';
+     // va a su sitio y, una vez allí, sigue el paso del rebaño (sin acelerones ni pasitos)
+     want=e<16?fspd*.95:Math.min(165,e*1.5+fspd*.8);want*=d.spd*(Math.sqrt(nd)<40?.5:1)}}
+   // el objetivo se suaviza: el centro del rebaño se mueve a cada instante y eso hacía temblar al perro
+   if(d.stx===undefined||Math.hypot(T[0]-d.stx,T[1]-d.sty)>500){d.stx=T[0];d.sty=T[1]}
+   const kS=Math.min(1,dt*(d.flank?3.5:2.2));d.stx+=(T[0]-d.stx)*kS;d.sty+=(T[1]-d.sty)*kS;tx=d.stx;ty=d.sty;
+   if(lie)want=0;
   }
  }
- if(want>0&&!d.key){const dz=detour(d,{x:tx,y:ty});if(dz){tx=dz.x;ty=dz.y}}
+ d._t=[tx|0,ty|0];if(want>0&&!d.key){const dz=detour(d,{x:tx,y:ty});if(dz){tx=dz.x;ty=dz.y}}d._d=[tx|0,ty|0,want|0];
  // rebaño nervioso cerca: el perro se agacha, aprieta menos y avanza despacio (como un perro de verdad con ovejas asustadas)
  {const near=F.n&&Math.hypot(d.x-F.cx,d.y-F.cy)<F.r+260,nerv=Math.max(ls,near?F.st:0),wantC=(mode==='rodea'||mode==='lrodea'||mode==='acecho'||mode==='recoge'||mode==='camina')&&!d.swim?clamp((nerv-.16)*3.2,0,1):0;
   d.crouch=(d.crouch||0)+(wantC-(d.crouch||0))*Math.min(1,dt*(wantC>(d.crouch||0)?3:1.5));want*=1-d.crouch*(mode==='recoge'?.3:.5)}
@@ -797,9 +917,9 @@ function updDog(d,dt){
  d.lie+=((lie?1:0)-d.lie)*Math.min(1,dt*(lie?3.5:7));
  if(lie)want=0;
  if(d.swim)want*=.75;
- const dx=tx-d.x,dy=ty-d.y,dist=Math.hypot(dx,dy);if(dist<4)want=0;
+ const dx=tx-d.x,dy=ty-d.y,dist=Math.hypot(dx,dy);if(dist<(d.order==='libre'?10:4)&&!(d.order==='libre'&&want>8))want=0;
  const hd=Math.atan2(dy,dx);
- if(want>0){const tr=(3+4/(1+d.cur/110))*dt;d.h+=clamp(adiff(d.h,hd),-tr,tr);want*=Math.max(.25,Math.cos(clamp(adiff(d.h,hd),-1.5,1.5)))}
+ if(want>0){const tr=(d.order==='libre'?2.2+2.6/(1+d.cur/110):3+4/(1+d.cur/110))*dt;d.h+=clamp(adiff(d.h,hd),-tr,tr);want*=Math.max(.25,Math.cos(clamp(adiff(d.h,hd),-1.5,1.5)))}
  else if(F.n&&d.lie>.5){const fx=look?look.x:F.cx,fy=look?look.y:F.cy,da=adiff(d.h,Math.atan2(fy-d.y,fx-d.x));if(!look||Math.abs(da)>1)d.h+=da*Math.min(1,dt*(look?.9:1.3))}
  d.cur+=(want-d.cur)*Math.min(1,dt*(want>d.cur?2.6:4.5));
  d.lx=d.x;d.ly=d.y;d.vx=Math.cos(d.h)*d.cur;d.vy=Math.sin(d.h)*d.cur;d.x+=d.vx*dt;d.y+=d.vy*dt;collide(d,9,true);
@@ -826,8 +946,17 @@ function rayWall(cx,cy,a,maxR){const dx=Math.cos(a),dy=Math.sin(a);let best=maxR
   if(t>0&&u>=0&&u<=1){const lim=t-(MARGIN[w[4]]+22)/Math.max(.35,Math.abs(dx*ey-dy*ex)/Math.hypot(ex,ey));if(lim<best)best=lim}}
  return Math.max(best,Math.min(maxR,45))}
 function crosses(ax,ay,bx,by,w){const o=(px,py,qx,qy,rx,ry)=>Math.sign((qx-px)*(ry-py)-(qy-py)*(rx-px));return o(ax,ay,bx,by,w[0],w[1])!==o(ax,ay,bx,by,w[2],w[3])&&o(w[0],w[1],w[2],w[3],ax,ay)!==o(w[0],w[1],w[2],w[3],bx,by)}
-function detour(d,p){let best=null,bd=1e9;for(const w of walls){if(!crosses(d.x,d.y,p.x,p.y,w))continue;const len=Math.hypot(w[2]-w[0],w[3]-w[1]),ux=(w[2]-w[0])/len,uy=(w[3]-w[1])/len,m=MARGIN[w[4]]+34;
- for(const [ex,ey,sg] of [[w[0],w[1],-1],[w[2],w[3],1]]){const x=ex+ux*m*sg,y=ey+uy*m*sg,c=Math.hypot(x-d.x,y-d.y)+Math.hypot(p.x-x,p.y-y);if(c<bd){bd=c;best={x,y}}}}return best}
+// la punta libre de un muro: si un tramo sigue en otro (muro hecho de varios tramos), se sigue la cadena hasta su final.
+// Devuelve [x, y, ux, uy] con u la dirección hacia fuera por el último tramo.
+const FREE_END=new WeakMap();
+function freeEnd(w,e){let c=FREE_END.get(w);if(!c){c=[null,null];FREE_END.set(w,c)}if(c[e])return c[e];
+ let cur=w,px=e?w[2]:w[0],py=e?w[3]:w[1],qx=e?w[0]:w[2],qy=e?w[1]:w[3];
+ for(let k=0;k<60;k++){const o=walls.find(o=>o!==cur&&o[4]===cur[4]&&(Math.hypot(o[0]-px,o[1]-py)<12||Math.hypot(o[2]-px,o[3]-py)<12));if(!o)break;
+  const at0=Math.hypot(o[0]-px,o[1]-py)<12;qx=px;qy=py;px=at0?o[2]:o[0];py=at0?o[3]:o[1];cur=o}
+ const l=Math.hypot(px-qx,py-qy)||1;return c[e]=[px,py,(px-qx)/l,(py-qy)/l]}
+function detour(d,p){let best=null,bd=1e9;for(const w of walls){if(!crosses(d.x,d.y,p.x,p.y,w))continue;const m=MARGIN[w[4]]+34;
+ for(let e=0;e<2;e++){const [ex,ey,ux,uy]=freeEnd(w,e),sd=Math.sign(ux*(p.y-ey)-uy*(p.x-ex))||1,nx=-uy*sd,ny=ux*sd;   // rodea la punta saliendo ya hacia el lado del objetivo
+  const x=ex+ux*m+nx*m*.7,y=ey+uy*m+ny*m*.7,c=Math.hypot(x-d.x,y-d.y)+Math.hypot(p.x-x,p.y-y);if(c<bd){bd=c;best={x,y}}}}return best}
 function dogSep(){for(let i=0;i<dogs.length;i++)for(let j=i+1;j<dogs.length;j++){const a=dogs[i],b=dogs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<26&&d>0){const p=(26-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p}}}
 
 /* ---------- input ---------- */
@@ -880,8 +1009,8 @@ const RO=[['quieto','Quieto'],['camina','Camina'],['cw','Rodea ↻'],['libre','L
 function applyOrder(d,o,wa,ws){if(!d)return;d.path.length=0;d.key=false;d.stuck=0;
  if(o==='cw'||o==='ccw'){d.order='rodea';d.dir=o==='cw'?1:-1}else d.order=o;
  if(o==='camina')d.ws=ws!==undefined?ws:.55;if(o==='camina')d.wa=wa!==undefined?wa:F.n?Math.atan2(F.cy-d.y,F.cx-d.x):d.h;
- if(o==='libre'){d.lying=false;if(F.n)d.side=Math.atan2(d.y-F.cy,d.x-F.cx)}
- lastDog=d;whistle(d.i,o);buzz(12)}
+ if(o==='libre'){d.lying=false;d.flank=false;d.stx=undefined;d.lieT=0;d.hold=false;if(F.n)d.side=Math.atan2(d.y-F.cy,d.x-F.cx)}
+ lastDog=d;whistle(d.i,o);buzz(12);autoUI()}
 function openRadial(d){radialDog=d;const r=$('radial');r.innerHTML=RO.map(([o,t])=>{const on=o==='cw'?d.order==='rodea'&&d.dir>0:o==='ccw'?d.order==='rodea'&&d.dir<0:d.order===o;return `<button type="button" data-o="${o}" aria-pressed="${on}">${t}</button>`}).join('')+`<span class="rname">${d.name}</span>`;
  r.style.setProperty('--c',d.ring);r.classList.add('on');placeRadial();r.querySelector('button').focus({preventScroll:true})}
 function closeRadial(){radialDog=null;$('radial').classList.remove('on')}
@@ -925,7 +1054,12 @@ function pickHora(){const tx=((L.name||'')+' '+(L.desc||'')).toLowerCase();
  if(L.snow||L.fog)return 'dia';
  const f=(LEVELS[LI]&&LEVELS[LI].file)||'';let h=7;for(const c of f)h=(h*31+c.charCodeAt(0))>>>0;
  return ['dia','dorada','alba','dia','tarde','dorada','dia','alba'][h%8]}
-window.setHora=h=>{HORA=h;HL=HORAS[h]};   // para probar las horas desde la consola
+window.setHora=h=>{HORA=h;HL=HORAS[h]};
+// pruebas: adelanta la simulación sin dibujar (para ver si los perros en libre resuelven un nivel)
+window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}}
+ return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
+window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
+window.simDbg=()=>({F:{x:F.cx|0,y:F.cy|0,r:F.r|0},strag:F.strag&&{x:F.strag.x|0,y:F.strag.y|0,bolt:F.strag.bolt,side:river?riverSide(F.strag.x,F.strag.y):0},stragD:F.stragD|0,dogs:dogs.map(d=>({x:d.x|0,y:d.y|0,m:d.mode,t:d._t,dt:d._d})),walls:walls.filter(w=>dogs.some(d=>segDist(d.x,d.y,w[0],w[1],w[2],w[3])[0]<150)).map(w=>w.slice(0,5).map(v=>typeof v==='number'?v|0:v)),herd:{cx:HERD.cx|0,cy:HERD.cy|0,s:HERD.s|0}});
 function drawLight(t){if(!HL)return;const a=HL.sun,cx=RW/2-Math.cos(a)*Math.max(RW,RH)*.9,cy=RH/2-Math.sin(a)*Math.max(RW,RH)*.9,ex=RW-cx,ey=RH-cy;
  ctx.save();
  // viraje de color de toda la escena (luz rosada del alba, dorada de la tarde, malva del atardecer)
@@ -1330,7 +1464,7 @@ function applyLevel(i){pan.x=pan.y=0;
  else showHint(`<h2>${L.name}</h2><p>${L.desc}</p>`,5);
 }
 function reset(){
- if(paused)setPause(false);closeRadial();endAim();sheep=Array.from({length:N},newSheep);{const b=sheep[(Math.random()*sheep.length)|0];b.black=true;b.sz=Math.max(b.sz,1);b.sp=Math.max(.95,Math.min(1.05,b.sp))}   // la oveja negra: siempre hay una
+ herdReset();if(paused)setPause(false);closeRadial();endAim();sheep=Array.from({length:N},newSheep);{const b=sheep[(Math.random()*sheep.length)|0];b.black=true;b.sz=Math.max(b.sz,1);b.sp=Math.max(.95,Math.min(1.05,b.sp))}   // la oveja negra: siempre hay una
  tg.clearRect(0,0,W,H);pg.clearRect(0,0,W,H);
  phase='play';t0=T;calmAcc=0;calmT=0;endK=0;resetHaz();
  flockStats();spawnDogs(dogs.length||2);ptrs.clear();
@@ -1373,6 +1507,12 @@ function homeUI(){const e=LEVELS[LI];$('hLevel').textContent=e?(PROG[e.file]?'Se
 function openHome(){homeUI();document.body.classList.add('homing');$('home').classList.add('on');$('hPlay').focus({preventScroll:true})}
 function closeHome(){$('home').classList.remove('on');document.body.classList.remove('homing')}
 $('hPlay').onclick=()=>{initAudio();closeHome();bootHome=true;closeMenu()};
+// modo espectador: todos los perros en libre; tocar uno lo devuelve a tus órdenes
+function setAuto(on){for(const d of dogs){if(on){d.path.length=0;d.key=false;d.order='libre';d.lying=false;d.flank=false;d.stx=undefined;d.lieT=0;d.hold=false}else if(d.order==='libre')d.order='quieto'}
+ if(on)whistle(0,'libre');autoUI()}
+function autoUI(){const on=dogs.length>0&&dogs.every(d=>d.order==='libre');const b=$('bAuto');b.setAttribute('aria-pressed',String(on));b.textContent=on?'Los perros trabajan solos':'Que lo hagan solos'}
+$('bAuto').onclick=()=>{initAudio();const on=!dogs.every(d=>d.order==='libre');setAuto(on);if(on)toast('Modo espectador: los perros trabajan solos. Toca uno para mandarle tú.',4)};
+$('hWatch').onclick=()=>{initAudio();closeHome();bootHome=false;introT=0;setAuto(true);toast('Modo espectador: los perros trabajan solos. Toca uno para mandarle tú.',4.5)};
 $('hLevels').onclick=()=>{initAudio();closeHome();fromHome=true;openMenu(true)};
 $('hMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===MODE)return;MODE=b.dataset.m;try{localStorage.setItem('gos.modo',MODE)}catch(e2){}reset();hideHint();homeUI()});
 $('hFlock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.n===N)return;N=+b.dataset.n;try{localStorage.setItem('gos.ovejas',String(N))}catch(e2){}loadLevel(LI);hideHint();homeUI()});
@@ -1424,7 +1564,7 @@ function frame(now){
  const dt=Math.min(.033,(now-last)/1000)||.016;last=now;
  if(paused){draw(T);requestAnimationFrame(frame);return}
  T+=dt;
- keyboard();flockStats();balanceSides(dt);for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt);
+ keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt);
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}
  else endK=Math.min(1,endK+dt*.35);
  updFx(dt);updCam(dt);
