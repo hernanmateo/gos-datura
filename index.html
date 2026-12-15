@@ -1070,7 +1070,7 @@ function pinchMid(){const v=[...touches.values()];return {x:(v[0].x+v[1].x)/2,y:
 const pan={x:0,y:0,idle:0};
 // un dedo sobre el mapa (lejos de los perros) lo arrastra; doble toque manda al perro libre más cercano a ese punto
 const panP=new Map();let lastTap=null,lastDogTap=null;
-function sendTo(w){let best=null,bd=1e9;for(const d of dogs){if(d.ptr!==null||d.key)continue;const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<bd){bd=dd;best=d}}if(!best)return;best.path=[w];best.lying=false;lastDog=best;whistle(best.i,'go');buzz(14);autoUI()}
+function sendTo(w,pref){let best=pref&&pref.ptr===null&&!pref.key?pref:null,bd=1e9;if(!best)for(const d of dogs){if(d.ptr!==null||d.key)continue;const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<bd){bd=dd;best=d}}if(!best)return;best.path=[w];best.lying=false;lastDog=best;whistle(best.i,'go');buzz(14);autoUI()}
 function pinchDist(){const v=[...touches.values()];return Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()})
   if(touches.size===2&&phase==='play'){const v=[...touches.values()];if(Math.abs(v[0].t-v[1].t)<350){
@@ -1099,7 +1099,7 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touches.set(e.
  if(!onDog&&!forced){startPan();return}   // lejos de los perros: se mueve el mapa
  const prev=best.path.slice();   // si al final es solo un toque, el perro sigue con su trazo
  best.ptr=e.pointerId;best.drawing=true;best.path=[w];best.lying=false;lastDog=best;
- ptrs.set(e.pointerId,{d:best,busy,prev,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:!forced&&onDog});
+ ptrs.set(e.pointerId,{d:best,busy,prev,w,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:!forced&&onDog});
  hideHint()});
 cv.addEventListener('pointermove',e=>{const T0=touches.get(e.pointerId);if(T0){T0.x=e.clientX;T0.y=e.clientY}
  if(pinch&&touches.size>=2){cam.z=clamp(pinch.z0*pinchDist()/pinch.d0,.35,2.2);const m=pinchMid(),dx=(m.x-pinch.m.x)/cam.s,dy=(m.y-pinch.m.y)/cam.s;pinch.m=m;
@@ -1114,15 +1114,18 @@ cv.addEventListener('pointermove',e=>{const T0=touches.get(e.pointerId);if(T0){T
 function endPtr(e){if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
  touches.delete(e.pointerId);if(pinch){if(touches.size===0)pinch=null;return}
  {const Q=panP.get(e.pointerId);if(Q){panP.delete(e.pointerId);
-  if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){lastTap=null;sendTo(Q.w)}else lastTap={t:now,x:e.clientX,y:e.clientY}}
+  if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){const pd=lastTap.d;lastTap=null;sendTo(Q.w,pd)}else lastTap={t:now,x:e.clientX,y:e.clientY}}
   return}}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;d.ptr=null;d.drawing=false;ptrs.delete(e.pointerId);
  // un toque sobre el perro abre su menú (sigue con lo que hacía); doble toque lo para
  const tapDog=()=>{const now=performance.now();if(lastDogTap&&lastDogTap.d===d&&now-lastDogTap.t<420){lastDogTap=null;closeRadial();applyOrder(d,'quieto');buzz(25);return}
   lastDogTap={d,t:now};d.path=P.prev||[];openRadial(d);buzz(8)};
- if(P.steer){d.steerPt=null;if(!P.moved&&e.type==='pointerup')toast('Arrastra la bolita: rumbo y velocidad. Toca el perro para pararlo',2.6);else if(P.moved){buzz(8);whistle(d.i,'camina')}return}
+ if(P.steer){d.steerPt=null;if(!P.moved&&e.type==='pointerup')toast('Arrastra la bolita: rumbo y velocidad. Doble toque en el perro para pararlo',2.6);else if(P.moved){buzz(8);whistle(d.i,'camina')}return}
  const nowOn=P.busy&&(()=>{const q=scr(d);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})();   // el perro corre: también vale dónde está al levantar el dedo
- if(!P.moved&&e.type==='pointerup'){if(P.onDog||nowOn)tapDog();else{whistle(d.i,'go');buzz(10)}}
+ // un toque suelto en el mapa (con el menú de un perro abierto) no lo manda a ningún sitio: solo cierra el menú.
+ // Para mandarlo hace falta doble toque; el segundo toque manda a ese perro, el que estaba seleccionado.
+ if(!P.moved&&e.type==='pointerup'){if(P.onDog||nowOn)tapDog();else{d.path=P.prev||[];
+   const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){lastTap=null;sendTo(P.w,d)}else lastTap={t:now,x:e.clientX,y:e.clientY,d}}}
  else if(!P.moved&&P.prev)d.path=P.prev}
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);cv.addEventListener('lostpointercapture',endPtr);
 const RO=[['quieto','Quieto'],['camina','Camina'],['cw','Rodea ↻'],['libre','Libre'],['ccw','↺ Rodea']];
@@ -1185,7 +1188,7 @@ window.setHora=h=>{HORA=h;HL=HORAS[h]};
 window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}}
  return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
 window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
-window.simDbg=()=>({F:{x:F.cx|0,y:F.cy|0,r:F.r|0},strag:F.strag&&{x:F.strag.x|0,y:F.strag.y|0,bolt:F.strag.bolt,side:river?riverSide(F.strag.x,F.strag.y):0},stragD:F.stragD|0,dogs:dogs.map(d=>({x:d.x|0,y:d.y|0,m:d.mode,t:d._t,dt:d._d,nav:d.nav&&{n:d.nav.pts.length,p:d.nav.pts.slice(0,3),t:d.nav.t},stuck:d.stuck,path:d.path.length})),T,walls:walls.filter(w=>dogs.some(d=>segDist(d.x,d.y,w[0],w[1],w[2],w[3])[0]<150)).map(w=>w.slice(0,5).map(v=>typeof v==='number'?v|0:v)),herd:{cx:HERD.cx|0,cy:HERD.cy|0,s:HERD.s|0}});
+window.simScr=p=>scr(p);window.simWorld=(x,y)=>toWorld(x,y);window.simDbg=()=>({F:{x:F.cx|0,y:F.cy|0,r:F.r|0},strag:F.strag&&{x:F.strag.x|0,y:F.strag.y|0,bolt:F.strag.bolt,side:river?riverSide(F.strag.x,F.strag.y):0},stragD:F.stragD|0,dogs:dogs.map(d=>({x:d.x|0,y:d.y|0,m:d.mode,t:d._t,dt:d._d,nav:d.nav&&{n:d.nav.pts.length,p:d.nav.pts.slice(0,3),t:d.nav.t},stuck:d.stuck,path:d.path.length})),T,walls:walls.filter(w=>dogs.some(d=>segDist(d.x,d.y,w[0],w[1],w[2],w[3])[0]<150)).map(w=>w.slice(0,5).map(v=>typeof v==='number'?v|0:v)),herd:{cx:HERD.cx|0,cy:HERD.cy|0,s:HERD.s|0}});
 function drawLight(t){if(!HL)return;const a=HL.sun,cx=RW/2-Math.cos(a)*Math.max(RW,RH)*.9,cy=RH/2-Math.sin(a)*Math.max(RW,RH)*.9,ex=RW-cx,ey=RH-cy;
  ctx.save();
  // viraje de color de toda la escena (luz rosada del alba, dorada de la tarde, malva del atardecer)
