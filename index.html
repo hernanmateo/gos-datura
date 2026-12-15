@@ -136,6 +136,7 @@ body.nodogs #chips{opacity:0;pointer-events:none}
 .pracui button{min-height:46px;border-radius:999px;padding:0 16px 0 12px;border:0;background:rgba(40,24,14,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5ebd9;font:600 14px Outfit,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .y-back{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 12px);pointer-events:auto;min-height:44px;border-radius:999px;padding:0 16px 0 12px;background:rgba(40,24,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600}
 .s-seg{display:flex;flex-wrap:wrap;gap:6px}.s-seg button{flex:1 1 30%;min-height:40px;border-radius:12px;background:rgba(245,235,217,.08);color:inherit;border:1px solid rgba(245,235,217,.15);font-weight:600}.s-seg button[aria-pressed=true]{background:#efbb5c;color:#3a2619;border-color:#efbb5c}
+#upCont{position:fixed;left:50%;bottom:calc(max(28px,env(safe-area-inset-bottom)) + 18px);transform:translateX(-50%);z-index:60;min-width:200px;min-height:54px;padding:0 30px;border-radius:27px;border:0;background:#efbb5c;color:#3a2619;font-family:inherit;font-weight:700;font-size:18px;box-shadow:0 8px 28px rgba(40,18,6,.4);animation:upIn .45s ease-out}@keyframes upIn{from{opacity:0;transform:translate(-50%,14px)}}
 body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opacity .4s}#home{transition:opacity .4s}body.upfx #yardUI{opacity:0;pointer-events:none}
 .k-up.gift{box-shadow:0 0 0 2px #efbb5c inset}
 .chip small.lent{font-size:10px;opacity:.75;margin-left:4px;text-transform:lowercase}
@@ -466,6 +467,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
   <p class="h-note" id="hNote"></p>
  </div>
 </div>
+<button type="button" class="up-cont" id="upCont" hidden data-i18n="up.cont">Continuar</button>
 <div class="yardui" id="yardUI"><button type="button" class="y-back" data-y="back"><span aria-hidden="true">‹</span> <span data-i18n="yard.back">Inicio</span></button><button type="button" class="y-back y-map" data-y="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span data-i18n="map.btn">Viaje</span></button><div class="y-goal" id="yGoal" hidden></div><p class="y-hint" id="yHint" data-i18n="yard.hint">Toca un perro para conocerlo; tócalo otra vez para acariciarlo</p><div class="y-card" id="yCard"></div><div class="y-hearts" id="yHearts" aria-hidden="true"></div></div>
 <div class="ov menu kennel guide" id="guide"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="k-head"><button id="gClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="gTitle" data-i18n="guide.title">Guía</h2></div>
@@ -1432,7 +1434,9 @@ const I18N_ES=/*ES-INICIO*/{
  "tut.s0":"Atajo: arrastra desde un perro y dibújale el camino. Lo seguirá.",
  "tut.s1":"Atajo: doble toque en el campo. El perro más cercano corre hasta allí.",
  "tut.s2":"Atajo: doble toque sobre un perro. Se para al momento.",
- "tut.s3":"Atajo: mantén el dedo sobre un perro. Ladra sin abrir el menú. Úsalo poco: asusta."}/*ES-FIN*/;
+ "tut.s3":"Atajo: mantén el dedo sobre un perro. Ladra sin abrir el menú. Úsalo poco: asusta.",
+ "up.cont":"Continuar",
+ "up.later":"{item}: lo verás en tu casa al volver"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2223,14 +2227,21 @@ function upSpot(id,l){const c=L.casa;if(!c)return null;const [fx,fy]=c.fuego;
  if(id==='juego'){if(l===1){const b=yardBall();return {x:b.x,y:b.y}}return l===2?{x:c.zona[2]-90,y:c.zona[3]-70}:{x:c.zona[0]+260,y:c.zona[3]-75}}
  if(id==='vet')return l===1?{x:1420,y:668}:l===2?{x:1470,y:720}:{x:1440,y:690};
  return {x:c.cuencos[1][0]+20,y:c.cuencos[1][1]}}
-function upFxStart(id,l){if(!yardOn||!L.casa)return false;const p=upSpot(id,l);if(!p)return false;UPFX={id,l,t:0,pum:1.5,end:3.8,x:p.x,y:p.y,parts:[]};cam.vx=cam.vy=cam.vs=0;
+function upFxStart(id,l){if(!yardOn||!L.casa)return false;const p=upSpot(id,l);if(!p)return false;const shop=$('kennel').classList.contains('on');UPFX={id,l,t:0,pum:1.5,end:3.2,x:p.x,y:p.y,parts:[],shop};cam.vx=cam.vy=cam.vs=0;
  closeKennel();if(homeOn())document.body.classList.add('upfx');return true}
 function upFxUpd(dt){const U=UPFX;if(!U)return;const t0=U.t;U.t+=dt;
  if(t0<U.pum&&U.t>=U.pum){buzz(40);
   for(let k=0;k<26;k++){const a=rnd(0,TAU),v=rnd(40,140);U.parts.push({x:U.x,y:U.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,r:rnd(5,12),a:.8,k:'dust'})}
   for(let k=0;k<16;k++){const a=rnd(0,TAU),v=rnd(60,180);U.parts.push({x:U.x,y:U.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(1.5,3),a:1,k:'spark'})}}
  for(const q of U.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*3;q.vy*=1-dt*3;q.a-=dt*(q.k==='dust'?.7:.9);if(q.k==='dust')q.r+=dt*14}U.parts=U.parts.filter(q=>q.a>0);
- if(U.t>=U.end){UPFX=null;document.body.classList.remove('upfx');if(homeOn())$('hPlay').focus({preventScroll:true})}}
+ if(U.t>=U.end&&!U.btn){U.btn=1;$('upCont').hidden=false;$('upCont').focus({preventScroll:true})}
+ // compras hechas desde un paisaje: se enseñan al volver a casa, una detrás de otra
+ }
+function upFxPend(){if(UPFX||!yardOn||!L.casa||!KEN||!(KEN.upq&&KEN.upq.length)||$('kennel').classList.contains('on'))return;const q=KEN.upq.shift();kenSave();if(upL(q)>0)upFxStart(q,upL(q))}
+function upFxEnd(){const U=UPFX;$('upCont').hidden=true;UPFX=null;
+ if(KEN&&KEN.upq&&KEN.upq.length&&yardOn){upFxPend();if(UPFX){UPFX.shop=U&&U.shop;return}}
+ document.body.classList.remove('upfx');if(U&&U.shop)openKennel('home');else if(homeOn())$('hPlay').focus({preventScroll:true})}
+$('upCont').onclick=upFxEnd;
 function drawUpFx(){const U=UPFX;if(!U)return;
  if(U.t<U.pum){const k=U.t/U.pum,r=40*(1-k)+8;ctx.strokeStyle=`rgba(255,226,140,${.25+.6*k})`;ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(U.x,U.y,r+Math.sin(U.t*12)*2,0,TAU);ctx.stroke();ctx.setLineDash([])}
  else{const k=U.t-U.pum;if(k<.6){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(U.x,U.y,2,U.x,U.y,30+k*160);g.addColorStop(0,`rgba(255,230,160,${.7*(1-k/.6)})`);g.addColorStop(1,'rgba(255,200,100,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(U.x,U.y,30+k*160,0,TAU);ctx.fill();ctx.restore();
@@ -2238,7 +2249,7 @@ function drawUpFx(){const U=UPFX;if(!U)return;
  for(const q of U.parts){ctx.fillStyle=q.k==='dust'?`rgba(235,225,205,${q.a*.6})`:`rgba(255,226,120,${q.a})`;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill()}}
 const giftUp=id=>id==='cama'&&HIST.gift===1&&upL('cama')===0;
 function buyUp(id){const u=UPS.find(x=>x.id===id),l=upL(id);if(!u||l>=UPMAX)return;const p=giftUp(id)?0:u.preu[l];if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);kenTab('coins');return}
- KEN.coins-=p;KEN.up[id]=l+1;kenSave();coinsUI();buzz(30);const anim=upFxStart(id,l+1);const msg=()=>{if(!p&&HIST.gift===1){HIST.gift=2;histSave();vGoalUI();toast(t('gift.got',{item:upLv(id,l)}),3.4)}else toast(t('up.bought',{item:upLv(id,l)}),2.6)};if(anim){setTimeout(msg,1700);return}msg();kenRender();if(yardOn)yardDogs()}
+ KEN.coins-=p;KEN.up[id]=l+1;kenSave();coinsUI();buzz(30);const anim=upFxStart(id,l+1);if(!anim){KEN.upq=(KEN.upq||[]).filter(x=>x!==id).concat(id);kenSave()}const msg=()=>{if(!p&&HIST.gift===1){HIST.gift=2;histSave();vGoalUI();toast(t('gift.got',{item:upLv(id,l)}),3.4)}else toast(t('up.bought',{item:upLv(id,l)}),2.6)};if(anim){setTimeout(msg,1700);return}if(KEN.upq&&KEN.upq.includes(id))toast(t('up.later',{item:upLv(id,l)}),3);else msg();kenRender();if(yardOn)yardDogs()}
 function dogDef(o,k){const B=BR[o.b]||BREEDS[0],s=dogStats(o),lv=lvlOf(o.xp),cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),tir=sg!=='jubilado'&&tired(o);
  return {name:o.n,tr:traitsOf(o),tired:tir,enMax:tir?.55:1,main:cz[0],chest:cz[1],ring:RINGS[k%RINGS.length],own:o.id,breed:B.id,fam:B.fam,hab:B.hab,clima:B.clima||'',size:B.size*(sg==='cachorro'?.68:1),lvl:lv,stage:sg,
   spd:.74+s[0]*.05,agi:.55+s[1]*.08,agiS:s[1],res:s[2]/10,obed:Math.min(.99,.5+s[3]*.05),int:s[4]/10,
@@ -5082,7 +5093,7 @@ function frameBody(now){
  else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);escTut(dt);trenUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt)}
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}
  else endK=Math.min(1,endK+dt*.35);
- updFx(dt);upFxUpd(dt);updCam(dt);topLayout();if(radialDog)placeRadial();
+ updFx(dt);upFxUpd(dt);if(KEN&&KEN.upq&&KEN.upq.length&&!UPFX)upFxPend();updCam(dt);topLayout();if(radialDog)placeRadial();
  if(AC&&soundOn){
   if(moving.length&&Math.random()<dt*Math.min(6,.3+moving.length*.045)){const s=moving[(Math.random()*moving.length)|0];if(s.bell)bell(s.bell,panOf(s.x),(.016+.024*Math.random())*volOf(s.x,s.y))}
   if(!L.snow&&Math.random()<dt*.06)chirp();
