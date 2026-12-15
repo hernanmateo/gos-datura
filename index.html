@@ -139,6 +139,11 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .k-esq{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:14px;background:rgba(30,20,14,.45);border:1px dashed rgba(245,235,217,.2)}.k-esq>div{display:flex;flex-direction:column}.k-esq small{font-size:12px;opacity:.7}.k-esq p{margin:4px 0 0;font-size:12.5px;line-height:1.35;opacity:.9}.k-esq .k-av{filter:grayscale(.6)}
 .k-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;opacity:.85}.k-opt button{min-height:34px;min-width:60px;font-size:13px}.k-opt button[aria-pressed=true]{background:#efbb5c;color:#3a2619;border:0}
 .k-tabs button{font-size:13px;padding:0 4px}
+.k-pic{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}.k-pic.pup{width:40px;height:40px;margin:3px}.k-pic.gone{filter:grayscale(.75) sepia(.2)}
+.k-st i{position:relative}.k-st i u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:rgba(245,235,217,.85);border-radius:1px}.k-st em small{opacity:.55;font-size:.8em}
+.k-tired{color:#ff9a6a}
+.k-en{display:flex;align-items:center;gap:4px;margin:8px 0 2px;font-size:12px}.k-en span{opacity:.7;margin-right:4px}.k-en i{width:14px;height:8px;border-radius:3px;background:rgba(0,0,0,.3)}.k-en i.on{background:#9fe0a0}.k-en em{font-style:normal;opacity:.8;margin-left:6px}
+.k-up{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(245,235,217,.12)}.k-up .k-name{flex:1}.k-uplv{display:flex;flex-direction:column;gap:3px}.k-uplv i{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.35)}.k-uplv i.on{background:#efbb5c}
 .k-hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:10px 0 4px}.k-hist div{background:rgba(0,0,0,.18);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}.k-hist b{font-size:16px}.k-hist span{font-size:11px;opacity:.75}
 .k-life{position:relative;height:8px;border-radius:5px;overflow:hidden;margin:12px 0 3px;background:rgba(0,0,0,.25)}.k-life i{position:absolute;top:0;bottom:0;opacity:.75}.k-life b{position:absolute;top:-1px;bottom:-1px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 1.5px rgba(40,22,14,.7)}
 .k-lifel{display:flex;justify-content:space-between;font-size:10.5px;opacity:.6}
@@ -332,7 +337,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 <div class="ov menu kennel" id="kennel">
  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="kTitle">
   <div class="k-head"><h2 id="kTitle">Tus perros</h2><span class="k-coins">🪙 <b class="coins">0</b></span></div>
-  <div class="h-seg k-tabs" id="kTabs" role="group" aria-label="Sección"><button type="button" data-t="mine">Tus perros</button><button type="button" data-t="pup">Perrera</button><button type="button" data-t="fair">Feria</button><button type="button" data-t="coins">Monedas</button></div>
+  <div class="h-seg k-tabs" id="kTabs" role="group" aria-label="Sección"><button type="button" data-t="mine">Tus perros</button><button type="button" data-t="pup">Perrera</button><button type="button" data-t="fair">Feria</button><button type="button" data-t="home">Casa</button><button type="button" data-t="coins">Monedas</button></div>
   <p class="k-note" id="kNote"></p>
   <div class="k-list" id="kList"></div>
   <div class="row"><button id="kClose" class="pri" type="button">Listo</button></div>
@@ -910,46 +915,119 @@ function kenSave(){try{localStorage.setItem('gos.perrera',JSON.stringify(KEN))}c
 // Se cuenta en paisajes trabajados (pj), no en días: el perro envejece contigo, nunca mientras no juegas.
 // cachorro (aprende rápido, torpe) → joven → esplendor → veterano (pierde fuelle, gana cabeza) → jubilado (descansa en casa,
 // enseña a los cachorros) → se va tranquilo junto al fuego y queda en el libro de esquelas. Los grandes viven menos.
-const lifeOf=b=>Math.round(Math.max(90,150-((BR[b]||BREEDS[0]).size-1)*90));
-const RETIRE_REST=12;   // paisajes que un jubilado pasa en casa antes de irse
+const lifeOf=b=>Math.round(Math.max(90,150-((BR[b]||BREEDS[0]).size-1)*90)*(1+.06*upL('vet')));
+const retireRest=()=>12+4*upL('hogar');   // paisajes que un jubilado pasa en casa antes de irse (más con un buen hogar)
 function stageOf(o){if(o.ret!==undefined&&o.ret!==null)return 'jubilado';const Lf=lifeOf(o.b),p=o.pj||0;return p<8?'cachorro':p<Lf*.35?'joven':p<Lf*.7?'esplendor':'veterano'}
 const STAGEN={cachorro:'Cachorro',joven:'Joven',esplendor:'En su esplendor',veterano:'Veterano',jubilado:'Jubilado'};
-const lvlOf=xp=>Math.min(10,Math.floor(Math.sqrt(Math.max(0,xp)/60)));
-const xpFor=l=>l*l*60;
+// subir cuesta cada vez más: el nivel 10 es para muy pocos (unos 130 paisajes bien hechos)
+const xpFor=l=>Math.round(100*Math.pow(l,1.9));
+const lvlOf=xp=>{let l=0;while(l<10&&xpFor(l+1)<=xp)l++;return l};
+// cada perro nace distinto: empieza por debajo del máximo de su raza (más o menos, según el perro)
+function initStats(B,r){return B.st.map(v=>Math.min(v,Math.max(1,Math.round((v*.7+(r()-.5))*2)/2)))}
 function kenLoad(){try{KEN=JSON.parse(localStorage.getItem('gos.perrera'))}catch(e){}
  if(!KEN||!Array.isArray(KEN.dogs)||!KEN.dogs.length){const vet=Object.keys(PROG).length>0;
-  KEN={v:2,coins:vet?400:150,dogs:[{id:1,b:'border',n:'Nera',c:0,xp:60,pj:30},{id:2,b:'atura',n:'Bruc',c:0,xp:60,pj:14}],team:[1,2],next:3,gift:'',racha:0,buys:0,born:Date.now(),tot:0,esq:[],edad:true};
+  KEN={v:3,up:{},coins:vet?400:150,dogs:[{id:1,b:'border',n:'Nera',c:0,xp:60,pj:30},{id:2,b:'atura',n:'Bruc',c:0,xp:60,pj:14}],team:[1,2],next:3,gift:'',racha:0,buys:0,born:Date.now(),tot:0,esq:[],edad:true};
   // quien ya jugaba conserva a sus cuatro perros
   if(vet){KEN.dogs.push({id:3,b:'pirineu',n:'Lluna',c:0,xp:60,pj:20},{id:4,b:'kelpie',n:'Pirata',c:0,xp:60,pj:16});KEN.next=5}}
  if(!KEN.v||KEN.v<2){   // los niveles empiezan ahora en 0 (cachorro): a los perros de antes se les guarda su nivel
   for(const o of KEN.dogs){const oldL=Math.min(10,1+Math.floor(Math.sqrt(Math.max(0,o.xp)/60)));o.xp=Math.max(o.xp,xpFor(oldL));if(o.pj===undefined)o.pj=o.id===1?30:15}
   KEN.v=2;KEN.tot=KEN.tot||0;KEN.esq=KEN.esq||[];if(KEN.edad===undefined)KEN.edad=true}
- for(const o of KEN.dogs){o.h=o.h||{p:0,o:0,l:0};if(o.pj===undefined)o.pj=15}
+ if(KEN.v<3){   // atributos con inicio y máximo por raza, y niveles más duros: se conserva el nivel y se devuelven los puntos para repartir
+  for(const o of KEN.dogs){const oldL=Math.min(10,Math.floor(Math.sqrt(Math.max(0,o.xp)/60)));o.xp=Math.max(o.xp,xpFor(oldL));o.p=[0,0,0,0,0,0,0]}
+  KEN.v=3;KEN.up=KEN.up||{}}
+ KEN.up=KEN.up||{};
+ for(const o of KEN.dogs){o.h=o.h||{p:0,o:0,l:0};if(o.pj===undefined)o.pj=15;if(!o.s0)o.s0=initStats(BR[o.b]||BREEDS[0],seeded('s'+o.id+o.b));traitsOf(o)}
  KEN.team=KEN.team.filter(id=>KEN.dogs.some(d=>d.id===id&&stageOf(d)!=='jubilado')).slice(0,MAXTEAM);fixTeam();kenSave()}
 function fixTeam(){if(KEN.team.length)return;const a=KEN.dogs.find(d=>stageOf(d)!=='jubilado');
  if(a){KEN.team=[a.id];return}
  // sin ningún perro en activo: el vecino te trae un cachorro
- const o={id:KEN.next++,b:'atura',n:newName('atura'),c:(Math.random()*3)|0,xp:0,pj:0,h:{p:0,o:0,l:0}};KEN.dogs.push(o);KEN.team=[o.id];KEN.gifted=o.n}
+ const o={id:KEN.next++,b:'atura',n:newName('atura'),c:(Math.random()*3)|0,xp:0,pj:0,h:{p:0,o:0,l:0}};o.s0=initStats(BR.atura,Math.random);traitsOf(o);KEN.dogs.push(o);KEN.team=[o.id];KEN.gifted=o.n}
 // el clima del capítulo: el calor y el frío cansan antes, salvo a las razas hechas a ello
 const HOTC=['Estiu','El Atlas','Rajastán','Outback'],COLDC=['Hivern','Alta muntanya','Tierra de hielo y fuego','Ladakh','Los Andes','Nits de llops'];
 function climaNow(){const c=capAt(LI),n=c&&c.nombre;return HOTC.includes(n)?'calor':COLDC.includes(n)?'fred':''}
 // puntos de nivel: cada nivel da 2 puntos; cada punto suma medio punto al atributo que elijas (máximo 10)
 const PTS_LVL=2;
 // atributos de verdad: raza + puntos, y la edad (el cachorro es torpe y despistado; el veterano, más lento pero más listo)
-function dogStats(o){const B=BR[o.b]||BREEDS[0],p=o.p||[],st=B.st.map((v,k)=>Math.min(10,v+.5*(p[k]||0))),sg=stageOf(o);
+// el máximo de cada atributo lo pone la raza (B.st); el perro empieza en o.s0 y sube con puntos hasta ese techo
+const s0Of=o=>o.s0||initStats(BR[o.b]||BREEDS[0],seeded('s'+(o.id||o.fid)+o.b));
+function dogStats(o){const B=BR[o.b]||BREEDS[0],p=o.p||[],s0=s0Of(o),st=B.st.map((mx,k)=>Math.min(mx,s0[k]+.5*(p[k]||0))),sg=stageOf(o);
  if(sg==='cachorro'){st[0]-=1;st[1]-=1;st[3]-=2.5;st[4]-=1.5}
  else if(sg==='veterano'||sg==='jubilado'){const Lf=lifeOf(o.b),d=clamp(((o.pj||0)-Lf*.7)/(Lf*.3),0,1);st[0]-=2.5*d;st[1]-=2*d;st[2]-=3*d;st[4]+=1*d}
  return st.map(v=>Math.round(clamp(v,1,10)*10)/10)}
 const ptsFree=o=>lvlOf(o.xp)*PTS_LVL-(o.p||[]).reduce((a,b)=>a+(b||0),0);
-const canRaise=(o,k)=>{const B=BR[o.b];return ptsFree(o)>0&&(BR[o.b].st[k]+.5*((o.p||[])[k]||0))<10&&(k!==6||B.fam==='p'||B.st[6]>=4)};
-const ptsAny=()=>KEN&&KEN.dogs.some(o=>stageOf(o)!=='jubilado'&&ptsFree(o)>0);
-function dogDef(o,k){const B=BR[o.b]||BREEDS[0],s=dogStats(o),lv=lvlOf(o.xp),cz=B.coats[o.c]||B.coats[0],sg=stageOf(o);
- return {name:o.n,main:cz[0],chest:cz[1],ring:RINGS[k%RINGS.length],own:o.id,breed:B.id,fam:B.fam,hab:B.hab,clima:B.clima||'',size:B.size*(sg==='cachorro'?.68:1),lvl:lv,stage:sg,
+const canRaise=(o,k)=>{const B=BR[o.b];return ptsFree(o)>0&&(s0Of(o)[k]+.5*((o.p||[])[k]||0))<B.st[k]&&(k!==6||B.fam==='p'||B.st[6]>=4)};
+const canAny=o=>STATN.some((n,k)=>canRaise(o,k));
+const ptsAny=()=>KEN&&KEN.dogs.some(o=>stageOf(o)!=='jubilado'&&canAny(o));
+// ---------- cansancio del día ----------
+// cada perro aguanta unos paisajes al día (resistencia, edad y camas); cansado trabaja igual, pero con menos fuelle y aprende menos.
+// Se recupera solo con el tiempo (en un día), y antes con buena comida.
+const perDay=o=>{const st=dogStats(o),sg=stageOf(o);return Math.max(1,1+Math.floor(st[2]*.5)-(sg==='cachorro'||sg==='veterano'?1:0)+upL('cama'))};
+function fatNow(o){if(!o.fat)return 0;const h=(Date.now()-(o.fatT||0))/864e5;return Math.max(0,o.fat-h*perDay(o)*(1+.35*upL('pienso')))}
+const tired=o=>fatNow(o)>=perDay(o)-.001;
+const restIn=o=>{const f=fatNow(o)-perDay(o)+1;return f<=0?0:f/(perDay(o)*(1+.35*upL('pienso')))*24};   // horas hasta poder trabajar a tope
+// ---------- tu casa: mejoras para el bienestar de los perros ----------
+const UPS=[
+ {id:'pienso',nom:'Comida',lv:['Pienso de calidad','Pienso premium','Dieta de campeón'],preu:[250,700,1800],txt:'Se recuperan antes del cansancio: +35 % por nivel.'},
+ {id:'cama',nom:'Descanso',lv:['Mantas junto al fuego','Camas mullidas','Caseta grande con paja'],preu:[300,800,2000],txt:'Aguantan un paisaje más al día por nivel.'},
+ {id:'juego',nom:'Zona de juego',lv:['Una pelota','Neumático y cuerda','Circuito de agilidad'],preu:[200,650,1600],txt:'Cachorros y jóvenes aprenden un 15 % más deprisa por nivel.'},
+ {id:'vet',nom:'Veterinario',lv:['Revisión cada año','Veterinario del pueblo','Clínica rural'],preu:[400,1100,2600],txt:'Viven un 6 % más por nivel.'},
+ {id:'hogar',nom:'Hogar',lv:['Fuego con piedras','Banco y leña seca','Porche cubierto'],preu:[200,600,1500],txt:'Los jubilados se quedan más tiempo contigo y enseñan mejor a los cachorros.'}];
+const upL=id=>(KEN&&KEN.up&&KEN.up[id])||0;
+function buyUp(id){const u=UPS.find(x=>x.id===id),l=upL(id);if(!u||l>=3)return;const p=u.preu[l];if(KEN.coins<p){toast(`Te faltan ${p-KEN.coins} ${COIN}`,2.4);kenTab('coins');return}
+ KEN.coins-=p;KEN.up[id]=l+1;kenSave();coinsUI();buzz(30);toast(`${u.lv[l]}: tus perros lo notan`,2.6);kenRender();if(yardOn)yardDogs()}
+function dogDef(o,k){const B=BR[o.b]||BREEDS[0],s=dogStats(o),lv=lvlOf(o.xp),cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),tir=sg!=='jubilado'&&tired(o);
+ return {name:o.n,tr:traitsOf(o),tired:tir,enMax:tir?.55:1,main:cz[0],chest:cz[1],ring:RINGS[k%RINGS.length],own:o.id,breed:B.id,fam:B.fam,hab:B.hab,clima:B.clima||'',size:B.size*(sg==='cachorro'?.68:1),lvl:lv,stage:sg,
   spd:.74+s[0]*.05,agi:.55+s[1]*.08,res:s[2]/10,obed:Math.min(.99,.5+s[3]*.05),int:s[4]/10,
   calm:clamp(1.05-s[5]*.08,.2,.95),tem:s[5]/10,pro:s[6]/10}}
 let DOGDEF=[];
 function teamDefs(){if(!KEN)kenLoad();DOGDEF=KEN.team.map(id=>KEN.dogs.find(d=>d.id===id)).filter(o=>o&&stageOf(o)!=='jubilado').slice(0,MAXTEAM).map((o,k)=>dogDef(o,k));return DOGDEF}
 function hasHab(h){return dogs.some(d=>d.hab===h)}
+// ---------- singularidades y retratos ----------
+// Cada perro tiene sus rasgos (orejas, manchas, lista blanca, hocico, una oreja rota, un ojo azul...): no hay dos iguales
+// en la misma raza. Se ven en su retrato y también desde el dron.
+const EAR={border:1,atura:0,kelpie:2,pirineu:1,aussie:1,alemany:2,huntaway:0,barbut:0,corgi:2,carea:2,basc:2,mallorqui:1};
+const HAIRY={barbut:1,pirineu:1,atura:1,muntanya:.6,kuvasz:.5,alabai:.2,maremma:.5};
+function traitsOf(o){if(o.t)return o.t;const r=seeded('t'+(o.id||o.fid||'')+o.b+o.n),e0=EAR[o.b]||0,sh=r()<.25?(r()<.5?-1:1):0;
+ o.t={ear:clamp(e0+sh,0,2),pa:r()<.22?1+((r()*2)|0):0,bl:r()<.45?1:0,ms:Math.round((.88+r()*.3)*100)/100,te:r()<.08?1:0,sp:r()<.2?1:0,ey:r()<.05?1:0};return o.t}
+const PIC=new Map();
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.round(clamp(k<0?x*(1+k):x+(255-x)*k,0,255));return '#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1)};
+const lum=hex=>{const n=parseInt(hex.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
+function portrait(o,stg){const B=BR[o.b]||BREEDS[0],t=traitsOf(o),cz=B.coats[o.c]||B.coats[0],sg=stg||stageOf(o),age=sg==='cachorro'?0:sg==='veterano'||sg==='jubilado'?2:1;
+ const key=[o.b,o.c,JSON.stringify(t),age].join('|');if(PIC.has(key))return PIC.get(key);
+ const S=96,c=document.createElement('canvas');c.width=c.height=S*2;const g=c.getContext('2d');g.scale(2,2);
+ const [m,ch]=cz,dark=lum(m)<.35,pc=dark?ch:'#2a2420',w=1+(B.size-1)*.45,pup=age===0,hy=HAIRY[o.b]||0;
+ g.fillStyle='#4a3424';g.beginPath();g.arc(48,48,48,0,TAU);g.fill();
+ g.save();g.beginPath();g.arc(48,48,48,0,TAU);g.clip();
+ g.fillStyle='rgba(255,220,160,.12)';g.beginPath();g.arc(48,30,46,0,TAU);g.fill();
+ // cuello y pecho
+ g.fillStyle=m;g.beginPath();g.ellipse(48,98,34*w,26,0,0,TAU);g.fill();g.fillStyle=ch;g.beginPath();g.ellipse(48,100,16*w,20,0,0,TAU);g.fill();
+ const hx=48,hy0=pup?52:50,hr=(pup?25:24)*w,hv=pup?25:27;
+ // orejas: caídas (0), semi (1) o de punta (2)
+ const ear=(sx)=>{g.fillStyle=shade(m,-.12);g.beginPath();
+  if(t.ear===2){g.moveTo(hx+sx*(hr*.35),hy0-hv*.55);g.lineTo(hx+sx*(hr*.95),hy0-hv*1.35);g.lineTo(hx+sx*(hr*.98),hy0-hv*.3);}
+  else if(t.ear===1){g.moveTo(hx+sx*(hr*.35),hy0-hv*.6);g.lineTo(hx+sx*(hr*.95),hy0-hv*1.1);g.lineTo(hx+sx*(hr*1.02),hy0-hv*.35);}
+  else{g.ellipse(hx+sx*hr*.92,hy0-hv*.05,hr*.32,hv*.62,sx*.25,0,TAU)}
+  g.closePath();g.fill();
+  if(t.ear===2){g.fillStyle=shade(ch,-.1);g.beginPath();g.moveTo(hx+sx*hr*.5,hy0-hv*.6);g.lineTo(hx+sx*hr*.88,hy0-hv*1.15);g.lineTo(hx+sx*hr*.88,hy0-hv*.45);g.closePath();g.fill()}
+  if(t.ear===1){g.fillStyle=shade(m,-.3);g.beginPath();g.moveTo(hx+sx*hr*.78,hy0-hv*.98);g.lineTo(hx+sx*hr*1.08,hy0-hv*.82);g.lineTo(hx+sx*hr*.95,hy0-hv*1.12);g.closePath();g.fill()}};
+ ear(-1);ear(1);
+ if(t.te){g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(hx-hr*(t.ear===0?1.05:.9),hy0-hv*(t.ear===0?.3:1),4,0,TAU);g.fill();g.restore();g.fillStyle='#4a3424';g.beginPath();g.arc(hx-hr*(t.ear===0?1.05:.9),hy0-hv*(t.ear===0?.3:1),3.6,0,TAU);g.fill()}
+ // cabeza
+ g.fillStyle=m;g.beginPath();g.ellipse(hx,hy0,hr,hv,0,0,TAU);g.fill();
+ if(hy){g.strokeStyle=shade(m,.12);g.lineWidth=2;g.lineCap='round';for(let k=0;k<10*hy;k++){const a=-2.6+k*.5/hy*.5,x=hx+Math.cos(a)*hr*.7,y=hy0+Math.sin(a)*hv*.75;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a+1.6)*5,y+Math.sin(a+1.6)*5+3);g.stroke()}}
+ // mancha en un ojo, lista blanca y hocico
+ if(t.pa){const sx=t.pa===1?-1:1;g.fillStyle=pc;g.beginPath();g.ellipse(hx+sx*hr*.42,hy0-hv*.18,hr*.34,hv*.3,sx*.3,0,TAU);g.fill()}
+ if(t.bl){g.fillStyle=ch;g.beginPath();g.moveTo(hx-2.5,hy0-hv*.85);g.quadraticCurveTo(hx,hy0-hv*.95,hx+2.5,hy0-hv*.85);g.lineTo(hx+6*t.ms,hy0+hv*.2);g.lineTo(hx-6*t.ms,hy0+hv*.2);g.closePath();g.fill()}
+ const mz=t.ms*(pup?.82:1)*(1+(B.size-1)*.3);g.fillStyle=ch;g.beginPath();g.ellipse(hx,hy0+hv*.42,12*mz,10*mz,0,0,TAU);g.fill();
+ if(age===2){g.fillStyle='rgba(225,222,215,.55)';g.beginPath();g.ellipse(hx,hy0+hv*.42,12*mz+2,10*mz+2,0,0,TAU);g.fill();g.beginPath();g.ellipse(hx-hr*.42,hy0-hv*.38,5,2.2,-.2,0,TAU);g.ellipse(hx+hr*.42,hy0-hv*.38,5,2.2,.2,0,TAU);g.fill()}
+ // ojos (uno azul, a veces), nariz y boca
+ const er=pup?3.6:2.9;for(const sx of [-1,1]){const ex=hx+sx*hr*.4,ey=hy0-hv*.14;g.fillStyle='#fff8ee';g.beginPath();g.arc(ex,ey,er+1,0,TAU);g.fill();g.fillStyle=t.ey&&sx===1?'#6fb2e0':'#3a2414';g.beginPath();g.arc(ex,ey,er,0,TAU);g.fill();g.fillStyle='#120c08';g.beginPath();g.arc(ex,ey,er*.55,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex-er*.3,ey-er*.35,er*.3,0,TAU);g.fill()}
+ const ny=hy0+hv*.3;g.fillStyle='#16100c';g.beginPath();g.ellipse(hx,ny,5.6*mz,4*mz,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(hx-1.6,ny-1.4,1.6,.9,0,0,TAU);g.fill();
+ g.strokeStyle='#2a1c14';g.lineWidth=1.3;g.beginPath();g.moveTo(hx,ny+3.5*mz);g.lineTo(hx,ny+7*mz);g.moveTo(hx-6*mz,ny+7.5*mz);g.quadraticCurveTo(hx,ny+11*mz,hx+6*mz,ny+7.5*mz);g.stroke();
+ if(pup||o.b==='border'||o.b==='kelpie'){g.fillStyle='#e0727c';g.beginPath();g.ellipse(hx+1,ny+11*mz,3.2,4.2,0,0,TAU);g.fill()}
+ g.restore();const u=c.toDataURL();PIC.set(key,u);return u}
+const pic=(o,cls,stg)=>`<img class="k-pic${cls?' '+cls:''}" src="${portrait(o,stg)}" alt="">`;
+
 // ---------- monedas 🪙 ----------
 const COIN='🪙';
 function addCoins(n){KEN.coins=Math.max(0,Math.round(KEN.coins+n));kenSave();coinsUI()}
@@ -965,17 +1043,17 @@ const pupPrice=b=>Math.round(b.preu*.6*(b.id===dealId()?.7:1)/10)*10;
 // lo que vale un perro hecho: nivel y edad (un joven bueno es caro; un viejo, barato)
 function dogValue(o){const B=BR[o.b],lv=lvlOf(o.xp),sg=stageOf(o),k=sg==='cachorro'?.6:sg==='joven'?1.15:sg==='esplendor'?1:sg==='veterano'?.35:0;return Math.round(B.preu*(.5+lv*.2)*k/10)*10}
 const sellPrice=o=>Math.round(dogValue(o)*.5/10)*10;
-function addDog(o){o.id=KEN.next++;o.h=o.h||{p:0,o:0,l:0};KEN.dogs.push(o);if(KEN.team.length<MAXTEAM&&stageOf(o)!=='jubilado')KEN.team.push(o.id);kenSave();coinsUI();return o}
+function addDog(o){o.id=KEN.next++;o.h=o.h||{p:0,o:0,l:0};if(!o.s0)o.s0=initStats(BR[o.b],Math.random);traitsOf(o);KEN.dogs.push(o);if(KEN.team.length<MAXTEAM&&stageOf(o)!=='jubilado')KEN.team.push(o.id);kenSave();coinsUI();return o}
 function buyPup(id){const b=BR[id],p=pupPrice(b);if(KEN.coins<p){toast(`Te faltan ${p-KEN.coins} ${COIN}`,2.4);kenTab('coins');return}
  KEN.coins-=p;KEN.buys=(KEN.buys||0)+1;const o=addDog({b:id,n:newName(id),c:(Math.random()*b.coats.length)|0,xp:0,pj:0});buzz(30);toast(`¡${o.n} ya es de los tuyos! Ponle nombre si quieres`,3);kenTab('mine',o.id)}
 // la Fira: perros ya entrenados, distintos cada día (jóvenes buenos, adultos en su esplendor y viejos baratos)
 function fairStock(){const r=seeded('fira'+today()),out=[];
  for(let k=0;k<7;k++){const B=BREEDS[(r()*BREEDS.length)|0],Lf=lifeOf(B.id),sg=k<2?0:k<5?1:2,lv=sg===0?5+((r()*4)|0):8+((r()*3)|0),
-  pj=Math.round(Lf*(sg===0?.15+r()*.17:sg===1?.4+r()*.25:.74+r()*.18)),p=[0,0,0,0,0,0,0];
+  pj=Math.round(Lf*(sg===0?.15+r()*.17:sg===1?.4+r()*.25:.74+r()*.18)),p=[0,0,0,0,0,0,0],s0=initStats(B,r);
   // reparte sus puntos en lo que mejor se le da a la raza
   const order=B.st.map((v,i)=>[v+r()*2,i]).filter(([v,i])=>i!==6||B.fam==='p').sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-  for(let n=0,i=0;n<lv*PTS_LVL&&i<300;i++){const s=i<60?order[i%Math.min(3,order.length)]:order[i%order.length];if(B.st[s]+.5*p[s]<10){p[s]++;n++}}
-  const o={fid:today()+'-'+k,b:B.id,n:newName(B.id,r),c:(r()*B.coats.length)|0,xp:xpFor(lv),pj,p,h:{p:pj,o:Math.round(pj*rnd(150,260)),l:0}};o.price=dogValue(o);out.push(o)}
+  for(let n=0,i=0;n<lv*PTS_LVL&&i<300;i++){const s=i<60?order[i%Math.min(3,order.length)]:order[i%order.length];if(s0[s]+.5*p[s]<B.st[s]){p[s]++;n++}}
+  const o={fid:today()+'-'+k,b:B.id,n:newName(B.id,r),c:(r()*B.coats.length)|0,xp:xpFor(lv),pj,p,s0,h:{p:pj,o:Math.round(pj*rnd(150,260)),l:0}};o.price=dogValue(o);out.push(o)}
  return out.filter(o=>!(KEN.fb||[]).includes(o.fid))}
 function buyFair(fid){const o=fairStock().find(x=>x.fid===fid);if(!o)return;if(KEN.coins<o.price){toast(`Te faltan ${o.price-KEN.coins} ${COIN}`,2.4);kenTab('coins');return}
  KEN.coins-=o.price;KEN.fb=(KEN.fb||[]).filter(x=>x.startsWith(today())).concat(fid);const p=o.price;delete o.fid;delete o.price;const d=addDog(o);buzz(30);toast(`¡${d.n} ya es de los tuyos! (−${p} ${COIN})`,3);kenTab('mine',d.id)}
@@ -1004,15 +1082,16 @@ const IAP={native:()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&wi
 function rewardLevel(first,calm){const frac=F.inPen/Math.max(1,N);let c=Math.round((15+35*frac+(calm>=.8?15:calm>=.6?8:0))*(first?2:1));
  if(L.noche)c=Math.round(c*1.25);const pase=KEN.pase&&KEN.pase>Date.now(),ups=[],news=[],mentor=KEN.dogs.some(o=>stageOf(o)==='jubilado');KEN.tot=(KEN.tot||0)+1;
  for(const d of dogs){const o=KEN.dogs.find(x=>x.id===d.own);if(!o||stageOf(o)==='jubilado')continue;const sg=stageOf(o),l0=lvlOf(o.xp);
-  o.xp+=Math.round((20+40*frac)*(first?1.5:1)*(pase?2:1)*(sg==='cachorro'?1.5*(mentor?1.3:1):1));const l1=lvlOf(o.xp);if(l1>l0)ups.push(`${o.n} sube a nivel ${l1} (+${(l1-l0)*PTS_LVL} puntos)`);
+  const tir=tired(o);o.xp+=Math.round((20+40*frac)*(first?1.5:1)*(pase?2:1)*(sg==='cachorro'?1.5*(mentor?1.3+.1*upL('hogar'):1):1)*(sg==='cachorro'||sg==='joven'?1+.15*upL('juego'):1)*(tir?.5:1));
+  o.fat=fatNow(o)+1;o.fatT=Date.now();if(!tir&&tired(o))news.push(`${o.n} necesita descansar: hoy ya ha trabajado bastante`);const l1=lvlOf(o.xp);if(l1>l0)ups.push(`${o.n} sube a nivel ${l1} (+${(l1-l0)*PTS_LVL} puntos)`);
   const h=o.h;h.p++;h.o+=F.inPen;h.l+=d.lobos||0;h.x=(h.x||0)+lost.length;h.t=(h.t||0)+Math.round(endTime||0);if(L.noche)h.n=(h.n||0)+1;if(F.inPen>=N&&!lost.length)h.f=(h.f||0)+1;h.mx=Math.max(h.mx||0,l1);if(calm>(h.bc||0)){h.bc=Math.round(calm*100)/100;h.bn=L.name}
   if(KEN.edad!==false){o.pj=(o.pj||0)+1;const s1=stageOf(o);
    if(sg==='cachorro'&&s1!=='cachorro')news.push(`${o.n} ya no es un cachorro`);
    if(s1==='veterano'&&sg!=='veterano')news.push(`${o.n} empieza a hacerse mayor`);
    if(o.pj>=lifeOf(o.b)){o.ret=KEN.tot;KEN.team=KEN.team.filter(x=>x!==o.id);news.push(`A ${o.n} le pesan las patas: se jubila y descansa en casa (y enseña a los cachorros)`)}}}
  // los jubilados, tras un tiempo en casa, se despiden tranquilos y quedan en el libro de esquelas
- if(KEN.edad!==false)for(const o of KEN.dogs.slice()){if(stageOf(o)!=='jubilado'||KEN.tot-o.ret<RETIRE_REST)continue;
-  KEN.esq=KEN.esq||[];KEN.esq.unshift({n:o.n,b:o.b,c:o.c,p:o.h.p,o:o.h.o,l:o.h.l,f:o.h.f||0,x:o.h.x||0,mx:o.h.mx||lvlOf(o.xp),bn:o.h.bn||'',bc:o.h.bc||0,fin:today()});
+ if(KEN.edad!==false)for(const o of KEN.dogs.slice()){if(stageOf(o)!=='jubilado'||KEN.tot-o.ret<retireRest())continue;
+  KEN.esq=KEN.esq||[];KEN.esq.unshift({t:o.t,n:o.n,b:o.b,c:o.c,p:o.h.p,o:o.h.o,l:o.h.l,f:o.h.f||0,x:o.h.x||0,mx:o.h.mx||lvlOf(o.xp),bn:o.h.bn||'',bc:o.h.bc||0,fin:today()});
   KEN.dogs=KEN.dogs.filter(d=>d!==o);news.push(`${o.n} se ha dormido para siempre junto al fuego. Llevó ${o.h.o.toLocaleString('es-ES')} ovejas a casa`)}
  fixTeam();if(KEN.gifted){news.push(`El vecino te trae un cachorro: ${KEN.gifted}`);KEN.gifted=null}
  KEN.coins+=c;kenSave();coinsUI();return {c,ups,news}}
@@ -1020,7 +1099,7 @@ const LIB={guarda:'guarda el rebaño',lrodea:'rodea',acecho:'lleva el rebaño',e
 function chipText(d){if(d.swim)return 'nadando';if(d.mode==='orden')return 'sigue tu trazo';if(d.mode==='descansa')return 'descansa';
  if(d.order==='libre')return 'libre · '+(LIB[d.mode]||'');if(d.order==='rodea')return d.dir>0?'rodea ↻':'rodea ↺';return d.order}
 function newDog(i,side,x,y){const D=DOGDEF[i];
- return {...D,i,x,y,en:1,react:0,push:1,vx:0,vy:0,h:side+Math.PI,cur:0,side,path:[],drawing:false,ptr:null,key:false,kx:0,ky:0,swim:false,
+ return {...D,i,x,y,en:D.enMax||1,react:0,push:1,vx:0,vy:0,h:side+Math.PI,cur:0,side,path:[],drawing:false,ptr:null,key:false,kx:0,ky:0,swim:false,
   mode:'acecho',lx:x,ly:y,stuck:0,lie:0,lying:false,timer:rnd(1,3),order:D.fam==='p'?'libre':'quieto',dir:1,wa:0,ws:.55,steerPt:null,yaw:0,wag:rnd(0,TAU),gait:0,pant:0,sniff:0,shake:0,lookAway:0,lookA:0,alert:0,press:130,fear:2}}
 function backSide(){return Math.atan2(START.y-route[1][1],START.x-route[1][0])}
 function placeDog(i,side){return newDog(i,side,clamp(F.cx+Math.cos(side)*(F.r+170),30,W-30),clamp(F.cy+Math.sin(side)*(F.r+170),30,H-30))}
@@ -1202,7 +1281,7 @@ function updDog(d,dt){
  if(d.react>0){d.react-=dt;if(mode==='orden'||mode==='camina'||mode==='rodea')want*=.12}
  // resistencia: correr cansa (más con calor o frío si la raza no está hecha a ello); parado o tumbado recupera
  {const cl=climaNow(),ck=cl&&d.clima!=='tot'&&d.clima!==cl?1.5:1;
-  if(d.cur>150)d.en=Math.max(0,d.en-dt*.032*(1.5-d.res)*ck*(d.hab==='incansable'?.5:1));else d.en=Math.min(1,d.en+dt*(d.lie>.5?.1:.05));
+  if(d.cur>150)d.en=Math.max(0,d.en-dt*.032*(1.5-d.res)*ck*(d.hab==='incansable'?.5:1));else d.en=Math.min(d.enMax||1,d.en+dt*(d.lie>.5?.1:.05));
   want*=.5+.5*Math.min(1,d.en*2)}
  // rebaño nervioso cerca: el perro se agacha, aprieta menos y avanza despacio (como un perro de verdad con ovejas asustadas)
  {const near=F.n&&Math.hypot(d.x-F.cx,d.y-F.cy)<F.r+260,nerv=Math.max(ls,near?F.st:0),wantC=(mode==='rodea'||mode==='lrodea'||mode==='acecho'||mode==='recoge'||mode==='camina')&&!d.swim?clamp((nerv-.16)*3.2,0,1):0;
@@ -1697,7 +1776,7 @@ let overview=false,introT=0,endBot=0;
 function setView(v){overview=v;$('bView').textContent=v?'Volver':'Ver todo';$('bView').setAttribute('aria-pressed',String(v))}
 function updCam(dt){let fx,fy,ts;if(introT>0)introT-=dt;
  // en casa: el patio, en la franja clara del centro de la pantalla de inicio
- if(yardOn){const c=YC();ts=yardScale();fx=c.x;fy=c.y-(RH*.47-RCY)/ts}
+ if(yardOn){const c=YC();ts=yardScale();fx=c.x;fy=c.y-(RH*(RW<RH?.455:.47)-RCY)/ts}
  else if(phase==='done'||overview||introT>0){ts=Math.min(RW/W,RH/H)*.97;fx=W/2;fy=H/2-(RH/2-RCY)/ts;
   if(phase==='done'){const top=document.querySelector('.hud').getBoundingClientRect().bottom+10,en=$('end'),pn=en.querySelector('.panel');
    let bot=endBot||vh*.56;if(en.classList.contains('on')){bot=pn.getBoundingClientRect().top-10;endBot=bot}
@@ -1740,13 +1819,17 @@ function drawDog(d,t){
  const pant=1+Math.sin(t*15)*.035*d.pant;
  ctx.fillStyle=d.main;ctx.beginPath();ctx.ellipse(0,0,(14-Lv*2)*pant,(6.4+Lv*2)*pant,0,0,TAU);ctx.fill();
  ctx.fillStyle=d.chest;ctx.beginPath();ctx.ellipse(8.5,0,3.6,5.6+L2,0,0,TAU);ctx.fill();
+ if(d.tr&&d.tr.sp){ctx.fillStyle=lum(d.main)<.35?d.chest:'#2a2420';ctx.globalAlpha=A0*.85;ctx.beginPath();ctx.ellipse(-4,1.6,4.2,3,.3,0,TAU);ctx.fill();ctx.globalAlpha=A0}   // una mancha en el lomo
  ctx.globalAlpha=A0;
  ctx.save();ctx.translate(11-Lv*1.6,0);ctx.rotate(d.yaw);if(d.sniff>0)ctx.translate(1.5+Math.sin(t*24)*1.3,0);
  ctx.fillStyle=d.main;ctx.beginPath();ctx.arc(3,0,5.6,0,TAU);ctx.fill();
  const ear=(d.crouch||0)>.4?2.4:d.mode==='acecho'||d.mode==='ojo'||d.mode==='quieto'||d.mode==='camina'?1.3:0;
- ctx.beginPath();ctx.moveTo(1,-3.6);ctx.lineTo(-3-ear,-7.6);ctx.lineTo(4,-5.2);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(1,3.6);ctx.lineTo(-3-ear,7.6);ctx.lineTo(4,5.2);ctx.closePath();ctx.fill();
- ctx.fillStyle=d.chest;ctx.fillRect(1,-.9,6,1.8);ctx.beginPath();ctx.ellipse(8.6,0,3.8,2.7,0,0,TAU);ctx.fill();
+ const tr=d.tr||{ear:1,bl:1};
+ if(tr.ear===0){ctx.fillStyle=shade(d.main,-.15);ctx.beginPath();ctx.ellipse(1.5,-5,3.8,2.3,-.35,0,TAU);ctx.ellipse(1.5,5,3.8,2.3,.35,0,TAU);ctx.fill()}   // orejas caídas
+ else{const e2=tr.ear===2?1.4:0;ctx.beginPath();ctx.moveTo(1,-3.6);ctx.lineTo(-3-ear-e2,-7.6-e2*.5);ctx.lineTo(4,-5.2);ctx.closePath();ctx.fill();
+  if(!tr.te){ctx.beginPath();ctx.moveTo(1,3.6);ctx.lineTo(-3-ear-e2,7.6+e2*.5);ctx.lineTo(4,5.2);ctx.closePath();ctx.fill()}}
+ if(tr.pa){ctx.fillStyle=lum(d.main)<.35?d.chest:'#2a2420';ctx.beginPath();ctx.arc(4.5,tr.pa===1?-2.4:2.4,2.4,0,TAU);ctx.fill()}   // mancha en el ojo
+ ctx.fillStyle=d.chest;if(tr.bl)ctx.fillRect(1,-.9,6,1.8);ctx.beginPath();ctx.ellipse(8.6,0,3.8,2.7,0,0,TAU);ctx.fill();
  ctx.fillStyle='#121010';ctx.beginPath();ctx.arc(11.8,0,1.4,0,TAU);ctx.fill();
  if(d.pant>.35){ctx.fillStyle='#e0727c';ctx.beginPath();ctx.ellipse(11,2.8+Math.sin(t*15)*.4,2.1,1.2,.4,0,TAU);ctx.fill()}
  ctx.restore();ctx.restore();
@@ -1952,11 +2035,15 @@ let kTab='mine',kOpen=null,kFrom=null,kDirty=false,kWasPaused=false,kSell=null,k
 const avatar=(main,chest,small)=>`<span class="k-av${small?' pup':''}" style="--m:${main};--c:${chest}"></span>`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtN=n=>Math.round(n).toLocaleString('es-ES');
-const bars=(st,fam,o)=>{const pf=o?ptsFree(o):0;return STATN.map((n,k)=>k===6&&fam!=='p'&&st[6]<4?'':`<div class="k-st${pf>0?' pts':''}"><span>${n}</span><i><b style="width:${st[k]*10}%"></b></i><em>${st[k]}</em>${pf>0?`<button type="button" class="k-plus" data-pt="${o.id}:${k}" aria-label="Subir ${n}"${canRaise(o,k)?'':' disabled'}>+</button>`:''}</div>`).join('')};
+// barras de atributos: lo que tiene ahora y, con una raya, el máximo que puede llegar a tener por su raza
+const bars=(st,fam,o,mx)=>{const pf=o&&canAny(o)?ptsFree(o):0;mx=mx||st;return STATN.map((n,k)=>k===6&&fam!=='p'&&mx[6]<4?'':`<div class="k-st${pf>0?' pts':''}"><span>${n}</span><i><b style="width:${st[k]*10}%"></b><u style="left:${mx[k]*10}%" title="Máximo ${mx[k]}"></u></i><em>${st[k]}<small>/${mx[k]}</small></em>${pf>0?`<button type="button" class="k-plus" data-pt="${o.id}:${k}" aria-label="Subir ${n}"${canRaise(o,k)?'':' disabled'}>+</button>`:''}</div>`).join('')};
 const habTxt=B=>`<p class="k-hab"><b>${HABS[B.hab]}.</b> ${B.desc}${B.clima?' Además, '+CLIMA[B.clima]+'.':''}</p>`;
 // toda su vida en números (los de protección: lobos espantados y ovejas que se perdieron mientras guardaba)
 const histTxt=o=>{const h=o.h||{};if(!h.p)return '';const B=BR[o.b],c=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`,hrs=Math.round((h.t||0)/60);
  return `<div class="k-hist">${c(h.p,'paisajes')}${c(fmtN(h.o||0),'ovejas a casa')}${c(h.f||0,'sin perder ninguna')}${B.fam==='p'||h.l?c(h.l||0,'lobos espantados'):''}${B.fam==='p'||h.x?c(h.x||0,'ovejas perdidas'):''}${h.n?c(h.n,'noches'):''}${c(hrs<60?hrs+' min':Math.round(hrs/6)/10+' h','trabajando')}${h.bn?c(Math.round((h.bc||0)*100)+' %','mejor calma'):''}</div>${h.bn?`<p class="k-orig">Su mejor paisaje: «${esc(h.bn)}».</p>`:''}`};
+// el cansancio de hoy: cuántos paisajes le quedan antes de ir justo
+const energy=o=>{const n=perDay(o),f=Math.min(n,fatNow(o)),left=Math.max(0,n-f),h=restIn(o);
+ return `<div class="k-en"><span>Hoy</span>${Array.from({length:n},(x,k)=>`<i class="${k<Math.floor(left+.001)?'on':''}"></i>`).join('')}<em>${left>=1?`le ${Math.floor(left)===1?'queda':'quedan'} ${Math.floor(left)} ${Math.floor(left)===1?'paisaje':'paisajes'} con fuerzas`:`necesita descansar ${h<1?'menos de una hora':'unas '+Math.ceil(h)+' h'}`}</em></div>`};
 // la vida: una barra con sus etapas y dónde está ahora (se ve venir la jubilación)
 const lifeBar=o=>{const Lf=lifeOf(o.b),pj=Math.min(Lf,o.pj||0),sg=stageOf(o),seg=[[0,8,'#9fe0a0'],[8,Lf*.35,'#cfe08a'],[Lf*.35,Lf*.7,'#efbb5c'],[Lf*.7,Lf,'#ffb38a']];
  const left=Math.max(0,Lf-pj),txt=sg==='jubilado'?`Jubilado: descansa en casa desde hace ${Math.max(0,(KEN.tot||0)-o.ret)} paisajes.`:KEN.edad===false?'No envejece (lo has desactivado).':`Esperanza de vida: ${Lf} paisajes de trabajo · ${left<=10?`¡se jubila dentro de ${left}!`:`le quedan unos ${left}`}.`;
@@ -1964,35 +2051,39 @@ const lifeBar=o=>{const Lf=lifeOf(o.b),pj=Math.min(Lf,o.pj||0),sg=stageOf(o),seg
 function kenTab(t,open){kTab=t;if(open!==undefined)kOpen=open;kSell=null;kRen=null;kenRender()}
 function kenRender(){const L0=$('kList');coinsUI();
  for(const b of $('kTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.t===kTab));
- const note=$('kNote'),TT={mine:'Tus perros',pup:'La perrera',fair:'La feria',coins:'Monedas'};$('kTitle').textContent=TT[kTab];
+ const note=$('kNote'),TT={mine:'Tus perros',pup:'La perrera',fair:'La feria',home:'Tu casa',coins:'Monedas'};$('kTitle').textContent=TT[kTab];
  if(kTab==='mine'){
   note.textContent=`En cada paisaje trabajan hasta ${MAXTEAM}. Toca un perro para ver sus atributos`+(ptsAny()?', repartir sus puntos':'')+' o cambiarle el nombre.';
   const rank=o=>KEN.team.includes(o.id)?0:stageOf(o)==='jubilado'?2:1,list=KEN.dogs.slice().sort((a,b)=>rank(a)-rank(b));
   L0.innerHTML=list.map(o=>{const B=BR[o.b],lv=lvlOf(o.xp),sg=stageOf(o),inT=KEN.team.includes(o.id),cz=B.coats[o.c]||B.coats[0],
-    pr=lv>=10?100:Math.round(100*(o.xp-xpFor(lv))/(xpFor(lv+1)-xpFor(lv))),op=kOpen==='d'+o.id,st=dogStats(o),pf=sg==='jubilado'?0:ptsFree(o),ret=sg==='jubilado';
+    pr=lv>=10?100:Math.round(100*(o.xp-xpFor(lv))/(xpFor(lv+1)-xpFor(lv))),op=kOpen==='d'+o.id,st=dogStats(o),pf=sg==='jubilado'||!canAny(o)?0:ptsFree(o),tir=sg!=='jubilado'&&tired(o),ret=sg==='jubilado';
    const name=kRen===o.id?`<span class="k-ren"><input id="kRenIn" maxlength="16" value="${esc(o.n)}" aria-label="Nombre"><button type="button" data-renok="${o.id}">Guardar</button></span>`:`<b>${esc(o.n)}</b>`;
-   return `<div class="k-dog${op?' open':''}${ret?' ret':''}" data-open="d${o.id}"><div class="k-top">${avatar(cz[0],cz[1],sg==='cachorro')}<div class="k-name">${name}<small>${B.nom} · <span class="k-sg ${sg}">${STAGEN[sg]}</span> · nivel ${lv}${pf>0?` · <span class="k-pts">${pf} ${pf===1?'punto':'puntos'}</span>`:''}</small><i class="k-xp"><b style="width:${pr}%"></b></i></div>
+   return `<div class="k-dog${op?' open':''}${ret?' ret':''}" data-open="d${o.id}"><div class="k-top">${pic(o,sg==='cachorro'?'pup':'')}<div class="k-name">${name}<small>${B.nom} · <span class="k-sg ${sg}">${STAGEN[sg]}</span> · nivel ${lv}${tir?' · <span class="k-tired">necesita descanso</span>':''}${pf>0?` · <span class="k-pts">${pf} ${pf===1?'punto':'puntos'}</span>`:''}</small><i class="k-xp"><b style="width:${pr}%"></b></i></div>
     ${ret?`<span class="k-home">En casa</span>`:`<button type="button" class="k-team" data-team="${o.id}" aria-pressed="${inT}">${inT?'En el equipo':'Al equipo'}</button>`}</div>
-    ${op?`<div class="k-more">${pf>0?`<p class="k-ptsn">Tienes ${pf} ${pf===1?'punto':'puntos'}: cada uno sube medio punto el atributo que elijas.</p>`:''}<div class="k-bars">${bars(st,B.fam,pf>0?o:null)}</div>${lifeBar(o)}${histTxt(o)}${habTxt(B)}
+    ${op?`<div class="k-more">${pf>0?`<p class="k-ptsn">Tienes ${pf} ${pf===1?'punto':'puntos'}: cada uno sube medio punto el atributo que elijas.</p>`:''}<div class="k-bars">${bars(st,B.fam,pf>0?o:null,B.st)}</div>${lifeBar(o)}${ret?'':energy(o)}${histTxt(o)}${habTxt(B)}
      <p class="k-orig">${ret?`Descansa en casa y enseña a los cachorros: aprenden más deprisa.`:sg==='cachorro'?'Cachorro: aprende muy deprisa, pero aún es torpe y despistado.':sg==='veterano'?'Veterano: ya no corre como antes, pero sabe más que nadie.':''}</p>
      <div class="row k-acts"><button type="button" data-ren="${o.id}">Cambiar nombre</button>${ret?'':`<button type="button" data-sell="${o.id}">${kSell===o.id?`¿Seguro? Toca otra vez · +${sellPrice(o)} ${COIN}`:`Vender · ${sellPrice(o)} ${COIN}`}</button>`}</div></div>`:''}</div>`}).join('')+
    (KEN.esq&&KEN.esq.length?`<h3 class="k-sec">Esquelas · los que ya se fueron</h3>`+KEN.esq.map(e=>{const B=BR[e.b]||BREEDS[0],cz=B.coats[e.c]||B.coats[0];
-    return `<div class="k-esq">${avatar(cz[0],cz[1])}<div><b>🌼 ${esc(e.n)}</b><small>${B.nom}</small><p>Trabajó ${e.p} paisajes y llevó ${fmtN(e.o)} ovejas a casa${e.l?`; espantó ${e.l} ${e.l===1?'lobo':'lobos'}`:''}${e.f?`; ${e.f} paisajes sin perder ninguna`:''}. Llegó a nivel ${e.mx}.${e.bn?` Su mejor paisaje: «${esc(e.bn)}», con un ${Math.round(e.bc*100)} % de calma.`:''}</p></div></div>`}).join(''):'')+
+    return `<div class="k-esq">${pic(e,'gone','veterano')}<div><b>🌼 ${esc(e.n)}</b><small>${B.nom}</small><p>Trabajó ${e.p} paisajes y llevó ${fmtN(e.o)} ovejas a casa${e.l?`; espantó ${e.l} ${e.l===1?'lobo':'lobos'}`:''}${e.f?`; ${e.f} paisajes sin perder ninguna`:''}. Llegó a nivel ${e.mx}.${e.bn?` Su mejor paisaje: «${esc(e.bn)}», con un ${Math.round(e.bc*100)} % de calma.`:''}</p></div></div>`}).join(''):'')+
    `<div class="k-opt"><span>Los perros envejecen</span><button type="button" data-edad="1" aria-pressed="${KEN.edad!==false}">${KEN.edad!==false?'Sí':'No'}</button></div>`;
   const inp=$('kRenIn');if(inp){inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter')saveRen();if(e.key==='Escape'){kRen=null;kenRender()}}}}
  else if(kTab==='pup'){const deal=dealId();
   note.textContent='Cachorros de nivel 0: baratos, aprenden muy deprisa y los entrenas tú. Cada día, una raza con descuento.';
   const sec=(fam,tt)=>`<h3 class="k-sec">${tt}</h3>`+BREEDS.filter(b=>b.fam===fam).sort((a,b)=>(b.id===deal)-(a.id===deal)).map(b=>{const p=pupPrice(b),op=kOpen==='b'+b.id,full=Math.round(b.preu*.6/10)*10;
-   return `<div class="k-dog${op?' open':''}${b.id===deal?' deal':''}" data-open="b${b.id}"><div class="k-top">${avatar(b.coats[0][0],b.coats[0][1],true)}<div class="k-name"><b>${b.nom}</b><small>${HABS[b.hab]} · ${b.orig}${b.id===deal?' · <span class="k-pts">oferta del día</span>':''}</small></div>
+   return `<div class="k-dog${op?' open':''}${b.id===deal?' deal':''}" data-open="b${b.id}"><div class="k-top">${pic({b:b.id,c:0,n:'',fid:'pup'+b.id},'pup','cachorro')}<div class="k-name"><b>${b.nom}</b><small>${HABS[b.hab]} · ${b.orig}${b.id===deal?' · <span class="k-pts">oferta del día</span>':''}</small></div>
     <button type="button" class="k-buy" data-buy="${b.id}"${KEN.coins<p?' data-short="1"':''}>${b.id===deal?`<s>${full}</s> `:''}${fmtN(p)} ${COIN}</button></div>
-    ${op?`<div class="k-more"><p class="k-orig">Así será de adulto (cada nivel le darás 2 puntos más):</p><div class="k-bars">${bars(b.st,b.fam)}</div>${habTxt(b)}<p class="k-orig">${b.pes} · vive unos ${lifeOf(b.id)} paisajes</p></div>`:''}</div>`}).join('');
+    ${op?`<div class="k-more"><p class="k-orig">Un cachorro empieza más o menos así; la raya marca hasta dónde puede llegar la raza (cada nivel le das 2 puntos):</p><div class="k-bars">${bars(b.st.map(v=>Math.round(v*.7*2)/2),b.fam,null,b.st)}</div>${habTxt(b)}<p class="k-orig">${b.pes} · vive unos ${lifeOf(b.id)} paisajes</p></div>`:''}</div>`}).join('');
   L0.innerHTML=sec('c','Perros de conducción · mueven el rebaño')+sec('p','Perros de protección · lo guardan del lobo')}
  else if(kTab==='fair'){const st=fairStock();
   note.textContent='Perros ya entrenados de otros pastores. Cambian cada día: los jóvenes buenos son caros; los viejos, baratos. Tus perros los vendes desde su ficha.';
   L0.innerHTML=st.length?st.map(o=>{const B=BR[o.b],cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),op=kOpen==='f'+o.fid;
-   return `<div class="k-dog${op?' open':''}" data-open="f${o.fid}"><div class="k-top">${avatar(cz[0],cz[1])}<div class="k-name"><b>${esc(o.n)}</b><small>${B.nom} · <span class="k-sg ${sg}">${STAGEN[sg]}</span> · nivel ${lvlOf(o.xp)}</small></div>
+   return `<div class="k-dog${op?' open':''}" data-open="f${o.fid}"><div class="k-top">${pic(o)}<div class="k-name"><b>${esc(o.n)}</b><small>${B.nom} · <span class="k-sg ${sg}">${STAGEN[sg]}</span> · nivel ${lvlOf(o.xp)}</small></div>
     <button type="button" class="k-buy" data-fair="${o.fid}"${KEN.coins<o.price?' data-short="1"':''}>${fmtN(o.price)} ${COIN}</button></div>
-    ${op?`<div class="k-more"><div class="k-bars">${bars(dogStats(o),B.fam)}</div>${lifeBar(o)}${histTxt(o)}${habTxt(B)}<p class="k-orig">${sg==='veterano'?'Ya es mayor: le quedan pocos paisajes antes de jubilarse.':`Le quedan unos ${Math.max(0,lifeOf(o.b)-o.pj)} paisajes de trabajo.`}</p></div>`:''}</div>`}).join(''):'<p class="k-note">Hoy ya no quedan perros en la Fira. Vuelve mañana.</p>'}
+    ${op?`<div class="k-more"><div class="k-bars">${bars(dogStats(o),B.fam,null,B.st)}</div>${lifeBar(o)}${histTxt(o)}${habTxt(B)}<p class="k-orig">${sg==='veterano'?'Ya es mayor: le quedan pocos paisajes antes de jubilarse.':`Le quedan unos ${Math.max(0,lifeOf(o.b)-o.pj)} paisajes de trabajo.`}</p></div>`:''}</div>`}).join(''):'<p class="k-note">Hoy ya no quedan perros en la Fira. Vuelve mañana.</p>'}
+ else if(kTab==='home'){
+  note.textContent='Mejora tu casa para que tus perros vivan mejor: descansan, se recuperan y aprenden más. Cada mejora se ve en el patio.';
+  L0.innerHTML=UPS.map(u=>{const l=upL(u.id),nx=l<3?u.preu[l]:0;return `<div class="k-up"><div class="k-uplv">${[0,1,2].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}</div><div class="k-name"><b>${u.nom}${l?` · ${u.lv[l-1]}`:''}</b><small>${u.txt}${l<3?` Siguiente: ${u.lv[l]}.`:''}</small></div>
+   ${l<3?`<button type="button" class="k-buy" data-up="${u.id}"${KEN.coins<nx?' data-short="1"':''}>${fmtN(nx)} ${COIN}</button>`:'<span class="k-home">Completo</span>'}</div>`}).join('')}
  else{const g=KEN.gift===today();
   note.innerHTML=`Ganas monedas ${COIN} acabando paisajes (más la primera vez, con calma y de noche) y con el regalo de cada día.${g?` Hoy ya tienes el regalo: vuelve mañana (racha de ${KEN.racha} ${KEN.racha===1?'día':'días'}).`:''}`;
   const wl=welcomeLeft(),h=Math.floor(wl/3600e3);
@@ -2014,6 +2105,7 @@ $('kList').addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let b
   else{if(KEN.team.length>=MAXTEAM){toast(`Máximo ${MAXTEAM} perros por paisaje: quita uno antes`,2.6);return}KEN.team.push(id)}kDirty=true;kenSave();kenRender();return}
  if(b=q('[data-buy]')){buyPup(b.dataset.buy);kDirty=true;return}
  if(b=q('[data-fair]')){buyFair(b.dataset.fair);kDirty=true;return}
+ if(b=q('[data-up]')){buyUp(b.dataset.up);return}
  if(b=q('[data-iap]')){IAP.buy(IAPS.find(p=>p.id===b.dataset.iap));return}
  if(b=q('[data-sell]')){const id=+b.dataset.sell;if(kSell===id){kSell=null;sellDog(id);kDirty=true;kOpen=null;kenRender()}else{kSell=id;kenRender()}return}
  if(b=q('[data-ren]')){kRen=+b.dataset.ren;kenRender();return}
@@ -2076,7 +2168,7 @@ let last=performance.now();
 // Cada perro tiene una pequeña vida: los cachorros y los pequeños juegan y corren; los grandes comen y duermen
 // junto al fuego; los jubilados casi no se levantan, y los cachorros se les acurrucan al lado.
 let YARD=null,yardOn=false,yardSmoke=[];
-const yardScale=()=>{const z=L.casa.zona;return Math.min(RW/((z[2]-z[0])*.82),RH*.44/(z[3]-z[1]))};
+const yardScale=()=>{const z=L.casa.zona;return Math.min(RW/((z[2]-z[0])*.82),RH*(RW<RH?.36:.44)/(z[3]-z[1]))};
 function yardData(){if(YARD)return Promise.resolve(YARD);const base=(LEVELS[0]&&LEVELS[0].base)||'../niveles/';
  return fetch(base+'casa.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{YARD={file:'(casa)',base,data:fromJSON(j)};YARD.data.casa=j.casa;return YARD})}
 function enterYard(){if(yardOn)return;yardData().then(Y=>{if(!homeOn()||yardOn)return;yardOn=true;applyLevel(LI,Y)}).catch(()=>{})}
@@ -2085,12 +2177,12 @@ const YC=()=>{const z=L.casa.zona;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}};
 function yardPt(m){const z=L.casa.zona,[fx,fy]=L.casa.fuego;m=m||30;for(;;){const p={x:rnd(z[0]+m,z[2]-m),y:rnd(z[1]+m,z[3]-m)};if(Math.hypot(p.x-fx,p.y-fy)>60)return p}}
 function yardDogs(){if(!yardOn)return;if(!KEN)kenLoad();const list=KEN.dogs.slice(0,14),save=DOGDEF;DOGDEF=list.map((o,k)=>dogDef(o,k));
  const f=L.casa.fuego;dogs=DOGDEF.map((D,k)=>{const a=k*2.4,r=70+k*14,d=newDog(k,a,f[0]+Math.cos(a)*r,f[1]+Math.sin(a)*r*.6);
-  const sg=D.stage,sz=D.size;d.act=sg==='cachorro'?1.7:sg==='jubilado'?.25:sg==='veterano'?.55:sz<.95?1.35:sz>1.15?.5:1;d.ya=null;d.yt=rnd(0,3);d.h=rnd(0,TAU);return d});
+  const sg=D.stage,sz=D.size;d.act=(sg==='cachorro'?1.7:sg==='jubilado'?.25:sg==='veterano'?.55:sz<.95?1.35:sz>1.15?.5:1)*(D.tired?.5:1);d.ya=null;d.yt=rnd(0,3);d.h=rnd(0,TAU);return d});
  DOGDEF=save}
 function yardPick(d){const others=dogs.filter(o=>o!==d),mentor=dogs.find(o=>o.stage==='jubilado'&&o.ya==='duerme');
  const free=others.filter(o=>o.act>=.9&&o.ya!=='juega'&&o.ya!=='come'&&!(o.ya==='duerme'&&Math.random()<.7));
  const W8=[['duerme',(1.5-d.act*.6)*(d.stage==='jubilado'?4:1)*(d.en<.5?3:1)],['come',d.ate>0?0:.55*(d.size>1.1?2:1)],['pasea',.8*d.act],['olfatea',.6],['mira',.5],
-  ['juega',free.length?1.4*d.act*d.act:0],['cola',d.act>1.2?.25:d.act>.9?.08:0],['locura',d.act>1.2?.3:0],['mentor',d.stage==='cachorro'&&mentor?1.2:0],['bebe',d.pant>.4?1.5:0]];
+  ['juega',free.length?1.4*d.act*d.act:0],['cola',d.act>1.2?.25:d.act>.9?.08:0],['locura',d.act>1.2?.3:0],['mentor',d.stage==='cachorro'&&mentor?1.2:0],['bebe',d.pant>.4?1.5:0],['pelota',upL('juego')?.9*d.act*d.act:0]];
  let s=0;for(const w of W8)s+=w[1];let r=Math.random()*s,ya='pasea';for(const [k,w] of W8){r-=w;if(r<=0){ya=k;break}}
  d.ya=ya;d.pal=null;d.tgt=null;d.yt=rnd(5,10);const f=L.casa.fuego,b=L.casa.cuencos;
  if(ya==='duerme'){const near=d.stage==='jubilado'||d.size>1.1||Math.random()<.6;if(near){const a=rnd(0,TAU),R=rnd(50,80);d.tgt={x:f[0]+Math.cos(a)*R,y:f[1]+Math.sin(a)*R*.8}}else{const c=L.casa.cama;d.tgt={x:c[0]+rnd(-8,8),y:c[1]+rnd(-12,12)}}d.yt=rnd(18,40)*(d.act<.7?1.6:1)}
@@ -2100,6 +2192,7 @@ function yardPick(d){const others=dogs.filter(o=>o!==d),mentor=dogs.find(o=>o.st
  else if(ya==='mentor'){d.pal=mentor;d.yt=rnd(20,40)}
  else if(ya==='juega'){const p=free[(Math.random()*free.length)|0];d.pal=p;p.ya='juega';p.pal=d;p.yt=d.yt=rnd(9,16);d.chase=true;p.chase=false;p.lie=0;if(Math.random()<.5)bark(d,1,.35)}
  else if(ya==='cola'){d.yt=rnd(2,3.5)}
+ else if(ya==='pelota'){d.yt=rnd(6,12)}
  else if(ya==='locura'){d.yt=rnd(4,6);d.ca=Math.atan2(d.y-YC().y,d.x-YC().x)}}
 function updYard(d,dt){d.yt-=dt;if(d.ate>0)d.ate-=dt;if(d.pet>0)d.pet-=dt;
  if(d.yt<=0||(d.pal&&!dogs.includes(d.pal))||(d.ya==='juega'&&d.pal&&d.pal.ya!=='juega')){if(d.ya==='come')d.ate=40;if(d.ya==='juega'&&d.pal&&d.pal.ya==='juega'){d.pal.ya=null;d.pal.yt=0}yardPick(d)}
@@ -2120,6 +2213,7 @@ function updYard(d,dt){d.yt-=dt;if(d.ate>0)d.ate-=dt;if(d.pet>0)d.pet-=dt;
     go(d.tgt,(150+60*d.act)*sp*(dd<90?1:.55))}
    if(d.en<.25){d.yt=0}break}
   case 'cola':spin=d.act*7;wagS=18;break;
+  case 'pelota':{const b=yardBall();go(b,(160+60*d.act)*sp);wagS=15;if(Math.hypot(b.x-d.x,b.y-d.y)<16&&Math.hypot(b.vx,b.vy)<60){const a=d.h+rnd(-.8,.8),v=rnd(140,240);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;if(Math.random()<.3)bark(d,1,.3)}break}
   case 'locura':{const c=YC(),z=L.casa.zona,R=Math.min(z[2]-z[0],z[3]-z[1])*.36;d.ca+=dt*1.6;go({x:c.x+Math.cos(d.ca)*R*1.3,y:c.y+Math.sin(d.ca)*R},230*sp);wagS=14;if(Math.random()<dt*.4)bark(d,1,.25);break}
  }
  d.crouch=(d.crouch||0)+(((d.bow>0)?1:0)-(d.crouch||0))*Math.min(1,dt*5);
@@ -2142,11 +2236,24 @@ let petAt={x:0,y:0};
 function yardPet(cx,cy){const w=toWorld(cx,cy);let best=null,bd=50/Math.max(.4,cam.s)+20;for(const d of dogs){const k=Math.hypot(d.x-w.x,d.y-w.y);if(k<bd){bd=k;best=d}}
  if(!best)return false;const o=KEN.dogs.find(x=>x.id===best.own);petAt=w;best.pet=2.4;best.lie=Math.min(best.lie,.3);best.shake=.5;if(Math.random()<.5)bark(best,1,.4);buzz(12);
  best.say={t:3.5,a:o?`${STAGEN[stageOf(o)]} · nivel ${lvlOf(o.xp)}`:''};for(const d of dogs)if(d!==best&&d.say)d.say=null;return true}
-function drawYard(t){const c=L.casa;if(!c)return;const [fx,fy]=c.fuego;
+// la pelota del patio (con la zona de juego): rueda, frena y rebota en los bordes
+let YBALL=null;
+function yardBall(){if(!YBALL){const p=yardPt(60);YBALL={x:p.x,y:p.y,vx:0,vy:0}}return YBALL}
+function updBall(dt){const b=yardBall();b.x+=b.vx*dt;b.y+=b.vy*dt;const k=Math.pow(.25,dt);b.vx*=k;b.vy*=k;const z=L.casa.zona;
+ if(b.x<z[0]+20||b.x>z[2]-20)b.vx*=-1;if(b.y<z[1]+20||b.y>z[3]-20)b.vy*=-1;b.x=clamp(b.x,z[0]+20,z[2]-20);b.y=clamp(b.y,z[1]+20,z[3]-20)}
+function drawYard(t){const c=L.casa;if(!c)return;const [fx,fy]=c.fuego,uc=upL('cama'),uj=upL('juego'),uh=upL('hogar'),up=upL('pienso'),uv=upL('vet');
+ // mejoras de la casa, a la vista: mantas y camas, banco y porche junto al fuego, neumático y vallas, botiquín
+ for(let k=0;k<uc;k++){const a=1.2+k*1.5;ctx.fillStyle=['#7a5a8c','#4f7a8c','#8c6a3a'][k];ctx.beginPath();ctx.ellipse(fx+Math.cos(a)*78,fy+Math.sin(a)*58,24,16,a,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.stroke()}
+ if(uh>=2){ctx.fillStyle='#6a4a2c';ctx.save();ctx.translate(fx+10,fy-58);ctx.fillRect(-34,-5,68,10);ctx.fillStyle='#4e3420';ctx.fillRect(-34,-5,68,2.5);ctx.restore()}
+ if(uh>=3){ctx.fillStyle='rgba(120,80,50,.35)';ctx.fillRect(1010,650,410,24)}
+ if(uj>=2){const x=c.zona[2]-90,y=c.zona[3]-70;ctx.strokeStyle='#222';ctx.lineWidth=7;ctx.beginPath();ctx.arc(x,y,14,0,TAU);ctx.stroke();ctx.strokeStyle='#c8b080';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x+22,y+6);ctx.bezierCurveTo(x+40,y-10,x+50,y+18,x+66,y);ctx.stroke()}
+ if(uj>=3)for(let k=0;k<3;k++){const x=c.zona[0]+190+k*70,y=c.zona[3]-75;ctx.fillStyle='#f0e8d8';ctx.fillRect(x-2,y-14,4,4);ctx.fillRect(x-2,y+10,4,4);ctx.fillStyle=k%2?'#d0473a':'#f0e8d8';ctx.fillRect(x-1.2,y-12,2.4,24)}
+ if(uv){const x=1420,y=668;ctx.fillStyle='#f4f1ea';ctx.fillRect(x-9,y-7,18,14);ctx.fillStyle='#d0473a';ctx.fillRect(x-1.6,y-5,3.2,10);ctx.fillRect(x-5,y-1.6,10,3.2)}
+ if(uj){const b=yardBall();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(b.x+2,b.y+3,5,0,TAU);ctx.fill();ctx.fillStyle='#e8d23a';ctx.beginPath();ctx.arc(b.x,b.y,5,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(b.x,b.y,4,.5,2.4);ctx.stroke()}
  // la manta junto al fuego, los cuencos y el fuego (piedras, leña y llamas)
  ctx.fillStyle='rgba(150,60,40,.55)';ctx.beginPath();ctx.ellipse(fx-62,fy+30,34,22,.3,0,TAU);ctx.fill();ctx.strokeStyle='rgba(240,210,150,.35)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
- for(const [k,b] of c.cuencos.entries()){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(b[0]+2,b[1]+3,9,0,TAU);ctx.fill();ctx.fillStyle=k?'#6d8fa8':'#b9673f';ctx.beginPath();ctx.arc(b[0],b[1],9,0,TAU);ctx.fill();ctx.fillStyle=k?'#9fd3ea':'#7a4d2a';ctx.beginPath();ctx.arc(b[0],b[1],6,0,TAU);ctx.fill()}
- ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(fx,fy,4,fx,fy,120);const fl=.8+.2*Math.sin(t*7)*Math.sin(t*3.1);gl.addColorStop(0,`rgba(255,170,70,${.35*fl})`);gl.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(fx,fy,120,0,TAU);ctx.fill();ctx.restore();
+ for(const [k,b] of c.cuencos.entries()){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(b[0]+2,b[1]+3,9,0,TAU);ctx.fill();ctx.fillStyle=up?'#c9c9c4':k?'#6d8fa8':'#b9673f';ctx.beginPath();ctx.arc(b[0],b[1],9+up,0,TAU);ctx.fill();if(up>=2){ctx.strokeStyle='#e8c25a';ctx.lineWidth=1.5;ctx.stroke()}ctx.fillStyle=k?'#9fd3ea':'#7a4d2a';ctx.beginPath();ctx.arc(b[0],b[1],6,0,TAU);ctx.fill()}
+ ctx.save();ctx.globalCompositeOperation='lighter';const gR=120+uh*25,gl=ctx.createRadialGradient(fx,fy,4,fx,fy,gR);const fl=.8+.2*Math.sin(t*7)*Math.sin(t*3.1);gl.addColorStop(0,`rgba(255,170,70,${.35*fl})`);gl.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(fx,fy,gR,0,TAU);ctx.fill();ctx.restore();
  for(let k=0;k<9;k++){const a=k/9*TAU;ctx.fillStyle=k%2?'#8d8478':'#a39a8c';ctx.beginPath();ctx.arc(fx+Math.cos(a)*17,fy+Math.sin(a)*17,5.5,0,TAU);ctx.fill()}
  ctx.strokeStyle='#5a3a22';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(fx-11,fy-6);ctx.lineTo(fx+11,fy+6);ctx.moveTo(fx-10,fy+7);ctx.lineTo(fx+10,fy-7);ctx.stroke();
  for(let k=0;k<5;k++){const a=t*3+k*1.3,r=4+3*Math.sin(t*9+k*2);ctx.fillStyle=k%2?'rgba(255,200,80,.9)':'rgba(255,120,40,.85)';ctx.beginPath();ctx.arc(fx+Math.cos(a)*3,fy+Math.sin(a)*3,r,0,TAU);ctx.fill()}
@@ -2163,7 +2270,7 @@ function frame(now){
  const dt=Math.min(.033,(now-last)/1000)||.016;last=now;
  if(paused){draw(T);requestAnimationFrame(frame);return}
  T+=dt;
- if(yardOn){for(const d of dogs)updYard(d,dt);dogSep()}
+ if(yardOn){for(const d of dogs)updYard(d,dt);dogSep();if(upL('juego'))updBall(dt)}
  else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt)}
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}
  else endK=Math.min(1,endK+dt*.35);
