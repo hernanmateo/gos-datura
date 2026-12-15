@@ -124,7 +124,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .h-house{min-height:44px;border-radius:14px;background:rgba(58,38,25,.55);color:#f5ebd9;font-weight:600;font-size:15px}
 .yardui{position:fixed;inset:0;z-index:22;display:none;pointer-events:none}.yardui.on{display:block}
 .y-back{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 12px);pointer-events:auto;min-height:44px;border-radius:999px;padding:0 16px 0 12px;background:rgba(40,24,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600}
-.y-back span:first-child{font-size:22px;vertical-align:-2px}
+.y-back{display:inline-flex;align-items:center;gap:6px;line-height:1}.y-back span:first-child{font-size:24px;line-height:1;margin-top:-3px}
 .y-hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);margin:0 auto;width:max-content;max-width:88vw;text-align:center;font-size:13.5px;background:rgba(40,24,14,.6);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .y-card{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translate(-50%,120%);width:min(440px,calc(100vw - 24px));pointer-events:auto;background:rgba(44,27,16,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(245,235,217,.14);border-radius:22px;padding:14px 16px;transition:transform .35s cubic-bezier(.2,.9,.3,1.15),opacity .25s;opacity:0}
 .y-card.on{transform:translate(-50%,0);opacity:1}
@@ -132,6 +132,9 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .y-x{position:absolute;right:8px;top:8px;min-width:36px;min-height:36px;border-radius:50%;padding:0;font-size:20px;background:rgba(245,235,217,.08);border:0}
 .y-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0 2px}
 .y-st{display:grid;grid-template-columns:auto 1fr 24px;gap:6px;align-items:center;font-size:11.5px}.y-st span{opacity:.75}.y-st i{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}.y-st i b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#c46a38,#efbb5c)}.y-st i u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:rgba(245,235,217,.8)}.y-st em{font-style:normal;text-align:right;opacity:.8}
+.y-hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.y-hearts i{position:absolute;font-style:normal;font-size:calc(22px*var(--s,1));transform:translate(-50%,-50%);animation:heartUp 1.8s cubic-bezier(.2,.6,.3,1) forwards;will-change:transform,opacity}
+@keyframes heartUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}50%{transform:translate(calc(-50% + var(--dx)*.6),-260%) scale(1) rotate(-8deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-520%) scale(.9) rotate(10deg)}}
 .y-acts{margin-top:10px}.y-acts button{flex:1;min-height:42px;border-radius:14px}
 .guide{z-index:31}
 .g-sec{flex-shrink:0;background:rgba(70,46,30,.5);border:1px solid rgba(245,235,217,.1);border-radius:16px;overflow:hidden}
@@ -391,7 +394,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
   <p class="h-note" id="hNote"></p>
  </div>
 </div>
-<div class="yardui" id="yardUI"><button type="button" class="y-back" data-y="back"><span aria-hidden="true">‹</span> <span data-i18n="yard.back">Inicio</span></button><p class="y-hint" id="yHint" data-i18n="yard.hint">Toca un perro para conocerlo; tócalo otra vez para acariciarlo</p><div class="y-card" id="yCard"></div></div>
+<div class="yardui" id="yardUI"><button type="button" class="y-back" data-y="back"><span aria-hidden="true">‹</span> <span data-i18n="yard.back">Inicio</span></button><p class="y-hint" id="yHint" data-i18n="yard.hint">Toca un perro para conocerlo; tócalo otra vez para acariciarlo</p><div class="y-card" id="yCard"></div><div class="y-hearts" id="yHearts" aria-hidden="true"></div></div>
 <div class="ov menu kennel guide" id="guide"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="k-head"><button id="gClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="gTitle" data-i18n="guide.title">Guía</h2></div>
   <div class="k-list" id="gList"></div></div></div>
@@ -1966,7 +1969,7 @@ cv.addEventListener('pointerdown',e=>{if(yardFull){yardDown(e);return}if(e.point
  ptrs.set(e.pointerId,{d:best,busy,w,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:true});
  hideHint()});
 cv.addEventListener('pointermove',e=>{if(yardFull){yardMove(e);return}const T0=touches.get(e.pointerId);if(T0){T0.x=e.clientX;T0.y=e.clientY}
- if(pinch&&touches.size>=2){cam.z=clamp(pinch.z0*pinchDist()/pinch.d0,.35,2.2);const m=pinchMid(),dx=(m.x-pinch.m.x)/cam.s,dy=(m.y-pinch.m.y)/cam.s;pinch.m=m;
+ if(pinch&&touches.size>=2){const m0=pinchMid();zoomAt(m0.x,m0.y,()=>{cam.z=clamp(pinch.z0*pinchDist()/pinch.d0,.35,2.2)});const m=pinchMid(),dx=(m.x-pinch.m.x)/cam.s,dy=(m.y-pinch.m.y)/cam.s;pinch.m=m;
   pan.x-=dx;pan.y-=dy;cam.x-=dx;cam.y-=dy;pan.idle=0;return}
  {const Q=panP.get(e.pointerId);if(Q){if(!Q.moved&&Math.hypot(e.clientX-Q.x,e.clientY-Q.y)>8)Q.moved=true;
   if(Q.moved){const a=toWorld(Q.lx,Q.ly),b=toWorld(e.clientX,e.clientY),dx=b.x-a.x,dy=b.y-a.y;pan.x-=dx;pan.y-=dy;cam.x-=dx;cam.y-=dy;pan.idle=0;introT=0;if(overview)setView(false)}
@@ -2015,7 +2018,7 @@ function endAim(){if(aimDog){aimDog=null;aimPt=null;aimDown=null}}
 $('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();if(b.dataset.o==='camina')startAim(d);else if(b.dataset.o==='ladra')dogBark(d);else applyOrder(d,b.dataset.o)});
 cv.addEventListener('pointermove',e=>{if(aimDog)aimPt=toWorld(e.clientX,e.clientY)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;initAudio();const d=dogs[+b.dataset.i];endAim();if(d)openRadial(d)});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(yardFull){ycam.z=clamp(ycam.z*Math.exp(-e.deltaY*.0012),.7,3.2);return}cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0012),.35,2.2)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(yardFull){zoomAt(e.clientX,e.clientY,()=>{ycam.z=clamp(ycam.z*Math.exp(-e.deltaY*.0012),.7,3.2)});return}zoomAt(e.clientX,e.clientY,()=>{cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0012),.35,2.2)})},{passive:false});
 const keys=new Set();
 addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('select,input'))return;   // escribiendo un nombre o eligiendo idioma
  if(e.key==='Escape'){closeMenu();closeRadial();endAim();return}const k=e.key.toLowerCase();
@@ -2338,9 +2341,14 @@ function wolfArrows(X,Y){for(const w of wolves){if(w.state==='asoma'||w.state===
 /* ---------- camera ---------- */
 let overview=false,introT=0,endBot=0;
 function setView(v){overview=v;$('bView').textContent=t(v?'btn.viewBack':'btn.viewAll');$('bView').setAttribute('aria-pressed',String(v))}
+// escala de la cámara: en casa y jugando (jugando, la pantalla siempre está llena de mapa)
+function yardTS(){const b=Math.max(vw,vh)/1000;return yardSel?Math.max(b*ycam.z*1.1,b*2.2):b*ycam.z*1.1}
+function gameTS(){const cover=Math.max(RW/(BX1-BX0+150),RH/(BY1-BY0+150)),zMin=cover*1180/Math.max(vw,vh);if(cam.z<zMin)cam.z=zMin;return Math.max(cover,Math.max(vw,vh)/1180*cam.z)}
+// zoom anclado: lo que está bajo los dedos (o el ratón) se queda bajo los dedos, sin saltos
+function zoomAt(mx,my,fn){const w0=toWorld(mx,my);fn();cam.s=yardOn&&yardFull?yardTS():gameTS();const w1=toWorld(mx,my),dx=w0.x-w1.x,dy=w0.y-w1.y;cam.x+=dx;cam.y+=dy;if(yardOn&&yardFull){ycam.x+=dx;ycam.y+=dy}else{pan.x+=dx;pan.y+=dy}}
 function updCam(dt){let fx,fy,ts;if(introT>0)introT-=dt;
  // en casa: el patio, en la franja clara del centro de la pantalla de inicio
- if(yardOn&&yardFull){const c=YC();ts=Math.max(vw,vh)/1000*ycam.z*1.1;if(yardSel){ts=Math.max(ts,Math.max(vw,vh)/1000*2.2);ycam.x+=(yardSel.x-c.x-ycam.x)*Math.min(1,dt*3);ycam.y+=(yardSel.y-c.y-ycam.y)*Math.min(1,dt*3)}fx=c.x+ycam.x;fy=c.y+ycam.y+(yardSel?(RH*.22)/ts:0)}
+ if(yardOn&&yardFull){const c=YC();ts=yardTS();if(yardSel){ycam.x+=(yardSel.x-c.x-ycam.x)*Math.min(1,dt*3);ycam.y+=(yardSel.y-c.y-ycam.y)*Math.min(1,dt*3)}fx=c.x+ycam.x;fy=c.y+ycam.y+(yardSel?(RH*.22)/ts:0)}
  else if(yardOn){const c=YC();ts=yardScale();fx=c.x;fy=c.y-(RH*(RW<RH?.455:.47)-RCY)/ts}
  else if(phase==='done'||overview||introT>0){ts=Math.min(RW/W,RH/H)*.97;fx=W/2;fy=H/2-(RH/2-RCY)/ts;
   if(phase==='done'){const top=document.querySelector('.hud').getBoundingClientRect().bottom+10,en=$('end'),pn=en.querySelector('.panel');
@@ -2349,9 +2357,9 @@ function updCam(dt){let fx,fy,ts;if(introT>0)introT-=dt;
  else{let ax=0,ay=0;for(const d of dogs){ax+=d.x;ay+=d.y}ax/=dogs.length||1;ay/=dogs.length||1;
   const bx=F.n?F.cx:PENC.x,by=F.n?F.cy:PENC.y;fx=bx*.75+ax*.25;fy=by*.75+ay*.25;pan.x=clamp(pan.x,BX0-fx,BX1-fx);pan.y=clamp(pan.y,BY0-fy,BY1-fy);fx+=pan.x;fy+=pan.y;
   // jugando, la pantalla siempre está llena de mapa: no se puede alejar más allá de lo que cubre la pantalla
-  const cover=Math.max(RW/(BX1-BX0+150),RH/(BY1-BY0+150)),zMin=cover*1180/Math.max(vw,vh);if(cam.z<zMin)cam.z=zMin;ts=Math.max(cover,Math.max(vw,vh)/1180*cam.z)
+  ts=gameTS()
   if(!pinch){pan.idle+=dt;if(pan.idle>8){const k2=Math.min(1,dt*.4);pan.x-=pan.x*k2;pan.y-=pan.y*k2}}}
- const k=Math.min(1,dt*(reduce?3:overview?1.6:.8));cam.x+=(fx-cam.x)*k;cam.y+=(fy-cam.y)*k;cam.s+=(ts-cam.s)*(pinch?1:Math.min(1,dt*(overview?2:1.2)));
+ const yd=yardOn&&yardFull,k=Math.min(1,dt*(reduce?3:overview?1.6:yd?(yardSel?2.5:6):.8));cam.x+=(fx-cam.x)*k;cam.y+=(fy-cam.y)*k;cam.s+=(ts-cam.s)*(pinch||(yd&&yPinch)?1:Math.min(1,dt*(overview?2:yd?4:1.2)));
  // límites: el mapa, ampliado lo justo para que los perros siempre se vean
  let bx0=BX0-75,bx1=BX1+75,by0=BY0-75,by1=BY1+75;for(const d of dogs){bx0=Math.min(bx0,d.x-70);bx1=Math.max(bx1,d.x+70);by0=Math.min(by0,d.y-70);by1=Math.max(by1,d.y+70)}
  const hw=RW/2/cam.s+12,ht=RCY/cam.s+12,hb=(RH-RCY)/cam.s+12;cam.x=hw*2>=bx1-bx0?(bx0+bx1)/2:clamp(cam.x,bx0+hw,bx1-hw);cam.y=ht+hb>=by1-by0?(by0+by1)/2+(ht-hb)/2:clamp(cam.y,by0+ht,by1-hb);   // +12: el leve vaivén del dron no enseña el borde
@@ -2729,7 +2737,7 @@ $('kList').addEventListener('click',e=>{const el=e.target,q=s=>el.closest(s);let
  const c=q('[data-open]');if(c){const id=c.dataset.open;kOpen=kOpen===id?null:id;kSell=null;kenRender()}});
 $('hHouse').onclick=()=>{initAudio();enterHouse()};
 $('hLevels').onclick=()=>{initAudio();closeHome();fromHome=true;openMenu(true)};
-$('hMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===MODE)return;MODE=b.dataset.m;try{localStorage.setItem('gos.modo',MODE)}catch(e2){}reset();hideHint();homeUI()});
+$('hMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===MODE)return;MODE=b.dataset.m;try{localStorage.setItem('gos.modo',MODE)}catch(e2){}if(!yardOn)reset();hideHint();homeUI()});
 $('hFlock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.n===N)return;N=+b.dataset.n;try{localStorage.setItem('gos.ovejas',String(N))}catch(e2){}if(!yardOn)loadLevel(LI);hideHint();homeUI()});
 function hideSplash(){const sp=$('splash');if(!sp||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),800)}
 const SPLASH_T0=performance.now();
@@ -2894,8 +2902,12 @@ function enterHouse(){if(!yardOn)return;yardFull=true;yardSel=null;ycam={x:0,y:0
 function leaveHouse(){yardFull=false;yardSel=null;$('yardUI').classList.remove('on');$('yCard').classList.remove('on');for(const d of dogs)d.say=null;$('home').classList.add('on');homeUI()}
 function yardPick2(cx,cy){const w=toWorld(cx,cy);let best=null,bd=40/Math.max(.4,cam.s)+16;for(const d of dogs){const k=Math.hypot(d.x-w.x,d.y-w.y);if(k<bd){bd=k;best=d}}return best}
 function yardTap(cx,cy){const d=yardPick2(cx,cy);if(!d){if(yardSel){yardSel=null;yardCard()}return}
- if(yardSel===d){yardPet(cx,cy);return}yardSel=d;d.pet=1.2;petAt=toWorld(cx,cy);d.say=null;buzz(10);yardCard()}
+ if(yardSel===d){yardMimo();return}yardSel=d;d.pet=1.2;petAt=toWorld(cx,cy);d.say=null;buzz(10);yardCard()}
 // la ficha flotante del perro elegido (abajo, encima del patio)
+function heartBurst(d){const L0=$('yHearts'),b=document.querySelector('[data-y=pet]'),r=b?b.getBoundingClientRect():null,p=scr(d),N=14;
+ for(let i=0;i<N;i++)setTimeout(()=>{const h=document.createElement('i'),fromDog=i%2===0,x=fromDog?p.x:(r?r.left+r.width*(.3+Math.random()*.4):p.x),y=fromDog?p.y-10:(r?r.top:p.y);
+  h.textContent=['❤️','💛','🧡','💕','💖'][(Math.random()*5)|0];h.style.left=x+'px';h.style.top=y+'px';h.style.setProperty('--dx',(Math.random()*90-45)+'px');h.style.setProperty('--s',(.8+Math.random()*.8).toFixed(2));h.style.animationDuration=(1.4+Math.random()*.9).toFixed(2)+'s';
+  L0.appendChild(h);setTimeout(()=>h.remove(),2500)},i*90+Math.random()*60);if(navigator.vibrate)navigator.vibrate([12,60,12,60,12])}
 function yardCard(){const c=$('yCard');if(!yardSel){c.classList.remove('on');$('yHint').hidden=false;return}$('yHint').hidden=true;
  const o=KEN.dogs.find(x=>x.id===yardSel.own);if(!o){c.classList.remove('on');return}
  const B=BR[o.b],sg=stageOf(o),st=dogStats(o),ret=sg==='jubilado',mini=STATN.map((n,k)=>k===6&&B.fam!=='p'&&B.st[6]<4?'':`<div class="y-st"><span>${t('stat.'+k)}</span><i><b style="width:${st[k]*10}%"></b><u style="left:${B.st[k]*10}%"></u></i><em>${fmtN(st[k])}</em></div>`).join('');
@@ -2903,7 +2915,7 @@ function yardCard(){const c=$('yCard');if(!yardSel){c.classList.remove('on');$('
   <div class="y-bars">${mini}</div>${ret?'':energy(o)}
   <div class="row y-acts"><button type="button" class="pri" data-y="pet">💛 ${t('yard.pet')}</button><button type="button" data-y="full">${t('yard.full')}</button></div>`;
  c.classList.add('on')}
-function yardMimo(){const d=yardSel;if(!d)return;const o=KEN.dogs.find(x=>x.id===d.own);d.pet=4;d.mimo=4;d.say={t:4,a:''};d.shake=0;petAt={x:d.x+40,y:d.y-40};buzz(18);if(Math.random()<.6)bark(d,1,.3,true);
+function yardMimo(){const d=yardSel;if(!d)return;heartBurst(d);const o=KEN.dogs.find(x=>x.id===d.own);d.pet=4;d.mimo=4;d.say={t:4,a:''};d.shake=0;petAt={x:d.x+40,y:d.y-40};buzz(18);if(Math.random()<.6)bark(d,1,.3,true);
  // los mimos reconfortan: una vez cada media hora, le quitan un poco de cansancio
  if(o&&(!o.mimoT||Date.now()-o.mimoT>18e5)){o.mimoT=Date.now();if(o.fat){o.fat=Math.max(0,fatNow(o)-.35);o.fatT=Date.now()}o.mimos=(o.mimos||0)+1;kenSave();setTimeout(yardCard,50);toast(t('yard.thanks',{name:o.n}),2.4)}}
 $('yardUI').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;const a=b.dataset.y;
@@ -2911,10 +2923,11 @@ $('yardUI').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if
  else if(a==='full'){const id=yardSel&&yardSel.own;openKennel('mine');kOpen='d'+id;kenRender()}});
 // tocar, arrastrar y pellizcar dentro de casa
 function yardDown(e){yPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false});try{cv.setPointerCapture(e.pointerId)}catch(_){}
- if(yPtrs.size===2){const v=[...yPtrs.values()];yPinch={d0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1,z0:ycam.z}}}
+ if(yPtrs.size===2){const v=[...yPtrs.values()];if(yardSel){yardSel=null;yardCard()}yPinch={d0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1,z0:ycam.z,m:{x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2}};for(const q of v)q.moved=true}}
 function yardMove(e){const P=yPtrs.get(e.pointerId);if(!P)return;const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;
- if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()];ycam.z=clamp(yPinch.z0*Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.7,3.2);return}
- if(!P.moved&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved){if(yardSel){yardSel=null;yardCard()}ycam.x-=dx/cam.s;ycam.y-=dy/cam.s;const z=L.casa.zona;ycam.x=clamp(ycam.x,-(z[2]-z[0])*.6,(z[2]-z[0])*.6);ycam.y=clamp(ycam.y,-(z[3]-z[1])*.9,(z[3]-z[1])*.6)}}
+ if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()],m={x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2};zoomAt(m.x,m.y,()=>{ycam.z=clamp(yPinch.z0*Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.7,3.2)});
+  const ddx=(m.x-yPinch.m.x)/cam.s,ddy=(m.y-yPinch.m.y)/cam.s;yPinch.m=m;ycam.x-=ddx;ycam.y-=ddy;cam.x-=ddx;cam.y-=ddy;return}
+ if(!P.moved&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved){if(yardSel){yardSel=null;yardCard()}ycam.x-=dx/cam.s;ycam.y-=dy/cam.s;cam.x-=dx/cam.s;cam.y-=dy/cam.s;const z=L.casa.zona;ycam.x=clamp(ycam.x,-(z[2]-z[0])*.6,(z[2]-z[0])*.6);ycam.y=clamp(ycam.y,-(z[3]-z[1])*.9,(z[3]-z[1])*.6)}}
 function yardUp(e){const P=yPtrs.get(e.pointerId);yPtrs.delete(e.pointerId);if(yPtrs.size<2)yPinch=null;if(P&&!P.moved&&e.type==='pointerup'&&yPtrs.size===0)yardTap(e.clientX,e.clientY)}
 function frame(now){
  const dt=Math.min(.033,(now-last)/1000)||.016;last=now;
