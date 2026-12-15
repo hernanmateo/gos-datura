@@ -153,6 +153,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .k-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;border-radius:12px;padding:6px 2px;font-size:11.5px;font-weight:600;color:rgba(245,235,217,.7);white-space:nowrap}
 .k-tabs button .ic{font-size:21px;line-height:1.1;filter:grayscale(.6);opacity:.8}
 .k-tabs button[aria-pressed=true]{color:#efbb5c;background:rgba(239,187,92,.12)}.k-tabs button[aria-pressed=true] .ic{filter:none;opacity:1}
+.k-test{background:rgba(143,214,255,.12);border-radius:12px;padding:8px 12px;color:#bfe6ff}
 .k-intro{margin:0 0 4px;font-size:13.5px;line-height:1.4;opacity:.8}
 .k-card{display:flex;align-items:center;gap:12px;background:rgba(70,46,30,.55);border:1px solid rgba(245,235,217,.1);border-radius:18px;padding:10px 12px;cursor:pointer}
 .k-card.ret{opacity:.8}.k-card .k-pic{width:60px;height:60px}
@@ -857,7 +858,8 @@ const I18N_ES=/*ES-INICIO*/{
  "g.home.t":"Casa y mejoras",
  "g.home.x":"Tus perros viven en tu casa: entra para verlos jugar, dormir junto al fuego y hacerles mimos (les quitan un poco de cansancio). Con monedas puedes mejorarla, y cada mejora se ve en el patio. Cada una tiene 3 niveles:",
  "g.coins.t":"Monedas, Perrera y Feria",
- "g.coins.x":"<p>Ganas <b>monedas</b> en cada paisaje: más cuantas más ovejas entren, si van tranquilas y de noche. La primera vez que completas un paisaje, el doble. Volver cada día también tiene regalo.</p><p>En la <b>Perrera</b> compras cachorros de cualquier raza: baratos, pero tienes que criarlos. En la <b>Feria</b> hay perros adultos que cambian cada día: ya traen sus niveles y siguen mejorando contigo hasta el máximo de su raza. También puedes vender un perro; cuanto más nivel y más joven, más vale.</p><p>En el equipo caben 4 perros por paisaje. Combina: uno o dos de conducción para mover y uno de protección si hay lobos.</p>"}/*ES-FIN*/;
+ "g.coins.x":"<p>Ganas <b>monedas</b> en cada paisaje: más cuantas más ovejas entren, si van tranquilas y de noche. La primera vez que completas un paisaje, el doble. Volver cada día también tiene regalo.</p><p>En la <b>Perrera</b> compras cachorros de cualquier raza: baratos, pero tienes que criarlos. En la <b>Feria</b> hay perros adultos que cambian cada día: ya traen sus niveles y siguen mejorando contigo hasta el máximo de su raza. También puedes vender un perro; cuanto más nivel y más joven, más vale.</p><p>En el equipo caben 4 perros por paisaje. Combina: uno o dos de conducción para mover y uno de protección si hay lobos.</p>",
+ "iap.testNote":"Modo pruebas: las compras son gratis y sin límite. No se cobra nada."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -1612,8 +1614,10 @@ const IAPS=[
 // el precio que se enseña: en la app lo pone la tienda (en la moneda del usuario); en la web, el de referencia en euros
 const iapPrice=p=>{let s=null;try{const o=window.CdvPurchase&&window.CdvPurchase.store.get(p.id);s=o&&o.pricing&&o.pricing.price}catch(e){}s=s||money(p.eur);return p.mes?t('iap.perMonth',{p:s}):s};
 const welcomeLeft=()=>Math.max(0,(KEN.born||Date.now())+72*3600e3-Date.now());
+// PRUEBAS: mientras probamos, las compras de monedas son gratis y sin límite. Ponerlo a false antes de publicar en la tienda.
+const PRUEBAS=true;
 const IAP={native:()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.CdvPurchase),
- buy(p){if(!IAP.native()){toast(t('iap.webOnly'),3);return}
+ buy(p){if(!IAP.native()){if(PRUEBAS){IAP.deliver(p.id);kenRender();return}toast(t('iap.webOnly'),3);return}
   // con cordova-plugin-purchase: la tienda confirma y entonces se entrega (deliver)
   try{const S=window.CdvPurchase.store,o=S.get(p.id);if(o&&o.getOffer())o.getOffer().order();else toast(t('iap.na'),2.6)}catch(e){toast(t('iap.storeErr'),2.6)}},
  deliver(id){const p=IAPS.find(q=>q.id===id);if(!p)return;let n=p.coins;if(!KEN.paid)n*=2;KEN.paid=(KEN.paid||0)+1;   // primera compra: el doble
@@ -2055,7 +2059,17 @@ window.setHora=h=>{HORA=h;HL=HORAS[h]};
 window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updSheep(dt);updHaz(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}}
  return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
 window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
-window.simScr=p=>scr(p);window.simWorld=(x,y)=>toWorld(x,y);window.simDbg=()=>({wolves:wolves.map(w=>[w.x|0,w.y|0,w.state]),lost:lost.length,inPen:F.inPen,en:dogs.map(d=>+d.en.toFixed(2)),F:{x:F.cx|0,y:F.cy|0,r:F.r|0},strag:F.strag&&{x:F.strag.x|0,y:F.strag.y|0,bolt:F.strag.bolt,side:river?riverSide(F.strag.x,F.strag.y):0},stragD:F.stragD|0,dogs:dogs.map(d=>({x:d.x|0,y:d.y|0,m:d.mode,t:d._t,dt:d._d,nav:d.nav&&{n:d.nav.pts.length,p:d.nav.pts.slice(0,3),t:d.nav.t},stuck:d.stuck,path:d.path.length})),T,walls:walls.filter(w=>dogs.some(d=>segDist(d.x,d.y,w[0],w[1],w[2],w[3])[0]<150)).map(w=>w.slice(0,5).map(v=>typeof v==='number'?v|0:v)),herd:{cx:HERD.cx|0,cy:HERD.cy|0,s:HERD.s|0}});
+window.simScr=p=>scr(p);
+// prueba de sonido: graba ladridos de varias razas en un WAV (solo para depurar)
+window.simBarks=async(list)=>{const sr=44100,dur=list.length*1.1+.5,oc=new OfflineAudioContext(2,sr*dur,sr),sv=[AC,master,revIn,soundOn,lastBarkT];
+ AC=oc;master=oc.createGain();master.gain.value=.9;master.connect(oc.destination);revIn=oc.createGain();soundOn=true;
+ list.forEach((b,i)=>{const B=BR[b];const d={x:cam.x,y:cam.y,size:B.size,stage:'joven',tr:{ms:1},breed:b};const t0=i*1.1+.2;
+  const old=oc.currentTime;Object.defineProperty(d,'_t',{value:t0});const base=AC;const fake=new Proxy(base,{get:(o,k)=>k==='currentTime'?t0:(typeof o[k]==='function'?o[k].bind(o):o[k])});AC=fake;bark(d,2,1,true);AC=base});
+ const buf=await oc.startRendering();[AC,master,revIn,soundOn,lastBarkT]=sv;
+ const ch=buf.getChannelData(0),n=ch.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ let pk=0;for(let i=0;i<n;i++){pk=Math.max(pk,Math.abs(ch[i]));v.setInt16(44+i*2,clamp(ch[i],-1,1)*32767,true)}
+ let bin='';const u=new Uint8Array(ab);for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return {peak:pk,b64:btoa(bin)}};window.simWorld=(x,y)=>toWorld(x,y);window.simDbg=()=>({wolves:wolves.map(w=>[w.x|0,w.y|0,w.state]),lost:lost.length,inPen:F.inPen,en:dogs.map(d=>+d.en.toFixed(2)),F:{x:F.cx|0,y:F.cy|0,r:F.r|0},strag:F.strag&&{x:F.strag.x|0,y:F.strag.y|0,bolt:F.strag.bolt,side:river?riverSide(F.strag.x,F.strag.y):0},stragD:F.stragD|0,dogs:dogs.map(d=>({x:d.x|0,y:d.y|0,m:d.mode,t:d._t,dt:d._d,nav:d.nav&&{n:d.nav.pts.length,p:d.nav.pts.slice(0,3),t:d.nav.t},stuck:d.stuck,path:d.path.length})),T,walls:walls.filter(w=>dogs.some(d=>segDist(d.x,d.y,w[0],w[1],w[2],w[3])[0]<150)).map(w=>w.slice(0,5).map(v=>typeof v==='number'?v|0:v)),herd:{cx:HERD.cx|0,cy:HERD.cy|0,s:HERD.s|0}});
 function drawLight(t){if(!HL)return;const a=HL.sun,cx=RW/2-Math.cos(a)*Math.max(RW,RH)*.9,cy=RH/2-Math.sin(a)*Math.max(RW,RH)*.9,ex=RW-cx,ey=RH-cy;
  ctx.save();
  // viraje de color de toda la escena (luz rosada del alba, dorada de la tarde, malva del atardecer)
@@ -2271,21 +2285,35 @@ function thunder(vol,near){if(!AC||!soundOn)return;const t=AC.currentTime+(near?
 const BARKV=[{f:430,r:.9},{f:300,r:1.2},{f:500,r:.7},{f:360,r:1.5}];
 // cada raza ladra a su manera: los grandes, grave y ronco; los pequeños, agudo; los cachorros, más agudo aún
 const BARKR={mastipir:1.6,mastiesp:1.6,alabai:1.5,kangal:1.3,muntanya:1.3,huntaway:1.45,mallorqui:1.3,alemany:1.2,maremma:1.1,kuvasz:1.1,corgi:.8,pirineu:.7,kelpie:.9,border:.85,aussie:.95};
-function barkVoice(d){const sz=(d.size||1)/(d.stage==='cachorro'?.68:1),tr=d.tr||{},f=clamp(470/Math.pow(sz,1.25),170,640)*(d.stage==='cachorro'?1.35:1)/Math.sqrt(tr.ms||1);return {f,r:BARKR[d.breed]||1}}let lastBarkT=-9,BARKN=null;
+function barkVoice(d){const sz=(d.size||1)/(d.stage==='cachorro'?.68:1),tr=d.tr||{},f=clamp(470/Math.pow(sz,1.25),170,640)*(d.stage==='cachorro'?1.35:1)/Math.sqrt(tr.ms||1);return {f,r:BARKR[d.breed]||1}}let lastBarkT=-9,BARKN=null,BARKSH=null;
 function bark(d,n=2,vol=1,force=false){if(!AC||!soundOn||!d)return;const t=AC.currentTime;
  if(!force&&(t-lastBarkT<1.4||t-(d.barkT||-9)<5))return;lastBarkT=t;d.barkT=t;
- if(!BARKN){const len=AC.sampleRate*.3;BARKN=AC.createBuffer(1,len,AC.sampleRate);const b=BARKN.getChannelData(0);for(let i=0;i<len;i++)b[i]=Math.random()*2-1}
- const V=barkVoice(d),dist=Math.hypot(d.x-cam.x,d.y-cam.y),g0=.15*vol*clamp(1.25-dist/1400,.45,1),o=out(panOf(d.x),.28);
- for(let k=0;k<n;k++){const t0=t+k*(.17+Math.random()*.07),f=V.f*(1+(Math.random()-.5)*.1)*(k===n-1&&n>1?.92:1),dur=.11+Math.random()*.04;
-  const os=AC.createOscillator();os.type='sawtooth';os.frequency.setValueAtTime(f*1.3,t0);os.frequency.exponentialRampToValueAtTime(f,t0+.025);os.frequency.exponentialRampToValueAtTime(f*.72,t0+dur);
-  const mix=AC.createGain(),f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();
-  f1.type='bandpass';f1.frequency.value=f*1.9;f1.Q.value=3;f2.type='bandpass';f2.frequency.value=f*3.6;f2.Q.value=4;lp.type='lowpass';lp.frequency.value=3200;
-  os.connect(f1).connect(mix);os.connect(f2).connect(mix);const dry=AC.createGain();dry.gain.value=.25;os.connect(dry).connect(mix);
-  // aspereza: el ruido entra modulando un poco (más en los perros de voz ronca)
-  const nz=AC.createBufferSource();nz.buffer=BARKN;const nb=AC.createBiquadFilter();nb.type='bandpass';nb.frequency.value=1300;nb.Q.value=1.2;const ng=AC.createGain();ng.gain.setValueAtTime(.55*V.r,t0);ng.gain.exponentialRampToValueAtTime(.01,t0+.06);nz.connect(nb).connect(ng).connect(mix);
-  mix.connect(lp).connect(g).connect(o);
-  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(g0,t0+.008);g.gain.setValueAtTime(g0*.85,t0+dur*.45);g.gain.exponentialRampToValueAtTime(.0008,t0+dur+.03);
-  os.start(t0);os.stop(t0+dur+.05);nz.start(t0);nz.stop(t0+.08)}}
+ if(!BARKN){const len=AC.sampleRate*1;BARKN=AC.createBuffer(1,len,AC.sampleRate);const b=BARKN.getChannelData(0);for(let i=0;i<len;i++)b[i]=Math.random()*2-1}
+ const V=barkVoice(d),dist=Math.hypot(d.x-cam.x,d.y-cam.y),g0=.2*vol*clamp(1.25-dist/1400,.45,1),o=out(panOf(d.x),.22);
+ if(!BARKSH){BARKSH=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;BARKSH[i]=Math.tanh(x*3.2)}}
+ // un ladrido de verdad: cuerdas vocales ásperas (diente de sierra con temblor y subarmónico), aire (ruido) y la boca que se
+ // abre y se cierra (formantes que suben y bajan: «guau»). Los perros grandes, más graves y con la boca más grande.
+ const big=clamp(330/V.f,.55,1.9),F1=clamp(820/Math.sqrt(big),520,1150),F2=clamp(1750/Math.sqrt(big),1150,2400);
+ for(let k=0;k<n;k++){const t0=t+k*(.2+Math.random()*.09)+(k?Math.random()*.03:0),f=V.f*(1+(Math.random()-.5)*.12)*(k===n-1&&n>1?.94:1),dur=(.12+Math.random()*.05)*Math.sqrt(big);
+  const os=AC.createOscillator(),sub=AC.createOscillator(),sg=AC.createGain();os.type='sawtooth';sub.type='square';sub.frequency.value=f*.5;sg.gain.value=.22*V.r;
+  os.frequency.setValueAtTime(f*.92,t0);os.frequency.linearRampToValueAtTime(f*1.1,t0+dur*.25);os.frequency.linearRampToValueAtTime(f*.8,t0+dur);
+  sub.frequency.setValueAtTime(f*.46,t0);sub.frequency.linearRampToValueAtTime(f*.55,t0+dur*.25);sub.frequency.linearRampToValueAtTime(f*.4,t0+dur);
+  // temblor de la voz
+  const jit=AC.createBufferSource();jit.buffer=BARKN;jit.playbackRate.value=.08;const jg=AC.createGain();jg.gain.value=f*.07*V.r;jit.connect(jg).connect(os.frequency);
+  const src=AC.createGain();os.connect(src);sub.connect(sg).connect(src);
+  const drive=AC.createGain();drive.gain.value=1.4+V.r*.8;const ws=AC.createWaveShaper();ws.curve=BARKSH;src.connect(drive).connect(ws);
+  // aire: el resoplido del principio y algo de soplo todo el rato
+  const nz=AC.createBufferSource();nz.buffer=BARKN;const nb=AC.createBiquadFilter();nb.type='bandpass';nb.frequency.value=F2*.9;nb.Q.value=.7;const ng=AC.createGain();
+  ng.gain.setValueAtTime(.0001,t0);ng.gain.linearRampToValueAtTime(.9*V.r,t0+.006);ng.gain.exponentialRampToValueAtTime(.18*V.r,t0+.05);ng.gain.exponentialRampToValueAtTime(.001,t0+dur);
+  // la boca: dos formantes anchos; el primero sube al abrir y baja al cerrar
+  const f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g1=AC.createGain(),g2=AC.createGain(),mix=AC.createGain(),lp=AC.createBiquadFilter(),hp=AC.createBiquadFilter(),g=AC.createGain();
+  f1.type='bandpass';f1.Q.value=1.3;f1.frequency.setValueAtTime(F1*.55,t0);f1.frequency.linearRampToValueAtTime(F1,t0+dur*.3);f1.frequency.linearRampToValueAtTime(F1*.6,t0+dur);
+  f2.type='bandpass';f2.Q.value=1.8;f2.frequency.setValueAtTime(F2*.8,t0);f2.frequency.linearRampToValueAtTime(F2,t0+dur*.3);f2.frequency.linearRampToValueAtTime(F2*.85,t0+dur);
+  g1.gain.value=1.3;g2.gain.value=.55;lp.type='lowpass';lp.frequency.value=4200;hp.type='highpass';hp.frequency.value=f*.6;
+  const shp=ws;shp.connect(f1).connect(g1).connect(mix);shp.connect(f2).connect(g2).connect(mix);nz.connect(nb).connect(ng).connect(mix);
+  mix.connect(hp).connect(lp).connect(g).connect(o);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(g0,t0+.007);g.gain.setValueAtTime(g0,t0+dur*.3);g.gain.exponentialRampToValueAtTime(.0006,t0+dur+.04);
+  os.start(t0);sub.start(t0);jit.start(t0,Math.random()*.2);nz.start(t0,Math.random()*.1);const e=t0+dur+.06;os.stop(e);sub.stop(e);jit.stop(e);nz.stop(e)}}
 function drawWolf(w,t){
  const run=Math.min(1,w.cur/200),K=w.K||WK.gris,C=K.c,A0=ctx.globalAlpha;ctx.globalAlpha=A0*(w.vis===undefined?1:w.vis);
  ctx.fillStyle=L.shadow;ctx.beginPath();ctx.ellipse(w.x+4,w.y+5,15*K.sz,7*K.sz,w.h,0,TAU);ctx.fill();
@@ -2690,7 +2718,7 @@ function kenRender(){const L0=$('kList');coinsUI();
    ${l<3?`<button type="button" class="k-buy" data-up="${u.id}"${KEN.coins<nx?' data-short="1"':''}>${fmtN(nx)} ${COIN}</button>`:`<span class="k-home">${t('up.full')}</span>`}</div>`}).join('')}
  else{const g=KEN.gift===today();
   const wl=welcomeLeft(),h=Math.floor(wl/3600e3);
-  L0.innerHTML=`<p class="k-intro">${t('ken.coinsNote',{coin:COIN})+(g?t('ken.giftDone',{n:KEN.racha}):'')}</p>`+IAPS.filter(p=>p.tipo!=='oferta'||(!KEN.welcome&&wl>0)).map(p=>`<div class="k-iap${p.tipo?' '+p.tipo:''}"><div><b>${t(`iap.${p.id}.name`)}</b>${p.tag?`<em>${p.tag()}</em>`:''}<small>${p.txt?p.txt():(fmtN(p.coins)+' '+COIN+(KEN.paid?'':' · '+t('iap.firstDouble')))}${p.tipo==='oferta'?' · '+t('iap.hoursLeft',{n:h}):''}</small></div><button type="button" data-iap="${p.id}">${iapPrice(p)}</button></div>`).join('')+
+  L0.innerHTML=(PRUEBAS?`<p class="k-intro k-test">🧪 ${t('iap.testNote')}</p>`:'')+`<p class="k-intro">${t('ken.coinsNote',{coin:COIN})+(g?t('ken.giftDone',{n:KEN.racha}):'')}</p>`+IAPS.filter(p=>p.tipo!=='oferta'||(!KEN.welcome&&wl>0)).map(p=>`<div class="k-iap${p.tipo?' '+p.tipo:''}"><div><b>${t(`iap.${p.id}.name`)}</b>${p.tag?`<em>${p.tag()}</em>`:''}<small>${p.txt?p.txt():(fmtN(p.coins)+' '+COIN+(KEN.paid?'':' · '+t('iap.firstDouble')))}${p.tipo==='oferta'?' · '+t('iap.hoursLeft',{n:h}):''}</small></div><button type="button" data-iap="${p.id}">${iapPrice(p)}</button></div>`).join('')+
    `<p class="k-small">${t(IAP.native()?'iap.secure':'iap.webFree')} ${t('iap.earnable')}</p>`}}
 // etiqueta de tipo: conducción (mueve el rebaño) o protección (lo guarda del lobo)
 const roleTag=B=>`<span class="k-role ${B.fam}">${B.fam==='p'?'🛡️ ':''}${t('role.'+B.fam)}</span>`;
