@@ -133,6 +133,13 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .y-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0 2px}
 .y-st{display:grid;grid-template-columns:auto 1fr 24px;gap:6px;align-items:center;font-size:11.5px}.y-st span{opacity:.75}.y-st i{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}.y-st i b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#c46a38,#efbb5c)}.y-st i u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:rgba(245,235,217,.8)}.y-st em{font-style:normal;text-align:right;opacity:.8}
 .y-acts{margin-top:10px}.y-acts button{flex:1;min-height:42px;border-radius:14px}
+.guide{z-index:31}
+.g-sec{flex-shrink:0;background:rgba(70,46,30,.5);border:1px solid rgba(245,235,217,.1);border-radius:16px;overflow:hidden}
+.g-sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:700;font-size:16.5px;min-height:28px}
+.g-sec summary::-webkit-details-marker{display:none}.g-sec summary .ic{font-size:22px;width:28px;text-align:center}
+.g-sec summary::after{content:'›';margin-left:auto;font-size:22px;opacity:.5;transition:transform .2s}.g-sec[open] summary::after{transform:rotate(90deg)}
+.g-body{padding:0 16px 14px;font-size:14.5px;line-height:1.5}.g-body p{margin:.4em 0 .7em}.g-body ul{margin:.3em 0 .6em;padding-left:1.1em}.g-body li{margin:.35em 0}
+.g-item{display:flex;gap:10px;padding:9px 0;border-top:1px solid rgba(245,235,217,.08)}.g-item:first-of-type{border-top:0}.g-item div{flex:1;min-width:0}.g-item small{display:block;opacity:.8;font-size:13px;line-height:1.4}
 .kennel{z-index:30;padding:0;background:linear-gradient(180deg,#3b2517,#24160e)}
 .kennel .panel{width:100%;max-width:760px;height:100%;max-height:none;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;flex-direction:column;gap:0;padding:0}
 .k-head{padding:calc(env(safe-area-inset-top) + 10px) max(14px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));border-bottom:1px solid rgba(245,235,217,.1)}
@@ -160,6 +167,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .k-coins{font-weight:700;font-size:17px;background:rgba(239,187,92,.18);border:1px solid rgba(239,187,92,.5);border-radius:999px;padding:4px 12px;white-space:nowrap}
 .k-tabs{flex:0 0 auto}
 .k-note{margin:0;font-size:13px;opacity:.8}
+.k-list>*{flex-shrink:0}
 .k-list{overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;min-height:120px;padding-right:2px}
 .k-sec{font-size:13px;font-weight:600;letter-spacing:.02em;opacity:.75;margin:8px 0 0}
 .k-dog{background:rgba(58,38,25,.55);border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer}
@@ -321,6 +329,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
   <div class="more" id="more">
   <button id="bHome" type="button" data-i18n="btn.home">Inicio</button>
   <button id="bMenu" type="button" data-i18n="btn.levels">Paisajes</button>
+  <button id="bGuide" type="button" data-i18n="guide.title">Guía</button>
   <button id="bView" type="button" aria-pressed="false" data-i18n="btn.viewAll">Ver todo</button>
   <button id="bCam" type="button" aria-pressed="false" hidden data-i18n="btn.camTop">Cámara: cenital</button>
   <button id="bDogLess" type="button" data-i18n-aria="aria.dogLess" aria-label="Quitar un perro" data-i18n="btn.dogLess">− Perro</button>
@@ -373,6 +382,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
   <button id="hPlay" class="h-play" type="button"><b data-i18n="home.play">Jugar</b><span id="hLevel"></span></button>
   <button id="hHouse" class="h-house" type="button" data-i18n="yard.enter">Entrar en casa</button>
   <div class="h-row"><button id="hLevels" class="h-sec" type="button" data-i18n="home.levels">Elegir paisaje</button><button id="hKennel" class="h-sec" type="button"><span data-i18n="home.dogs">Perros</span> · 🪙 <b class="coins">0</b></button></div>
+  <button id="hGuide" class="h-link" type="button" data-i18n="guide.open">📖 Guía: cómo se juega</button>
   <button id="hWatch" class="h-link" type="button" data-i18n="home.watch">Mirar cómo trabajan los perros solos</button>
   <div class="h-opts">
    <div class="h-seg" id="hMode" role="group" data-i18n-aria="aria.mode" aria-label="Modo de juego"><button type="button" data-m="calma" data-i18n="mode.calma">Calma</button><button type="button" data-m="monte" data-i18n="mode.monte">Monte</button></div>
@@ -382,6 +392,9 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
  </div>
 </div>
 <div class="yardui" id="yardUI"><button type="button" class="y-back" data-y="back"><span aria-hidden="true">‹</span> <span data-i18n="yard.back">Inicio</span></button><p class="y-hint" id="yHint" data-i18n="yard.hint">Toca un perro para conocerlo; tócalo otra vez para acariciarlo</p><div class="y-card" id="yCard"></div></div>
+<div class="ov menu kennel guide" id="guide"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="k-head"><button id="gClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="gTitle" data-i18n="guide.title">Guía</h2></div>
+  <div class="k-list" id="gList"></div></div></div>
 <div class="ov menu kennel" id="kennel">
  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="kTitle">
   <div class="k-head"><button id="kClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="kTitle" data-i18n="ken.title.mine">Tus perros</h2><span class="k-coins">🪙 <b class="coins">0</b></span></div>
@@ -501,7 +514,7 @@ const I18N_ES=/*ES-INICIO*/{
  "menu.play":"Jugar",
  "menu.playLevel":"Jugar · {name}",
  "menu.continueLevel":"Seguir jugando · {name}",
- "zone.casa":"Catalunya",
+ "zone.casa":"Pirineos",
  "zone.mundo":"La vuelta al mundo",
  "zone.mios":"Mis niveles",
  "cap.testing":"Probando",
@@ -815,7 +828,33 @@ const I18N_ES=/*ES-INICIO*/{
  "yard.hint":"Toca un perro para conocerlo; otra vez, para acariciarlo",
  "yard.pet":"Mimar",
  "yard.full":"Ficha completa",
- "yard.thanks":"A {name} le encantan los mimos: descansa un poco mejor"}/*ES-FIN*/;
+ "yard.thanks":"A {name} le encantan los mimos: descansa un poco mejor",
+ "wolf.pair":"¡Cuidado: vienen dos lobos!",
+ "guide.title":"Guía",
+ "guide.open":"📖 Guía: cómo se juega",
+ "guide.intro":"Todo lo que necesitas saber, por temas. Toca uno para abrirlo.",
+ "g.play.t":"Cómo se juega",
+ "g.play.x":"<p>Llevas el rebaño hasta el corral con tus perros. No hay reloj: lo que cuenta es que las ovejas lleguen tranquilas. La <b>calma</b> del marcador baja cada vez que las asustas.</p><p>Las ovejas huyen del perro y se siguen entre ellas. Un perro <b>detrás</b> del rebaño lo empuja hacia delante, y uno <b>de lado</b> lo hace girar. Si aprietas demasiado, se asustan y se desperdigan: mejor despacio y desde un poco lejos.</p><p>Al acabar, cada perro gana experiencia y tú ganas monedas: más cuantas más ovejas entren y más calma haya.</p>",
+ "g.ctrl.t":"Controles",
+ "g.ctrl.x":"<ul><li><b>Arrastra el mapa</b> para moverte y pellizca para acercar o alejar.</li><li><b>Doble toque en el mapa</b>: allí va el perro libre más cercano (y ladra al salir).</li><li><b>Arrastra desde un perro</b>: le dibujas el camino que seguirá.</li><li><b>Toca un perro</b>: se abre su menú de órdenes. <b>Doble toque sobre él</b>: se queda quieto.</li><li>Cuando un perro <b>camina</b>, arrastra su bolita para cambiarle la dirección y la velocidad.</li><li>Cada dedo guía a un perro: podéis jugar varios a la vez.</li></ul><p>En ordenador: WASD mueve un perro; Espacio quieto, R camina, Q/E rodea, F libre, V ver todo el paisaje, P pausa.</p>",
+ "g.ord.t":"Órdenes",
+ "g.ord.x":"<ul><li><b>Quieto</b>: se tumba y hace de pared; las ovejas no pasan por su lado.</li><li><b>Camina</b>: avanza recto y despacio, empujando con suavidad. Ideal para llevar el rebaño sin asustarlo.</li><li><b>Rodea ↻ / ↺</b>: da la vuelta al rebaño por un lado para juntarlo.</li><li><b>Libre</b>: trabaja solo, con su instinto. Cuanto más inteligente, mejor lo hace.</li><li><b>Ladrar</b>: ladra hacia delante y aparta a las ovejas que tiene cerca. Va bien cuando se plantan, pero las asusta un poco.</li></ul>",
+ "g.types.t":"Conducción y protección",
+ "g.types.x":"<p><b>Perros de conducción</b> (border collie, kelpie, carea…): mueven el rebaño. Son tus manos en el campo. A los lobos solo los espantan de cerca, y al lobo alfa no le dan miedo.</p><p><b>🛡️ Perros de protección</b> (mastines, kangal, maremma…): viven con las ovejas y las guardan. Espantan a los lobos desde muy lejos (también al alfa), salen a por ellos y calman al rebaño. A cambio, lo mueven poco.</p><p>En la partida, el de protección lleva un <b>escudo</b> y un aro doble, y cuando hay lobos ves el círculo que vigila. En las noches y en Monte, lleva al menos uno.</p>",
+ "g.stats.t":"Atributos",
+ "g.stats.x":"<ul><li><b>Velocidad</b>: lo rápido que corre.</li><li><b>Agilidad</b>: gira y frena mejor en sitios estrechos. Con 9 o más, el kelpie salta por encima del rebaño.</li><li><b>Resistencia</b>: cuánto corre sin cansarse en un paisaje, y cuántos paisajes aguanta al día.</li><li><b>Obediencia</b>: reacciona antes a tus órdenes.</li><li><b>Inteligencia</b>: en modo libre se coloca mejor, sabe cuándo tumbarse y trabaja con más precisión.</li><li><b>Temeridad</b>: aprieta más al rebaño. Lo mueve más, pero lo asusta más. Con 8 o más se atreve con el lobo alfa.</li><li><b>Protección</b>: desde qué distancia espanta a los lobos.</li></ul><p>Cada nivel da <b>2 puntos</b>, y cada punto sube medio punto el atributo que elijas. Cada raza tiene un <b>máximo</b> en cada atributo: es la raya de la barra. Los cachorros aún son torpes y obedecen poco; los veteranos pierden velocidad, pero saben más.</p>",
+ "g.breeds.t":"Razas y habilidades",
+ "g.breeds.x":"Cada raza tiene una habilidad propia. Además, cada perro es único: su aspecto y sus atributos de salida cambian un poco aunque sean de la misma raza.",
+ "g.wolf.t":"Lobos",
+ "g.wolf.x":"<p>Salen de noche y en modo Monte. Se acercan al rebaño, cogen una oveja y se la llevan. Si un perro llega a tiempo, el lobo la suelta y huye.</p><ul><li><b>Joven</b>: huye de cualquier perro.</li><li><b>Gris</b>: el lobo de siempre.</li><li><b>Astuto</b>: no aúlla y casi no se ve hasta que está cerca.</li><li><b>Veloz</b>: entra corriendo, coge una oveja y se va.</li><li><b>Alfa</b>: más grande. Solo le asusta un perro de protección (o uno muy temerario, de cerca).</li></ul><p>En los paisajes más difíciles pueden venir <b>dos a la vez</b>. Consejo: deja un perro de protección pegado al rebaño y usa los de conducción para moverlo.</p>",
+ "g.mode.t":"Calma y Monte",
+ "g.mode.x":"<p><b>Calma</b>: sin peligros. Ninguna oveja se pierde; solo tú, los perros y el paisaje.</p><p><b>Monte</b>: el campo de verdad. Lobos, barrancos por los que se puede caer una oveja, sustos que hacen salir corriendo al rebaño y tormentas. Las monedas son las mismas, pero cada oveja que se pierde cuenta.</p><p>Los paisajes de noche tienen lobos en los dos modos.</p>",
+ "g.life.t":"La vida de tus perros",
+ "g.life.x":"<p>Tus perros crecen con cada paisaje que trabajan: <b>cachorro</b>, <b>joven</b>, <b>en su esplendor</b> y <b>veterano</b>. La barra de vida te dice cuánto les queda de trabajo; las razas pequeñas viven más que las grandes.</p><p><b>Energía</b>: cada perro aguanta unos cuantos paisajes al día (más con resistencia alta). Cuando necesita descansar trabaja igual, pero con menos fuelle y aprende la mitad. Se recupera solo con las horas.</p><p>Al final se <b>jubila</b>: se queda en casa, junto al fuego, y enseña a los cachorros (que aprenden más rápido con él). Un día se despide tranquilo, y su historia queda en el libro de <b>Esquelas</b>. Si prefieres que no envejezcan, puedes apagarlo en «Tus perros».</p>",
+ "g.home.t":"Casa y mejoras",
+ "g.home.x":"Tus perros viven en tu casa: entra para verlos jugar, dormir junto al fuego y hacerles mimos (les quitan un poco de cansancio). Con monedas puedes mejorarla, y cada mejora se ve en el patio. Cada una tiene 3 niveles:",
+ "g.coins.t":"Monedas, Perrera y Feria",
+ "g.coins.x":"<p>Ganas <b>monedas</b> en cada paisaje: más cuantas más ovejas entren, si van tranquilas y de noche. La primera vez que completas un paisaje, el doble. Volver cada día también tiene regalo.</p><p>En la <b>Perrera</b> compras cachorros de cualquier raza: baratos, pero tienes que criarlos. En la <b>Feria</b> hay perros adultos que cambian cada día: ya traen sus niveles y siguen mejorando contigo hasta el máximo de su raza. También puedes vender un perro; cuanto más nivel y más joven, más vale.</p><p>En el equipo caben 4 perros por paisaje. Combina: uno o dos de conducción para mover y uno de protección si hay lobos.</p>"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -832,7 +871,7 @@ const tList=a=>{try{return new Intl.ListFormat(LANG,{style:'long',type:'conjunct
 const money=eur=>{try{return new Intl.NumberFormat(LANG,{style:'currency',currency:'EUR'}).format(eur)}catch(e){return eur.toFixed(2)+' €'}};
 // los diccionarios se buscan donde estén los niveles (niveles/ en la web publicada, ../niveles/ desde prototipo/)
 async function i18nFetch(name){for(const b of I18N_BASE?[I18N_BASE]:['niveles/','../niveles/']){try{const r=await fetch(b+'idiomas/'+name);if(r.ok){const j=await r.json();I18N_BASE=b;return j}}catch(e){}}return null}
-async function loadLang(l){if(l==='es')return {d:I18N_ES,lv:{}};const [d,lv]=await Promise.all([i18nFetch(l+'.json'),i18nFetch(l+'-niveles.json')]);return {d:d||I18N_ES,lv:lv||{}}}
+async function loadLang(l){if(l==='es'){const lv=await i18nFetch('es-niveles.json');return {d:I18N_ES,lv:lv||{}}}const [d,lv]=await Promise.all([i18nFetch(l+'.json'),i18nFetch(l+'-niveles.json')]);return {d:d||I18N_ES,lv:lv||{}}}
 // textos fijos del HTML: data-i18n (texto), data-i18n-aria (aria-label), data-i18n-title (title)
 function applyStatic(){document.documentElement.lang=LANG;document.title=t('doc.title');
  for(const e of document.querySelectorAll('[data-i18n]'))e.textContent=t(e.dataset.i18n);
@@ -1888,7 +1927,7 @@ function pinchMid(){const v=[...touches.values()];return {x:(v[0].x+v[1].x)/2,y:
 const pan={x:0,y:0,idle:0};
 // un dedo sobre el mapa (lejos de los perros) lo arrastra; doble toque manda al perro libre más cercano a ese punto
 const panP=new Map();let lastTap=null,lastDogTap=null;
-function sendTo(w,pref){let best=pref&&pref.ptr===null&&!pref.key?pref:null,bd=1e9;if(!best)for(const d of dogs){if(d.ptr!==null||d.key)continue;const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<bd){bd=dd;best=d}}if(!best)return;best.path=[w];best.lying=false;best.react=(1-best.obed)*1.4;lastDog=best;whistle(best.i,'go');buzz(14);autoUI();setTimeout(()=>bark(best,2,.8),260)}
+function sendTo(w,pref){let best=pref&&pref.ptr===null&&!pref.key?pref:null,bd=1e9;if(!best)for(const d of dogs){if(d.ptr!==null||d.key)continue;const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<bd){bd=dd;best=d}}if(!best)return;best.path=[w];best.lying=false;best.react=(1-best.obed)*1.4;lastDog=best;whistle(best.i,'go');buzz(14);autoUI();setTimeout(()=>bark(best,2,.9,true),260)}
 function pinchDist(){const v=[...touches.values()];return Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)}
 cv.addEventListener('pointerdown',e=>{if(yardFull){yardDown(e);return}if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()})
   if(touches.size===2&&phase==='play'){const v=[...touches.values()];if(Math.abs(v[0].t-v[1].t)<350){
@@ -2116,7 +2155,7 @@ function lose(s,why){if(s.gone)return;s.gone=true;lost.push(why);
  if(why==='barranco')fallers.push({x:s.x,y:s.y,h:s.h,sz:s.sz,nx:s.vx,ny:s.vy,t:0});
  toast(t('lose.'+why));
  if(AC&&soundOn)bleat(panOf(s.x),s.sz<.8?1.5:1,.06*volOf(s.x,s.y));buzz(140)}
-function hazCfg(){const h=L.haz||{};return{lobos:h.lobos===false?null:Object.assign({primero:45,cada:70,max:1},h.lobos||{}),tormenta:h.tormenta||null}}
+function hazCfg(){const h=L.haz||{};return{lobos:h.lobos===false?null:Object.assign({primero:45,cada:70,max:wolfMax()},h.lobos||{}),tormenta:h.tormenta||null}}
 function resetHaz(){MON=MODE==='monte';hares=[];scareT=rnd(35,55);wolves=[];lost=[];fallers=[];boltCD=0;const c=hazCfg();wolfT=c.lobos?c.lobos.primero*(DOGDEF.some(d=>d.hab==='vela')?1.5:1):1e9;
  storm=MON&&c.tormenta?{llega:(c.tormenta.llega||240)*.55,t:0,next:rnd(18,30),flash:0,on:false,lightT:2,rain:[]}:null;
  $('stormBar').hidden=!storm;$('sLostW').hidden=!(MON||L.noche);$('sLost').textContent='0';levelHUD()}
@@ -2128,15 +2167,19 @@ function wolfEntrances(){const c=hazCfg().lobos,e=c&&c.entradas;if(e&&e.length)r
 const WK={joven:{spd:.9,scare:1.35,sz:.85,c:['#6e6a62','#948e82','#c4bcae']},gris:{spd:1,scare:1,sz:1,c:['#4a4640','#7a756b','#b8b0a2']},
  astuto:{spd:1,scare:.85,sz:.95,sneak:1,c:['#3e3a34','#5e5a52','#8a8478']},veloz:{spd:1.45,scare:1,sz:.9,c:['#5a4a3a','#8a7458','#c8b494']},
  alfa:{spd:1.1,scare:1,sz:1.28,alfa:1,c:['#26231f','#4a4640','#8a8478']}};
+// en los paisajes difíciles pueden venir dos lobos a la vez
+function wolfMax(){const f=(LEVELS[LI]&&LEVELS[LI].file)||'',m=/^c22-(\d\d)/.exec(f);if(m)return +m[1]>=6?2:1;const ci=CAPS.findIndex(c=>LI>=c.from&&LI<c.to);return ci>=12?2:1}
 function wolfPool(){const f=(LEVELS[LI]&&LEVELS[LI].file)||'',m=/^c22-(\d\d)/.exec(f),n=m?+m[1]:0;
  if(m)return n<=2?['joven','gris']:n<=4?['joven','gris','astuto']:n<=6?['gris','astuto','veloz']:['gris','astuto','veloz','alfa'];
  const ci=CAPS.findIndex(c=>LI>=c.from&&LI<c.to);return ci<8?['joven','gris']:ci<16?['joven','gris','astuto','veloz']:['gris','astuto','veloz','alfa']}
-function spawnWolf(){let best=null,bs=-1e9;
+function spawnWolf(pair){let best=null,bs=-1e9;
  for(const p of wolfEntrances()){const df=Math.hypot(p.x-F.cx,p.y-F.cy);if(df<420)continue;let m=1e9;for(const d of dogs)m=Math.min(m,Math.hypot(p.x-d.x,p.y-d.y));const sc=Math.min(m,600)-Math.max(0,df-900)*.8+rnd(0,250);if(sc>bs){bs=sc;best=p}}
  if(!best)return;const pool=wolfPool(),kind=pool[(Math.random()*pool.length)|0],K=WK[kind];
  wolves.push({x:best.x,y:best.y,h:Math.atan2(F.cy-best.y,F.cx-best.x),state:K.sneak?'acecha':'asoma',t:0,cur:0,gait:0,prey:null,target:null,orb:Math.random()<.5?1:-1,eye:0,yaw:0,kind,K,vis:K.sneak?0:1});
+ // a veces vienen en pareja: el segundo entra por otro lado unos segundos después
+ if(!pair&&hazCfg().lobos.max>1&&Math.random()<.45&&wolves.filter(w=>w.state!=='huye').length<2){setTimeout(()=>{if(phase==='play')spawnWolf(true)},rnd(2500,5000));if(!K.sneak)setTimeout(()=>toast(t('wolf.pair'),3.4),3300)}
  if(K.sneak)return;   // el astuto no aúlla: llega sin avisar
- howl(panOf(best.x),volOf(best.x,best.y));toast(t(kind==='gris'?'wolf.howl':'wolf.howl.'+kind),3.2)}
+ howl(panOf(best.x),Math.max(.7,volOf(best.x,best.y)));if(!pair)toast(t(kind==='gris'?'wolf.howl':'wolf.howl.'+kind),3.2)}
 const wolvesOn=()=>MON||!!L.noche;
 function huntWolf(d,R0){let b=null,bd=R0||650;for(const w of wolves){if(w.state==='huye'||w.state==='asoma')continue;const dd=Math.hypot(w.x-d.x,w.y-d.y);if(dd<bd){bd=dd;b=w}}return b}
 function pickTarget(w){let b=null,bd=1e9;const bold=w.t>14;
@@ -2210,7 +2253,7 @@ function updHaz(dt){
 let noiseBuf=null;
 function noise(){if(!noiseBuf){const n=AC.sampleRate*2;noiseBuf=AC.createBuffer(1,n,AC.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<n;i++){b=b*.96+(Math.random()*2-1)*.35;d[i]=b}}return noiseBuf}
 function howl(pan,vol){if(!AC||!soundOn)return;const t=AC.currentTime+.05,o=out(pan,1.1),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(o);
- for(const [mul,gv] of [[1,.05],[2,.012]]){const os=AC.createOscillator(),g=AC.createGain(),v=AC.createOscillator(),vg=AC.createGain();
+ for(const [mul,gv] of [[1,.085],[2,.02]]){const os=AC.createOscillator(),g=AC.createGain(),v=AC.createOscillator(),vg=AC.createGain();
   os.frequency.setValueAtTime(330*mul,t);os.frequency.linearRampToValueAtTime(540*mul,t+.9);os.frequency.setValueAtTime(540*mul,t+2.1);os.frequency.linearRampToValueAtTime(430*mul,t+3.3);
   v.frequency.value=5;vg.gain.value=6*mul;v.connect(vg).connect(os.frequency);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gv*vol,t+.7);g.gain.setValueAtTime(gv*vol,t+2.3);g.gain.linearRampToValueAtTime(0,t+3.4);
@@ -2229,7 +2272,7 @@ function barkVoice(d){const sz=(d.size||1)/(d.stage==='cachorro'?.68:1),tr=d.tr|
 function bark(d,n=2,vol=1,force=false){if(!AC||!soundOn||!d)return;const t=AC.currentTime;
  if(!force&&(t-lastBarkT<1.4||t-(d.barkT||-9)<5))return;lastBarkT=t;d.barkT=t;
  if(!BARKN){const len=AC.sampleRate*.3;BARKN=AC.createBuffer(1,len,AC.sampleRate);const b=BARKN.getChannelData(0);for(let i=0;i<len;i++)b[i]=Math.random()*2-1}
- const V=barkVoice(d),dist=Math.hypot(d.x-cam.x,d.y-cam.y),g0=.11*vol*clamp(1.25-dist/1400,.3,1),o=out(panOf(d.x),.28);
+ const V=barkVoice(d),dist=Math.hypot(d.x-cam.x,d.y-cam.y),g0=.15*vol*clamp(1.25-dist/1400,.45,1),o=out(panOf(d.x),.28);
  for(let k=0;k<n;k++){const t0=t+k*(.17+Math.random()*.07),f=V.f*(1+(Math.random()-.5)*.1)*(k===n-1&&n>1?.92:1),dur=.11+Math.random()*.04;
   const os=AC.createOscillator();os.type='sawtooth';os.frequency.setValueAtTime(f*1.3,t0);os.frequency.exponentialRampToValueAtTime(f,t0+.025);os.frequency.exponentialRampToValueAtTime(f*.72,t0+dur);
   const mix=AC.createGain(),f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();
@@ -2652,6 +2695,15 @@ function dogDetail(o){const B=BR[o.b],lv=lvlOf(o.xp),sg=stageOf(o),inT=KEN.team.
   <div class="k-box"><h4>${t('ken.boxStats')}</h4>${pf>0?`<p class="k-ptsn">${t('ken.havePts',{n:pf})}</p>`:''}<div class="k-bars">${bars(st,B.fam,pf>0?o:null,B.st)}</div><p class="k-orig" style="margin-top:6px">${t('ken.maxNote')}</p></div>
   <div class="k-box"><h4>${t('ken.boxLife')}</h4>${lifeBar(o)}${ret?'':energy(o)}<p class="k-orig">${ret?t('ken.retiredNote'):sg==='cachorro'?t('ken.pupNote'):sg==='veterano'?t('ken.vetNote'):''}</p></div>
   ${o.h&&o.h.p?`<div class="k-box"><h4>${t('ken.boxHist')}</h4>${histTxt(o)}</div>`:''}</div>`}
+// ---------- guía: todo explicado, por temas ----------
+function openGuide(){let gFrom=homeOn()?'home':'game';if(gFrom==='game'&&!paused&&phase==='play'){setPause(true);$('guide').dataset.unpause='1'}else delete $('guide').dataset.unpause;
+ const S=[['play','🐑'],['ctrl','👆'],['ord','🗣️'],['types','🛡️'],['stats','📊'],['breeds','🐕'],['wolf','🐺'],['mode','⛰️'],['life','🌱'],['home','🏡'],['coins','🪙']];
+ const extra={breeds:()=>`<p>${t('g.breeds.x')}</p>`+BREEDS.map(B=>`<div class="g-item"><div><b>${bName(B)}</b> ${roleTag(B)}<small><b>${habN(B)}</b> · ${t('breed.'+B.id+'.desc')}</small></div></div>`).join(''),
+  home:()=>`<p>${t('g.home.x')}</p>`+UPS.map(u=>`<div class="g-item"><div><b>${t('up.'+u.id+'.name')}</b><small>${t('up.'+u.id+'.txt')}</small></div></div>`).join('')};
+ $('gList').innerHTML=`<p class="k-intro">${t('guide.intro')}</p>`+S.map(([k,ic],i)=>`<details class="g-sec"${i===0?' open':''}><summary><span class="ic">${ic}</span>${t('g.'+k+'.t')}</summary><div class="g-body">${extra[k]?extra[k]():t('g.'+k+'.x')}</div></details>`).join('');
+ $('gList').scrollTop=0;$('guide').classList.add('on')}
+function closeGuide(){$('guide').classList.remove('on');if($('guide').dataset.unpause)setPause(false)}
+$('gClose').onclick=closeGuide;$('hGuide').onclick=openGuide;$('bGuide').onclick=()=>{$('more').classList.remove('on');openGuide()};
 function saveRen(){const o=KEN.dogs.find(d=>d.id===kRen),v=($('kRenIn')||{}).value;if(o&&v&&v.trim()){o.n=v.trim().slice(0,16);kDirty=kDirty||KEN.team.includes(o.id);kenSave()}kRen=null;kenRender()}
 function openKennel(tab){if(!KEN)kenLoad();kFrom=homeOn()?'home':'game';kWasPaused=paused;if(kFrom==='game'&&!paused&&phase==='play')setPause(true);
  const n=dailyGift();kOpen=null;kTab=tab||'mine';kDirty=false;kSell=null;kRen=null;$('kennel').classList.add('on');kenRender();if(n)toast(t('ken.giftToast',{n,coin:COIN})+(KEN.racha>1?t('ken.streak',{n:KEN.racha}):''),3)}
@@ -2727,7 +2779,7 @@ function applyUI(){$('info').classList.toggle('compact',uiCompact);const b=docum
 $('info').addEventListener('click',e=>{if(e.target.closest('button'))return;uiCompact=!uiCompact;try{localStorage.setItem('gos.ui.compacto',uiCompact?'1':'0')}catch(e2){}applyUI()});
 $('bMore').onclick=()=>{uiOpen=!uiOpen;applyUI()};
 // al elegir algo del desplegable, se vuelve a plegar (salvo los que se pulsan varias veces)
-$('more').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='bMenu'||b.id==='bHome'||b.id==='bView'||b.id==='bCam')){uiOpen=false;applyUI()}});
+$('more').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='bMenu'||b.id==='bHome'||b.id==='bGuide'||b.id==='bView'||b.id==='bCam')){uiOpen=false;applyUI()}});
 applyUI();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')setPause(true)});
 let last=performance.now();
