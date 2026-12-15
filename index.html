@@ -1427,7 +1427,8 @@ const I18N_ES=/*ES-INICIO*/{
  "season.estiu":"Verano",
  "season.tardor":"Otoño",
  "season.hivern":"Invierno",
- "map.replay":"Volver a jugar el paisaje {n}"}/*ES-FIN*/;
+ "map.replay":"Volver a jugar el paisaje {n}",
+ "set.ver":"Versión del juego"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2340,6 +2341,21 @@ const iapPrice=p=>{let s=null;try{const o=window.CdvPurchase&&window.CdvPurchase
 const welcomeLeft=()=>Math.max(0,(KEN.born||Date.now())+72*3600e3-Date.now());
 // PRUEBAS: mientras probamos, las compras de monedas son gratis y sin límite. Ponerlo a false antes de publicar en la tienda.
 const PRUEBAS=true;
+// ---------- actualizaciones solas (OTA): la app nativa baja la última versión del juego de GitHub Pages ----------
+// Solo cambia la parte web (juego, niveles, textos). Se baja en segundo plano y se aplica al pasar la app a segundo plano,
+// y solo si no estás a media partida. Si la versión nueva no arranca, el plugin vuelve sola a la anterior.
+const OTA={base:'https://hernanmateo.github.io/gos-datura/ota/',chan:()=>localStorage.getItem('gos.ota')||(PRUEBAS?'pruebas':'produccion'),ver:'',pend:null,
+ up:()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorUpdater,
+ async start(){const U=OTA.up();if(!U)return;try{await U.notifyAppReady()}catch(e){}try{const c=await U.current();OTA.ver=c&&c.bundle&&c.bundle.version!=='builtin'?c.bundle.version:'app'}catch(e){}
+  setTimeout(OTA.check,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(OTA.last||0)>3600e3)OTA.check()})},
+ async check(){const U=OTA.up();if(!U||OTA.busy)return;OTA.busy=true;OTA.last=Date.now();
+  try{const r=await fetch(OTA.base+OTA.chan()+'.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+   if(!j.version||j.version===OTA.ver||j.version===localStorage.getItem('gos.otaNext'))return;
+   const b=await U.download({url:j.url,version:j.version,checksum:j.checksum});OTA.pend=b.id;localStorage.setItem('gos.otaNext',j.version);OTA.arm()}
+  catch(e){}finally{OTA.busy=false}},
+ // se aplica al salir de la app solo si no hay partida en marcha; si la hay, espera a volver a casa
+ arm(){const U=OTA.up();if(!U||!OTA.pend)return;if(phase==='play'&&!homeOn()&&!yardOn)return;U.next({id:OTA.pend}).catch(()=>{});OTA.pend=null}};
+
 const IAP={native:()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.CdvPurchase),
  buy(p){if(!IAP.native()){if(PRUEBAS){IAP.deliver(p.id);kenRender();return}toast(t('iap.webOnly'),3);return}
   // con cordova-plugin-purchase: la tienda confirma y entonces se entrega (deliver)
@@ -2988,7 +3004,7 @@ function cloudUI(){const el=$('sCloud');if(!el)return;const R=CLOUD.remote,behin
  const msg=CLOUD.st==='ok'?t('cloud.ok',{when:cloudAgo(CLOUD.at)}):CLOUD.st==='wait'?t('cloud.wait'):CLOUD.st==='off'?t('cloud.off'):CLOUD.st==='behind'?t('cloud.behind'):t('cloud.local');
  el.innerHTML=`<span>${msg}</span>${behind?`<button type="button" id="bCloudRestore">${t('cloud.restore')}</button>`:''}`;
  const b=$('bCloudRestore');if(b)b.onclick=cloudRestore}
-setTimeout(cloudStart,2500);
+setTimeout(cloudStart,2500);OTA.start();
 setInterval(()=>{cloudSync();cloudUI()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudSync(true)});
 addEventListener('pagehide',()=>cloudSync(true));
@@ -3624,7 +3640,7 @@ function homeUI(){histUI();const e=LEVELS[LI],nm=e?lvName(e.file,e.name):'';$('h
  for(const b of document.querySelectorAll('#hMode button'))b.setAttribute('aria-pressed',String(b.dataset.m===MODE));
  for(const b of document.querySelectorAll('#hFlock button'))b.setAttribute('aria-pressed',String(+b.dataset.n===N));
  $('hNote').textContent=t(MODE==='monte'?'home.noteMonte':'home.noteCalma')}
-function openHome(){hideHint();dlgClose();enterYard();homeUI();document.body.classList.add('homing');$('home').classList.add('on');$('hPlay').focus({preventScroll:true})}
+function openHome(){OTA.arm();hideHint();dlgClose();enterYard();homeUI();document.body.classList.add('homing');$('home').classList.add('on');$('hPlay').focus({preventScroll:true})}
 function closeHome(){if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');exitYard()}
 // en casa, tocar un perro: te mira y te dice quién es
 $('home').addEventListener('pointerdown',e=>{if(!yardOn||e.target.closest('button,.h-seg,a,input,select,.lang'))return;yardPet(e.clientX,e.clientY)});
@@ -3877,7 +3893,7 @@ function setRender(){if(!KEN)kenLoad();const R=storyRegions(),r=Math.min(HIST.r|
   <li><span>${t('set.levels')}</span><b>${fmtNum(done)} / ${fmtNum(LEVELS.length)}</b></li>
   <li><span>${t('set.dogs')}</span><b>${fmtNum(KEN.dogs.length)}</b></li>
   <li><span>${t('set.coins')}</span><b>${fmtNum(KEN.coins)}</b></li>
-  <li><span>${t('set.conc')}</span><b>${best?`${fmtP(best.p)} · ${fmt(best.t)}`:'—'}</b></li></ul><div class="s-row"><button type="button" id="sMap">${t('map.open')}</button></div></div>
+  <li><span>${t('set.ver')}</span><b>${OTA.ver||'web'}${OTA.up()?` · ${OTA.chan()}`:''}</b></li><li><span>${t('set.conc')}</span><b>${best?`${fmtP(best.p)} · ${fmt(best.t)}`:'—'}</b></li></ul><div class="s-row"><button type="button" id="sMap">${t('map.open')}</button></div></div>
  <h3 class="k-sec">${t('set.cloud')}</h3><div class="k-box m-cloud" id="sCloud"></div>
  <h3 class="k-sec">${t('set.reset')}</h3><div class="k-box"><p class="k-dim">${t('set.resetDesc')}</p>${setConfirm?`<p><b>${t('set.resetSure')}</b></p><div class="s-row"><button type="button" id="sResetNo">${t('set.resetNo')}</button><button type="button" class="s-danger" id="sResetYes">${t('set.resetYes')}</button></div>`:`<div class="s-row"><button type="button" class="s-danger" id="sReset">${t('set.resetBtn')}</button></div>`}</div>`;
  cloudUI()}
