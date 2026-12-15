@@ -4034,17 +4034,19 @@ function yardDogs(){if(!yardOn)return;if(!KEN)kenLoad();const own=KEN.dogs.slice
   const sg=D.stage,sz=D.size;d.act=(sg==='cachorro'?1.7:sg==='jubilado'?.25:sg==='veterano'?.55:sz<.95?1.35:sz>1.15?.5:1)*(D.tired?.5:1);d.ya=null;d.yt=rnd(0,3);d.h=rnd(0,TAU);
    const o=list[k];if(o.vis){d.vis=o.vis;d.vo=o;d.zone=o.vis==='pup'?[VZ.pup[0]+20,VZ.pup[1]+20,VZ.pup[2]-150,VZ.pup[3]-20]:[VZ.fair[0]+20,VZ.fair[1]+80,VZ.fair[2]-20,VZ.fair[3]-20];const p=yardPt(30,d.zone);d.x=p.x;d.y=p.y;d.act=o.vis==='pup'?1.7:.8}return d});
  DOGDEF=save}
+// de nit (hora del teu dispositiu) els gossos del poble dormen gairebé tots; al vespre, ja van més cansats
+const napK=()=>DAYT==='noche'?12:DAYT==='tarde'?1.8:1,napPlay=()=>DAYT==='noche'?.04:DAYT==='tarde'?.6:1;
 function yardPick(d){if(d.vis){visPick(d);return}{const Y=yToy();if(Y.stick.dog===d)Y.stick.dog=null}const others=dogs.filter(o=>o!==d&&!o.vis),mentor=dogs.find(o=>!o.vis&&o.stage==='jubilado'&&o.ya==='duerme');
  const free=others.filter(o=>o.act>=.9&&o.ya!=='juega'&&o.ya!=='come'&&!(o.ya==='duerme'&&Math.random()<.7));
  // siempre un poco de todo: si ya hay muchos jugando, los demás descansan; los mayores, mucho más tranquilos
  const PLAYS=['juega','pelota','palo','cuerda','locura','cola','rueda'],busy=dogs.filter(o=>!o.vis&&o!==d&&PLAYS.includes(o.ya)).length/Math.max(1,others.length),
-  old=d.stage==='jubilado'?4:d.stage==='veterano'?2.2:1,pk=(busy>.45?.2:busy>.3?.55:1)/old,rest=busy>.45?1.8:1;
- const W8=[['duerme',(1.1+.7*(old-1))*(d.en<.5?3:1)*rest],['come',d.ate>0?0:.55*(d.size>1.1?2:1)],['pasea',.8*d.act],['olfatea',.6],['mira',.5],
-  ['juega',free.length?1*d.act*pk:0],['cola',(d.act>1.2?.3:d.act>.9?.08:0)*pk],['locura',d.act>1.2?.15*pk:0],['mentor',d.stage==='cachorro'&&mentor?1:0],['bebe',d.pant>.4?1.5:0],['pelota',upL('juego')?.6*d.act*pk:0],['palo',.45*d.act*pk],['rueda',(d.stage==='cachorro'?.5:.25)*pk],['cuerda',free.length?.4*d.act*pk:0],['tumbado',.9*old*rest]];
+  old=d.stage==='jubilado'?4:d.stage==='veterano'?2.2:1,pk=(busy>.45?.2:busy>.3?.55:1)/old*napPlay(),rest=(busy>.45?1.8:1)*napK();
+ const W8=[['duerme',(1.1+.7*(old-1))*(d.en<.5?3:1)*rest],['come',d.ate>0?0:.55*(d.size>1.1?2:1)],['pasea',.8*d.act*napPlay()],['olfatea',.6*napPlay()],['mira',.5*napPlay()],
+  ['juega',free.length?1*d.act*pk:0],['cola',(d.act>1.2?.3:d.act>.9?.08:0)*pk],['locura',d.act>1.2?.15*pk:0],['mentor',d.stage==='cachorro'&&mentor?1:0],['bebe',d.pant>.4?1.5:0],['pelota',upL('juego')?.6*d.act*pk:0],['palo',.45*d.act*pk],['rueda',(d.stage==='cachorro'?.5:.25)*pk],['cuerda',free.length?.4*d.act*pk:0],['tumbado',.9*old*rest/napK()*(DAYT==='noche'?.3:1)]];
  let s=0;for(const w of W8)s+=w[1];let r=Math.random()*s,ya='pasea';for(const [k,w] of W8){r-=w;if(r<=0){ya=k;break}}
  d.ya=ya;d.pal=null;d.tgt=null;d.yt=rnd(5,10);const f=L.casa.fuego,b=L.casa.cuencos;
  if(ya==='duerme')d.sleepP=Math.random()<.6?'rosca':'lado';
- if(ya==='duerme'){const near=d.stage==='jubilado'||d.size>1.1||Math.random()<.6;if(near){const a=rnd(0,TAU),R=rnd(50,80);d.tgt={x:f[0]+Math.cos(a)*R,y:f[1]+Math.sin(a)*R*.8}}else{const c=L.casa.cama;d.tgt={x:c[0]+rnd(-8,8),y:c[1]+rnd(-12,12)}}d.yt=rnd(18,40)*(d.act<.7?1.6:1)}
+ if(ya==='duerme'){const near=d.stage==='jubilado'||d.size>1.1||Math.random()<.6;if(near){const a=rnd(0,TAU),R=rnd(50,80);d.tgt={x:f[0]+Math.cos(a)*R,y:f[1]+Math.sin(a)*R*.8}}else{const c=L.casa.cama;d.tgt={x:c[0]+rnd(-8,8),y:c[1]+rnd(-12,12)}}d.yt=rnd(18,40)*(d.act<.7?1.6:1)*(DAYT==='noche'?3:1)}
  else if(ya==='come'||ya==='bebe'){const c=b[ya==='bebe'?1:(Math.random()*b.length)|0];d.bowl=c;const a=rnd(0,TAU);d.tgt={x:c[0]+Math.cos(a)*20,y:c[1]+Math.sin(a)*20};d.yt=rnd(6,11)}
  else if(ya==='pasea'||ya==='olfatea')d.tgt=yardPt();
  else if(ya==='mira'){d.tgt={x:d.x,y:d.y};d.yt=rnd(4,8)}
@@ -4370,10 +4372,10 @@ function visitorDefs(){const fair=fairStock().slice(0,6).map(o=>Object.assign({}
  const r=seeded('pups'+today()),pool=BREEDS.slice(),pups=[];for(let k=0;k<4&&pool.length;k++){const B=pool.splice((r()*pool.length)|0,1)[0];pups.push({fid:'pp'+B.id+today(),b:B.id,n:bName(B),c:(r()*B.coats.length)|0,xp:0,pj:(r()*5)|0,vis:'pup'})}
  return fair.concat(pups)}
 function visPick(d){const pal=dogs.filter(o=>o!==d&&o.vis===d.vis&&o.ya!=='juega'),pup=d.vis==='pup';
- const W8=[['duerme',pup?.25:.45],['pasea',.9],['olfatea',.5],['mira',.7],['juega',pup&&pal.length?1.6:0],['cola',pup?.5:0]];
+ const nk=napK(),np=napPlay(),W8=[['duerme',(pup?.25:.45)*nk],['pasea',.9*np],['olfatea',.5*np],['mira',.7*np],['juega',pup&&pal.length?1.6*np:0],['cola',pup?.5*np:0]];
  let s=0;for(const w of W8)s+=w[1];let r=Math.random()*s,ya='pasea';for(const [k,w] of W8){r-=w;if(r<=0){ya=k;break}}
  d.ya=ya;d.pal=null;d.tgt=null;d.yt=rnd(5,11);
- if(ya==='duerme'){d.sleepP=Math.random()<.6?'rosca':'lado';d.tgt=yardPt(30,d.zone);d.yt=rnd(14,30)}
+ if(ya==='duerme'){d.sleepP=Math.random()<.6?'rosca':'lado';d.tgt=yardPt(30,d.zone);d.yt=rnd(14,30)*(DAYT==='noche'?3:1)}
  else if(ya==='pasea'||ya==='olfatea')d.tgt=yardPt(20,d.zone);
  else if(ya==='mira'){d.tgt={x:d.x,y:d.y};d.yt=rnd(4,9)}
  else if(ya==='juega'){const p=pal[(Math.random()*pal.length)|0];d.pal=p;p.ya='juega';p.pal=d;p.yt=d.yt=rnd(8,14);d.chase=true;p.chase=false;p.lie=0;p.tgt=null}}
