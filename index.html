@@ -43,6 +43,7 @@ button:disabled{opacity:.4;cursor:default}
 .hint{pointer-events:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));text-align:center;transition:opacity 1.2s;font-size:16px;line-height:1.45;padding:16px 18px}
 .hint h2{margin:0 0 6px;font-size:26px;line-height:1.05}
 .hint p{margin:0 0 8px}
+.hint.tap{pointer-events:auto;cursor:pointer}
 /* historia: frase corta, en cursiva, con el nombre del capítulo encima */
 .story-k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#efbb5c;margin:0 0 4px!important}
 .story{font-style:italic;color:#f5ebd9;opacity:.92;font-size:16px;line-height:1.45;margin:0 0 14px!important}
@@ -391,6 +392,7 @@ function riverAt(s){const p=river.pts,c=river.cum;s=((s%river.len)+river.len)%ri
 function free(x,y,m){
  if(routeDist(x,y)<m+80)return false;
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+m+10&&Math.abs(y-h.y)<h.h/2+m+10)return false;
+ for(const r of (L.paved||[]))if(x>r[0]-m&&x<r[2]+m&&y>r[1]-m&&y<r[3]+m)return false;   // nada de árboles en las calles
  if(Math.hypot(x-START.x,y-START.y)<270)return false;
  if(x>PEN.x0-150&&x<PEN.x1+100&&y>PEN.y0-110&&y<PEN.y1+110)return false;
  for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<m+(w[4]==='cliff'?60:34))return false;
@@ -471,7 +473,7 @@ function drawGround(){
 }
 // ---------- casas (pueblos) ----------
 // Vistas desde arriba: tejado a dos aguas con tejas, cumbrera, alero y chimenea; la iglesia lleva campanario con tejado de cuatro aguas.
-function shadeHex(hex,k){const n=parseInt(hex.slice(1),16),f=c=>Math.round(clamp(k>0?c+(255-c)*k:c*(1+k),0,255));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function shadeHex(hex,k){const n=parseInt(hex.slice(1),16),f=c=>Math.round(clamp(k>0?c+(255-c)*k:c*(1+k),0,255)).toString(16).padStart(2,'0');return '#'+f(n>>16)+f(n>>8&255)+f(n&255)}   // devuelve #rrggbb (se puede volver a sombrear)
 function houseTower(h){const s=Math.min(h.w,h.h)*.44,sx=(Math.round(h.x)%2?1:-1),back=h.plaza>0?1:-1;   // el campanario, en una esquina del fondo (lejos de la calle)
  return {x:h.x+sx*(h.w/2-s/2-6),y:h.y+back*(h.h/2-s/2-6),s}}
 function roofRect(g,x0,y0,w,h,col,alongX,seed){
@@ -1026,11 +1028,14 @@ const touches=new Map();let pinch=null;
 function pinchMid(){const v=[...touches.values()];return {x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2}}
 // desplazamiento manual del mapa (dos dedos); vuelve poco a poco al rebaño al cabo de un rato
 const pan={x:0,y:0,idle:0};
+// un dedo sobre el mapa (lejos de los perros) lo arrastra; doble toque manda al perro libre más cercano a ese punto
+const panP=new Map();let lastTap=null;
+function sendTo(w){let best=null,bd=1e9;for(const d of dogs){if(d.ptr!==null||d.key)continue;const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<bd){bd=dd;best=d}}if(!best)return;best.path=[w];best.lying=false;lastDog=best;whistle(best.i,'go');buzz(14);autoUI()}
 function pinchDist(){const v=[...touches.values()];return Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()})
   if(touches.size===2&&phase==='play'){const v=[...touches.values()];if(Math.abs(v[0].t-v[1].t)<350){
    // segundo dedo casi a la vez: es un pellizco, no dos caminos
-   for(const [id,P] of ptrs){P.d.ptr=null;P.d.drawing=false;P.d.path.length=0}ptrs.clear();closeRadial();
+   for(const [id,P] of ptrs){P.d.ptr=null;P.d.drawing=false;P.d.path.length=0}ptrs.clear();panP.clear();closeRadial();
    pinch={d0:Math.max(30,pinchDist()),z0:cam.z,m:pinchMid()};introT=0;hideHint();e.preventDefault();return}}}
  if(pinch){e.preventDefault();return}
  if(phase!=='play'||paused)return;e.preventDefault();initAudio();
@@ -1038,26 +1043,36 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touches.set(e.
  let forced=null;if(radialDog){const rd=radialDog,sp0=scr(rd);closeRadial();if(Math.hypot(sp0.x-e.clientX,sp0.y-e.clientY)<40)return;forced=rd}
  // elegir hacia dónde camina: se ve la línea mientras el dedo está apoyado y se arrastra; al soltar, sale
  if(aimDog){aimPt=toWorld(e.clientX,e.clientY);aimDown=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
- if(e.isPrimary){for(const d of dogs){d.ptr=null;d.drawing=false}ptrs.clear()}
+ if(e.isPrimary){for(const d of dogs){d.ptr=null;d.drawing=false}ptrs.clear();panP.clear()}
  for(const d of dogs)if(d.ptr===e.pointerId){d.ptr=null;d.drawing=false}
  const w=toWorld(e.clientX,e.clientY);let best=null,bd=1e9;
  if(forced){best=forced;if(best.ptr!==null){best.ptr=null;best.drawing=false}}else for(const d of dogs){if(d.ptr!==null||d.key)continue;const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<bd){bd=dd;best=d}}
- if(!best)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ const startPan=()=>{panP.set(e.pointerId,{x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,w});hideHint()};
+ if(!best){startPan();return}
  const sp=scr(best);let hd=1e9;if(best.order==='camina'&&!best.path.length&&!best.key){const hp=scr(walkKnob(best));hd=Math.hypot(hp.x-e.clientX,hp.y-e.clientY)}
  const busy=best.order!=='quieto'||best.path.length>0;
  if(hd<34&&hd<Math.hypot(sp.x-e.clientX,sp.y-e.clientY)&&!forced){best.ptr=e.pointerId;lastDog=best;ptrs.set(e.pointerId,{d:best,busy,steer:true,x:e.clientX,y:e.clientY,moved:false});hideHint();return}
+ const onDog=Math.hypot(sp.x-e.clientX,sp.y-e.clientY)<(busy?75:48);
+ if(!onDog&&!forced){startPan();return}   // lejos de los perros: se mueve el mapa
  best.ptr=e.pointerId;best.drawing=true;best.path=[w];best.lying=false;lastDog=best;
- ptrs.set(e.pointerId,{d:best,busy,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:!forced&&Math.hypot(sp.x-e.clientX,sp.y-e.clientY)<(busy?75:40)});
+ ptrs.set(e.pointerId,{d:best,busy,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:!forced&&onDog});
  hideHint()});
 cv.addEventListener('pointermove',e=>{const T0=touches.get(e.pointerId);if(T0){T0.x=e.clientX;T0.y=e.clientY}
  if(pinch&&touches.size>=2){cam.z=clamp(pinch.z0*pinchDist()/pinch.d0,.35,2.2);const m=pinchMid(),dx=(m.x-pinch.m.x)/cam.s,dy=(m.y-pinch.m.y)/cam.s;pinch.m=m;
   pan.x-=dx;pan.y-=dy;cam.x-=dx;cam.y-=dy;pan.idle=0;return}
+ {const Q=panP.get(e.pointerId);if(Q){if(!Q.moved&&Math.hypot(e.clientX-Q.x,e.clientY-Q.y)>8)Q.moved=true;
+  if(Q.moved){const a=toWorld(Q.lx,Q.ly),b=toWorld(e.clientX,e.clientY),dx=b.x-a.x,dy=b.y-a.y;pan.x-=dx;pan.y-=dy;cam.x-=dx;cam.y-=dy;pan.idle=0;introT=0;if(overview)setView(false)}
+  Q.lx=e.clientX;Q.ly=e.clientY;return}}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;
  if(P.steer){if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10)P.moved=true;if(P.moved){const w=toWorld(e.clientX,e.clientY);if(Math.hypot(w.x-d.x,w.y-d.y)>20){d.wa=Math.atan2(w.y-d.y,w.x-d.x);d.ws=wsOf(d,w);d.steerPt=w}}return}
  if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;whistle(d.i,'go');buzz(10)}
  const w=toWorld(e.clientX,e.clientY),l=d.path[d.path.length-1];if(!l||Math.hypot(w.x-l.x,w.y-l.y)>14)d.path.push(w)});
 function endPtr(e){if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
  touches.delete(e.pointerId);if(pinch){if(touches.size===0)pinch=null;return}
+ {const Q=panP.get(e.pointerId);if(Q){panP.delete(e.pointerId);
+  if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){lastTap=null;sendTo(Q.w)}else lastTap={t:now,x:e.clientX,y:e.clientY}}
+  return}}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;d.ptr=null;d.drawing=false;ptrs.delete(e.pointerId);
  // tocar un perro que está haciendo algo (rodear, caminar, libre, trazo) lo para en seco; si ya estaba quieto, abre el menú
  const tapDog=()=>{if(P.busy){applyOrder(d,'quieto');buzz(25)}else{d.path.length=0;openRadial(d)}};
@@ -1084,7 +1099,7 @@ const knobF=()=>clamp(.9/(cam.s||1),1,2.6);   // con la cámara lejos, la bolita
 const walkKnob=d=>{const r=(64+d.ws*34)*knobF();return {x:d.x+Math.cos(d.wa)*r,y:d.y+Math.sin(d.wa)*r}};
 const wsLabel=ws=>ws<.4?'paso lento':ws<.75?'paso tranquilo':'paso vivo';
 // sin cartel en medio: un aviso pequeño arriba, y la línea de rumbo ya se ve desde el principio
-function startAim(d){aimDog=d;aimPt=null;aimDown=null;toast(`Toca hacia dónde camina ${d.name} (más lejos, más rápido)`,3.5)}
+function startAim(d){aimDog=d;aimPt=null;aimDown=null;hideHint();toast(`Toca hacia dónde camina ${d.name} (más lejos, más rápido)`,3.5)}
 function endAim(){if(aimDog){aimDog=null;aimPt=null;aimDown=null}}
 $('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();if(b.dataset.o==='camina')startAim(d);else applyOrder(d,b.dataset.o)});
 cv.addEventListener('pointermove',e=>{if(aimDog)aimPt=toWorld(e.clientX,e.clientY)});
@@ -1382,7 +1397,7 @@ function updCam(dt){let fx,fy,ts;if(introT>0)introT-=dt;
   // jugando, la pantalla siempre está llena de mapa: no se puede alejar más allá de lo que cubre la pantalla
   const cover=Math.max(RW/(BX1-BX0+150),RH/(BY1-BY0+150)),zMin=cover*1180/Math.max(vw,vh);if(cam.z<zMin)cam.z=zMin;ts=Math.max(cover,Math.max(vw,vh)/1180*cam.z)
   if(!pinch){pan.idle+=dt;if(pan.idle>8){const k2=Math.min(1,dt*.4);pan.x-=pan.x*k2;pan.y-=pan.y*k2}}}
- const k=Math.min(1,dt*(reduce?3:overview?1.6:.8));cam.x+=(fx-cam.x)*k;cam.y+=(fy-cam.y)*k;cam.s+=(ts-cam.s)*Math.min(1,dt*(overview?2:1.2));
+ const k=Math.min(1,dt*(reduce?3:overview?1.6:.8));cam.x+=(fx-cam.x)*k;cam.y+=(fy-cam.y)*k;cam.s+=(ts-cam.s)*(pinch?1:Math.min(1,dt*(overview?2:1.2)));
  // límites: el mapa, ampliado lo justo para que los perros siempre se vean
  let bx0=BX0-75,bx1=BX1+75,by0=BY0-75,by1=BY1+75;for(const d of dogs){bx0=Math.min(bx0,d.x-70);bx1=Math.max(bx1,d.x+70);by0=Math.min(by0,d.y-70);by1=Math.max(by1,d.y+70)}
  const hw=RW/2/cam.s+12,ht=RCY/cam.s+12,hb=(RH-RCY)/cam.s+12;cam.x=hw*2>=bx1-bx0?(bx0+bx1)/2:clamp(cam.x,bx0+hw,bx1-hw);cam.y=ht+hb>=by1-by0?(by0+by1)/2+(ht-hb)/2:clamp(cam.y,by0+ht,by1-hb);   // +12: el leve vaivén del dron no enseña el borde
@@ -1617,7 +1632,7 @@ function openMenu(home){modesUI();flockUI();VIEW=home?-1:capOf(LI);cards();
  const e=LEVELS[LI];$('bCont').textContent=e?(PROG[e.file]?'Seguir jugando':'Jugar')+` · ${e.name}`:'Jugar';$('bReset').hidden=!!home;
  $('menu').classList.add('on');$('bCont').focus({preventScroll:true})}
 let bootHome=false;
-const TUTO=()=>`<h2>${L.name}</h2><p>Arrastra para dibujar un camino: el perro más cercano lo sigue y se queda quieto al final. Toca un perro para darle órdenes: quieto, camina, rodea o libre.</p><p>Cada dedo guía a un perro, así que podéis jugar varios a la vez. En ordenador: WASD mueve otro perro; Espacio quieto, R camina, Q/E rodea, F libre, V ver todo el nivel, P pausa.</p>`;
+const TUTO=()=>`<h2>${L.name}</h2><p>Arrastra <b>desde un perro</b> para dibujarle un camino. Arrastra el mapa para moverte y haz <b>doble toque</b> para mandar allí al perro más cercano. Toca un perro para darle órdenes: quieto, camina, rodea o libre.</p><p>Cada dedo guía a un perro, así que podéis jugar varios a la vez. En ordenador: WASD mueve otro perro; Espacio quieto, R camina, Q/E rodea, F libre, V ver todo el nivel, P pausa.</p>`;
 function closeMenu(){if(homeOn())return;$('menu').classList.remove('on');if(fromHome&&!homeOn()&&bootHome){fromHome=false;openHome();return}fromHome=false;if(bootHome){bootHome=false;introT=3.2;let seen=false;try{seen=!!localStorage.getItem('gos.tuto');localStorage.setItem('gos.tuto','1')}catch(e){}showHint(seen?`<h2>${L.name}</h2><p>${L.desc}</p>`:TUTO(),seen?5:0)}}
 $('cards').addEventListener('click',e=>{const r=e.target.closest('.region');if(r){VIEW=+r.dataset.c;cards();$('cards').scrollTop=0;return}
  const b=e.target.closest('.card');if(!b)return;initAudio();bootHome=false;fromHome=false;closeMenu();loadLevel(+b.dataset.i)});
@@ -1640,9 +1655,10 @@ let paused=false;
 const ICON_MENU='<svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><rect y=".5" width="16" height="2" rx="1" fill="currentColor"/><rect y="5.5" width="16" height="2" rx="1" fill="currentColor"/><rect y="10.5" width="16" height="2" rx="1" fill="currentColor"/></svg>',ICON_X='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const ICON_PAUSE='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/><rect x="7.4" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/></svg>',ICON_PLAY='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><path d="M2 1.2v10.6c0 .7.8 1.1 1.4.7l7.6-5.3c.5-.4.5-1.1 0-1.4L3.4.5C2.8.1 2 .5 2 1.2z" fill="currentColor"/></svg>';
 function setPause(p){if(p===paused)return;paused=p;$('bPause').innerHTML=p?ICON_PLAY:ICON_PAUSE;$('bPause').setAttribute('aria-label',p?'Seguir':'Pausa');$('bPause').setAttribute('aria-pressed',String(p));
- if(p){closeRadial();endAim();for(const [k,v] of ptrs){v.d.drawing=false}ptrs.clear();showHint('<h2>En pausa</h2><p>Toca <b>Seguir</b> (o pulsa P) para continuar.</p>',0)}else hideHint();
+ if(p){closeRadial();endAim();for(const [k,v] of ptrs){v.d.drawing=false}ptrs.clear();showHint('<h2>En pausa</h2><p>Toca este cartel, el botón ▶ o pulsa P para continuar.</p>',0);hint.classList.add('tap')}else{hint.classList.remove('tap');hideHint()}
  if(AC){if(p)AC.suspend();else AC.resume()}}
 $('bPause').onclick=()=>setPause(!paused);
+hint.addEventListener('click',()=>{if(paused)setPause(false)});   // el cartel de pausa también sirve para seguir
 // interfaz plegable (se recuerda); en pantallas pequeñas empieza todo plegado
 const smallScreen=Math.min(innerWidth,innerHeight)<620;
 let uiCompact=smallScreen,uiOpen=false;try{const v=localStorage.getItem('gos.ui.compacto');if(v!==null)uiCompact=v==='1'}catch(e){}
