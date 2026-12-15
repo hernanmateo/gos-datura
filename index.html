@@ -1098,11 +1098,12 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touches.set(e.
  const sp=scr(best);let hd=1e9;if(best.order==='camina'&&!best.path.length&&!best.key){const hp=scr(walkKnob(best));hd=Math.hypot(hp.x-e.clientX,hp.y-e.clientY)}
  const busy=best.order!=='quieto'||best.path.length>0;
  if(hd<34&&hd<Math.hypot(sp.x-e.clientX,sp.y-e.clientY)&&!forced){best.ptr=e.pointerId;lastDog=best;ptrs.set(e.pointerId,{d:best,busy,steer:true,x:e.clientX,y:e.clientY,moved:false});hideHint();return}
- const onDog=Math.hypot(sp.x-e.clientX,sp.y-e.clientY)<(busy?75:58);
- if(!onDog&&!forced){startPan();return}   // lejos de los perros: se mueve el mapa
- const prev=best.path.slice();   // si al final es solo un toque, el perro sigue con su trazo
- best.ptr=e.pointerId;best.drawing=true;best.path=[w];best.lying=false;lastDog=best;
- ptrs.set(e.pointerId,{d:best,busy,prev,w,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:!forced&&onDog});
+ // Un dedo sobre el terreno SIEMPRE es del mapa (tocar o mantener y arrastrar lo mueve); nunca manda un perro.
+ // Solo empezando encima del perro (y arrastrando) se le dibuja un trazo; y el trazo no existe hasta que el dedo se mueve.
+ const dd0=Math.hypot(sp.x-e.clientX,sp.y-e.clientY);
+ if(dd0>=44){startPan();if(busy&&dd0<75)panP.get(e.pointerId).near=best;return}   // cerca de un perro que corre: un toque abre su menú
+ lastDog=best;
+ ptrs.set(e.pointerId,{d:best,busy,w,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:true});
  hideHint()});
 cv.addEventListener('pointermove',e=>{const T0=touches.get(e.pointerId);if(T0){T0.x=e.clientX;T0.y=e.clientY}
  if(pinch&&touches.size>=2){cam.z=clamp(pinch.z0*pinchDist()/pinch.d0,.35,2.2);const m=pinchMid(),dx=(m.x-pinch.m.x)/cam.s,dy=(m.y-pinch.m.y)/cam.s;pinch.m=m;
@@ -1112,24 +1113,21 @@ cv.addEventListener('pointermove',e=>{const T0=touches.get(e.pointerId);if(T0){T
   Q.lx=e.clientX;Q.ly=e.clientY;return}}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;
  if(P.steer){if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10)P.moved=true;if(P.moved){const w=toWorld(e.clientX,e.clientY);if(Math.hypot(w.x-d.x,w.y-d.y)>20){d.wa=Math.atan2(w.y-d.y,w.x-d.x);d.ws=wsOf(d,w);d.steerPt=w}}return}
- if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;whistle(d.i,'go');buzz(10)}
+ if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;d.ptr=e.pointerId;d.drawing=true;d.path=[P.w];d.lying=false;whistle(d.i,'go');buzz(10)}
+ if(!P.moved)return;
  const w=toWorld(e.clientX,e.clientY),l=d.path[d.path.length-1];if(!l||Math.hypot(w.x-l.x,w.y-l.y)>14)d.path.push(w)});
 function endPtr(e){if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
  touches.delete(e.pointerId);if(pinch){if(touches.size===0)pinch=null;return}
  {const Q=panP.get(e.pointerId);if(Q){panP.delete(e.pointerId);
+  if(!Q.moved&&e.type==='pointerup'&&Q.near&&(()=>{const q=scr(Q.near);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})()){dogTap(Q.near);return}
   if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){const pd=lastTap.d;lastTap=null;sendTo(Q.w,pd)}else lastTap={t:now,x:e.clientX,y:e.clientY,d:Q.sel}}
   return}}
- const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;d.ptr=null;d.drawing=false;ptrs.delete(e.pointerId);
- // un toque sobre el perro abre su menú (sigue con lo que hacía); doble toque lo para
- const tapDog=()=>{const now=performance.now();if(lastDogTap&&lastDogTap.d===d&&now-lastDogTap.t<420){lastDogTap=null;closeRadial();applyOrder(d,'quieto');buzz(25);return}
-  lastDogTap={d,t:now};d.path=P.prev||[];openRadial(d);buzz(8)};
+ const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;if(d.ptr===e.pointerId){d.ptr=null;d.drawing=false}ptrs.delete(e.pointerId);
  if(P.steer){d.steerPt=null;if(!P.moved&&e.type==='pointerup')toast('Arrastra la bolita: rumbo y velocidad. Doble toque en el perro para pararlo',2.6);else if(P.moved){buzz(8);whistle(d.i,'camina')}return}
- const nowOn=P.busy&&(()=>{const q=scr(d);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})();   // el perro corre: también vale dónde está al levantar el dedo
- // un toque suelto en el mapa (con el menú de un perro abierto) no lo manda a ningún sitio: solo cierra el menú.
- // Para mandarlo hace falta doble toque; el segundo toque manda a ese perro, el que estaba seleccionado.
- if(!P.moved&&e.type==='pointerup'){if(P.onDog||nowOn)tapDog();else{d.path=P.prev||[];
-   const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){lastTap=null;sendTo(P.w,d)}else lastTap={t:now,x:e.clientX,y:e.clientY,d}}}
- else if(!P.moved&&P.prev)d.path=P.prev}
+ if(!P.moved&&e.type==='pointerup')dogTap(d)}
+// un toque sobre el perro abre su menú (sigue con lo que hacía); doble toque lo para
+function dogTap(d){const now=performance.now();if(lastDogTap&&lastDogTap.d===d&&now-lastDogTap.t<420){lastDogTap=null;closeRadial();applyOrder(d,'quieto');buzz(25);return}
+ lastDogTap={d,t:now};openRadial(d);buzz(8)}
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);cv.addEventListener('lostpointercapture',endPtr);
 const RO=[['quieto','Quieto'],['camina','Camina'],['cw','Rodea ↻'],['libre','Libre'],['ccw','↺ Rodea']];
 function applyOrder(d,o,wa,ws){if(!d)return;d.path.length=0;d.key=false;d.stuck=0;
