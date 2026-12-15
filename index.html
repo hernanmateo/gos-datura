@@ -1486,7 +1486,12 @@ const I18N_ES=/*ES-INICIO*/{
  "gear.castanyer":"Cayado de castaño",
  "gear.tallat":"Cayado tallado",
  "gear.banya":"Cayado de cuerno",
- "gear.ferro":"Bastón de montaña"}/*ES-FIN*/;
+ "gear.ferro":"Bastón de montaña",
+ "set.hora":"Día o noche",
+ "set.horaNote":"En automático, el pueblo sigue la hora de tu dispositivo: de noche se encienden las farolas y los perros duermen.",
+ "hora.auto":"Automático",
+ "hora.dia":"Día",
+ "hora.noche":"Noche"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2906,7 +2911,7 @@ const HORAS={
 // (de día, al atardecer, de noche; y nieve en invierno, hojas en otoño, flores y el río crecido en primavera)
 const QSP=new URLSearchParams(location.search);
 function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;const m=new Date().getMonth();return m===11||m<2?'hivern':m<5?'primavera':m<8?'estiu':'tardor'}
-function realHour(){const q=QSP.get('hora');if(q)return q;const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h<6.5||h>=21.5?'noche':h<8.5?'alba':h<17.5?'dia':h<19.7?'dorada':'tarde'}
+function realHour(){const q=QSP.get('hora');if(q)return q;const u=localStorage.getItem('gos.hora');if(u==='dia'||u==='noche')return u;const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h<6.5||h>=21.5?'noche':h<8.5?'alba':h<17.5?'dia':h<19.7?'dorada':'tarde'}
 let SEASON=realSeason(),DAYT=realHour();
 setInterval(()=>{const h=realHour();if(h!==DAYT&&!QSP.get('hora')){DAYT=h;if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}}},60000);
 function seasonize(o){const s=SEASON;o.season=s;const G={...o.ground},T={...o.trees};
@@ -3979,7 +3984,7 @@ function openSet(){setConfirm=false;setRender();$('setScr').classList.add('on');
 function setRender(){if(!KEN)kenLoad();const R=storyRegions(),r=Math.min(HIST.r||0,R.length-1),c=R[r],best=concBest(),done=LEVELS.filter(e=>PROG[e.file]).length;
  const st=(HIST.r||0)>=R.length?t('set.storyEnd'):!HIST.s&&!HIST.r?t('set.storyStart'):t('set.storyAt',{n:r+1,m:R.length,name:c?capName(c):''});
  $('sList').innerHTML=`<h3 class="k-sec">${t('set.lang')}</h3><div class="s-langs">${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-l="${k}" class="${k===LANG?'on':''}" lang="${k}">${v}</button>`).join('')}</div>
- <h3 class="k-sec">${t('set.season')}</h3><div class="k-box"><div class="s-seg" id="sSeason">${['auto','primavera','estiu','tardor','hivern'].map(k=>`<button type="button" data-se="${k}" aria-pressed="${(localStorage.getItem('gos.season')||'auto')===k}">${t('season.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.seasonNote')}</p></div><h3 class="k-sec">${t('set.buzz')}</h3><div class="k-box"><div class="s-row"><button type="button" id="sBuzz" aria-pressed="${localStorage.getItem('gos.buzz')!=='0'}">${t(localStorage.getItem('gos.buzz')==='0'?'set.buzzOff':'set.buzzOn')}</button></div></div><h3 class="k-sec">${t('set.progress')}</h3><div class="k-box"><ul class="s-stats">
+ <h3 class="k-sec">${t('set.season')}</h3><div class="k-box"><div class="s-seg" id="sSeason">${['auto','primavera','estiu','tardor','hivern'].map(k=>`<button type="button" data-se="${k}" aria-pressed="${(localStorage.getItem('gos.season')||'auto')===k}">${t('season.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.seasonNote')}</p></div><h3 class="k-sec">${t('set.hora')}</h3><div class="k-box"><div class="s-seg" id="sHora">${['auto','dia','noche'].map(k=>`<button type="button" data-ho="${k}" aria-pressed="${(localStorage.getItem('gos.hora')||'auto')===k}">${t('hora.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.horaNote')}</p></div><h3 class="k-sec">${t('set.buzz')}</h3><div class="k-box"><div class="s-row"><button type="button" id="sBuzz" aria-pressed="${localStorage.getItem('gos.buzz')!=='0'}">${t(localStorage.getItem('gos.buzz')==='0'?'set.buzzOff':'set.buzzOn')}</button></div></div><h3 class="k-sec">${t('set.progress')}</h3><div class="k-box"><ul class="s-stats">
   <li><span>${t('set.story')}</span><b>${st}</b></li>
   <li><span>${t('set.flock')}</span><b>${fmtNum(storyN())}</b></li>
   <li><span>${t('set.levels')}</span><b>${fmtNum(done)} / ${fmtNum(LEVELS.length)}</b></li>
@@ -3993,7 +3998,7 @@ async function storyReset(){HIST={s:0};histSave();try{localStorage.setItem('gos.
  try{await cloudSync()}catch(e){}try{sessionStorage.setItem('gos.storyReset','1')}catch(e){}location.reload()}
 $('sList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.l){setLang(b.dataset.l).then(setRender);return}
- if(b.id==='sMap'){openMap();return}if(b.dataset.se){localStorage.setItem('gos.season',b.dataset.se);SEASON=realSeason();YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.id==='sBuzz'){const on=localStorage.getItem('gos.buzz')==='0';localStorage.setItem('gos.buzz',on?'1':'0');setRender();if(on)buzz(30);return}if(b.id==='sReset'){setConfirm=true;setRender();return}if(b.id==='sResetNo'){setConfirm=false;setRender();return}if(b.id==='sResetYes')storyReset()});
+ if(b.id==='sMap'){openMap();return}if(b.dataset.ho){localStorage.setItem('gos.hora',b.dataset.ho);DAYT=realHour();if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}if(yardOn)for(const d of dogs)d.yt=Math.min(d.yt,1+Math.random()*3);YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.dataset.se){localStorage.setItem('gos.season',b.dataset.se);SEASON=realSeason();YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.id==='sBuzz'){const on=localStorage.getItem('gos.buzz')==='0';localStorage.setItem('gos.buzz',on?'1':'0');setRender();if(on)buzz(30);return}if(b.id==='sReset'){setConfirm=true;setRender();return}if(b.id==='sResetNo'){setConfirm=false;setRender();return}if(b.id==='sResetYes')storyReset()});
 $('sClose').onclick=()=>$('setScr').classList.remove('on');
 $('hSet').onclick=()=>{initAudio();openSet()};$('bSet').onclick=()=>openSet();
 try{if(sessionStorage.getItem('gos.storyReset')){sessionStorage.removeItem('gos.storyReset');setTimeout(()=>toast(t('set.resetDone'),4),3000)}}catch(e){}
