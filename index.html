@@ -112,7 +112,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .h-note{margin:2px 0 0;font-size:12.5px;opacity:.8;min-height:1.2em}
 .hint .loader{display:block}
 @media (prefers-reduced-motion:reduce){.loader .spin{animation-duration:4s!important}.mark *,.sp-title,.sp-load,.home{animation:none!important;opacity:1!important}.mark .ring{stroke-dashoffset:22}.mark .dog{transform:rotate(287deg)}}
-.toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;background:rgba(40,22,14,.78);color:#fff3e6;font-size:15px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;z-index:5;white-space:nowrap}
+.toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;background:rgba(40,22,14,.78);color:#fff3e6;font-size:15px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;z-index:5;max-width:calc(100vw - 32px);width:max-content;text-align:center;line-height:1.3;border-radius:18px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .stormbar[hidden]{display:none}
 .stormbar{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;opacity:.9}
@@ -1080,7 +1080,7 @@ function placeRadial(){if(!radialDog)return;const r=$('radial'),R=vw<500?74:84,p
 let aimDog=null,aimPt=null,aimDown=null;
 const wsOf=(d,p)=>clamp((Math.hypot(p.x-d.x,p.y-d.y)-30)/230,.15,1);
 // sin cartel en medio: un aviso pequeño arriba, y la línea de rumbo ya se ve desde el principio
-function startAim(d){aimDog=d;aimPt=null;aimDown=null;toast(`Toca o arrastra hacia dónde camina ${d.name}: cuanto más lejos, más rápido`,3.5)}
+function startAim(d){aimDog=d;aimPt=null;aimDown=null;toast(`Toca hacia dónde camina ${d.name} (más lejos, más rápido)`,3.5)}
 function endAim(){if(aimDog){aimDog=null;aimPt=null;aimDown=null}}
 $('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();if(b.dataset.o==='camina')startAim(d);else applyOrder(d,b.dataset.o)});
 cv.addEventListener('pointermove',e=>{if(aimDog)aimPt=toWorld(e.clientX,e.clientY)});
@@ -1451,7 +1451,7 @@ function draw(t){
  ctx.lineCap='round';ctx.lineJoin='round';
  for(const d of dogs){if(!d.path.length)continue;ctx.strokeStyle=d.ring;ctx.globalAlpha=.8;ctx.lineWidth=3;ctx.setLineDash([9,9]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);for(const p of d.path)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);const l=d.path[d.path.length-1];ctx.fillStyle=d.ring;ctx.beginPath();ctx.arc(l.x,l.y,5,0,TAU);ctx.fill();ctx.globalAlpha=1}
  for(const d of dogs){if(d.order!=='camina'||d.path.length||d.key)continue;const c=Math.cos(d.wa),s2=Math.sin(d.wa),n=d.ws<.4?1:d.ws<.75?2:3;ctx.strokeStyle=d.ring;ctx.globalAlpha=.85;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<n;k++){const x=d.x+c*(28+k*9),y=d.y+s2*(28+k*9);ctx.moveTo(x-c*7-s2*7,y-s2*7+c*7);ctx.lineTo(x,y);ctx.lineTo(x-c*7+s2*7,y-s2*7-c*7)}ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.arc(d.x+c*44,d.y+s2*44,12,0,TAU);ctx.stroke();ctx.globalAlpha=1}
- if(aimDog){const d=aimDog,pre=!aimPt,aimPt0=aimPt,aimPt=aimPt0||{x:d.x+Math.cos(d.h)*150,y:d.y+Math.sin(d.h)*150};if(pre)ctx.globalAlpha=.45+.2*Math.sin(t*4);const a=Math.atan2(aimPt.y-d.y,aimPt.x-d.x),c=Math.cos(a),s2=Math.sin(a);ctx.strokeStyle=d.ring;ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(aimPt.x,aimPt.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(aimPt.x-c*14-s2*10,aimPt.y-s2*14+c*10);ctx.lineTo(aimPt.x,aimPt.y);ctx.lineTo(aimPt.x-c*14+s2*10,aimPt.y-s2*14-c*10);ctx.stroke();const ws=wsOf(d,aimPt);ctx.font='600 15px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.45)';const lb=pre?'¿hacia dónde?':ws<.4?'paso lento':ws<.75?'paso tranquilo':'paso vivo';ctx.strokeText(lb,aimPt.x,aimPt.y-18);ctx.fillStyle='#fff';ctx.fillText(lb,aimPt.x,aimPt.y-18);ctx.globalAlpha=1}
+ if(aimDog){const d=aimDog,pre=!aimPt,ap=aimPt||{x:d.x+Math.cos(d.h)*150,y:d.y+Math.sin(d.h)*150};if(pre)ctx.globalAlpha=.45+.2*Math.sin(t*4);const a=Math.atan2(ap.y-d.y,ap.x-d.x),c=Math.cos(a),s2=Math.sin(a);ctx.strokeStyle=d.ring;ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(ap.x,ap.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(ap.x-c*14-s2*10,ap.y-s2*14+c*10);ctx.lineTo(ap.x,ap.y);ctx.lineTo(ap.x-c*14+s2*10,ap.y-s2*14-c*10);ctx.stroke();const ws=wsOf(d,ap);ctx.font='600 15px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.45)';const lb=pre?'¿hacia dónde?':ws<.4?'paso lento':ws<.75?'paso tranquilo':'paso vivo';ctx.strokeText(lb,ap.x,ap.y-18);ctx.fillStyle='#fff';ctx.fillText(lb,ap.x,ap.y-18);ctx.globalAlpha=1}
  for(const d of dogs){if(!d.steerPt)continue;const p=d.steerPt;ctx.strokeStyle=d.ring;ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
