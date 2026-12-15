@@ -200,7 +200,12 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .k-av{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 68% 50%,var(--c) 0 26%,transparent 27%),var(--m);border:2px solid rgba(245,235,217,.35)}
 .k-name{flex:1;min-width:0;display:flex;flex-direction:column}.k-name b{font-size:16px}.k-name small{font-size:12.5px;opacity:.8;line-height:1.35}
 .k-xp{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden;max-width:160px}.k-xp b{display:block;height:100%;background:#efbb5c}
-.k-team,.k-buy{min-height:38px;border-radius:12px;padding:0 12px;font-size:13.5px;white-space:nowrap}
+.k-team,.k-dim{opacity:.75;font-size:13px}.k-info{flex:1;display:flex;flex-direction:column;text-align:left;gap:2px}
+.c-ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}.c-big{font-size:28px;font-weight:700;margin:4px 0}.c-rec{color:#efbb5c;font-weight:700}
+.c-tab{width:100%;border-collapse:collapse}.c-tab td{padding:6px 2px;border-bottom:1px solid rgba(245,235,217,.08)}.c-tab td:last-child{text-align:right;white-space:nowrap}.c-res{text-align:center}
+.c-again{width:100%}.c-exit{width:100%;min-height:48px}.c-online{text-align:center;margin-top:6px}
+body.conc #info .count{display:none}body.conc #bDog,body.conc #bDogLess{display:none}
+.k-buy{min-height:38px;border-radius:12px;padding:0 12px;font-size:13.5px;white-space:nowrap}
 .k-team[aria-pressed=true]{background:#efbb5c;color:#3a2619;border-color:transparent}
 .k-buy{background:#efbb5c;color:#3a2619;border:0}.k-buy[data-short]{background:rgba(239,187,92,.25);color:var(--ink)}.k-buy s{opacity:.6;font-weight:400}
 .k-more{margin-top:8px}
@@ -386,6 +391,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
  <div class="h-bot">
   <button id="hPlay" class="h-play" type="button"><b data-i18n="home.play">Jugar</b><span id="hLevel"></span></button>
   <button id="hHouse" class="h-house" type="button" data-i18n="yard.enter">Entrar en casa</button>
+  <button id="hConc" class="h-house" type="button" data-i18n="home.conc">🏆 Concursos</button>
   <div class="h-row"><button id="hLevels" class="h-sec" type="button" data-i18n="home.levels">Elegir paisaje</button><button id="hKennel" class="h-sec" type="button"><span data-i18n="home.dogs">Perros</span> · 🪙 <b class="coins">0</b></button></div>
   <button id="hGuide" class="h-link" type="button" data-i18n="guide.open">📖 Guía: cómo se juega</button>
   <button id="hWatch" class="h-link" type="button" data-i18n="home.watch">Mirar cómo trabajan los perros solos</button>
@@ -406,6 +412,12 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
   <nav class="k-tabs" id="kTabs" data-i18n-aria="aria.section" aria-label="Sección"><button type="button" data-t="mine"><span class="ic">🐕</span><span data-i18n="ken.tab.mine">Tus perros</span></button><button type="button" data-t="pup"><span class="ic">🐾</span><span data-i18n="ken.tab.pup">Perrera</span></button><button type="button" data-t="fair"><span class="ic">🎪</span><span data-i18n="ken.tab.fair">Feria</span></button><button type="button" data-t="home"><span class="ic">🏡</span><span data-i18n="ken.tab.home">Casa</span></button><button type="button" data-t="coins"><span class="ic">🪙</span><span data-i18n="ken.tab.coins">Monedas</span></button></nav>
   <div class="k-list" id="kList"></div>
 
+ </div>
+</div>
+<div class="ov menu kennel" id="concScr">
+ <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="k-head"><button id="cClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="cTitle"></h2><span class="k-coins">🪙 <b class="coins">0</b></span></div>
+  <div class="k-list" id="cList"></div>
  </div>
 </div>
 <div class="ov menu" id="menu">
@@ -901,7 +913,50 @@ const I18N_ES=/*ES-INICIO*/{
  "end.timeBonus":"+{n} {coin} por rapidez",
  "end.timeNone":"Sin bonus de rapidez (en {s} s llevas el máximo)",
  "news.tiredCoins":"Con perros que necesitaban descansar has ganado {n} {coin} menos: deja que recuperen fuerzas",
- "g.coins.y":"<b>Rapidez:</b> parte de las monedas es un bonus por acabar pronto; si vas con calma también ganas, solo un poco menos. <b>Cansancio:</b> si tu equipo necesita descansar, el paisaje da hasta la mitad de monedas. Rota a tus perros o espera a que recuperen fuerzas."}/*ES-FIN*/;
+ "g.coins.y":"<b>Rapidez:</b> parte de las monedas es un bonus por acabar pronto; si vas con calma también ganas, solo un poco menos. <b>Cansancio:</b> si tu equipo necesita descansar, el paisaje da hasta la mitad de monedas. Rota a tus perros o espera a que recuperen fuerzas.",
+ "home.conc":"🏆 Concursos",
+ "conc.title":"Concurso de perros pastores",
+ "conc.intro":"Siete pruebas en un circuito, con un solo perro y diez ovejas. No gana el más rápido sino el que trabaja mejor: ovejas tranquilas, sin saltarse obstáculos y dentro del tiempo (12 minutos). El circuito es el mismo para todos.",
+ "conc.trials":"Las pruebas",
+ "conc.pick":"Elige con qué perro compites",
+ "conc.best":"Tu mejor marca: {p} de {max} puntos en {time} ({name})",
+ "conc.none":"Aún no has competido.",
+ "conc.start":"Competir",
+ "conc.pts":"{n} puntos",
+ "conc.online":"Muy pronto: retos online contra otros pastores, en este mismo circuito y en los paisajes.",
+ "conc.p.flags":"Paso de banderolas",
+ "conc.d.flags":"Sin ovejas: lleva al perro por el pasillo de banderas (dibuja su camino). Cuando el jurado diga «¡Quieto!», páralo (toca dos veces al perro) y que no se mueva hasta oír «¡Adelante!».",
+ "conc.p.gather":"Recogida del rebaño",
+ "conc.d.gather":"Ve a por las ovejas del fondo, rodéalas y tráelas junto al pastor sin asustarlas ni dispersarlas.",
+ "conc.p.gate":"Paso por el portillo",
+ "conc.d.gate":"Haz pasar todas las ovejas por la abertura entre las dos vallas, sin que ninguna pase por los lados.",
+ "conc.p.circle":"Inmovilización en el círculo",
+ "conc.d.circle":"Mete todas las ovejas en el círculo del suelo y mantenlas dentro, quietas, unos segundos.",
+ "conc.p.bell":"Retirada del cencerro",
+ "conc.d.bell":"El pastor entra a quitarle el cencerro a una oveja. Mientras tanto, que ninguna salga del círculo.",
+ "conc.p.funnel":"Paso por el embudo",
+ "conc.d.funnel":"El rebaño tiene que cruzar el pasillo que se va estrechando, sin rodearlo por fuera.",
+ "conc.p.pen":"Entrada y salida de la pleta",
+ "conc.d.pen":"Mete todas las ovejas en el cercado y, cuando el jurado lo diga, sácalas en orden por la puerta (manda al perro dentro, por detrás de ellas).",
+ "conc.j.stop":"Jurado: «¡Quieto!»",
+ "conc.j.go":"Jurado: «¡Adelante!»",
+ "conc.j.noStop":"No se ha parado a tiempo: −4",
+ "conc.j.flagOut":"Se ha salido del pasillo: −1",
+ "conc.j.around":"Una oveja ha pasado por fuera: penalización",
+ "conc.j.out":"Una oveja ha salido del círculo: −1",
+ "conc.j.bellOff":"¡Cencerro fuera!",
+ "conc.j.penOut":"Jurado: «¡Fuera de la pleta!»",
+ "conc.j.timeUp":"Se acabó el tiempo",
+ "conc.j.done":"{name}: {p} de {max}",
+ "conc.skip":"Pasar a la siguiente prueba (0 puntos)",
+ "conc.res":"Resultado",
+ "conc.total":"{p} de {max} puntos",
+ "conc.time":"Tiempo: {time}",
+ "conc.record":"¡Nueva mejor marca!",
+ "conc.again":"Volver a competir",
+ "conc.exit":"Salir",
+ "g.conc.t":"Concursos",
+ "g.conc.x":"Como en los concursos de verdad: un perro, diez ovejas y siete pruebas en un circuito que es igual para todos. Cada prueba da puntos y se pierden si una oveja se escapa, si el perro no obedece, si se salta un obstáculo o si se pasa el tiempo. No gana el más rápido sino el que trabaja mejor; el tiempo solo desempata. Aquí cuenta mucho la obediencia del perro."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -1041,6 +1096,7 @@ function riverAt(s){const p=river.pts,c=river.cum;s=((s%river.len)+river.len)%ri
 const VZ={pup:[910,1100,1320,1340],fair:[1650,1090,2160,1390],shop:[430,1110,830,1330],vet:[1370,1130,1600,1330]};
 function free(x,y,m){
  if(routeDist(x,y)<m+80)return false;
+ if(CFREE&&!CFREE(x,y,m))return false;
  if(L&&L.casa)for(const z of [VZ.pup,VZ.fair,VZ.shop,VZ.vet])if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+m+10&&Math.abs(y-h.y)<h.h/2+m+10)return false;
  for(const r of (L.paved||[]))if(x>r[0]-m&&x<r[2]+m&&y>r[1]-m&&y<r[3]+m)return false;   // nada de árboles en las calles
@@ -1101,8 +1157,8 @@ function drawGround(){
  const PS={dirt:[[86,'rgba(130,120,70,.22)',0],[56,'rgba(176,152,104,.85)',4],[40,'rgba(201,178,124,.8)',8],[30,'rgba(214,193,140,.5)',12],[7,'rgba(110,145,70,.75)',3]],
   track:[[40,'rgba(150,140,100,.3)',6],[18,'rgba(185,175,135,.32)',10]],
   snow:[[56,'rgba(160,175,205,.25)',4],[26,'rgba(140,155,190,.22)',8]]}[G.path];
- for(const [w,c,j] of PS){gg.strokeStyle=c;gg.lineWidth=w;smooth(gg,route,j);gg.stroke()}
- if(G.path==='dirt')for(let i=0;i<500;i++){const k=Math.random()*(route.length-1),a=route[k|0],b=route[(k|0)+1],t=k%1;const x=a[0]+(b[0]-a[0])*t+rnd(-24,24),y=a[1]+(b[1]-a[1])*t+rnd(-24,24);if(river&&riverD(x,y)[0]<river.w/2+4)continue;gg.fillStyle=Math.random()<.5?'rgba(120,100,70,.5)':'rgba(235,220,180,.55)';gg.beginPath();gg.arc(x,y,rnd(1,2.6),0,TAU);gg.fill()}
+ if(!L.noPath)for(const [w,c,j] of PS){gg.strokeStyle=c;gg.lineWidth=w;smooth(gg,route,j);gg.stroke()}
+ if(G.path==='dirt'&&!L.noPath)for(let i=0;i<500;i++){const k=Math.random()*(route.length-1),a=route[k|0],b=route[(k|0)+1],t=k%1;const x=a[0]+(b[0]-a[0])*t+rnd(-24,24),y=a[1]+(b[1]-a[1])*t+rnd(-24,24);if(river&&riverD(x,y)[0]<river.w/2+4)continue;gg.fillStyle=Math.random()<.5?'rgba(120,100,70,.5)':'rgba(235,220,180,.55)';gg.beginPath();gg.arc(x,y,rnd(1,2.6),0,TAU);gg.fill()}
  gg.globalAlpha=.75;
  for(let i=0;i<G.flowersN*AR;i++){const cx=rnd(XA,XB),cy=rnd(YA,YB);if(routeDist(cx,cy)<40)continue;if(river&&riverD(cx,cy)[0]<river.w/2+20)continue;gg.fillStyle=G.flowers[(Math.random()*G.flowers.length)|0];const n=1+(Math.random()*4|0);for(let k=0;k<n;k++){gg.beginPath();gg.arc(cx+rnd(-9,9),cy+rnd(-9,9),rnd(1.2,2.3),0,TAU);gg.fill()}}
  gg.globalAlpha=1;
@@ -1376,7 +1432,7 @@ function collide(o,rad,isDog,ox,oy){const old=ox!==undefined;
   if(d<m){const nx=d?(o.x-qx)/d:1,ny=d?(o.y-qy)/d:0;o.x=qx+nx*m;o.y=qy+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
  for(const b of obs){const dx=o.x-b.x,dy=o.y-b.y,m=b.r+rad;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);if(d<m&&d>0){const nx=dx/d,ny=dy/d;o.x=b.x+nx*m;o.y=b.y+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
  if(river&&!isDog&&!onBridge(o.x,o.y,0)){const [d,qx,qy]=riverD(o.x,o.y),m=river.w/2+rad;if(d<m){const nx=d?(o.x-qx)/d:1,ny=d?(o.y-qy)/d:0;o.x=qx+nx*m;o.y=qy+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
- if(L.forest){const fd=L.forest.d-6;o.x=clamp(o.x,-fd+rad,W+fd-rad);o.y=clamp(o.y,-fd+rad,H+fd-rad)}
+ if(L.forest||L.bound){const fd=L.forest?L.forest.d-6:L.bound;o.x=clamp(o.x,-fd+rad,W+fd-rad);o.y=clamp(o.y,-fd+rad,H+fd-rad)}
  o.x=clamp(o.x,BX0+rad,BX1-rad);o.y=clamp(o.y,BY0+rad,BY1-rad)}
 
 const F={cx:0,cy:0,r:90,st:0,n:N,strag:null,stragD:0,inPen:0,vx:0,vy:0};
@@ -2120,10 +2176,10 @@ function pickHora(){const tx=((L.name||'')+' '+(L.desc||'')).toLowerCase();
  return ['dia','dorada','alba','dia','tarde','dorada','dia','alba'][h%8]}
 window.setHora=h=>{HORA=h;HL=HORAS[h]};
 // pruebas: adelanta la simulación sin dibujar (para ver si los perros en libre resuelven un nivel)
-window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}}
+window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}}
  return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
 window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
-window.simScr=p=>scr(p);window.simShep=()=>SH;window.simBreed=()=>({LI,b:sheepBreed(),caps:CAPS.map(c=>[c.pais,c.from,c.to])});window.simGallery=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.style.cssText='position:fixed;inset:0;z-index:99;background:#6a9a3f';document.body.appendChild(c);const g=c.getContext('2d');let row=0;g.font='16px sans-serif';for(const k of Object.keys(SB)){sheepSprites(k);g.fillStyle='#fff';g.fillText(k,10,40+row*72);for(let i=0;i<10;i++){const V=SPR.var[i%SPR.var.length],x=170+i*100,y=30+row*72;g.save();g.translate(x,y);g.rotate(-.3);g.drawImage(SPR.shadow,-30+9,-24+12,60,48);g.drawImage(V.body,-30,-24,60,48);g.drawImage(V.head,-18+V.off*3,-18,36,36);g.restore()}row++}SPR.body=null};window.simSheep=()=>sheep;
+window.simScr=p=>scr(p);window.simShep=()=>SH;window.simConc=()=>({C:CONC,dogs,sheep,applyOrder,concSkip,phase});window.simBreed=()=>({LI,b:sheepBreed(),caps:CAPS.map(c=>[c.pais,c.from,c.to])});window.simGallery=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.style.cssText='position:fixed;inset:0;z-index:99;background:#6a9a3f';document.body.appendChild(c);const g=c.getContext('2d');let row=0;g.font='16px sans-serif';for(const k of Object.keys(SB)){sheepSprites(k);g.fillStyle='#fff';g.fillText(k,10,40+row*72);for(let i=0;i<10;i++){const V=SPR.var[i%SPR.var.length],x=170+i*100,y=30+row*72;g.save();g.translate(x,y);g.rotate(-.3);g.drawImage(SPR.shadow,-30+9,-24+12,60,48);g.drawImage(V.body,-30,-24,60,48);g.drawImage(V.head,-18+V.off*3,-18,36,36);g.restore()}row++}SPR.body=null};window.simSheep=()=>sheep;
 // prueba de sonido: graba ladridos de varias razas en un WAV (solo para depurar)
 window.simBarks=async(list)=>{const sr=44100,dur=list.length*1.1+.5,oc=new OfflineAudioContext(2,sr*dur,sr),sv=[AC,master,revIn,soundOn,lastBarkT];
  AC=oc;master=oc.createGain();master.gain.value=.9;master.connect(oc.destination);revIn=oc.createGain();soundOn=true;
@@ -2240,7 +2296,7 @@ function hazCfg(){const h=L.haz||{};return{lobos:h.lobos===false?null:Object.ass
 function resetHaz(){MON=MODE==='monte';hares=[];scareT=rnd(35,55);wolves=[];lost=[];fallers=[];boltCD=0;const c=hazCfg();wolfT=c.lobos?c.lobos.primero*(DOGDEF.some(d=>d.hab==='vela')?1.5:1):1e9;
  storm=MON&&c.tormenta?{llega:(c.tormenta.llega||240)*.55,t:0,next:rnd(18,30),flash:0,on:false,lightT:2,rain:[]}:null;
  $('stormBar').hidden=!storm;$('sLostW').hidden=!(MON||L.noche);$('sLost').textContent='0';levelHUD()}
-function levelHUD(){if(!L)return;$('lvName').textContent=curName();$('lvGoal').textContent=curGoal()+(MON?t('hud.monteSuffix'):'')}
+function levelHUD(){if(!L)return;if(CONC){concHUD();return}$('lvName').textContent=curName();$('lvGoal').textContent=curGoal()+(MON?t('hud.monteSuffix'):'')}
 function wolfEntrances(){const c=hazCfg().lobos,e=c&&c.entradas;if(e&&e.length)return e.map(p=>({x:p[0],y:p[1]}));
  const o=[];for(let k=1;k<12;k++){const t=k/12,x=BX0+t*(BX1-BX0),y=BY0+t*(BY1-BY0);o.push({x,y:BY0+30},{x,y:BY1-30},{x:BX0+30,y},{x:BX1-30,y})}return o}
 // tipos de lobo: el joven huye de cualquiera; el astuto llega sin avisar y casi no se ve; el veloz entra y sale corriendo;
@@ -2602,8 +2658,10 @@ function draw(t){
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
  if(yardOn){drawVillage(t);drawYard(t)}
+ if(CONC)concGround(t);
  drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  drawHazards(t);
+ if(CONC)concDraw(t);
  drawShep(t);
  for(const d of dogs)drawDog(d,t);
  // ondas del ladrido
@@ -2672,7 +2730,7 @@ function loadLevel(i){const e=LEVELS[i];if(!e)return;const tok=++loadTok;
  if(e.data){applyLevel(i);return}
  showHint(LOADER_HTML+`<p>${t('load.landscape')}</p>`,0);
  fetchLevel(e).then(()=>{if(tok===loadTok)applyLevel(i)}).catch(()=>showHint(`<h2>${t('load.oneFailTitle')}</h2><p>${t('load.oneFailBody')}</p>`,0))}
-function applyLevel(i,ent){pan.x=pan.y=0;
+function applyLevel(i,ent){pan.x=pan.y=0;if(CONC&&!(ent&&ent.data&&ent.data.file==='(concurso)'))concStop();
  if(ent)L=ent.data;else{LI=i;L=LEVELS[i].data;try{if(LEVELS[i].file!=='(editor)')localStorage.setItem('gos.ultimo',LEVELS[i].file)}catch(e){}
  if(LEVELS[i+1])fetchLevel(LEVELS[i+1]).catch(()=>{})}SPR.body=null;START=L.start;PEN=scalePen(L.pen);PENC={x:(PEN.x0+PEN.x1)/2,y:(PEN.y0+PEN.y1)/2};
  walls=[...L.walls,...penWalls(PEN)];route=L.route;HOUSES=L.houses||[];
@@ -2719,6 +2777,7 @@ function reset(){
  phase='play';t0=T;calmAcc=0;calmT=0;endK=0;resetHaz();
  flockStats();spawnDogs(dogs.length||2);ptrs.clear();shepReset();if(SH&&!homeOn()){let n=0;try{n=+localStorage.getItem('gos.pastor')||0}catch(e){}if(n<3)setTimeout(()=>{if(phase==='play'&&SH&&!homeOn()){toast(t('shep.intro'),6);try{localStorage.setItem('gos.pastor',n+1)}catch(e){}}},n?4200:6500)}
  setView(false);if(reduce){introT=0;cam.x=F.cx;cam.y=F.cy;cam.s=Math.max(vw,vh)/1180*cam.z}else{introT=3.2;cam.x=W/2;cam.y=H/2;cam.s=Math.min(vw/W,vh/H)*.97}$('end').classList.remove('on');chips();wolfWarn();
+ if(CONC&&!yardOn)concSetup();
  if(yardOn){SH=null;sheep=[];flockStats();sheep=yardSheep();phase='yard';moving.length=0;introT=0;yardDogs();const c=YC();cam.x=c.x;cam.y=c.y;cam.s=yardScale();endK=0}
 }
 function wolfWarn(){if(yardOn||!wolvesOn()||!hazCfg().lobos)return;const p=wolfPool();if(p.includes('alfa')&&!dogs.some(d=>d.fam==='p'))setTimeout(()=>toast(t('wolf.alfaWarn'),5),3500);else if(p.includes('astuto'))setTimeout(()=>toast(t('wolf.sneakWarn'),4),3500)}
@@ -2839,9 +2898,10 @@ function dogDetail(o){const B=BR[o.b],lv=lvlOf(o.xp),sg=stageOf(o),inT=KEN.team.
   ${o.h&&o.h.p?`<div class="k-box"><h4>${t('ken.boxHist')}</h4>${histTxt(o)}</div>`:''}</div>`}
 // ---------- guía: todo explicado, por temas ----------
 function openGuide(){let gFrom=homeOn()?'home':'game';if(gFrom==='game'&&!paused&&phase==='play'){setPause(true);$('guide').dataset.unpause='1'}else delete $('guide').dataset.unpause;
- const S=[['play','🐑'],['ctrl','👆'],['ord','🗣️'],['shep','🧑‍🌾'],['types','🛡️'],['stats','📊'],['breeds','🐕'],['wolf','🐺'],['mode','⛰️'],['life','🌱'],['home','🏡'],['coins','🪙']];
+ const S=[['play','🐑'],['ctrl','👆'],['ord','🗣️'],['shep','🧑‍🌾'],['types','🛡️'],['stats','📊'],['breeds','🐕'],['wolf','🐺'],['mode','⛰️'],['life','🌱'],['home','🏡'],['conc','🏆'],['coins','🪙']];
  const extra={breeds:()=>`<p>${t('g.breeds.x')}</p>`+BREEDS.map(B=>`<div class="g-item"><div><b>${bName(B)}</b> ${roleTag(B)}<small><b>${habN(B)}</b> · ${t('breed.'+B.id+'.desc')}</small></div></div>`).join(''),
   coins:()=>t('g.coins.x')+`<p>${t('g.coins.y')}</p>`,
+  conc:()=>`<p>${t('g.conc.x')}</p>`+CPRO.map(([k,m])=>`<div class="g-item"><div><b>${t('conc.p.'+k)} · ${t('conc.pts',{n:m})}</b><small>${t('conc.d.'+k)}</small></div></div>`).join(''),
   home:()=>`<p>${t('g.home.x')}</p>`+UPS.map(u=>`<div class="g-item"><div><b>${t('up.'+u.id+'.name')}</b><small>${t('up.'+u.id+'.txt')}</small></div></div>`).join('')};
  $('gList').innerHTML=`<p class="k-intro">${t('guide.intro')}</p>`+S.map(([k,ic],i)=>`<details class="g-sec"${i===0?' open':''}><summary><span class="ic">${ic}</span>${t('g.'+k+'.t')}</summary><div class="g-body">${extra[k]?extra[k]():t('g.'+k+'.x')}</div></details>`).join('');
  $('gList').scrollTop=0;$('guide').classList.add('on')}
@@ -2889,13 +2949,13 @@ $('cards').addEventListener('click',e=>{const r=e.target.closest('.region');if(r
 $('bCont').onclick=()=>{initAudio();closeMenu()};
 $('bMenu').onclick=()=>{initAudio();openMenu(false)};
 // volver a casa desde la partida (el menú, el final o la barra de botones)
-function goHome(){closeRadial();if(paused)setPause(false);$('menu').classList.remove('on');$('end').classList.remove('on');hideHint();setAuto(false);fromHome=false;bootHome=true;openHome()}
+function goHome(){concStop();closeRadial();if(paused)setPause(false);$('menu').classList.remove('on');$('end').classList.remove('on');hideHint();setAuto(false);fromHome=false;bootHome=true;openHome()}
 for(const id of ['bHome','bMHome','bEHome'])$(id).onclick=goHome;
 $('bClose').onclick=closeMenu;
 $('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
 $('bView').onclick=()=>{initAudio();introT=0;setView(!overview)};
 $('bCam').onclick=()=>setDrone(!DRONE);setDrone(DRONE);
-$('bClosePen').onclick=()=>{if(phase==='play')finish()};
+$('bClosePen').onclick=()=>{if(CONC){concSkip();return}if(phase==='play')finish()};
 $('bReset').onclick=()=>{initAudio();closeMenu();reset()};
 $('bAgain').onclick=()=>{initAudio();reset()};
 $('bNext').onclick=()=>{initAudio();loadLevel((LI+1)%LEVELS.length)};
@@ -3074,7 +3134,7 @@ function shepReset(){SH=null;shP=null;if(yardOn||!F.n)return;const a=Math.atan2(
 function updShep(dt){if(!SH)return;const s=SH,ox=s.x,oy=s.y;let tx=null,ty=null;
  if(s.path.length){let p=s.path[0];while(s.path.length>1&&Math.hypot(p.x-s.x,p.y-s.y)<16){s.path.shift();p=s.path[0]}
   if(!s.drawing&&s.path.length===1&&Math.hypot(p.x-s.x,p.y-s.y)<10)s.path.length=0;else{tx=p.x;ty=p.y}}
- let want=0;if(tx!==null){const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);if(d>3){want=Math.min(SH_SPD,d*2);s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4)}}
+ let want=0;if(tx!==null){const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);if(d>3){want=Math.min(SH_SPD*(s.fast||1),d*2);s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4)}}
  s.cur+=(want-s.cur)*Math.min(1,dt*3);s.x+=Math.cos(s.h)*s.cur*dt;s.y+=Math.sin(s.h)*s.cur*dt;s.vx=(s.x-ox)/dt;s.vy=(s.y-oy)/dt;collide(s,9,true,ox,oy);s.gait+=s.cur*dt*.16;
  if(s.call){s.callT-=dt;if(s.callT<=0){s.callT=rnd(3.2,4.6);shepCall();s.said=1.4}}if(s.said>0)s.said-=dt}
 // tocar al pastor: empieza o deja de llamar
@@ -3090,7 +3150,7 @@ function shepCall(){if(!AC||!soundOn||!SH)return;const t0=AC.currentTime+.03,o=o
 // cómo empuja (o atrae) a cada oveja
 function shepForce(s,dt){if(!SH)return [0,0];const dx=SH.x-s.x,dy=SH.y-s.y,d=Math.hypot(dx,dy)||.01;let ax=0,ay=0;
  if(d<34){const f=1-d/34;ax-=dx/d*f*320;ay-=dy/d*f*320}
- else if(SH.call&&d<SH_CALL&&!s.inPen){const f=1-d/SH_CALL,k=(d>70?1:(d-34)/36)*(60+110*f);ax+=dx/d*k;ay+=dy/d*k;s.st=Math.max(0,s.st-dt*.12*f)}
+ else if(SH.call&&d<SH_CALL&&(!s.inPen||CONC)){const f=1-d/SH_CALL,k=(d>70?1:(d-34)/36)*(60+110*f);ax+=dx/d*k;ay+=dy/d*k;s.st=Math.max(0,s.st-dt*.12*f)}
  return [ax,ay]}
 function drawShep(t){if(!SH)return;const s=SH,sw=Math.sin(s.gait*2.2)*(s.cur>4?1:0);
  if(s.path.length){ctx.strokeStyle='rgba(245,235,217,.85)';ctx.lineWidth=3;ctx.setLineDash([3,9]);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(s.x,s.y);for(const p of s.path)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);
@@ -3161,6 +3221,123 @@ function drawVillage(t){const zp=VZ.pup,zf=VZ.fair;
  const P=penR();if(P)drawSign((P[0]+P[2])/2,P[3]+30,t2('yard.sheep'))}
 const penR=()=>L.pen?(L.pen.rect||[L.pen.x0,L.pen.y0,L.pen.x1,L.pen.y1]):null;
 const t2=k=>t(k);
+// ---------- concursos de perros pastores ----------
+// Un circuito fijo, el mismo para todos (así los puntos y el tiempo se pueden comparar; más adelante, online).
+// Siete pruebas como en los concursos tradicionales; puntúa el trabajo bien hecho, no solo la prisa.
+const CZ={post:[1200,1400],flag:{x0:640,x1:1760,y:1240,w:62,stops:[.36,.7]},start:[1200,250],gate:{x:700,y:950,gap:56,len:150},
+ circle:{x:640,y:520,r:115},funnel:{x0:1420,x1:1820,y:520,mouth:240,gap:48},pen:{x0:1900,y0:1020,x1:2120,y1:1240,gate:'top',a:1960,b:2060,type:'wood'}};
+const CPRO=[['flags',13],['gather',5],['gate',6],['circle',5],['bell',7],['funnel',11],['pen',8]],CMAXP=CPRO.reduce((a,p)=>a+p[1],0),CN=10,CMAX=12*60;
+const CROUTE=[[1200,250],[1200,1180],[700,1100],[700,780],[640,520],[1300,520],[1920,520],[2010,900],[2010,1130]];
+const CSTAGE={flags:[[1200,250],[1200,1180]],gather:[[1200,250],[1200,1300]],gate:[[1200,1180],[700,1100],[700,760]],circle:[[700,760],[642,520]],bell:[[700,700],[642,520]],
+ funnel:[[700,520],[1300,520],[1930,520]],pen:[[1930,520],[2010,900]]};
+let CONC=null,CFREE=null,concBack=null;
+function concBest(){try{return JSON.parse(localStorage.getItem('gos.concurso')||'null')}catch(e){return null}}
+function concFree(x,y,m){const g=CZ.gate,f=CZ.funnel,c=CZ.circle,F2=CZ.flag,P=CZ.pen,near=(ax,ay,bx,by,r)=>segDist(x,y,ax,ay,bx,by)[0]<r+m;
+ if(near(F2.x0-120,F2.y,F2.x1+120,F2.y,F2.w+90))return false;if(Math.hypot(x-c.x,y-c.y)<c.r+m+90)return false;
+ if(near(g.x-g.len-g.gap,g.y,g.x+g.len+g.gap,g.y,110)||near(f.x0,f.y-f.mouth,f.x1,f.y-f.gap,90)||near(f.x0,f.y+f.mouth,f.x1,f.y+f.gap,90)||near(f.x0,f.y,f.x1,f.y,f.mouth))return false;
+ if(x>P.x0-140&&x<P.x1+100&&y>P.y0-220&&y<P.y1+100)return false;if(Math.hypot(x-CZ.post[0],y-CZ.post[1])<200)return false;
+ for(let i=0;i<CROUTE.length-1;i++)if(near(CROUTE[i][0],CROUTE[i][1],CROUTE[i+1][0],CROUTE[i+1][1],130))return false;return true}
+function concLevel(){const b=LEVELS[0].data,g=CZ.gate,f=CZ.funnel,P=CZ.pen;
+ return Object.assign({},b,{file:'(concurso)',name:t('conc.title'),goal:'',desc:'',start:{x:CZ.start[0],y:CZ.start[1]},pen:{...P},route:CROUTE,
+  walls:[[g.x-g.gap-g.len,g.y,g.x-g.gap,g.y,'wood'],[g.x+g.gap,g.y,g.x+g.gap+g.len,g.y,'wood'],[f.x0,f.y-f.mouth,f.x1,f.y-f.gap,'wood'],[f.x0,f.y+f.mouth,f.x1,f.y+f.gap,'wood']],
+  trees:{...b.trees,n:22},rocks:8,cliffs:[],houses:[],paved:[],river:null,pond:null,haz:{lobos:false},noche:false,forest:null,relief:{amp:.4},noPath:true,bound:40})}
+// abrir: pantalla para elegir perro (y ver la mejor marca)
+function openConc(){if(!KEN)kenLoad();const best=concBest(),team=KEN.team.map(id=>KEN.dogs.find(d=>d.id===id)).filter(o=>o&&stageOf(o)!=='jubilado');
+ $('cTitle').textContent=t('conc.title');
+ $('cList').innerHTML=`<div class="k-box"><p>${t('conc.intro')}</p><p class="k-dim">${best?t('conc.best',{p:best.p,max:CMAXP,time:fmt(best.t),name:best.n}):t('conc.none')}</p></div>
+  <div class="k-box"><b>${t('conc.trials')}</b><ol class="c-ol">${CPRO.map(([k,m])=>`<li><b>${t('conc.p.'+k)}</b> · ${t('conc.pts',{n:m})}<br><span class="k-dim">${t('conc.d.'+k)}</span></li>`).join('')}</ol></div>
+  <h3 class="k-sec">${t('conc.pick')}</h3>`+team.map(o=>`<button type="button" class="k-card" data-id="${o.id}">${pic(o)}<span class="k-info"><b>${o.n}</b><span class="k-dim">${bName(BR[o.b]||BREEDS[0])}</span></span><span class="k-buy">${t('conc.start')}</span></button>`).join('')
+  +`<p class="k-dim c-online">${t('conc.online')}</p>`;
+ $('concScr').classList.add('on');$('cList').scrollTop=0}
+function closeConc(){$('concScr').classList.remove('on')}
+function concStart(id){initAudio();closeConc();
+ if(homeOn()){if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');yardOn=false}
+ if(!CONC)concBack={N,MODE};N=CN;MODE='calma';CONC={dog:id,i:0,pts:[],t:0,tt:0,pen:0};CFREE=concFree;document.body.classList.add('conc');
+ const L2=concLevel();applyLevel(LI,{data:L2});CFREE=null;
+ showHint(`<p class="story-k">${t('conc.title')}</p><h2>${t('conc.p.flags')}</h2><p>${t('conc.d.flags')}</p>`,9)}
+// se llama al final de reset(): prepara la salida (perro elegido, ovejas, pastor en su puesto)
+function concSetup(){const C=CONC;Object.assign(C,{i:0,t:0,tt:0,pts:[],pen:0,sub:'',ask:null,asked:[],out:0,hold:0,sAcc:0,take:0,w:0,hudT:0});
+ const keep=dogs.find(d=>d.own===C.dog)||dogs[0];dogs=[keep];const F2=CZ.flag;keep.x=F2.x0-70;keep.y=F2.y;keep.h=0;keep.path.length=0;keep.order='quieto';keep.lying=false;chips();
+ sheep.forEach((s,k)=>{s.bell=k===0?(BELLS[0]||1):0;s.cs=0;s.ca=0;s.co=0});
+ if(SH){SH.x=CZ.post[0];SH.y=CZ.post[1];SH.path.length=0;SH.call=false;SH.h=-Math.PI/2}
+ concRoute();concHUD()}
+function concRoute(){const k=CPRO[CONC.i]?CPRO[CONC.i][0]:'pen';route=CSTAGE[k].map(p=>p.slice());herdReset()}
+function concNext(p,silent){const C=CONC,[k,m]=CPRO[C.i];p=clamp(Math.round(p),0,m);C.pts.push(p);if(!silent)toast(t('conc.j.done',{name:t('conc.p.'+k),p,max:m}),3.2);
+ C.i++;C.t=0;C.pen=0;C.sub='';if(SH)SH.fast=1;C.ask=null;C.hold=0;C.sAcc=0;C.take=0;C.w=0;$('bClosePen').hidden=true;
+ if(C.i>=CPRO.length){concEnd();return}
+ const nk=CPRO[C.i][0];concRoute();for(const s of sheep){s.cs=0;s.co=0;s.ca=0}
+ if(nk==='bell'){C.bs=sheep.find(s=>s.bell)||sheep[0];C.bs.bell=C.bs.bell||1}
+ if(nk==='circle'&&SH){SH.fast=1.6;SH.path=[{x:CZ.circle.x+170,y:CZ.circle.y+150}]}   // el pastor se acerca al círculo
+ setTimeout(()=>{if(CONC&&CONC.i===C.i&&phase==='play')showHint(`<h2>${C.i+1}. ${t('conc.p.'+nk)}</h2><p>${t('conc.d.'+nk)}</p>`,7)},silent?0:1600);concHUD()}
+function concUpd(dt){const C=CONC;if(!C||phase!=='play'||C.i>=CPRO.length)return;C.t+=dt;C.tt+=dt;const k=CPRO[C.i][0],d=dogs[0];
+ if(C.tt>CMAX){toast(t('conc.j.timeUp'),4);while(CONC&&CONC.i<CPRO.length)concNext(0,true);return}
+ C.hudT+=dt;if(C.hudT>.3){C.hudT=0;concHUD();$('bClosePen').hidden=!(C.t>150);$('bClosePen').textContent=t('conc.skip')}
+ if(k==='flags'&&d){const F2=CZ.flag,p=(d.x-F2.x0)/(F2.x1-F2.x0),inX=p>0&&p<1,off=Math.abs(d.y-F2.y)>F2.w;
+  if(inX&&off){if(!C.out){C.out=1;C.pen+=1;toast(t('conc.j.flagOut'),2.4)}}else if(inX)C.out=0;
+  for(let j=0;j<F2.stops.length;j++)if(!C.asked[j]&&p>=F2.stops[j]&&!C.ask){C.asked[j]=1;C.ask={t:0,held:0};toast(t('conc.j.stop'),2.6);whistle(0,'quieto')}
+  const sp=Math.hypot(d.x-(C.px??d.x),d.y-(C.py??d.y))/Math.max(dt,.001);C.px=d.x;C.py=d.y;
+  if(C.ask){const A=C.ask;A.t+=dt;const still=sp<12;if(still)A.held+=dt;else A.held=0;
+   if(A.held>=2){C.pen+=clamp((A.t-2-1.2)*1.2,0,3);C.ask=null;toast(t('conc.j.go'),2.2)}else if(A.t>7){C.pen+=4;C.ask=null;toast(t('conc.j.noStop'),2.6)}}
+  if(!C.ask&&p>1.02&&!off&&C.asked.length>=F2.stops.length)concNext(13-C.pen)}
+ else if(k==='gather'){C.sAcc+=F.st*dt;const P=CZ.post;if(F.n===CN&&Math.hypot(F.cx-P[0],F.cy-P[1])<270&&F.r<190){const av=C.sAcc/Math.max(1,C.t);concNext(5-Math.round(av*8)-(C.t>150?1:0))}}
+ else if(k==='gate'){const g=CZ.gate;let all=true;for(const s of sheep){const ns=s.y>g.y?1:-1;if(s.cs>0&&ns<0&&Math.abs(s.x-g.x)>g.gap+4&&Math.abs(s.x-g.x)<700&&!s.ca){s.ca=1;C.pen++;toast(t('conc.j.around'),2.2)}s.cs=ns;if(s.y>g.y-8)all=false}
+  if(all)concNext(6-C.pen)}
+ else if(k==='circle'){const c=CZ.circle,inn=sheep.every(s=>Math.hypot(s.x-c.x,s.y-c.y)<c.r);C.hold=inn?C.hold+dt:0;if(C.hold>=6)concNext(5-clamp(Math.floor((C.t-46)/20),0,3))}
+ else if(k==='bell'){const c=CZ.circle,bs=C.bs;
+  for(const s of sheep){const o=Math.hypot(s.x-c.x,s.y-c.y)>c.r*1.45;if(o&&!s.co){s.co=1;C.pen++;toast(t('conc.j.out'),2.2)}}
+  if(SH&&bs){if(C.sub!=='back'){if(C.t>1.2){SH.fast=2;const dd=Math.hypot(SH.x-bs.x,SH.y-bs.y);if(dd<42){C.take+=dt;SH.path.length=0}else{C.take=0;if(!SH.path.length||C.w<=0){SH.path=[{x:bs.x,y:bs.y}];C.w=.8}}C.w-=dt}
+    if(C.take>=3){bs.bell=0;C.sub='back';SH.fast=1.4;SH.path=[{x:CZ.post[0],y:CZ.post[1]}];toast(t('conc.j.bellOff'),2.4);C.w=1.2}}else{C.w-=dt;if(C.w<=0)concNext(7-C.pen)}}}
+ else if(k==='funnel'){const f=CZ.funnel;let all=true;for(const s of sheep){const ns=s.x>f.x1?1:-1;if(s.cs<0&&ns>0&&Math.abs(s.y-f.y)>f.gap+4&&Math.abs(s.y-f.y)<700&&!s.ca){s.ca=1;C.pen++;toast(t('conc.j.around'),2.2)}s.cs=ns;if(s.x<f.x1+10)all=false}
+  if(all)concNext(11-2*C.pen-clamp(Math.floor((C.t-90)/30),0,3))}
+ else if(k==='pen'){const P=CZ.pen;
+  if(!C.sub){if(F.inPen>=CN){C.sub='wait';C.w=2.5;C.tin=C.t}}
+  else if(C.sub==='wait'){C.w-=dt;if(C.w<=0){C.sub='out';C.tout=C.t;toast(t('conc.j.penOut'),3);if(d&&d.order==='libre')applyOrder(d,'quieto');if(SH){SH.fast=2;SH.path=[{x:(P.a+P.b)/2,y:P.y0-150}];SH.call=true;SH.callT=1.2}}}
+  else if(C.sub==='out'){const ok=sheep.every(s=>!s.inPen&&s.y<P.y0-20);const to=C.t-C.tout;if(ok){if(SH)SH.call=false;concNext(8-(C.tin>120?1:0)-(to>60?2:0))}else if(to>120){if(SH)SH.call=false;concNext(3)}}}}
+function concSkip(){if(!CONC||phase!=='play')return;const k=CPRO[CONC.i][0];
+ if(k==='flags'&&dogs[0]){const d=dogs[0];d.x=CZ.flag.x1+60;d.y=CZ.flag.y;d.path.length=0}
+ concNext(0)}
+function concHUD(){const C=CONC;if(!C||!C.pts)return;const k=CPRO[Math.min(C.i,CPRO.length-1)][0],p=C.pts.reduce((a,b)=>a+b,0);
+ $('lvName').textContent=t('conc.title');$('lvGoal').textContent=`${Math.min(C.i+1,CPRO.length)}/${CPRO.length} · ${t('conc.p.'+k)} · ${t('conc.pts',{n:p})} · ${fmt(C.tt)} / ${fmt(CMAX)}`}
+function concEnd(){const C=CONC;phase='done';hideHint();endTime=C.tt;const p=C.pts.reduce((a,b)=>a+b,0),d=dogs[0],best=concBest();
+ const rec=!best||p>best.p||(p===best.p&&C.tt<best.t);if(rec)try{localStorage.setItem('gos.concurso',JSON.stringify({p,t:Math.round(C.tt),n:d?d.name:''}))}catch(e){}
+ const coins=Math.round(p*1.2);addCoins(coins);
+ if(d)setTimeout(()=>bark(d,3,1,true),400);
+ $('cTitle').textContent=t('conc.res');
+ $('cList').innerHTML=`<div class="k-box c-res"><p class="c-big">${t('conc.total',{p,max:CMAXP})}</p><p>${t('conc.time',{time:fmt(C.tt)})}${d?' · '+d.name:''}</p>${rec?`<p class="c-rec">${t('conc.record')}</p>`:''}<p>+${fmtNum(coins)} ${COIN}</p></div>
+  <div class="k-box"><table class="c-tab">${CPRO.map(([k,m],j)=>`<tr><td>${t('conc.p.'+k)}</td><td>${C.pts[j]??0} / ${m}</td></tr>`).join('')}</table></div>
+  <button type="button" class="h-play c-again" id="cAgain"><b>${t('conc.again')}</b></button><button type="button" class="h-sec c-exit" id="cExit">${t('conc.exit')}</button>
+  <p class="k-dim c-online">${t('conc.online')}</p>`;
+ setTimeout(()=>{if(CONC&&phase==='done'){$('concScr').classList.add('on');$('cList').scrollTop=0}},1500)}
+// salir del concurso: todo vuelve como estaba
+function concStop(){if(!CONC)return;CONC=null;$('bClosePen').textContent=t('hud.closePen');$('bClosePen').hidden=true;document.body.classList.remove('conc');if(concBack){N=concBack.N;MODE=concBack.MODE;concBack=null}closeConc()}
+$('hConc').onclick=()=>{initAudio();openConc()};
+$('cClose').onclick=()=>{if(CONC&&phase==='done'){concStop();goHome()}else closeConc()};
+$('cList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.id){concStart(b.dataset.id);return}
+ if(b.id==='cAgain'){closeConc();reset();showHint(`<h2>${t('conc.p.flags')}</h2><p>${t('conc.d.flags')}</p>`,7)}
+ else if(b.id==='cExit'){concStop();goHome()}});
+// lo que se ve del circuito: banderolas, círculo, puesto del pastor y adónde toca ir ahora
+function concGround(t){const C=CONC,F2=CZ.flag,c=CZ.circle,k=CPRO[Math.min(C.i,CPRO.length-1)][0];
+ ctx.save();ctx.setLineDash([10,8]);ctx.lineWidth=5;ctx.strokeStyle='rgba(255,250,230,.62)';ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,TAU);ctx.stroke();ctx.setLineDash([]);
+ if((k==='circle'||k==='bell')&&C.hold>0){ctx.strokeStyle='rgba(239,187,92,.9)';ctx.lineWidth=7;ctx.beginPath();ctx.arc(c.x,c.y,c.r+10,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,C.hold/6));ctx.stroke()}
+ // puesto del pastor
+ ctx.fillStyle='rgba(255,250,230,.35)';ctx.beginPath();ctx.arc(CZ.post[0],CZ.post[1],30,0,TAU);ctx.fill();
+ // dónde va ahora el rebaño (o el perro)
+ const tg=k==='flags'?[F2.x1+40,F2.y]:k==='gather'?CZ.post:k==='gate'?[CZ.gate.x,CZ.gate.y-90]:k==='circle'||k==='bell'?[c.x,c.y]:k==='funnel'?[CZ.funnel.x1+90,CZ.funnel.y]:C.sub==='out'?[(CZ.pen.a+CZ.pen.b)/2,CZ.pen.y0-140]:[(CZ.pen.x0+CZ.pen.x1)/2,(CZ.pen.y0+CZ.pen.y1)/2];
+ if(phase==='play'){const pu=.5+.5*Math.sin(t*3);ctx.strokeStyle=`rgba(239,187,92,${.35+.4*pu})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(tg[0],tg[1],44+pu*8,0,TAU);ctx.stroke()}
+ ctx.restore()}
+function concDraw(t){const C=CONC,F2=CZ.flag;
+ // banderolas a los dos lados del pasillo
+ for(let x=F2.x0,j=0;x<=F2.x1+1;x+=(F2.x1-F2.x0)/8,j++)for(const sg of [-1,1]){const y=F2.y+sg*F2.w,w=Math.sin(t*3+x*.01+sg)*2.5,end=j===0||x>=F2.x1-1;
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+3,y+3,4,3,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#6b4a2e';ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fill();
+  ctx.fillStyle=end?'#efbb5c':j%2?'#f2f4ee':'#d8483a';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+26,y-8+w*1.6);ctx.lineTo(x+3,y-20);ctx.closePath();ctx.fill()}
+ // el jurado pide quieto: anillo rojo en el perro
+ if(C.ask&&dogs[0]){const d=dogs[0],k=C.ask.held/2;ctx.strokeStyle='rgba(216,72,58,.85)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(d.x,d.y,30+Math.sin(t*8)*3,0,TAU);ctx.stroke();
+  if(k>0){ctx.strokeStyle='rgba(239,187,92,.95)';ctx.beginPath();ctx.arc(d.x,d.y,38,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,k));ctx.stroke()}}
+ // el cencerro que hay que quitar
+ if(CPRO[C.i]&&CPRO[C.i][0]==='bell'&&C.bs&&C.bs.bell){const b=C.bs;ctx.fillStyle='#efbb5c';ctx.beginPath();ctx.arc(b.x,b.y-16+Math.sin(t*5)*2,5,0,TAU);ctx.fill();
+  if(C.take>0){ctx.strokeStyle='#efbb5c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,20,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,C.take/3));ctx.stroke()}}}
 function frame(now){
  const dt=Math.min(.033,(now-last)/1000)||.016;last=now;
  if(paused){draw(T);requestAnimationFrame(frame);return}
@@ -3168,7 +3345,7 @@ function frame(now){
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
  if(yardOn){for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);if(upL('juego'))updBall(dt)}
  else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt)}
- if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}
+ if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey))finish()}
  else endK=Math.min(1,endK+dt*.35);
  updFx(dt);updCam(dt);
  if(AC&&soundOn){
@@ -3182,7 +3359,7 @@ function frame(now){
  if(hintTimer>0){hintTimer-=dt;if(hintTimer<=0)hideHint()}
  draw(T);
  seeT+=dt;if(seeT>.15){seeT=0;for(const el of document.querySelectorAll('.chip,.btns button,#info')){const r=el.getBoundingClientRect();let hit=false;if(r.width)for(const d of dogs){const p=scr(d);if(p.x>r.left-14&&p.x<r.right+14&&p.y>r.top-14&&p.y<r.bottom+14){hit=true;break}}el.classList.toggle('see',hit)}}
- hudT+=dt;if(hudT>.25){hudT=0;$('sPen').textContent=`${F.inPen}/${N}`;$('sCalm').textContent=Math.round(100*(calmT?calmAcc/calmT:1))+'%';$('bClosePen').hidden=!(phase==='play'&&F.inPen>=Math.ceil(sheep.length*.9));$('sLost').textContent=lost.length;for(const d of dogs){const el=$('m'+d.i);if(el)el.textContent=chipText(d)}}
+ hudT+=dt;if(hudT>.25){hudT=0;$('sPen').textContent=`${F.inPen}/${N}`;$('sCalm').textContent=Math.round(100*(calmT?calmAcc/calmT:1))+'%';if(!CONC)$('bClosePen').hidden=!(phase==='play'&&F.inPen>=Math.ceil(sheep.length*.9));$('sLost').textContent=lost.length;for(const d of dogs){const el=$('m'+d.i);if(el)el.textContent=chipText(d)}}
  requestAnimationFrame(frame);
 }
 // al cambiar de idioma: todo lo que está a la vista se vuelve a escribir
