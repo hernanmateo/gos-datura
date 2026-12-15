@@ -210,7 +210,9 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .c-ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}.c-big{font-size:28px;font-weight:700;margin:4px 0}.c-rec{color:#efbb5c;font-weight:700}
 .c-tab{width:100%;border-collapse:collapse}.c-tab td{padding:6px 2px;border-bottom:1px solid rgba(245,235,217,.08)}.c-tab td:last-child{text-align:right;white-space:nowrap}.c-res{text-align:center}
 .c-again{width:100%}.c-exit{width:100%;min-height:48px}.c-online{text-align:center;margin-top:6px}
-body.conc #info .count{display:none}body.conc #bDog,body.conc #bDogLess{display:none}
+body.conc #info .count{display:none}body.conc #info.compact h1,body.conc #info.compact .sub{display:block}body.conc #info .fold{display:none}
+.k-card .k-buy{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:auto}
+.c-hud b{color:#efbb5c}.c-do{display:block;margin:3px 0;font-size:14.5px;line-height:1.35;color:var(--ink);white-space:normal}.c-meta{display:block;opacity:.75;font-size:12.5px}.c-tab td:nth-child(2){opacity:.75;text-align:right}.c-tab td:last-child{text-align:right;font-weight:600}body.conc #bDog,body.conc #bDogLess{display:none}
 .k-buy{min-height:38px;border-radius:12px;padding:0 12px;font-size:13.5px;white-space:nowrap}
 .k-team[aria-pressed=true]{background:#efbb5c;color:#3a2619;border-color:transparent}
 .k-buy{background:#efbb5c;color:#3a2619;border:0}.k-buy[data-short]{background:rgba(239,187,92,.25);color:var(--ink)}.k-buy s{opacity:.6;font-weight:400}
@@ -992,7 +994,35 @@ const I18N_ES=/*ES-INICIO*/{
  "h.vera.4":"¡Perfecto! Eso es súper auténtico. Nosotros os seguimos… y os ayudamos en todo.",
  "h.vera.5":"¡Y yo voy de asesor tecnológico!",
  "h.vera.6":"Empieza la trashumancia. Primero, los Pirineos.",
- "tren.warn":"¡Viene un tren! Para el rebaño lejos de la vía y rodéalo hasta que pase."}/*ES-FIN*/;
+ "tren.warn":"¡Viene un tren! Para el rebaño lejos de la vía y rodéalo hasta que pase.",
+ "conc.h.trial":"Prueba",
+ "conc.h.time":"Tiempo",
+ "conc.h.pts":"Puntos",
+ "conc.do.flags":"Dibuja el camino del perro por el pasillo de banderas, hasta la flecha. Sin ovejas.",
+ "conc.do.flagsStop":"¡Quieto! Toca dos veces al perro para pararlo y espera el «¡Adelante!».",
+ "conc.do.gather":"Rodea las ovejas del fondo y tráelas al pastor (el círculo claro). Sigue la flecha.",
+ "conc.do.gate":"Pasa el rebaño por la abertura entre las dos vallas, sin rodearlas por fuera.",
+ "conc.do.circle":"Mete todas las ovejas en el círculo blanco y mantenlas quietas 6 segundos.",
+ "conc.do.circleHold":"¡Bien! Que no se muevan… {s} s",
+ "conc.do.bell":"El pastor va a por la oveja del cencerro. Rodea el círculo para que ninguna se escape.",
+ "conc.do.funnel":"Lleva el rebaño por dentro del embudo hasta la flecha.",
+ "conc.do.pen":"Mete las 10 ovejas en el cercado.",
+ "conc.do.penWait":"¡Dentro! Espera a que el jurado diga que salgan…",
+ "conc.do.penOut":"Ahora sácalas por la puerta: el pastor las llama desde fuera.",
+ "conc.preTitle":"Preconcurso: ¿quién va a la expedición?",
+ "h.maxPre":"Bitcoin se ha quedado muy quieto en las banderas… porque se ha dormido.",
+ "h.pre.0":"Esa noche, asamblea en el Ayuntamiento. El pueblo está dividido: ¿quién debe ir a la expedición?",
+ "h.pre.1":"Lo decidiremos como siempre: en el campo de concurso del pueblo. Preconcurso el sábado. Quien gane, se va.",
+ "h.pre.2":"Yo no quiero ir. Tengo ochenta y un años y las ovejas ya están aquí.",
+ "h.pre.3":"Perfecto, pues iré yo. Ya tengo el dron preparado.",
+ "h.pre.4":"Todo el pueblo se gira hacia Quim. Nadie quiere que vaya Max.",
+ "h.pre.5":"…Está bien. Pero solo por las ovejas.",
+ "h.won.0":"Preconcurso del pueblo: gana Quim. De lejos.",
+ "h.won.1":"¡Segundo! Bueno, primero de los que tienen máster. Eso sí: la telemetría la llevo yo.",
+ "h.won.2":"¡Increíble! Ya lo he subido todo: medio millón de visualizaciones… de mí presentándote.",
+ "h.won.3":"Mañana a las seis, en el corral. Quien llegue tarde, se queda.",
+ "h.won.4":"Empieza la trashumancia. Primero, los Pirineos.",
+ "h.preLose":"Gana Max… y el pueblo entero pide repetirlo. «Quim, por favor, que no vaya él»."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -3297,11 +3327,11 @@ function openConc(){if(!KEN)kenLoad();CPRO=CPRO_FULL;const best=concBest(),team=
   +`<p class="k-dim c-online">${t('conc.online')}</p>`;
  $('concScr').classList.add('on');$('cList').scrollTop=0}
 function closeConc(){$('concScr').classList.remove('on')}
-function concStart(id,am){initAudio();closeConc();CPRO=am?CPRO_AM:CPRO_FULL;
+function concStart(id,am){initAudio();closeConc();CPRO=am==='am'?CPRO_AM:CPRO_FULL;
  if(homeOn()){if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');yardOn=false}
- if(!CONC)concBack={N,MODE};N=CN;MODE='calma';CONC={dog:id,i:0,pts:[],t:0,tt:0,pen:0,am:!!am};CFREE=concFree;document.body.classList.add('conc');
+ if(!CONC)concBack={N,MODE};N=CN;MODE='calma';CONC={dog:id,i:0,pts:[],t:0,tt:0,pen:0,am:am||''};CFREE=concFree;document.body.classList.add('conc');
  const L2=concLevel();applyLevel(LI,{data:L2});CFREE=null;
- const k0=CPRO[0][0];showHint(`<p class="story-k">${t(am?'conc.amTitle':'conc.title')}</p><h2>${t('conc.p.'+k0)}</h2><p>${t('conc.d.'+k0)}</p>`,9)}
+ const k0=CPRO[0][0];showHint(`<p class="story-k">${t(am==='pre'?'conc.preTitle':am?'conc.amTitle':'conc.title')}</p><h2>${t('conc.p.'+k0)}</h2><p>${t('conc.d.'+k0)}</p>`,9)}
 // se llama al final de reset(): prepara la salida (perro elegido, ovejas, pastor en su puesto)
 function concSetup(){const C=CONC;Object.assign(C,{i:0,t:0,tt:0,pts:[],pen:0,sub:'',ask:null,asked:[],out:0,hold:0,sAcc:0,take:0,w:0,hudT:0});
  const keep=dogs.find(d=>d.own===C.dog)||dogs[0];dogs=[keep];const F2=CZ.flag;if(CPRO[0][0]==='flags'){keep.x=F2.x0-70;keep.y=F2.y}else{keep.x=CZ.post[0]-90;keep.y=CZ.post[1]-40}keep.h=0;keep.path.length=0;keep.order='quieto';keep.lying=false;chips();
@@ -3309,14 +3339,14 @@ function concSetup(){const C=CONC;Object.assign(C,{i:0,t:0,tt:0,pts:[],pen:0,sub
  if(SH){SH.x=CZ.post[0];SH.y=CZ.post[1];SH.path.length=0;SH.call=false;SH.h=-Math.PI/2}
  concRoute();concHUD()}
 function concRoute(){const k=CPRO[CONC.i]?CPRO[CONC.i][0]:'pen';route=CSTAGE[k].map(p=>p.slice());herdReset()}
-function concNext(p,silent){const C=CONC,[k,m]=CPRO[C.i];p=clamp(Math.round(p),0,m);C.pts.push(p);if(!silent)toast(t('conc.j.done',{name:t('conc.p.'+k),p,max:m}),3.2);
+function concNext(p,silent){const C=CONC,[k,m]=CPRO[C.i];p=clamp(Math.round(p),0,m);C.pts.push(p);(C.tm=C.tm||[]).push(C.t);if(!silent)toast(t('conc.j.done',{name:t('conc.p.'+k),p,max:m}),3.2);
  C.i++;C.t=0;C.pen=0;C.sub='';if(SH)SH.fast=1;C.ask=null;C.hold=0;C.sAcc=0;C.take=0;C.w=0;$('bClosePen').hidden=true;
  if(C.i>=CPRO.length){concEnd();return}
  const nk=CPRO[C.i][0];concRoute();for(const s of sheep){s.cs=0;s.co=0;s.ca=0}
  if(nk==='bell'){C.bs=sheep.find(s=>s.bell)||sheep[0];C.bs.bell=C.bs.bell||1}
  if(nk==='circle'&&SH){SH.fast=1.6;SH.path=[{x:CZ.circle.x+170,y:CZ.circle.y+150}]}   // el pastor se acerca al círculo
  setTimeout(()=>{if(CONC&&CONC.i===C.i&&phase==='play')showHint(`<h2>${C.i+1}. ${t('conc.p.'+nk)}</h2><p>${t('conc.d.'+nk)}</p>`,7)},silent?0:1600);concHUD()}
-function concUpd(dt){const C=CONC;if(!C||phase!=='play'||C.i>=CPRO.length)return;C.t+=dt;C.tt+=dt;const k=CPRO[C.i][0],d=dogs[0];
+function concUpd(dt){const C=CONC;if(!C||phase!=='play'||C.i>=CPRO.length)return;C.t+=dt;C.tt+=dt;C.hud=(C.hud||0)-dt;if(C.hud<=0){C.hud=.25;concHUD()}const k=CPRO[C.i][0],d=dogs[0];
  if(C.tt>CMAX){toast(t('conc.j.timeUp'),4);while(CONC&&CONC.i<CPRO.length)concNext(0,true);return}
  C.hudT+=dt;if(C.hudT>.3){C.hudT=0;concHUD();$('bClosePen').hidden=!(C.t>150);$('bClosePen').textContent=t('conc.skip')}
  if(k==='flags'&&d){const F2=CZ.flag,p=(d.x-F2.x0)/(F2.x1-F2.x0),inX=p>0&&p<1,off=Math.abs(d.y-F2.y)>F2.w;
@@ -3343,16 +3373,22 @@ function concUpd(dt){const C=CONC;if(!C||phase!=='play'||C.i>=CPRO.length)return
 function concSkip(){if(!CONC||phase!=='play')return;const k=CPRO[CONC.i][0];
  if(k==='flags'&&dogs[0]){const d=dogs[0];d.x=CZ.flag.x1+60;d.y=CZ.flag.y;d.path.length=0}
  concNext(0)}
+function concDo(){const C=CONC,k=CPRO[Math.min(C.i,CPRO.length-1)][0];
+ if(k==='flags'&&C.ask)return t('conc.do.flagsStop');
+ if((k==='circle'||k==='bell')&&C.hold>0&&k==='circle')return t('conc.do.circleHold',{s:Math.max(0,Math.ceil(6-C.hold))});
+ if(k==='pen')return t(C.sub==='out'?'conc.do.penOut':C.sub==='wait'?'conc.do.penWait':'conc.do.pen');
+ return t('conc.do.'+k)}
 function concHUD(){const C=CONC;if(!C||!C.pts)return;const k=CPRO[Math.min(C.i,CPRO.length-1)][0],p=C.pts.reduce((a,b)=>a+b,0);
- $('lvName').textContent=t(C.am?'conc.amTitle':'conc.title');$('lvGoal').textContent=`${Math.min(C.i+1,CPRO.length)}/${CPRO.length} · ${t('conc.p.'+k)} · ${t('conc.pts',{n:p})} · ${fmt(C.tt)} / ${fmt(CMAX)}`}
+ $('lvName').textContent=t(C.am==='pre'?'conc.preTitle':C.am?'conc.amTitle':'conc.title');
+ $('lvGoal').innerHTML=`<span class="c-hud"><b>${Math.min(C.i+1,CPRO.length)}/${CPRO.length} · ${t('conc.p.'+k)}</b> · ${fmt(C.t)}<span class="c-do">${concDo()}</span><span class="c-meta">${t('conc.pts',{n:p})} · ${fmt(C.tt)} / ${fmt(CMAX)}</span></span>`}
 function concEnd(){const C=CONC;phase='done';hideHint();endTime=C.tt;const p=C.pts.reduce((a,b)=>a+b,0),d=dogs[0],best=concBest();
  const rec=!C.am&&(!best||p>best.p||(p===best.p&&C.tt<best.t));if(rec)try{localStorage.setItem('gos.concurso',JSON.stringify({p,t:Math.round(C.tt),n:d?d.name:''}))}catch(e){}
  const coins=Math.round(p*1.2);addCoins(coins);
  if(d)setTimeout(()=>bark(d,3,1,true),400);
- $('cTitle').textContent=t(C.am?'conc.amTitle':'conc.res');
+ $('cTitle').textContent=t(C.am==='pre'?'conc.preTitle':C.am?'conc.amTitle':'conc.res');
  $('cList').innerHTML=`<div class="k-box c-res"><p class="c-big">${t('conc.total',{p,max:cmax()})}</p><p>${t('conc.time',{time:fmt(C.tt)})}${d?' · '+d.name:''}</p>${rec?`<p class="c-rec">${t('conc.record')}</p>`:''}<p>+${fmtNum(coins)} ${COIN}</p></div>
-  <div class="k-box"><table class="c-tab">${CPRO.map(([k,m],j)=>`<tr><td>${t('conc.p.'+k)}</td><td>${C.pts[j]??0} / ${m}</td></tr>`).join('')}</table></div>
-  ${C.am?`<div class="k-box"><p><b>Max · Bitcoin</b> — ${t('conc.total',{p:2,max:cmax()})}</p><p class="k-dim">${t('h.maxScore')}</p></div><button type="button" class="h-play c-again" id="cStory"><b>${t('h.cont')}</b></button>`:`<button type="button" class="h-play c-again" id="cAgain"><b>${t('conc.again')}</b></button><button type="button" class="h-sec c-exit" id="cExit">${t('conc.exit')}</button>`}
+  <div class="k-box"><table class="c-tab"><tr class="k-dim"><td>${t('conc.h.trial')}</td><td>${t('conc.h.time')}</td><td>${t('conc.h.pts')}</td></tr>${CPRO.map(([k,m],j)=>`<tr><td>${t('conc.p.'+k)}</td><td>${C.tm&&C.tm[j]!=null?fmt(C.tm[j]):'—'}</td><td>${C.pts[j]??0} / ${m}</td></tr>`).join('')}</table></div>
+  ${C.am?`<div class="k-box"><p><b>Max · Bitcoin</b> — ${t('conc.total',{p:C.am==='pre'?(p<12?12:Math.min(23,p-3)):2,max:cmax()})}</p><p class="k-dim">${t(C.am==='pre'?(p<12?'h.preLose':'h.maxPre'):'h.maxScore')}</p></div>${C.am==='pre'&&p<12?`<button type="button" class="h-play c-again" id="cPreAgain"><b>${t('conc.again')}</b></button>`:`<button type="button" class="h-play c-again" id="cStory"><b>${t('h.cont')}</b></button>`}`:`<button type="button" class="h-play c-again" id="cAgain"><b>${t('conc.again')}</b></button><button type="button" class="h-sec c-exit" id="cExit">${t('conc.exit')}</button>`}
   <p class="k-dim c-online">${t('conc.online')}</p>`;
  setTimeout(()=>{if(CONC&&phase==='done'){$('concScr').classList.add('on');$('cList').scrollTop=0}},1500)}
 // salir del concurso: todo vuelve como estaba
@@ -3362,9 +3398,10 @@ $('hStory').onclick=()=>{closeHome();histGo()};
 $('cClose').onclick=()=>{if(CONC&&phase==='done'){concStop();goHome()}else closeConc()};
 $('cList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.id){concStart(b.dataset.id);return}
+ if(b.id==='cPreAgain'){const id=CONC.dog;concStop();closeConc();concStart(id,'pre');return}
  if(b.id==='cAgain'){closeConc();reset();showHint(`<h2>${t('conc.p.flags')}</h2><p>${t('conc.d.flags')}</p>`,7)}
  else if(b.id==='cExit'){concStop();goHome()}
- else if(b.id==='cStory'){concStop();closeConc();HIST.s=2;histSave();histAfterConc()}});
+ else if(b.id==='cStory'){const k=CONC&&CONC.am;concStop();closeConc();if(k==='pre'){HIST.s=3;histSave();dialog('won',()=>histPlay(1))}else{HIST.s=2;histSave();histAfterConc()}}});
 // lo que se ve del circuito: banderolas, círculo, puesto del pastor y adónde toca ir ahora
 function concGround(t){const C=CONC,F2=CZ.flag,c=CZ.circle,k=CPRO[Math.min(C.i,CPRO.length-1)][0];
  ctx.save();ctx.setLineDash([10,8]);ctx.lineWidth=5;ctx.strokeStyle='rgba(255,250,230,.62)';ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,TAU);ctx.stroke();ctx.setLineDash([]);
@@ -3373,6 +3410,9 @@ function concGround(t){const C=CONC,F2=CZ.flag,c=CZ.circle,k=CPRO[Math.min(C.i,C
  ctx.fillStyle='rgba(255,250,230,.35)';ctx.beginPath();ctx.arc(CZ.post[0],CZ.post[1],30,0,TAU);ctx.fill();
  // dónde va ahora el rebaño (o el perro)
  const tg=k==='flags'?[F2.x1+40,F2.y]:k==='gather'?CZ.post:k==='gate'?[CZ.gate.x,CZ.gate.y-90]:k==='circle'||k==='bell'?[c.x,c.y]:k==='funnel'?[CZ.funnel.x1+90,CZ.funnel.y]:C.sub==='out'?[(CZ.pen.a+CZ.pen.b)/2,CZ.pen.y0-140]:[(CZ.pen.x0+CZ.pen.x1)/2,(CZ.pen.y0+CZ.pen.y1)/2];
+ if(phase==='play'&&k!=='bell'){const d0=dogs[0],sx=k==='flags'&&d0?d0.x:F.cx,sy=k==='flags'&&d0?d0.y:F.cy,dx=tg[0]-sx,dy=tg[1]-sy,dl=Math.hypot(dx,dy);
+  if(dl>140){const ux=dx/dl,uy=dy/dl,a0=k==='flags'?40:F.r+20,x0=sx+ux*a0,y0=sy+uy*a0,x1=tg[0]-ux*60,y1=tg[1]-uy*60;ctx.strokeStyle='rgba(239,187,92,.7)';ctx.lineWidth=5;ctx.setLineDash([14,12]);ctx.lineDashOffset=-t*30;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='rgba(239,187,92,.85)';ctx.beginPath();ctx.moveTo(x1+ux*18,y1+uy*18);ctx.lineTo(x1-uy*13,y1+ux*13);ctx.lineTo(x1+uy*13,y1-ux*13);ctx.fill()}}
  if(phase==='play'){const pu=.5+.5*Math.sin(t*3);ctx.strokeStyle=`rgba(239,187,92,${.35+.4*pu})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(tg[0],tg[1],44+pu*8,0,TAU);ctx.stroke()}
  ctx.restore()}
 function concDraw(t){const C=CONC,F2=CZ.flag;
@@ -3390,8 +3430,8 @@ function concDraw(t){const C=CONC,F2=CZ.flag;
 // un error al dibujar o al mover algo no puede congelar el juego: se apunta y el siguiente fotograma sigue
 let frameErr=0;// ---------- mode història: diálogos y pasos ----------
 // En Quim (tú), un pagès de 81 años; en Max, recién salido de Harvard; la Vera, de «Planeta Verd Global». Sátira amable.
-const PJ={quim:{n:'Quim',e:'👴',c:'#8a6a42'},max:{n:'Max',e:'🤓',c:'#3f7ac0'},vera:{n:'Vera',e:'🤳',c:'#4aa86a'},narr:{n:'',e:'',c:''}};
-const SCN={intro:['narr','quim','narr','quim'],max:['narr','max','quim','max','max','quim'],result:['narr','max','quim','max'],vera:['narr','vera','vera','quim','vera','max','narr']};
+const PJ={quim:{n:'Quim',e:'👴',c:'#8a6a42'},max:{n:'Max',e:'🤓',c:'#3f7ac0'},vera:{n:'Vera',e:'🤳',c:'#4aa86a'},montse:{n:'Montse',e:'👩‍💼',c:'#a0527a'},narr:{n:'',e:'',c:''}};
+const SCN={intro:['narr','quim','narr','quim'],max:['narr','max','quim','max','max','quim'],result:['narr','max','quim','max'],vera:['narr','vera','vera','quim','vera','max'],pre:['narr','montse','quim','max','narr','quim'],won:['narr','max','vera','quim','narr']};
 let HIST={s:0};try{HIST=JSON.parse(localStorage.getItem('gos.historia')||'{"s":0}')}catch(e){}
 const histSave=()=>{try{localStorage.setItem('gos.historia',JSON.stringify(HIST))}catch(e){}};
 let DLG=null;
@@ -3408,8 +3448,9 @@ function histGo(){initAudio();
  if(HIST.s===2){histAfterConc();return}
  histPlay(Math.max(1,LI))}
 function histPlay(i){if(homeOn()){if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');yardOn=false}bootHome=true;closeMenu();loadLevel(i)}
-function histConc(){if(!KEN)kenLoad();const id=KEN.team[0];concStart(id,true)}
-function histAfterConc(){dialog('result',()=>dialog('vera',()=>{HIST.s=3;histSave();histPlay(1)}))}
+function histConc(k){if(!KEN)kenLoad();const id=KEN.team[0];concStart(id,k||'am')}
+// después del amateur: llega la Vera y el pueblo decide en un preconcurso quién se va de expedición
+function histAfterConc(){dialog('result',()=>dialog('vera',()=>dialog('pre',()=>histConc('pre'))))}
 // ---------- el tren ----------
 // Una vía recta cruza el campo de arriba abajo. No es un muro: se cruza cuando no pasa nada. Cada tanto suenan las campanas
 // del paso a nivel y pasa un tren. Mientras pasa nadie cruza, y las ovejas que estén cerca se asustan: hay que esperar
