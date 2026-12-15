@@ -1491,7 +1491,9 @@ const I18N_ES=/*ES-INICIO*/{
  "set.horaNote":"En automático, el pueblo sigue la hora de tu dispositivo: de noche se encienden las farolas y los perros duermen.",
  "hora.auto":"Automático",
  "hora.dia":"Día",
- "hora.noche":"Noche"}/*ES-FIN*/;
+ "hora.noche":"Noche",
+ "v.place.cem":"Cementerio",
+ "cem.empty":"Aquí descansarán tus perros cuando les llegue la hora. De momento, todos siguen contigo."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -1651,13 +1653,13 @@ const VHOUSES=[[-800,720,150,96,'#b5532e',.06],[-960,600,124,100,'#c0643a',-.09]
 function villageData(o){o.river={ctrl:VRIVER,w:96,bridge:{x0:500,y0:830,x1:720,y1:892}};o.xbr=[{x0:470,y0:120,x1:730,y1:182}];
  o.houses=o.houses.concat(VHOUSES.map(([x,y,w,h,roof,a])=>({x,y,w,h,a,kind:'casa',roof,plaza:0})),[{x:240,y:520,w:140,h:200,kind:'esglesia',roof:'#9a4a2e',plaza:1}]);
  o.paved=(o.paved||[]).concat([[-620,640,-160,1040],[-940,1118,260,1180],[-470,1170,-220,1255]]);return seasonize(o)}
-const VZ={prado:[1300,-640,2460,240],pup:[910,1130,1320,1370],fair:[1650,1090,2160,1390],shop:[-900,1180,-650,1360],toys:[-470,1250,-220,1430],vet:[-20,1150,230,1330],roba:[700,1460,950,1640]};
+const VZ={prado:[1300,-640,2460,240],pup:[910,1130,1320,1370],fair:[1650,1090,2160,1390],shop:[-900,1180,-650,1360],toys:[-470,1250,-220,1430],vet:[-20,1150,230,1330],roba:[700,1460,950,1640],cem:[1020,1470,1340,1700]};
 function free(x,y,m){
  if(routeDist(x,y)<m+80)return false;
  if(CFREE&&!CFREE(x,y,m))return false;
  if(L&&L.tren&&Math.abs(x-L.tren.x)<m+70)return false;   // la vía, despejada
  if(L&&L.casa&&typeof VPATHS!=='undefined')for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<m+40)return false;
- if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max])if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
+ if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.cem,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max])if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+m+10&&Math.abs(y-h.y)<h.h/2+m+10)return false;
  for(const r of (L.paved||[]))if(x>r[0]-m&&x<r[2]+m&&y>r[1]-m&&y<r[3]+m)return false;   // nada de árboles en las calles
  if(Math.hypot(x-START.x,y-START.y)<270)return false;
@@ -4352,6 +4354,31 @@ function drawQuimG(x,y,h,gait){const sw=Math.sin(gait*2.2);ctx.fillStyle=L.shado
  ctx.save();ctx.translate(x,y);ctx.rotate(h);ctx.scale(1.2,1.2);ctx.lineCap='round';
  if(gait){ctx.strokeStyle='#3a2c22';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(sw*7,-4);ctx.moveTo(0,4);ctx.lineTo(-sw*7,4);ctx.stroke()}
  gPerson(ctx,gearOf(),sw);ctx.restore()}
+// el cementiri dels gossos: un mur baix de pedra, dos xiprers, un camí de grava i una làpida per cada gos que se n'ha anat (el nom, i de nit una espelma)
+function drawCem(t){const [x0,y0,x1,y1]=VZ.cem,w=x1-x0,h=y1-y0,win=L.season==='hivern',on=lampOn();
+ ctx.fillStyle=win?'rgba(255,255,255,.18)':'rgba(120,150,80,.22)';ctx.fillRect(x0,y0,w,h);
+ ctx.fillStyle=win?'rgba(220,220,225,.5)':'rgba(205,190,160,.55)';ctx.fillRect(x0+w/2-14,y0,28,h-10);
+ // mur de pedra amb la porta a dalt
+ ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=11;ctx.strokeRect(x0+3,y0+4,w,h);ctx.strokeStyle=win?'#c9c7c2':'#9b958a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x0+w/2-26,y0);ctx.lineTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.lineTo(x1,y0);ctx.lineTo(x0+w/2+26,y0);ctx.stroke();
+ ctx.strokeStyle='rgba(60,50,40,.25)';ctx.lineWidth=1;for(let x=x0+12;x<x1;x+=18){ctx.beginPath();ctx.moveTo(x,y1-5);ctx.lineTo(x,y1+5);ctx.stroke()}
+ ctx.fillStyle='#4a3a2c';ctx.fillRect(x0+w/2-30,y0-9,6,18);ctx.fillRect(x0+w/2+24,y0-9,6,18);
+ // xiprers
+ for(const [cx,cy] of [[x0+22,y0+24],[x1-22,y0+24],[x0+22,y1-26],[x1-22,y1-26]]){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(cx+8,cy+10,14,18,0,0,TAU);ctx.fill();ctx.fillStyle='#2f4a32';ctx.beginPath();ctx.ellipse(cx,cy,12,16,0,0,TAU);ctx.fill();ctx.fillStyle='#3d5c3e';ctx.beginPath();ctx.ellipse(cx-3,cy-4,6,9,0,0,TAU);ctx.fill();if(win){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(cx-2,cy-5,6,7,0,0,TAU);ctx.fill()}}
+ const E=(KEN&&KEN.esq)||[],n=Math.min(E.length,24);
+ // un banc per seure-hi quan encara no hi ha ningú
+ if(!n){ctx.fillStyle='#6b4a2e';ctx.fillRect(x0+w/2+30,y0+h/2-6,46,12);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x0+w/2+33,y0+h/2+6,46,4)}
+ const cols=4,cw=(w-120)/cols,rh=62;for(let i=0;i<n;i++){const e=E[i],col=i%cols,row=(i/cols)|0,side=col<2?-1:1,gx=x0+60+col*cw+cw/2+(side<0?-12:12),gy=y0+58+row*rh;if(gy>y1-30)break;
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(gx-12,gy-6,28,26);
+  ctx.fillStyle=win?'#efeeea':'#7f8a5a';ctx.fillRect(gx-10,gy+4,20,22);   // la tomba (herba o neu)
+  ctx.fillStyle='#b9b4aa';ctx.beginPath();ctx.moveTo(gx-11,gy+6);ctx.lineTo(gx-11,gy-4);ctx.arc(gx,gy-4,11,Math.PI,0);ctx.lineTo(gx+11,gy+6);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d3cfc6';ctx.beginPath();ctx.arc(gx,gy-4,7,Math.PI,0);ctx.fill();
+  // una petjada a la làpida, del color del gos
+  const B=BR[e.b],cz=B&&(B.coats[e.c]||B.coats[0]);ctx.fillStyle=cz?cz[0]:'#6a5a4a';ctx.beginPath();ctx.arc(gx,gy+1,2.6,0,TAU);ctx.fill();for(const [a,b] of [[-3,-3],[0,-4.5],[3,-3]]){ctx.beginPath();ctx.arc(gx+a,gy+b,1.1,0,TAU);ctx.fill()}
+  // flors (o una espelma de nit)
+  if(on){const fl=.75+Math.sin(t*7+i)*.15;ctx.fillStyle=`rgba(255,214,130,${.25*fl})`;ctx.beginPath();ctx.arc(gx+7,gy+18,10,0,TAU);ctx.fill();ctx.fillStyle='#f4efe4';ctx.fillRect(gx+5.5,gy+15,3,6);ctx.fillStyle=`rgba(255,200,90,${fl})`;ctx.beginPath();ctx.arc(gx+7,gy+13.5,1.8,0,TAU);ctx.fill()}
+  else if(!win){for(const [a,b,c] of [[-5,17,'#e0533f'],[-1,19,'#f2c14e'],[4,17,'#c77dba']]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(gx+a,gy+b,2,0,TAU);ctx.fill()}}
+  if(cam.s>.75){ctx.font='700 9px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.strokeStyle='rgba(250,246,238,.85)';ctx.lineWidth=2.5;ctx.strokeText(e.n,gx,gy+36);ctx.fillStyle='#3a2c22';ctx.fillText(e.n,gx,gy+36)}}
+ drawSign(x0+w/2,y1+26,t2('v.place.cem'),1)}
 // la botiga de roba del poble: un penjador amb barrets i un parell de bastons a la porta
 function robaFront(x0,y0,x1,t){ctx.strokeStyle='#5a3a24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0+26,y0+18);ctx.lineTo(x0+130,y0+18);ctx.stroke();
  const hs=['boina','palla','barretina','tam'];hs.forEach((id,k)=>{ctx.save();ctx.translate(x0+38+k*28,y0+20+Math.sin(t*1.5+k)*1.2);ctx.scale(.8,.8);gHat(ctx,id);ctx.restore()});
@@ -4719,6 +4746,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
  if(g.hid){if(Math.hypot(g.hid.x-QM.x,g.hid.y-QM.y)<90)hidFind(g.hid);return}
  if(g.place){const k=g.place;
   if(k==='roba'){openKennel('roba');return}
+  if(k==='cem'){openKennel('mine');setTimeout(()=>{const e=document.querySelector('#kList .k-esq');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},250);if(!(KEN.esq&&KEN.esq.length))toast(t('cem.empty'),3.4);return}
   if(k==='shop'||k==='toys'||k==='vet'){openKennel('home');kUpF=k==='vet'?['vet']:k==='toys'?['juego']:['pienso','cama','hogar'];kenRender()}
   else if(k==='pup'||k==='fair')openKennel(k);
   else histPlace(k)}}
@@ -4755,7 +4783,7 @@ function histPlace(k){const s=HIST.s;
 function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(near(MEADOW,140))return ['meadow',MEADOW.x,MEADOW.y+40];if(near(EXITW,140))return ['exit',EXITW.x+40,EXITW.y];
  const P=penR();if(P&&w.x>P[0]-20&&w.x<P[2]+20&&w.y>P[1]-20&&w.y<P[3]+20)return ['pen',P[0]-40,(P[1]+P[3])/2];
- for(const k of ['camp','ajunt','pup','fair','shop','toys','vet','roba','max']){const z=VZ[k];if(w.x>z[0]-20&&w.x<z[2]+20&&w.y>z[1]-30&&w.y<z[3]+30){
+ for(const k of ['camp','ajunt','pup','fair','shop','toys','vet','roba','cem','max']){const z=VZ[k];if(w.x>z[0]-20&&w.x<z[2]+20&&w.y>z[1]-30&&w.y<z[3]+30){
   const p=k==='camp'?[(z[0]+z[2])/2,z[3]+40]:k==='ajunt'?[(z[0]+z[2])/2,z[3]+50]:k==='max'?[z[0]-40,(z[1]+z[3])/2]:[(z[0]+z[2])/2,z[1]-30];return [k==='max'?null:k,p[0],p[1]]}}
  return null}
 function vTap(cx,cy){const w=toWorld(cx,cy),r=40/Math.max(.4,cam.s)+18;
@@ -4998,7 +5026,7 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
   ctx.fillStyle='#5a3a24';ctx.fillRect(x+w/2-22,y+h-6,44,16);for(const fx of [x+w/2-60,x+w/2+50]){ctx.fillStyle='#c94a3a';ctx.fillRect(fx,y+h-4,10,16);ctx.fillStyle='#f2c14e';ctx.fillRect(fx,y+h-4,10,5)}
   drawSign(x+w/2,y+h+40,t2('v.place.ajunt'),1)}
  // tiendas: piensos, juguetes y la veterinaria
- shopBld(VZ.shop,'#9e4a2c','#4f8a4a',t2('v.place.feed'),'feed',t);shopBld(VZ.toys,'#b5532e','#d9a441',t2('v.place.toys'),'toys',t);shopBld(VZ.vet,'#999','#3f9a63',t2('yard.vet'),'vet',t);shopBld(VZ.roba,'#7a4a6a','#6a7ab8',t2('v.place.roba'),'roba',t);
+ shopBld(VZ.shop,'#9e4a2c','#4f8a4a',t2('v.place.feed'),'feed',t);shopBld(VZ.toys,'#b5532e','#d9a441',t2('v.place.toys'),'toys',t);shopBld(VZ.vet,'#999','#3f9a63',t2('yard.vet'),'vet',t);drawCem(t);shopBld(VZ.roba,'#7a4a6a','#6a7ab8',t2('v.place.roba'),'roba',t);
  // campo de concurso del pueblo: valla blanca, banderines, círculo, pleta y cuatro torres de focos
  {const [x0,y0,x1,y1]=Cp;ctx.fillStyle=win?'rgba(255,255,255,.25)':'rgba(150,190,90,.25)';ctx.fillRect(x0,y0,x1-x0,y1-y0);const fc=win?'#7a5a3a':'#f2eee6';ctx.strokeStyle=fc;ctx.lineWidth=4;ctx.strokeRect(x0,y0,x1-x0,y1-y0);
   ctx.fillStyle=fc;for(let x=x0;x<=x1;x+=40){ctx.fillRect(x-3,y0-3,6,6);ctx.fillRect(x-3,y1-3,6,6)}for(let y=y0;y<=y1;y+=40){ctx.fillRect(x0-3,y-3,6,6);ctx.fillRect(x1-3,y-3,6,6)}
