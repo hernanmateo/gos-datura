@@ -135,6 +135,7 @@ body.nodogs #chips{opacity:0;pointer-events:none}
 .c-ranks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.c-ranks li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:12px;background:rgba(245,235,217,.06)}.c-ranks .k-dim{grid-column:1}.c-ranks em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(239,187,92,.18);color:#efbb5c}
 .pracui button{min-height:46px;border-radius:999px;padding:0 16px 0 12px;border:0;background:rgba(40,24,14,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5ebd9;font:600 14px Outfit,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .y-back{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 12px);pointer-events:auto;min-height:44px;border-radius:999px;padding:0 16px 0 12px;background:rgba(40,24,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600}
+.s-seg{display:flex;flex-wrap:wrap;gap:6px}.s-seg button{flex:1 1 30%;min-height:40px;border-radius:12px;background:rgba(245,235,217,.08);color:inherit;border:1px solid rgba(245,235,217,.15);font-weight:600}.s-seg button[aria-pressed=true]{background:#efbb5c;color:#3a2619;border-color:#efbb5c}
 .k-up.gift{box-shadow:0 0 0 2px #efbb5c inset}
 .chip small.lent{font-size:10px;opacity:.75;margin-left:4px;text-transform:lowercase}
 .y-map{left:calc(max(12px,env(safe-area-inset-left)) + 104px)!important}.y-map .ico{width:18px;height:18px}
@@ -1418,7 +1419,14 @@ const I18N_ES=/*ES-INICIO*/{
  "map.hid":"cosas escondidas",
  "set.buzz":"Vibración",
  "set.buzzOn":"Vibración activada",
- "set.buzzOff":"Vibración desactivada"}/*ES-FIN*/;
+ "set.buzzOff":"Vibración desactivada",
+ "set.season":"Estación del año",
+ "set.seasonNote":"En automático sigue el calendario real. Si eliges una, se queda hasta que la cambies. Se nota en el próximo paisaje.",
+ "season.auto":"Automática",
+ "season.primavera":"Primavera",
+ "season.estiu":"Verano",
+ "season.tardor":"Otoño",
+ "season.hivern":"Invierno"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -1979,11 +1987,11 @@ function music(dt){
  // latido: lub-dub cada vez más rápido cuanto más peligro
  mHeart-=dt;if(mTen>.35&&mHeart<=0){mHeart=60/(60+mTen*45);hit('bombo',t+.02,.07*mTen);hit('bombo',t+.22,.045*mTen)}}
 let lastBuzz=0;
-// vibración: en la app, el motor háptico del móvil (Capacitor Haptics); en la web, navigator.vibrate si lo hay
-function buzz(ms){const n=performance.now();if(n-lastBuzz<90)return;lastBuzz=n;if(localStorage.getItem('gos.buzz')==='0')return;
- const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
- if(H){try{(ms<=12?H.selectionChanged?H.selectionChanged():H.impact({style:'LIGHT'}):H.impact({style:ms<=25?'LIGHT':ms<=45?'MEDIUM':'HEAVY'})).catch(()=>{})}catch(e){}return}
- try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+// vibración: solo el motor háptico fino del iPhone (Capacitor Haptics), toques muy suaves.
+// Fuera de la app no vibra nada: la vibración estándar del navegador es basta y no la queremos.
+function buzz(ms){const n=performance.now();if(n-lastBuzz<120)return;lastBuzz=n;if(localStorage.getItem('gos.buzz')==='0')return;
+ const H=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(!H)return;
+ try{if(!buzz.on){buzz.on=1;H.selectionStart()}const p=ms<30?H.selectionChanged():H.impact({style:'LIGHT'});p&&p.catch&&p.catch(()=>{})}catch(e){}}
 
 /* ---------- sheep ---------- */
 let N=220;try{N=+localStorage.getItem('gos.ovejas')||220}catch(e){}
@@ -2773,7 +2781,7 @@ const HORAS={
 // la hora y la estación de verdad: en casa, en el pueblo y en el campo de concurso del pueblo se vive el momento real
 // (de día, al atardecer, de noche; y nieve en invierno, hojas en otoño, flores y el río crecido en primavera)
 const QSP=new URLSearchParams(location.search);
-function realSeason(){const q=QSP.get('estacion');if(q)return q;const m=new Date().getMonth();return m===11||m<2?'hivern':m<5?'primavera':m<8?'estiu':'tardor'}
+function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;const m=new Date().getMonth();return m===11||m<2?'hivern':m<5?'primavera':m<8?'estiu':'tardor'}
 function realHour(){const q=QSP.get('hora');if(q)return q;const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h<6.5||h>=21.5?'noche':h<8.5?'alba':h<17.5?'dia':h<19.7?'dorada':'tarde'}
 let SEASON=realSeason(),DAYT=realHour();
 setInterval(()=>{const h=realHour();if(h!==DAYT&&!QSP.get('hora')){DAYT=h;if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}}},60000);
@@ -3459,7 +3467,7 @@ function draw(t){
  for(const f of leavesF){const x=f.x*RW,y=f.y*RH,a=T*2+f.ph;ctx.fillStyle=f.c;ctx.beginPath();ctx.ellipse(x,y,f.r,f.r*.45*Math.abs(Math.sin(a))+.6,a*.7,0,TAU);ctx.fill()}
  if(flakes.length){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();for(const f of flakes){const x=f.x*RW,y=f.y*RH;ctx.moveTo(x+f.r,y);ctx.arc(x,y,f.r,0,TAU)}ctx.fill()}
  if(yardOn&&yardFull&&QM){const G=vGoal(),P=penR();let p=null;if(G.npc){const n=NPCS.find(o=>o.id===G.npc);if(n)p=n}else if(G.to==='meadow')p=MEADOW;else if(G.to==='exit')p=EXITW;else if(G.to==='camp')p={x:(VZ.camp[0]+VZ.camp[2])/2,y:(VZ.camp[1]+VZ.camp[3])/2};else if(G.to==='shop')p={x:(VZ.shop[0]+VZ.shop[2])/2,y:VZ.shop[3]+20};else if(G.to==='pen'&&P)p={x:(P[0]+P[2])/2,y:(P[1]+P[3])/2};
-  if(p){const o=offMark((p.x-X)*cam.s+RCX,(p.y-Y)*cam.s+RCY,vw<620?70:110);if(o){const {cx,cy,a}=o,b=Math.sin(t*4)*3;ctx.save();ctx.translate(cx+Math.cos(a)*b,cy+Math.sin(a)*b);ctx.fillStyle='rgba(46,28,18,.7)';ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.fill();ctx.strokeStyle='#efbb5c';ctx.lineWidth=2;ctx.stroke();ctx.rotate(a);ctx.fillStyle='#efbb5c';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-9);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.restore()}}}
+  GARROW=null;if(p){const o=offMark((p.x-X)*cam.s+RCX,(p.y-Y)*cam.s+RCY,vw<620?70:110);if(o){GARROW={cx:o.cx,cy:o.cy,p,G};const {cx,cy,a}=o,b=Math.sin(t*4)*3;ctx.save();ctx.translate(cx+Math.cos(a)*b,cy+Math.sin(a)*b);ctx.fillStyle='rgba(46,28,18,.7)';ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.fill();ctx.strokeStyle='#efbb5c';ctx.lineWidth=2;ctx.stroke();ctx.rotate(a);ctx.fillStyle='#efbb5c';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-9);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.restore()}}}
  if(phase==='play'){const px=(PENC.x-X)*cam.s+RCX,py=(PENC.y-Y)*cam.s+RCY;
   const o=offMark(px,py,vw<620?70:110);if(o){const {cx,cy,a}=o;
    ctx.save();ctx.translate(cx,cy);ctx.fillStyle='rgba(46,28,18,.6)';ctx.beginPath();ctx.arc(0,0,21,0,TAU);ctx.fill();ctx.rotate(a);ctx.fillStyle='#efbb5c';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-6,-8);ctx.lineTo(-6,8);ctx.closePath();ctx.fill();ctx.restore()}
@@ -3739,22 +3747,59 @@ function soundUI(){$('bSound').textContent=t(soundOn?'btn.soundOn':'btn.soundOff
 $('bDogLess').onclick=()=>{if(dogs.length<=1)return;const d=dogs.pop();for(const [k,v] of ptrs)if(v===d)ptrs.delete(k);chips()};
 // ---------- el mapa del viaje: la ruta, dónde estás, lo que falta y cómo te va (y a la Vera) ----------
 const GEO={'Pirineos':[1,42.6],'País Vasco':[-2.5,43.2],'Marruecos':[-7.9,31.1],'Sáhara':[3,24],'Egipto':[31.1,29.9],'India':[73,26.9],'Himalaya':[77.6,34.1],'China':[110,25],'Mongolia':[106.9,47.9],'Rusia':[90,58],'Siberia':[129,62],'Alaska':[-147.7,64.8],'Canadá':[-71,46.8],'Estados Unidos':[-74,40.7],'Guatemala':[-89.6,17.2],'Perú':[-72,-13.5],'Argentina':[-70,-50]};
-// continentes, a mano y sin detalle (lon, lat)
-const LAND=[
- [-168,66,-162,70,-141,70,-125,70,-95,72,-80,73,-62,66,-55,52,-66,44,-70,41,-76,35,-81,31,-80,25,-84,30,-90,29,-97,26,-97,21,-92,18,-87,21,-88,16,-83,10,-79,9,-82,8,-86,12,-92,14,-105,20,-112,29,-117,32,-124,40,-124,48,-133,56,-140,60,-152,59,-165,61],
- [-79,9,-72,12,-62,10,-52,5,-35,-6,-39,-14,-41,-22,-48,-26,-54,-34,-58,-38,-65,-42,-68,-50,-69,-55,-74,-52,-75,-45,-73,-37,-71,-25,-70,-18,-76,-14,-81,-6,-80,0,-77,4],
- [-10,36,-9,43,-2,43.5,-5,48,2,51,8,54,10,57,5,58,5,62,14,67,22,70,30,70,42,67,60,69,70,73,80,73,100,77,115,74,130,72,150,71,170,70,180,66,178,63,163,60,156,51,150,59,140,54,135,44,128,39,126,35,122,40,118,38,121,31,120,25,110,20,106,11,105,9,100,13,100,4,104,1,98,8,94,16,92,22,88,22,80,15,77,8,73,17,72,21,66,25,57,26,56,24,59,22,52,17,43,13,39,21,35,28,33,31,35,36,27,37,26,41,23,37,20,40,19,42,13,45,12,44,16,40,18,40,15,38,12,42,9,44,3,43,0,39,-2,37],
- [-17,21,-16,28,-10,30,-6,36,10,37,11,33,20,31,25,32,32,31,34,28,39,21,43,12,51,12,48,4,40,-3,39,-10,41,-15,35,-24,33,-26,28,-33,20,-35,18,-32,12,-18,14,-10,12,-6,9,-1,10,4,4,6,-8,4,-13,8,-17,14],
- [114,-22,114,-34,118,-35,124,-33,131,-31,137,-34,140,-38,147,-38,150,-37,153,-30,153,-25,146,-19,142,-11,136,-12,130,-12,125,-14,122,-18],
- [-55,60,-44,60,-22,70,-20,77,-30,83,-60,82,-72,78,-58,70],[-5,50,1,51,2,53,-2,56,-3,58.5,-6,58,-5,55,-3,54,-5,52],[130,31,132,34,135,34,140,36,141,41,140,38,136,36,132,35],
- [44,-25,49,-12,50,-16,47,-25],[95,5,106,-6,115,-8,119,-4,117,4,109,1,104,-2,98,3],[166,-46,174,-41,178,-38,172,-34,174,-41,168,-46]];
-const MW=720,MH=330,MLON0=-10;   // mapa centrado un poco al oeste de los Pirineos
-const mx=lon=>((((lon-MLON0+540)%360)-180)+180)/360*MW,my=lat=>(84-lat)/(84+58)*MH;
+// continentes (lon, lat), a mano pero con su silueta; el mapa corta por el estrecho de Bering
+const LAND=[[-166,68.9,-163,70.3,-156.5,71.3,-148,70.3,-141,69.6,-133,69.4,-125,69.9,-115,68.8,-108,68.3,-98,67.8,-94,69.5,-90,68.5,-86,67.2,-82,68.5,-81,66,-87,64,-93,61,-94.5,58.8,-92,57,-86,55.5,-82.3,52.9,-79,51.5,-78.5,54.5,-77,58,-78,60.8,-73,62,-69.5,61,-67,58.5,-64.5,60.3,-61.5,56.5,-57,53,-55.7,51.6,-59,48.5,-64.5,48.7,-66.5,49.2,-64.8,47.3,-61,45.4,-63.5,44.6,-66,44.4,-70.2,43.6,-70.6,41.6,-74,40.6,-75.5,38.5,-76.3,37,-75.6,35.2,-77.5,34.4,-81,31.8,-80.2,27,-80.4,25.2,-81.8,26.7,-82.8,28.5,-84.3,30,-88,30.4,-89.6,29.3,-94,29.6,-97.3,27.5,-97.6,24,-97.2,21,-95,18.6,-91.5,18.5,-90.4,21,-87,21.5,-88,18.4,-88.3,15.8,-84,15.8,-83.4,12,-83.8,10.8,-81.4,8.8,-79.5,9.6,-77.4,8.6,-78.4,7.5,-80.5,7.3,-81.8,8.2,-85.7,10,-86,11.5,-87.6,13,-91.4,13.9,-94.5,16.1,-96.5,15.7,-101,17.3,-105.4,20.4,-105.6,23,-109.4,26,-112.4,29.5,-114.7,31.6,-112.8,27.9,-110,24,-109.5,23.2,-112.2,24.8,-114.4,27.9,-117.1,32.6,-120.6,34.6,-122.5,37.7,-124.4,40.4,-124,46.2,-124.7,48.4,-123,49,-127,50.6,-130.5,54.4,-133,57,-137.5,58.7,-140.5,59.8,-146,60.6,-151.5,59.2,-154,57.5,-158,56.6,-162,55,-164.8,54.4,-160.5,58.5,-162,60,-165.4,61,-164.5,63.2,-161,64.5,-166.2,65.2,-168,65.6,-163.5,66.6],
+ [-80,73.5,-72,71.5,-66,68,-62,66.5,-65,63,-71,62.8,-77,65,-74,67.5,-82,69.5,-89,71],
+ [-125,72,-118,73,-106,73,-100,70,-110,68.5,-118,69.5],
+ [-90,76.5,-75,78.5,-65,81,-80,83,-92,81,-96,78],
+ [-73,78.5,-66,81,-45,82.5,-25,83.3,-18,81.5,-20,77,-19,72,-22,70,-27,68.3,-33,68,-38,65.6,-42,62,-44,60,-48,61,-51,64,-53,67,-54,70,-56,72.5,-58,75.5,-66,76.3],
+ [-77.3,8.6,-75.5,10.6,-72,11.8,-71.6,10.4,-70,12.2,-68,10.6,-64,10.6,-61.8,10.7,-60,8.5,-57.5,6,-54,5.6,-51.5,4.4,-50,1.8,-49.5,0,-47,-0.7,-44.5,-2.6,-41,-2.9,-38.5,-3.7,-35.2,-5.5,-34.8,-7.8,-37,-11,-39,-14,-39.2,-17.8,-40.8,-21,-42,-22.9,-44.7,-23.4,-48.5,-26,-48.7,-28.5,-51,-31.3,-53.4,-33.8,-56,-34.9,-57.2,-36.3,-58.6,-38.7,-62.3,-38.8,-62.2,-40.8,-65,-41,-63.6,-42.6,-65.3,-44.6,-67.6,-46.4,-65.8,-47.8,-68.6,-50.3,-69.2,-52.3,-68.3,-53.3,-65.3,-54.9,-67.5,-55.5,-70.5,-55,-73.5,-53.4,-75,-51,-75.4,-47,-73.7,-43.5,-73.4,-39.5,-73.5,-37,-71.6,-32.5,-71.4,-28.5,-70.4,-23.5,-70.2,-18.5,-72.5,-16.8,-76,-14.2,-78,-10.6,-79.8,-7.2,-81.2,-5.8,-80.3,-3.4,-80.9,-1.2,-80,0.9,-78.9,1.6,-77.4,4,-77.5,6.7],
+ [-17.1,21,-16,23.8,-14.6,26,-13.2,27.6,-9.8,29.8,-9.6,32.4,-6.8,34,-5.9,35.8,-2.2,35.1,1,36.5,6,37,10.2,37.2,11.1,35.2,10.2,34.2,11.5,33.1,15.3,32.3,19.9,30.9,20,32.2,23.5,32.8,25.2,31.6,29,30.9,32.3,31.3,33.8,27.6,35.5,23.8,37.2,21,38.5,18,40,15.7,43.3,12.6,44.4,10.4,51.1,11.9,51,10.4,49.5,6.5,47.8,4.2,43,-0.4,40.3,-2.6,39.2,-4.7,39.5,-6.9,40.4,-10.4,40.6,-15.5,37,-17.8,35.2,-21,35.5,-23.7,32.7,-25.9,32.6,-28.3,30.6,-31,27.5,-33.3,25.6,-34,22.5,-34,19.9,-34.8,18.3,-33.8,17.9,-31,15.2,-27,14.4,-22.6,11.8,-17.4,13.4,-12.4,13.2,-8.6,12.2,-6,9.6,-2.6,9.3,1,9.6,3.8,8.4,4.5,5.9,4.3,4.3,6.3,1,5.9,-2,4.7,-4.6,5.2,-7.5,4.4,-11.4,6.8,-13.2,8.9,-15,10.9,-16.8,12.4,-17.4,14.7,-16.4,19.1],
+ [49.3,-12,50.4,-15.5,49.4,-17.8,47.1,-24.9,45,-25.5,43.6,-23.4,43.3,-21.7,44.4,-19.6,44,-17,46.3,-15.7,48,-13.6],
+ [-9,38.7,-8.9,42.8,-7.9,43.7,-1.8,43.4,-1.2,46,-2.6,47.4,-4.6,48.4,-1.6,48.7,1.6,50.2,3.4,51.4,4.8,53,8.6,53.8,8.5,55.5,8.1,57,10.5,57.7,10.9,56.4,12.6,54.4,14.4,53.9,18.5,54.8,21.2,55.2,21.2,57,24.1,57.2,23.5,59.2,28,59.6,22.9,60,21.4,61,21.6,63.2,25.4,65,22.2,65.8,17.8,62.7,18.5,60.3,16.4,57,12.9,55.5,11.7,58,10,59,7,58,5.5,59,5,62,8.5,63.5,12.5,65.9,15,68.5,19,69.8,23.6,70.9,28,71.1,31.2,70.2,33,69.3,40,67.7,41,66.3,37.7,64.6,37,66,33.5,66.5,35,64.2,38,64.3,44,66.3,44,68.4,46.5,68,53.7,68.9,59,68.5,68.5,68.1,66.9,69.5,67.4,71,69,73,72.6,72.7,73.5,68.4,78,72.3,82,73.6,87,74.9,94,76,100,76.4,104.5,77.7,107,76.8,113,76,112.8,73.7,118.5,73.6,127,73.6,129,71,132,71.8,139.9,71.5,146,72.3,152,70.8,160,70.8,160.9,69.6,167.7,69.5,170.4,70.1,176,69.9,180,68.9,180,65.3,178.6,64.5,177.4,62.5,174.5,61.8,170.3,60,166.3,59.8,163.5,59.9,163.3,57.6,162.1,56.1,161.7,55.3,160,53.2,158.2,51.9,156.8,51,156.4,57.8,160.2,60.5,159.3,61.8,154.2,59.8,149.8,59.6,143,59.3,137.2,54.2,140.5,52.2,141.4,48.4,140,48.4,135.5,43.9,132,43.2,129.6,41,129.7,36.8,129.2,35.2,126.5,34.4,126.2,37.7,124.7,39.6,121.6,40.9,117.5,38.7,118.9,37.5,122.5,37.2,120.6,36.1,119.2,34.9,120.9,32.5,121.9,30.9,121.5,28.7,119.6,25.7,117.3,23.6,113.8,22.5,110.8,21.4,110.4,20.3,109.3,21.5,107,21.6,105.8,19,106.7,17,108.9,15.3,109.2,11.7,107.4,10.5,105.1,8.6,104.8,10.3,103,11,100.1,13.4,99.2,10.3,100.5,7.5,101.3,2.9,103.5,1.3,104.2,1.4,103.4,4.9,102.1,6.2,100.8,8.4,99.8,9.2,98.6,8.4,98.3,13.4,97.6,16.5,95.4,15.7,94.2,18.2,92.2,21.2,90.3,21.8,88.9,21.6,86.9,21,86.5,20,84.9,19.3,82.2,16.6,80.3,15.9,79.9,10.3,78.3,8.9,77.5,8,76.6,8.9,75.7,11.3,74.9,12.7,73.5,16,72.8,19.2,72.6,21.4,70.5,20.9,68.9,22.3,67.4,23.9,66.4,25.4,61.5,25.1,57.3,25.7,56.5,27.1,54.7,26.5,51.5,27.9,50.1,30.1,48.6,29.9,48,29,50.1,26.7,50.8,24.8,51.6,25.2,52,23,56,24.9,56.4,26.4,56.9,24.2,59.8,22.3,58.5,20.4,55.3,17.6,52.2,15.9,45.6,13.3,43.5,12.6,42.7,15.7,40.9,19.5,38.5,23.7,35.1,28,34.6,28.1,34.9,29.5,33.8,31,34.5,31.6,35.5,33.9,36,35.8,35.8,36.8,32.5,36.1,30,36.2,27.6,36.7,26.3,38.2,26.8,40,29,41.1,31.1,41.1,35.2,42,38.3,40.9,41.5,41.5,39.9,43.4,37.4,44.7,38.2,46.2,35,45.6,33.5,44.6,32.6,45.5,30.7,46.6,29.6,45.3,28.6,43.7,28,42,26.1,40.8,23.7,39.9,22.6,40.3,23.4,38.2,22.8,37.3,21.6,36.8,21.1,38.3,19.4,40.3,19.5,41.8,16,43.5,13.7,45.1,12.3,45.4,12.6,44.1,13.9,42.3,15.9,41,18.5,40.2,16.9,40.4,16.5,39,15.7,38.2,16,39.4,15.4,40,12.6,41.5,10.5,42.9,8.9,44.4,7,43.7,3,43.1,3.1,41.9,0.8,41,-0.3,39.3,0.2,38.7,-0.7,37.6,-2.1,36.7,-4.4,36.7,-5.4,35.9,-6.5,36.9,-7.5,37.1,-8.9,37],
+ [-5.7,50.1,1.4,51.2,1.7,52.7,0.2,53.5,-1.6,55.5,-2,57.6,-3.1,58.6,-5,58.6,-6.2,57.5,-5.6,55.3,-3,54.9,-3.4,53.4,-4.6,53.2,-4.4,52,-5.2,51.7,-3.3,51.4],
+ [-6,52.2,-6,53.9,-5.8,55.2,-8.2,55.2,-10,54.2,-9.9,53.4,-10.3,51.8,-8.6,51.6],
+ [-22.6,63.9,-24,65.4,-22,66.4,-16,66.5,-13.6,65.1,-15,64.3,-18.7,63.4],
+ [130.9,34,132.6,35.4,135.8,35.6,137,37,139.8,38.3,140,40.6,141.4,41.4,141.9,39.2,140.9,36.9,140.7,35.1,138.8,34.6,137,34.6,135.2,33.9,132.4,34.2],
+ [140,41.5,140.3,43.3,141.7,45.4,145.3,44.3,143.2,42,141,41.8],
+ [129.8,33.3,131.2,33.9,131.6,31.4,130.3,31.2],
+ [79.8,8,80.2,9.8,81.8,7.5,81.2,6.2,80,6],
+ [120.1,23,121,25.1,121.9,24.8,120.8,22],
+ [108.6,19.2,110.6,20.1,111,19.6,109.6,18.2],
+ [142,46,143.5,46.6,142.8,54.3,142.2,51],
+ [95.3,5.5,97.5,5.2,100.4,2.2,103.8,-1,106,-3.1,105.8,-5.8,104.6,-5.9,102,-4,100.1,-0.6,98.6,1.7],
+ [105.2,-6.8,106,-5.9,108.5,-6.4,111,-6.4,112.6,-6.9,114.6,-7.7,114.4,-8.7,110.5,-8.2,106.5,-7.4],
+ [109,1.7,109.7,-0.5,110.4,-3,114.5,-4,116.5,-3,117.8,0.8,119,0.9,117.7,4,119.2,5.4,117,7,115.4,5,113,3.2,111,1.9],
+ [119.4,-5.5,120.4,-5.6,120.9,-2.6,123.2,-4.6,121.5,-1.9,123.3,-1,124.9,1.4,121.5,1,119.8,0.2,119.5,-3.5],
+ [131,-1.4,134,-0.9,138,-1.6,141,-2.6,145,-4.4,146,-7.9,148.5,-9.1,150.5,-10.6,147.5,-10,143.3,-9,141,-9.1,138,-8.4,137.6,-5.1,134.1,-3.8,132.2,-2.2],
+ [120.6,18.5,122.2,18.5,122,16,124,12.6,121.5,14,119.9,15.4],
+ [122,7,124.3,8.2,126.5,7.4,126.2,6.2,125.4,5.6,123.9,6.9],
+ [113.4,-22,114.2,-26.3,115,-29.5,115.7,-31.6,115.1,-34,117.6,-35.1,121,-33.8,124,-33,126,-32.3,129,-31.7,131.3,-31.5,134.3,-32.7,135.6,-34.8,136.8,-35.3,137.8,-32.9,138,-34.4,138.9,-35.6,139.6,-37,140.6,-38,143.5,-38.8,145.4,-38.2,146.4,-39.1,148.2,-37.8,150,-37.4,150.8,-34.5,152.6,-32,153.6,-28.8,153.1,-25.6,150.8,-22.6,149.5,-21.3,148.6,-20.1,146.4,-18.9,145.4,-14.9,143.6,-14.2,142.5,-10.7,141.7,-15,141.4,-16.4,139.3,-17.4,136.5,-15.6,136.7,-12.2,132.6,-11.5,131.2,-12.2,129.4,-14.4,128,-15,125.7,-14.2,123.6,-16.2,122.2,-18.2,120.9,-19.7,117.4,-20.7,115,-21.6],
+ [144.7,-40.7,148.3,-40.9,148,-43.2,146,-43.6,145.4,-42.2],
+ [172.7,-34.4,174.3,-35.3,175.9,-37.2,178.5,-37.7,177.2,-39.2,176,-41.3,174.6,-41.3,175.2,-40,173.8,-39.2,174.6,-38,174.6,-36.8],
+ [172.6,-40.5,174.3,-41.3,173.2,-43,171.2,-44.3,169.3,-46.6,166.6,-46,168.4,-44,171,-42.1],
+ [-84.9,21.9,-82,23.2,-77.5,21.9,-74.2,20.3,-77.7,19.9,-80.5,22],
+ [-74.4,18.4,-72.8,19.9,-69.9,19.6,-68.4,18.6,-71.4,17.6],
+ [52,71.4,55.5,72.6,60,75.6,68.5,76.9,66.5,75.6,57.5,70.7],
+ [11,78.5,17,80.2,27,80,22,77.5,15,77]];
+const LAKES=[[47,45,49,46.5,53,47,51.3,45,53,42,54,40.5,53.8,37.3,50.4,37.1,49,38.4,49.5,40.5,47.5,43,47,44.5]];
+const BIOME=[[10,50,16,10,'#8fb862'],[-4,40,7,5,'#aab26a'],[18,63,9,6,'#5d8a55'],[30,52,12,7,'#86ad5c'],
+ [5,23,22,9,'#e6cc8e'],[25,24,15,8,'#ebd197'],[-5,24,10,6,'#ecd59c'],[15,25,12,6,'#ecd59c'],[30,25,6,5,'#ecd59c'],[48,21,9,5,'#e8cb8e'],[46,23,12,8,'#e2c387'],[0,13,16,4,'#c9bd6c'],[25,-12,16,9,'#b7b45e'],[20,0,10,6,'#4e8a4c'],[22,-25,8,6,'#cdb478'],[47,-19,4,6,'#6f9e57'],
+ [55,32,10,6,'#cdb88a'],[79,21,10,8,'#9fb35f'],[71,27,5,3,'#ddc48a'],[85,32,10,4,'#b9b3a3'],[86,29.5,5,1.5,'#f4f2ec'],[112,29,11,8,'#6fa35a'],[103,44,11,5,'#c8c07c'],[65,47,13,6,'#bfbb74'],
+ [50,58,16,7,'#5f8b4e'],[100,60,24,8,'#4f7d4a'],[142,62,16,8,'#557f4d'],[90,72,24,4,'#cdd6c5'],[135,70,15,4,'#cdd6c5'],[45,68,9,2.5,'#c3cfbb'],[105,15,10,8,'#4f8f4f'],[115,-2,13,6,'#4a8a4c'],[140,-5,8,4,'#3f7f45'],
+ [-155,66,10,4,'#c8d1c0'],[-110,56,20,7,'#557f4d'],[-100,68,20,5,'#c3cdb8'],[-80,74,15,6,'#e8ece8'],[-40,72,20,10,'#f2f5f4'],[-82,38,10,7,'#6e9e57'],[-100,40,10,7,'#b7b46b'],[-113,35,7,6,'#d7b98a'],[-120,45,5,6,'#6e9a5a'],
+ [-103,24,8,6,'#c9ad7a'],[-88,15,6,4,'#4f8f4f'],[-60,-5,17,9,'#3f7f45'],[-70,-15,5,9,'#a99a80'],[-70,-24,3,5,'#d9c08e'],[-62,-35,8,5,'#a9b468'],[-69,-47,7,6,'#c9bb86'],[-46,-15,10,8,'#8fae5a'],
+ [133,-25,15,8,'#d39b62'],[150,-30,4,7,'#7fa65a'],[145,-16,4,3,'#7fa65a'],[172,-41,5,6,'#6e9e57'],[-19,65,4,1.5,'#8aa07f'],[-3,54,4,4,'#7fb25e'],[-8,53,2,2,'#6fae58'],[138,37,4,5,'#6fa35a']];
+const MW=720,MH=330,MLON0=10;   // centrado en Europa: el borde cae en el estrecho de Bering (-170)
+const mx=lon=>((lon-MLON0+540)%360)/360*MW,my=lat=>(84-lat)/(84+58)*MH;
 function kmBetween(a,b){const R=6371,t=Math.PI/180,dl=(b[1]-a[1])*t,dg=(b[0]-a[0])*t,h=Math.sin(dl/2)**2+Math.cos(a[1]*t)*Math.cos(b[1]*t)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function openMap(){mapRender();$('mapScr').classList.add('on');$('mpList').scrollTop=0}
 function mapRender(){const R=storyRegions(),r=Math.min(HIST.r||0,R.length),inTrip=(HIST.s||0)>=4||(HIST.r||0)>0;
  const pts=[['Pirineos',null]].concat(R.map(c=>[c.pais,c])),P=pts.map(([p])=>GEO[p]||[0,0]);
- let land='';for(const poly of LAND){let d='';for(let k=0;k<poly.length;k+=2)d+=(k?'L':'M')+mx(poly[k]).toFixed(1)+' '+my(poly[k+1]).toFixed(1);land+=`<path d="${d}Z"/>`}
+ const P2=poly=>{let d='';for(let k=0;k<poly.length;k+=2)d+=(k?'L':'M')+mx(poly[k]).toFixed(1)+' '+my(poly[k+1]).toFixed(1);return d+'Z'};
+ let land=LAND.map(P2).join(''),lakes=LAKES.map(P2).join(''),kx=MW/360,ky=MH/142;
+ const biome=BIOME.map(([lo,la,rx,ry,c])=>`<ellipse cx="${mx(lo).toFixed(1)}" cy="${my(la).toFixed(1)}" rx="${(rx*kx).toFixed(1)}" ry="${(ry*ky).toFixed(1)}" fill="${c}"/>`).join('');
+ let grat='';for(let lo=-150;lo<=180;lo+=30)grat+=`M${mx(lo)} 0V${MH}`;for(let la=60;la>=-30;la-=30)grat+=`M0 ${my(la)}H${MW}`;
  // la ruta: hecha (continua) y pendiente (a trazos); el salto de Siberia a Alaska cruza el borde del mapa
  let done='',todo='';for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],x0=mx(a[0]),y0=my(a[1]),x1=mx(b[0]),y1=my(b[1]);let seg;
   if(Math.abs(x1-x0)>MW/2){const w=x1<x0?MW:-MW,xm=x0<x1?0:MW,f=(xm-x0)/((x1+w)-x0),ym=y0+(y1-y0)*f;seg=`M${x0} ${y0}L${xm} ${ym}M${MW-xm} ${ym}L${x1} ${y1}`}else seg=`M${x0} ${y0}Q${(x0+x1)/2} ${Math.min(y0,y1)-18} ${x1} ${y1}`;
@@ -3764,9 +3809,26 @@ function mapRender(){const R=storyRegions(),r=Math.min(HIST.r||0,R.length),inTri
    :`<circle cx="${x}" cy="${y}" r="${k===0?5:4}" fill="${st==='d'?'#7fae5a':'#f5ebd9'}" stroke="#1f3a47" stroke-width="1.5" opacity="${st==='d'?1:.75}"/>`}).join('');
  // dónde está ahora el rebaño (y Quim)
  const cur=P[Math.min(r,P.length-1)],cx=mx(cur[0]),cy=my(cur[1]);
- const svg=`<svg class="mp-svg" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="${t('map.title')}"><g fill="#d9c79a" opacity=".9">${land}</g>
-  <path d="${todo}" fill="none" stroke="#f5ebd9" stroke-width="2" stroke-dasharray="4 6" opacity=".7"/><path d="${done}" fill="none" stroke="#efbb5c" stroke-width="3" stroke-linecap="round"/>${dots}
-  <g transform="translate(${cx} ${cy-14})"><ellipse rx="8" ry="6" fill="#f6f2e8" stroke="#3a2619" stroke-width="1.2"/><circle cx="7" cy="-1" r="3" fill="#3a2619"/></g></svg>`;
+ const svg=`<svg class="mp-svg" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="${t('map.title')}">
+  <defs><linearGradient id="mpSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5f70"/><stop offset=".55" stop-color="#2a5868"/><stop offset="1" stop-color="#22495a"/></linearGradient>
+   <pattern id="mpWave" width="22" height="12" patternUnits="userSpaceOnUse"><path d="M1 8q5-4 10 0t10 0" fill="none" stroke="#9fd0d6" stroke-width=".7" opacity=".22"/></pattern>
+   <clipPath id="mpLand"><path d="${land}"/></clipPath>
+   <filter id="mpSoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+   <filter id="mpGrass"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .22  0 0 0 0 .08  0 0 0 -1.1 .95"/></filter>
+   <filter id="mpRelief"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 .9  0 0 0 -1.6 .9"/></filter>
+   <filter id="mpShade" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
+  <rect width="${MW}" height="${MH}" fill="url(#mpSea)"/><rect width="${MW}" height="${MH}" fill="url(#mpWave)"/>
+  <path d="${grat}" stroke="#d8ecec" stroke-width=".5" opacity=".12" fill="none"/>
+  <path d="${land}" fill="none" stroke="#8fc4c8" stroke-width="7" stroke-linejoin="round" opacity=".28"/><path d="${land}" fill="none" stroke="#b8dfdc" stroke-width="2.6" stroke-linejoin="round" opacity=".35"/>
+  <path d="${land}" fill="#17303a" opacity=".35" transform="translate(1.2 1.6)" filter="url(#mpShade)"/>
+  <g clip-path="url(#mpLand)"><rect width="${MW}" height="${MH}" fill="#93b264"/><g filter="url(#mpSoft)">${biome}</g>
+   <rect width="${MW}" height="${MH}" filter="url(#mpRelief)" opacity=".22"/><rect width="${MW}" height="${MH}" filter="url(#mpGrass)" opacity=".5"/></g>
+  <path d="${land}" fill="none" stroke="#3d3220" stroke-width=".7" stroke-linejoin="round" opacity=".55"/><path d="${lakes}" fill="#2d5f70" stroke="#3d3220" stroke-width=".6" stroke-opacity=".5"/>
+  <path d="${todo}" fill="none" stroke="#1e2a22" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" opacity=".35" transform="translate(.8 1)"/><path d="${todo}" fill="none" stroke="#fbf4e4" stroke-width="2.2" stroke-dasharray="1 7" stroke-linecap="round"/>
+  <path d="${done}" fill="none" stroke="#1e2a22" stroke-width="4" stroke-linecap="round" opacity=".3" transform="translate(.8 1.2)"/><path d="${done}" fill="none" stroke="#f0b84f" stroke-width="3" stroke-linecap="round"/>${dots}
+  <g transform="translate(${cx} ${cy-15})"><ellipse cy="9" rx="7" ry="2.4" fill="#000" opacity=".25"/><ellipse rx="8" ry="6" fill="#f6f2e8" stroke="#3a2619" stroke-width="1.2"/><circle cx="7" cy="-1" r="3" fill="#3a2619"/></g>
+  <g transform="translate(${MW-34} ${MH-34})" opacity=".85"><circle r="17" fill="none" stroke="#f5ebd9" stroke-width=".8" opacity=".6"/><path d="M0-22L4 0L0 22L-4 0Z" fill="#f5ebd9"/><path d="M-22 0L0-4L22 0L0 4Z" fill="#f5ebd9" opacity=".6"/><path d="M0-22L4 0H-4Z" fill="#c9503a"/><text y="-25" text-anchor="middle" font-size="9" font-weight="700" fill="#f5ebd9">N</text></g>
+  <rect x="3" y="3" width="${MW-6}" height="${MH-6}" rx="13" fill="none" stroke="#efe3c4" stroke-width="1.2" opacity=".55"/></svg>`;
  let km=0;for(let k=1;k<=Math.min(r,P.length-1);k++)km+=kmBetween(P[k-1],P[k]);
  const joined=R.slice(0,r).filter(c=>SHEP_OF[c.pais]).length,lv=R.slice(0,r).reduce((a,c)=>a+storyLv(c).length,0)+(r<R.length?(HIST.l||0):0);
  const list=pts.map(([p,c],k)=>{const st=k===0||k<=r?'done':k===r+1?'now':'todo',nm=c?capName(c):t('map.home'),sub=c?(SHEP_OF[c.pais]?t('map.shep',{name:SHEP_OF[c.pais]}):t('map.parade')):t('map.start');
@@ -3783,7 +3845,7 @@ function openSet(){setConfirm=false;setRender();$('setScr').classList.add('on');
 function setRender(){if(!KEN)kenLoad();const R=storyRegions(),r=Math.min(HIST.r||0,R.length-1),c=R[r],best=concBest(),done=LEVELS.filter(e=>PROG[e.file]).length;
  const st=(HIST.r||0)>=R.length?t('set.storyEnd'):!HIST.s&&!HIST.r?t('set.storyStart'):t('set.storyAt',{n:r+1,m:R.length,name:c?capName(c):''});
  $('sList').innerHTML=`<h3 class="k-sec">${t('set.lang')}</h3><div class="s-langs">${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-l="${k}" class="${k===LANG?'on':''}" lang="${k}">${v}</button>`).join('')}</div>
- <h3 class="k-sec">${t('set.buzz')}</h3><div class="k-box"><div class="s-row"><button type="button" id="sBuzz" aria-pressed="${localStorage.getItem('gos.buzz')!=='0'}">${t(localStorage.getItem('gos.buzz')==='0'?'set.buzzOff':'set.buzzOn')}</button></div></div><h3 class="k-sec">${t('set.progress')}</h3><div class="k-box"><ul class="s-stats">
+ <h3 class="k-sec">${t('set.season')}</h3><div class="k-box"><div class="s-seg" id="sSeason">${['auto','primavera','estiu','tardor','hivern'].map(k=>`<button type="button" data-se="${k}" aria-pressed="${(localStorage.getItem('gos.season')||'auto')===k}">${t('season.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.seasonNote')}</p></div><h3 class="k-sec">${t('set.buzz')}</h3><div class="k-box"><div class="s-row"><button type="button" id="sBuzz" aria-pressed="${localStorage.getItem('gos.buzz')!=='0'}">${t(localStorage.getItem('gos.buzz')==='0'?'set.buzzOff':'set.buzzOn')}</button></div></div><h3 class="k-sec">${t('set.progress')}</h3><div class="k-box"><ul class="s-stats">
   <li><span>${t('set.story')}</span><b>${st}</b></li>
   <li><span>${t('set.flock')}</span><b>${fmtNum(storyN())}</b></li>
   <li><span>${t('set.levels')}</span><b>${fmtNum(done)} / ${fmtNum(LEVELS.length)}</b></li>
@@ -3797,7 +3859,7 @@ async function storyReset(){HIST={s:0};histSave();try{localStorage.setItem('gos.
  try{await cloudSync()}catch(e){}try{sessionStorage.setItem('gos.storyReset','1')}catch(e){}location.reload()}
 $('sList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.l){setLang(b.dataset.l).then(setRender);return}
- if(b.id==='sMap'){openMap();return}if(b.id==='sBuzz'){const on=localStorage.getItem('gos.buzz')==='0';localStorage.setItem('gos.buzz',on?'1':'0');setRender();if(on)buzz(30);return}if(b.id==='sReset'){setConfirm=true;setRender();return}if(b.id==='sResetNo'){setConfirm=false;setRender();return}if(b.id==='sResetYes')storyReset()});
+ if(b.id==='sMap'){openMap();return}if(b.dataset.se){localStorage.setItem('gos.season',b.dataset.se);SEASON=realSeason();YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.id==='sBuzz'){const on=localStorage.getItem('gos.buzz')==='0';localStorage.setItem('gos.buzz',on?'1':'0');setRender();if(on)buzz(30);return}if(b.id==='sReset'){setConfirm=true;setRender();return}if(b.id==='sResetNo'){setConfirm=false;setRender();return}if(b.id==='sResetYes')storyReset()});
 $('sClose').onclick=()=>$('setScr').classList.remove('on');
 $('hSet').onclick=()=>{initAudio();openSet()};$('bSet').onclick=()=>openSet();
 try{if(sessionStorage.getItem('gos.storyReset')){sessionStorage.removeItem('gos.storyReset');setTimeout(()=>toast(t('set.resetDone'),4),3000)}}catch(e){}
@@ -3959,7 +4021,12 @@ let yHintT=0;function enterHouse(){if(!yardOn)return;clearTimeout(yHintT);$('yHi
  else if(HIST.met&&!HIST.mvis&&(HIST.s||0)>=1){setTimeout(()=>{if(!yardFull||DLG)return;HIST.mvis=1;HIST.gift=1;histSave();dialog('mv',vGoalUI)},700)}$('home').classList.remove('on');$('yardUI').classList.add('on');yardCard();buzz(10)}
 function leaveHouse(){dlgClose();yardFull=false;yardSel=null;$('yardUI').classList.remove('on');$('yCard').classList.remove('on');for(const d of dogs)d.say=null;$('home').classList.add('on');homeUI()}
 function yardPick2(cx,cy){const w=toWorld(cx,cy);let best=null,bd=40/Math.max(.4,cam.s)+16;for(const d of dogs){const k=Math.hypot(d.x-w.x,d.y-w.y);if(k<bd){bd=k;best=d}}return best}
-function yardTap(cx,cy){const d=yardPick2(cx,cy);
+// la flecha amarilla del objetivo: tocarla lleva a Quim directo hasta allí (y hace lo que toque al llegar)
+let GARROW=null;
+function goalArrowTap(cx,cy){const A=GARROW;if(!A||!QM)return false;const r=cv.getBoundingClientRect(),sx=cx-r.left,sy=cy-r.top;if(Math.hypot(sx-A.cx,sy-A.cy)>34)return false;
+ const {p,G}=A;if(G.npc){const n=NPCS.find(o=>o.id===G.npc);if(n){vGo(n.x,n.y,{npc:n});buzz(8);return true}}
+ const pl=vPlaceAt(p);if(pl)vGo(pl[1],pl[2],pl[0]?{place:pl[0]}:null);else vGo(p.x,p.y);buzz(8);return true}
+function yardTap(cx,cy){if(goalArrowTap(cx,cy))return;const d=yardPick2(cx,cy);
  if(d&&d.vis){d.pet=1.5;petAt=toWorld(cx,cy);d.say={t:3.5,a:''};buzz(10);const o=d.vo;setTimeout(()=>{openKennel(o.vis==='pup'?'pup':'fair');kOpen=o.vis==='pup'?'b'+o.b:'f'+o.fid;kenRender()},650);return}
  if(!d){const w=toWorld(cx,cy),Y=yToy(),r=34/Math.max(.5,cam.s);let k=null;for(const [n,o] of [['rueda',Y.tire],['palo',Y.stick],['cuerda',Y.rope]])if(Math.hypot(o.x-w.x,o.y-w.y)<r){k=n;break}
   if(k){const own=dogs.filter(o=>!o.vis&&o.ya!=='duerme'||(!o.vis&&k)).sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y));const g=own[0];
@@ -3970,7 +4037,7 @@ function yardTap(cx,cy){const d=yardPick2(cx,cy);
 function heartBurst(d){const L0=$('yHearts'),b=document.querySelector('[data-y=pet]'),r=b?b.getBoundingClientRect():null,p=scr(d),N=14;
  for(let i=0;i<N;i++)setTimeout(()=>{const h=document.createElement('i'),fromDog=i%2===0,x=fromDog?p.x:(r?r.left+r.width*(.3+Math.random()*.4):p.x),y=fromDog?p.y-10:(r?r.top:p.y);
   h.innerHTML=ICO.heart.replace('fill="none"','fill="'+['#e0533f','#f2c14e','#e8823a','#ff8fab','#d94a7a'][(Math.random()*5)|0]+'"').replace('stroke="currentColor"','stroke="none"');h.style.left=x+'px';h.style.top=y+'px';h.style.setProperty('--dx',(Math.random()*90-45)+'px');h.style.setProperty('--s',(.8+Math.random()*.8).toFixed(2));h.style.animationDuration=(1.4+Math.random()*.9).toFixed(2)+'s';
-  L0.appendChild(h);setTimeout(()=>h.remove(),2500)},i*90+Math.random()*60);if(navigator.vibrate)navigator.vibrate([12,60,12,60,12])}
+  L0.appendChild(h);setTimeout(()=>h.remove(),2500)},i*90+Math.random()*60);for(const k of [0,140,280])setTimeout(()=>buzz(10),k)}
 function yardCard(){const c=$('yCard');if(!yardSel){c.classList.remove('on');$('yHint').hidden=false;return}$('yHint').hidden=true;
  const o=KEN.dogs.find(x=>x.id===yardSel.own);if(!o){c.classList.remove('on');return}
  const B=BR[o.b],sg=stageOf(o),st=dogStats(o),ret=sg==='jubilado',mini=STATN.map((n,k)=>k===6&&B.fam!=='p'&&B.st[6]<4?'':`<div class="y-st"><span>${t('stat.'+k)}</span><i><b style="width:${st[k]*10}%"></b><u style="left:${B.st[k]*10}%"></u></i><em>${fmtN(st[k])}</em></div>`).join('');
