@@ -1043,9 +1043,9 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touches.set(e.
  const w=toWorld(e.clientX,e.clientY);let best=null,bd=1e9;
  if(forced){best=forced;if(best.ptr!==null){best.ptr=null;best.drawing=false}}else for(const d of dogs){if(d.ptr!==null||d.key)continue;const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<bd){bd=dd;best=d}}
  if(!best)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
- const sp=scr(best);let hd=1e9;if(best.order==='camina'&&!best.path.length&&!best.key){const hp=scr({x:best.x+Math.cos(best.wa)*44,y:best.y+Math.sin(best.wa)*44});hd=Math.hypot(hp.x-e.clientX,hp.y-e.clientY)}
+ const sp=scr(best);let hd=1e9;if(best.order==='camina'&&!best.path.length&&!best.key){const hp=scr(walkKnob(best));hd=Math.hypot(hp.x-e.clientX,hp.y-e.clientY)}
  const busy=best.order!=='quieto'||best.path.length>0;
- if(hd<30&&!forced){best.ptr=e.pointerId;lastDog=best;ptrs.set(e.pointerId,{d:best,busy,steer:true,x:e.clientX,y:e.clientY,moved:false});hideHint();return}
+ if(hd<34&&hd<Math.hypot(sp.x-e.clientX,sp.y-e.clientY)&&!forced){best.ptr=e.pointerId;lastDog=best;ptrs.set(e.pointerId,{d:best,busy,steer:true,x:e.clientX,y:e.clientY,moved:false});hideHint();return}
  best.ptr=e.pointerId;best.drawing=true;best.path=[w];best.lying=false;lastDog=best;
  ptrs.set(e.pointerId,{d:best,busy,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,onDog:!forced&&Math.hypot(sp.x-e.clientX,sp.y-e.clientY)<(busy?75:40)});
  hideHint()});
@@ -1053,7 +1053,7 @@ cv.addEventListener('pointermove',e=>{const T0=touches.get(e.pointerId);if(T0){T
  if(pinch&&touches.size>=2){cam.z=clamp(pinch.z0*pinchDist()/pinch.d0,.35,2.2);const m=pinchMid(),dx=(m.x-pinch.m.x)/cam.s,dy=(m.y-pinch.m.y)/cam.s;pinch.m=m;
   pan.x-=dx;pan.y-=dy;cam.x-=dx;cam.y-=dy;pan.idle=0;return}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;
- if(P.steer){if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10)P.moved=true;if(P.moved){const w=toWorld(e.clientX,e.clientY);if(Math.hypot(w.x-d.x,w.y-d.y)>20){d.wa=Math.atan2(w.y-d.y,w.x-d.x);d.steerPt=w}}return}
+ if(P.steer){if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10)P.moved=true;if(P.moved){const w=toWorld(e.clientX,e.clientY);if(Math.hypot(w.x-d.x,w.y-d.y)>20){d.wa=Math.atan2(w.y-d.y,w.x-d.x);d.ws=wsOf(d,w);d.steerPt=w}}return}
  if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;whistle(d.i,'go');buzz(10)}
  const w=toWorld(e.clientX,e.clientY),l=d.path[d.path.length-1];if(!l||Math.hypot(w.x-l.x,w.y-l.y)>14)d.path.push(w)});
 function endPtr(e){if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
@@ -1061,7 +1061,7 @@ function endPtr(e){if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;d.ptr=null;d.drawing=false;ptrs.delete(e.pointerId);
  // tocar un perro que está haciendo algo (rodear, caminar, libre, trazo) lo para en seco; si ya estaba quieto, abre el menú
  const tapDog=()=>{if(P.busy){applyOrder(d,'quieto');buzz(25)}else{d.path.length=0;openRadial(d)}};
- if(P.steer){d.steerPt=null;if(!P.moved&&e.type==='pointerup')tapDog();else if(P.moved)buzz(8);return}
+ if(P.steer){d.steerPt=null;if(!P.moved&&e.type==='pointerup')toast('Arrastra la bolita: rumbo y velocidad. Toca el perro para pararlo',2.6);else if(P.moved){buzz(8);whistle(d.i,'camina')}return}
  const nowOn=P.busy&&(()=>{const q=scr(d);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})();   // el perro corre: también vale dónde está al levantar el dedo
  if(!P.moved&&e.type==='pointerup'){if(P.onDog||nowOn)tapDog();else{whistle(d.i,'go');buzz(10)}}}
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);cv.addEventListener('lostpointercapture',endPtr);
@@ -1079,6 +1079,10 @@ function placeRadial(){if(!radialDog)return;const r=$('radial'),R=vw<500?74:84,p
  r.querySelectorAll('button').forEach((b,k)=>{const a=-Math.PI/2+k*TAU/RO.length;b.style.left=Math.cos(a)*R+'px';b.style.top=Math.sin(a)*R+'px'})}
 let aimDog=null,aimPt=null,aimDown=null;
 const wsOf=(d,p)=>clamp((Math.hypot(p.x-d.x,p.y-d.y)-30)/230,.15,1);
+// bolita de rumbo del perro que camina: siempre separada de su círculo (más lejos cuanto más rápido va)
+const knobF=()=>clamp(.9/(cam.s||1),1,2.6);   // con la cámara lejos, la bolita crece para seguir viéndose
+const walkKnob=d=>{const r=(64+d.ws*34)*knobF();return {x:d.x+Math.cos(d.wa)*r,y:d.y+Math.sin(d.wa)*r}};
+const wsLabel=ws=>ws<.4?'paso lento':ws<.75?'paso tranquilo':'paso vivo';
 // sin cartel en medio: un aviso pequeño arriba, y la línea de rumbo ya se ve desde el principio
 function startAim(d){aimDog=d;aimPt=null;aimDown=null;toast(`Toca hacia dónde camina ${d.name} (más lejos, más rápido)`,3.5)}
 function endAim(){if(aimDog){aimDog=null;aimPt=null;aimDown=null}}
@@ -1450,9 +1454,17 @@ function draw(t){
  if(endK>0){ctx.fillStyle=`rgba(${L.light[3]},${.6*endK})`;ctx.fillRect(0,0,W,H);ctx.globalAlpha=endK;ctx.drawImage(paint,0,0,W,H);ctx.globalAlpha=1}
  ctx.lineCap='round';ctx.lineJoin='round';
  for(const d of dogs){if(!d.path.length)continue;ctx.strokeStyle=d.ring;ctx.globalAlpha=.8;ctx.lineWidth=3;ctx.setLineDash([9,9]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);for(const p of d.path)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);const l=d.path[d.path.length-1];ctx.fillStyle=d.ring;ctx.beginPath();ctx.arc(l.x,l.y,5,0,TAU);ctx.fill();ctx.globalAlpha=1}
- for(const d of dogs){if(d.order!=='camina'||d.path.length||d.key)continue;const c=Math.cos(d.wa),s2=Math.sin(d.wa),n=d.ws<.4?1:d.ws<.75?2:3;ctx.strokeStyle=d.ring;ctx.globalAlpha=.85;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<n;k++){const x=d.x+c*(28+k*9),y=d.y+s2*(28+k*9);ctx.moveTo(x-c*7-s2*7,y-s2*7+c*7);ctx.lineTo(x,y);ctx.lineTo(x-c*7+s2*7,y-s2*7-c*7)}ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.arc(d.x+c*44,d.y+s2*44,12,0,TAU);ctx.stroke();ctx.globalAlpha=1}
+ for(const d of dogs){if(d.order!=='camina'||d.path.length||d.key)continue;const c=Math.cos(d.wa),s2=Math.sin(d.wa),n=d.ws<.4?1:d.ws<.75?2:3;ctx.strokeStyle=d.ring;ctx.globalAlpha=.85;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<n;k++){const x=d.x+c*(28+k*9),y=d.y+s2*(28+k*9);ctx.moveTo(x-c*7-s2*7,y-s2*7+c*7);ctx.lineTo(x,y);ctx.lineTo(x-c*7+s2*7,y-s2*7-c*7)}ctx.stroke();ctx.globalAlpha=1;
+  if(d.steerPt)continue;
+  // bolita de rumbo: rellena, con borde blanco y sombra oscura para que se vea sobre cualquier suelo; se arrastra para cambiar rumbo y velocidad
+  const kf=knobF(),k=walkKnob(d),pr=(14+Math.sin(t*3+d.i)*1.2)*kf,r0=28+n*9+4;
+  ctx.globalAlpha=.7;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(d.x+c*r0,d.y+s2*r0);ctx.lineTo(k.x-c*(pr+3*kf),k.y-s2*(pr+3*kf));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(k.x+2*kf,k.y+3*kf,pr+3*kf,0,TAU);ctx.fill();
+  ctx.fillStyle=d.ring;ctx.beginPath();ctx.arc(k.x,k.y,pr,0,TAU);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=3*kf;ctx.stroke();ctx.strokeStyle='rgba(40,22,14,.6)';ctx.lineWidth=1.5*kf;ctx.beginPath();ctx.arc(k.x,k.y,pr+2.5*kf,0,TAU);ctx.stroke();
+  {const P=(a,b)=>[k.x+(c*a-s2*b)*kf,k.y+(s2*a+c*b)*kf],q=[P(7,0),P(-5,5),P(-2,0),P(-5,-5)];ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(...q[0]);for(const v of q.slice(1))ctx.lineTo(...v);ctx.closePath();ctx.fill()}}
  if(aimDog){const d=aimDog,pre=!aimPt,ap=aimPt||{x:d.x+Math.cos(d.h)*150,y:d.y+Math.sin(d.h)*150};if(pre)ctx.globalAlpha=.45+.2*Math.sin(t*4);const a=Math.atan2(ap.y-d.y,ap.x-d.x),c=Math.cos(a),s2=Math.sin(a);ctx.strokeStyle=d.ring;ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(ap.x,ap.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(ap.x-c*14-s2*10,ap.y-s2*14+c*10);ctx.lineTo(ap.x,ap.y);ctx.lineTo(ap.x-c*14+s2*10,ap.y-s2*14-c*10);ctx.stroke();const ws=wsOf(d,ap);ctx.font='600 15px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.45)';const lb=pre?'¿hacia dónde?':ws<.4?'paso lento':ws<.75?'paso tranquilo':'paso vivo';ctx.strokeText(lb,ap.x,ap.y-18);ctx.fillStyle='#fff';ctx.fillText(lb,ap.x,ap.y-18);ctx.globalAlpha=1}
- for(const d of dogs){if(!d.steerPt)continue;const p=d.steerPt;ctx.strokeStyle=d.ring;ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);
+ for(const d of dogs){if(!d.steerPt)continue;const p=d.steerPt;ctx.strokeStyle=d.ring;ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);{const lb=wsLabel(d.ws);ctx.save();ctx.font='600 15px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.strokeText(lb,p.x,p.y-22);ctx.fillStyle='#fff';ctx.fillText(lb,p.x,p.y-22);ctx.restore()}
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
  drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
