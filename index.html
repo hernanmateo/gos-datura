@@ -142,6 +142,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 .y-map{left:calc(max(12px,env(safe-area-inset-left)) + 104px)!important}.y-map .ico{width:18px;height:18px}
 .mp-svg{width:100%;height:auto;display:block;border-radius:16px;background:#2f5a6e}.mp-stops{list-style:none;margin:0;padding:0}.mp-stops li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(245,235,217,.08)}.mp-stops li:last-child{border:0}
 .mp-dot{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(245,235,217,.35);font-size:11px;font-weight:700}.mp-stops .done .mp-dot{background:#7fae5a;border-color:#7fae5a;color:#1d2a14}.mp-stops .now .mp-dot{background:#efbb5c;border-color:#efbb5c;color:#3a2619}.mp-stops .todo{opacity:.6}.mp-stops small{display:block;opacity:.7}
+.mp-stops li>span:nth-child(2){flex:1}.mp-plays{display:flex;gap:6px;flex:none}.mp-play{display:inline-flex;align-items:center;gap:4px;min-width:34px;height:30px;padding:0 10px;border-radius:999px;background:rgba(239,187,92,.16);color:#efbb5c;border:1px solid rgba(239,187,92,.4);font-weight:700;font-size:12px;justify-content:center}.mp-play:active{background:rgba(239,187,92,.35)}
 .mp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mp-stats div{background:rgba(70,46,30,.45);border-radius:14px;padding:10px 12px}.mp-stats b{display:block;font-size:20px;color:#efbb5c}.mp-stats span{font-size:12px;opacity:.8}.mp-f{display:flex;align-items:center;gap:8px}.mp-f img{width:26px;height:26px;border-radius:50%}
 .y-back{display:inline-flex;align-items:center;gap:6px;line-height:1}.y-back span:first-child{font-size:24px;line-height:1;margin-top:-3px}
 .y-goal .yg-i{display:none}.y-goal.min{width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;top:calc(env(safe-area-inset-top) + 12px)!important;left:auto!important;right:max(12px,env(safe-area-inset-right))!important;transform:none!important}
@@ -260,7 +261,7 @@ body.conc #info .count{display:none}body.conc #info.compact h1,body.conc #info.c
 .h-row{display:flex;gap:8px}.h-row .h-sec{flex:1}
 .h-list{background:rgba(250,244,232,.94);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(40,18,6,.28);text-align:left}
 .home .h-list .h-item{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#3a2619;border-radius:0}
-.home .h-sub{display:flex;gap:6px;padding:0 14px 12px 64px;margin-top:-6px}.home .h-sub button{flex:1;min-height:36px;padding:0 8px;border-radius:999px;background:rgba(58,38,25,.08);color:#3a2619;font-size:13px;font-weight:600;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(58,38,25,.12)}.home .h-sub button:active{background:rgba(239,187,92,.3)}
+.home .h-sub{display:flex;justify-content:center;gap:8px;padding:0 14px 12px;margin-top:-4px}.home .h-sub button{flex:0 0 auto;min-height:30px;padding:0 14px;border-radius:999px;background:rgba(58,38,25,.07);color:#5a4232;font-size:12.5px;font-weight:600;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(58,38,25,.12)}.home .h-sub button:active{background:rgba(239,187,92,.3)}
 .h-list .h-item+.h-item{border-top:1px solid rgba(58,38,25,.1)!important}.h-list .h-item:active{background:rgba(239,187,92,.18)}
 .h-ic{flex:none;width:40px;height:40px;border-radius:12px;background:#efe2c4;color:#7a5434;display:grid;place-items:center}.h-ic .ico{width:22px;height:22px}
 .h-tx{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;min-width:0}.h-tx b{font-size:16.5px;font-weight:650}.h-tx small{font-size:12.5px;opacity:.65;font-weight:500;white-space:normal}
@@ -1427,7 +1428,8 @@ const I18N_ES=/*ES-INICIO*/{
  "season.primavera":"Primavera",
  "season.estiu":"Verano",
  "season.tardor":"Otoño",
- "season.hivern":"Invierno"}/*ES-FIN*/;
+ "season.hivern":"Invierno",
+ "map.replay":"Volver a jugar el paisaje {n}"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -3855,13 +3857,16 @@ function mapRender(){const R=storyRegions(),r=Math.min(HIST.r||0,R.length),inTri
  let km=0;for(let k=1;k<=Math.min(r,P.length-1);k++)km+=kmBetween(P[k-1],P[k]);
  const joined=R.slice(0,r).filter(c=>SHEP_OF[c.pais]).length,lv=R.slice(0,r).reduce((a,c)=>a+storyLv(c).length,0)+(r<R.length?(HIST.l||0):0);
  const list=pts.map(([p,c],k)=>{const st=k===0||k<=r?'done':k===r+1?'now':'todo',nm=c?capName(c):t('map.home'),sub=c?(SHEP_OF[c.pais]?t('map.shep',{name:SHEP_OF[c.pais]}):t('map.parade')):t('map.start');
-  return `<li class="${st}"><span class="mp-dot">${st==='done'?'<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':k}</span><span><b>${nm}</b>${c?` · ${capPais(c)}`:''}<small>${st==='now'?t('map.next')+' · ':''}${sub}</small></span></li>`}).join('');
+  return `<li class="${st}"><span class="mp-dot">${st==='done'?'<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':k}</span><span><b>${nm}</b>${c?` · ${capPais(c)}`:''}<small>${st==='now'?t('map.next')+' · ':''}${sub}</small></span>${c&&st==='done'?`<span class="mp-plays">${storyLv(c).map((o,q)=>`<button type="button" class="mp-play" data-play="${Math.min(c.to-1,c.from+o)}" aria-label="${t('map.replay',{n:q+1})}"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg>${storyLv(c).length>1?q+1:''}</button>`).join('')}</span>`:''}</li>`}).join('');
  const F=(lbl,val)=>`<div><b>${val}</b><span>${lbl}</span></div>`;
  $('mpList').innerHTML=`${svg}<p class="k-dim">${inTrip?t(r>=R.length?'map.end':'map.where',{n:Math.min(r,R.length),m:R.length}):t('map.before')}</p>
   <h3 class="k-sec">${t('map.stats')}</h3><div class="mp-stats">${F(t('map.sheep'),fmtNum(storyN()))}${F(t('map.sheps'),`${joined} / ${Object.keys(SHEP_OF).length}`)}${F(t('map.stops'),`${Math.min(r,R.length)} / ${R.length}`)}${F(t('map.km'),fmtNum(Math.round(km/10)*10))}${F(t('map.lv'),fmtNum(lv))}${F(t('map.posts'),fmtNum(HIST.ig||0))}${F(t('map.hid'),`${HID.filter(o=>hidGot(o.k)).length} / ${HID.length}`)}</div>
   <div class="mp-stats" style="margin-top:8px"><div class="mp-f"><img src="${portraitOf('vera')}" alt=""><span><b>${fmtC(HIST.fv||0)}</b>@vera.planetaverd</span></div><div class="mp-f"><img src="${portraitOf('quim')}" alt=""><span><b>${fmtC(HIST.fq||0)}</b>@quim.pastor</span></div></div>
   <h3 class="k-sec">${t('map.route')}</h3><div class="k-box"><ul class="mp-stops">${list}</ul></div>`}
 $('mpClose').onclick=()=>$('mapScr').classList.remove('on');
+// volver a jugar un paisaje ya hecho de la historia (como juego libre: no cambia el progreso)
+$('mpList').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(!b)return;const i=+b.dataset.play;initAudio();$('mapScr').classList.remove('on');$('setScr').classList.remove('on');
+ if(homeOn()||yardOn)closeHome();HPLAY=false;HSTORY=false;bootHome=false;fromHome=false;$('menu').classList.remove('on');if(paused)setPause(false);loadLevel(i)});
 // ---------- ajustes: idioma, tu progreso, la partida en la nube y empezar la historia de cero ----------
 let setConfirm=false;
 function openSet(){setConfirm=false;setRender();$('setScr').classList.add('on');$('sList').scrollTop=0}
