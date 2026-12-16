@@ -1548,7 +1548,34 @@ const I18N_ES=/*ES-INICIO*/{
  "h.rpv.3":"He calculado que con esta pendiente vamos un veinte por ciento más lentos. Lo he puesto en una diapositiva.",
  "mat.hint":"Unas cuantas ovejas se han quedado comiendo en el matorral. Si no mandas un perro, no se moverán hasta acabárselo.",
  "shep.auto":"Quim no se queda plantado: sigue al rebaño por detrás, a su paso. Dibújale un camino cuando quieras.",
- "eye.toast":"¡Frenada y mirada fija! Las ovejas de delante se apartan un poco."}/*ES-FIN*/;
+ "eye.toast":"¡Frenada y mirada fija! Las ovejas de delante se apartan un poco.",
+ "habd.mirada":"Mueve a las ovejas con la mirada: se asustan mucho menos y el rebaño va más tranquilo.",
+ "habd.autonomia":"Trabaja bien solo: en modo libre va antes a por las que se escapan.",
+ "habd.salto":"Con mucha agilidad, salta por encima del rebaño apretado para pasar al otro lado.",
+ "habd.reflejos":"Arranca y frena más rápido que nadie: ideal para caminos con muchas curvas.",
+ "habd.presion":"Empuja más fuerte con el cuerpo y para en seco a la oveja que sale desbocada.",
+ "habd.linia":"Quieto, aguanta la línea: las ovejas no pasan por donde está él.",
+ "habd.ladrido":"Ladra y aprieta fuerte: mueve el rebaño deprisa, pero también lo pone más nervioso.",
+ "habd.olfato":"En modo libre, encuentra de lejos a las ovejas perdidas.",
+ "habd.talones":"Pequeño y tozudo: trabaja de cerca, a los talones, y empuja más de lo que parece.",
+ "habd.incansable":"Se cansa la mitad: aguanta corriendo las etapas largas.",
+ "habd.serenidad":"Calma a las ovejas que tiene cerca.",
+ "habd.guardian":"Mueve el rebaño y además asusta a los lobos desde más lejos que un perro de conducción.",
+ "habd.nocturno":"De noche ve más lejos: ilumina mucho más campo a su alrededor.",
+ "habd.disuasion":"Los lobos lo ven de lejos: su círculo de protección es mucho más grande.",
+ "habd.vela":"Vela toda la noche: los lobos tardan más en aparecer.",
+ "habd.carrera":"Cuando sale un lobo, se le echa encima más rápido que nadie.",
+ "habd.vinculo":"Vive con las ovejas: las calma más que ningún otro perro.",
+ "habd.agil":"Grande pero ágil: llega antes que los otros guardianes adonde hay un lobo.",
+ "habd.fuerza":"Si un lobo se lleva una oveja, le hace soltarla desde más lejos.",
+ "lend.title":"{from} te presta a {n}",
+ "lend.roleC":"Perro de conducción: mueve el rebaño.",
+ "lend.roleP":"Perro de protección: no mueve ovejas, las guarda. Si aparece un lobo, es el que lo espanta.",
+ "lend.best":"Destaca en {a} y {b}.",
+ "lend.sayC":"«Escúchalo y te hará quedar bien.»",
+ "lend.sayP":"«Por aquí baja algún lobo. Con este al lado, dormirás tranquilo.»",
+ "lend.go":"Vamos",
+ "lend.kind":"Prestado"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2408,6 +2435,15 @@ function lentDog(){const R=storyRegions(),r=HIST.r||0;let b,n,from;
  else{const c=R[Math.min(r,R.length-1)];if(!c||!LEND[c.pais])return null;[b,n]=LEND[c.pais];from=SHEP_OF[c.pais]||''}
  if(!BR[b])b='border';const o={id:'lent'+b+n,b,n,c:0,xp:900,pj:12,h:{p:0,o:0,l:0}};o.s0=initStats(BR[b],seeded('lend'+n));return Object.assign(o,{from})}
 function hasHab(h){return dogs.some(d=>d.hab===h)}
+// quan algú et deixa un gos a la història, te'l presenta: raça, per a què serveix, la seva habilitat i en què destaca
+function lentIntro(then){const g=HSTORY&&lentDog(),seen=(HIST.lseen||'').split(',');if(!g||seen.includes(g.id)){if(then)then();return}
+ HIST.lseen=(HIST.lseen?HIST.lseen+',':'')+g.id;histSave();
+ const B=BR[g.b]||BREEDS[0],st=dogStats(g),ix=STATN.filter(k=>k<6||B.fam==='p').sort((a,b)=>st[b]-st[a]),lc=k=>t('stat.'+k).toLowerCase();
+ let e=$('lendCard');if(!e){e=document.createElement('div');e.id='lendCard';document.body.appendChild(e)}
+ e.innerHTML=`<div class="lc-p"><img src="${portrait(g)}" alt=""><p class="lc-k">${t('lend.kind')}</p><h2>${t('lend.title',{from:g.from,n:g.n})}</h2><p class="lc-b">${bName(B)} · ${bOrig(B)}</p><p>${t(B.fam==='p'?'lend.roleP':'lend.roleC')}</p>
+  <div class="k-box"><p class="k-hab"><b>${habN(B)}.</b> ${t('habd.'+B.hab)}</p><p class="lc-best">${t('lend.best',{a:lc(ix[0]),b:lc(ix[1])})}</p>${bars(st,B.fam,null,st)}</div>
+  <p class="lc-say"><b>${g.from}:</b> ${t(B.fam==='p'?'lend.sayP':'lend.sayC')}</p><button type="button" class="h-play" id="lendGo"><b>${t('lend.go')}</b></button></div>`;
+ setPause(true);e.classList.add('on');$('lendGo').onclick=()=>{e.classList.remove('on');setPause(false);buzz(8);if(then)then()}}
 // ---------- singularidades y retratos ----------
 // Cada perro tiene sus rasgos (orejas, manchas, lista blanca, hocico, una oreja rota, un ojo azul...): no hay dos iguales
 // en la misma raza. Se ven en su retrato y también desde el dron.
@@ -2653,7 +2689,7 @@ function herdPlan(dt){FREE_N=0;if(!F.n||phase!=='play')return;HERD.clk=(HERD.clk
   let gap=(wing?120:125)-90*HERD.push-HERD.sq*(wing?.5:1)+(F.st>.45?55:0)+(near?20:0);
   d.slotA=back+off;d.slotR=C.r+Math.max(-C.r*.2,gap);d.slotWing=wing})}
 
-function freeDogNear(s){let b=null,bd=1e9;for(const d of dogs){if(d.order!=='libre'||d.fam==='p'||d.path.length||d.key||d.ptr!==null)continue;const dd=Math.hypot(d.x-s.x,d.y-s.y)*(d.hab==='olfato'?.45:1);if(dd<bd){bd=dd;b=d}}return b}
+function freeDogNear(s){let b=null,bd=1e9;for(const d of dogs){if(d.order!=='libre'||d.fam==='p'||d.path.length||d.key||d.ptr!==null)continue;const dd=Math.hypot(d.x-s.x,d.y-s.y)*(d.hab==='olfato'?.45:d.hab==='autonomia'?.7:1);if(dd<bd){bd=dd;b=d}}return b}
 
 function updDog(d,dt){
  let tx=d.x,ty=d.y,want=0,lie=false,mode='quieto',look=null,wv=null;
@@ -2692,7 +2728,7 @@ function updDog(d,dt){
  else if(d.fam==='p'&&d.order==='libre'&&hasF){d.lying=false;
   // perro de protección: va con el rebaño por fuera, mirando hacia el peligro; si un lobo se acerca, sale a por él
   const wv2=wolvesOn()&&huntWolf(d,450+d.pro*350);
-  if(wv2){mode='lobo';tx=wv2.x;ty=wv2.y;want=230*d.spd*(d.hab==='carrera'?1.3:1);look=wv2}
+  if(wv2){mode='lobo';tx=wv2.x;ty=wv2.y;want=230*d.spd*(d.hab==='carrera'?1.3:d.hab==='agil'?1.18:1);look=wv2}
   else{mode='guarda';let a=null,bd=1e9,nw=null;for(const w of wolves){const dd=Math.hypot(w.x-F.cx,w.y-F.cy);if(dd<bd){bd=dd;nw=w;a=Math.atan2(w.y-F.cy,w.x-F.cx)}}
    if(a===null){d.pa=(d.pa===undefined?Math.atan2(d.y-F.cy,d.x-F.cx):d.pa)+dt*.06*d.dir;a=d.pa+d.i*1.7}else d.pa=a;
    tx=F.cx+Math.cos(a)*(F.r+45);ty=F.cy+Math.sin(a)*(F.r+45);const dist=Math.hypot(tx-d.x,ty-d.y);want=dist>40?Math.min(140*d.spd,dist*1.1):0;if(dist<=40&&F.st<.4)lie=true;
@@ -3200,7 +3236,7 @@ function lose(s,why){if(s.gone)return;s.gone=true;lost.push(why);
 function hazCfg(){const h=L.haz||{};return{lobos:h.lobos===false?null:Object.assign({primero:45,cada:70,max:wolfMax()},h.lobos||{}),tormenta:h.tormenta||null}}
 function resetHaz(){try{zonaReset()}catch(e){ZN=null}MON=MODE==='monte';hares=[];scareT=rnd(35,55);wolves=[];lost=[];fallers=[];boltCD=0;const c=hazCfg();wolfT=c.lobos?c.lobos.primero*(DOGDEF.some(d=>d.hab==='vela')?1.5:1):1e9;
  storm=MON&&c.tormenta?{llega:(c.tormenta.llega||240)*.55,t:0,next:rnd(18,30),flash:0,on:false,lightT:2,rain:[]}:null;
- desReset();matInit();$('stormBar').hidden=!storm;$('sLostW').hidden=!(MON||L.noche);$('sLost').textContent='0';levelHUD()}
+ desReset();matInit();if(HSTORY)setTimeout(()=>{if(HSTORY&&phase==='play'&&!DLG)lentIntro()},1300);$('stormBar').hidden=!storm;$('sLostW').hidden=!(MON||L.noche);$('sLost').textContent='0';levelHUD()}
 function levelHUD(){if(!L)return;if(CONC){concHUD();return}$('lvName').textContent=curName();const e=$('lvGoal');e.textContent=curGoal()+(MON?t('hud.monteSuffix'):'');
  if(HSTORY&&HIST.fv){const sp=document.createElement('span');sp.className='ig-hud';sp.innerHTML=`<img src="${portraitOf('vera')}" alt="">${fmtC(HIST.fv)} <img src="${portraitOf('quim')}" alt="">${fmtC(HIST.fq)} <small>${t('ig.followers')}</small>`;e.appendChild(sp)}}
 function wolfEntrances(){const c=hazCfg().lobos,e=c&&c.entradas;if(e&&e.length)return e.map(p=>({x:p[0],y:p[1]}));
@@ -3235,7 +3271,7 @@ function updWolf(w,dt){
  for(const d of dogs){const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<nd){nd=dd;nearDog=d}}
  if(phase!=='play'&&w.state!=='huye'){dropPrey(w);w.state='huye'}
  // cada perro espanta al lobo a su distancia: los de protección (y la Disuasión, y la Fuerza con la presa) desde mucho más lejos
- const K=w.K||WK.gris;let scarer=null;for(const d of dogs){if(K.alfa&&d.fam!=='p'&&d.tem<.8)continue;let R=((d.cur>90?165:120)+d.pro*230*(d.hab==='disuasion'?1.4:1)*(d.hab==='fuerza'&&w.state==='lleva'?1.4:1))*K.scare;if(K.alfa&&d.fam!=='p')R*=.5;if(Math.hypot(d.x-w.x,d.y-w.y)<R){scarer=d;break}}
+ const K=w.K||WK.gris;let scarer=null;for(const d of dogs){if(K.alfa&&d.fam!=='p'&&d.tem<.8)continue;let R=((d.cur>90?165:120)+d.pro*230*(d.hab==='disuasion'?1.4:d.hab==='guardian'?1.3:1)*(d.hab==='fuerza'&&w.state==='lleva'?1.4:1))*K.scare;if(K.alfa&&d.fam!=='p')R*=.5;if(Math.hypot(d.x-w.x,d.y-w.y)<R){scarer=d;break}}
  // el astuto solo se deja ver cuando ya está cerca del rebaño o de un perro
  if(K.sneak){let m=F.n?Math.hypot(w.x-F.cx,w.y-F.cy)-F.r:1e9;for(const d of dogs)m=Math.min(m,Math.hypot(d.x-w.x,d.y-w.y));w.vis=w.state==='huye'?Math.min(1,(w.vis||0)+dt):clamp(1-(m-140)/260,.08,1)}
  if(scarer&&w.state!=='huye'&&!(w.state==='asoma'&&w.t<1)){dropPrey(w);w.state='huye';w.t=0;scarer.lobos=(scarer.lobos||0)+1;bark(scarer);scarer.sniff=0}
@@ -5640,5 +5676,6 @@ I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>
 </script>
 <style>#storyCap{position:fixed;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,calc(100vw - 32px));width:max-content;padding:10px 18px;border-radius:16px;background:rgba(40,22,14,.82);color:#fff3e6;font-size:15px;line-height:1.4;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:60}#storyCap.on{opacity:1;transform:translate(-50%,0)}
 #nightFade{position:fixed;inset:0;z-index:9999;background:#0b1022;opacity:0;pointer-events:none;transition:opacity 1.3s ease;display:flex;align-items:center;justify-content:center}#nightFade.on{opacity:1;pointer-events:auto}#nightFade p{color:#e9e2cf;font-size:21px;line-height:1.45;font-weight:600;max-width:520px;letter-spacing:.02em;padding:0 30px;text-align:center}</style>
+<style>#lendCard{position:fixed;inset:0;z-index:9000;background:rgba(20,12,8,.62);display:none;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#lendCard.on{display:flex}#lendCard .lc-p{background:#3a2618;color:#fff3e6;border-radius:22px;padding:18px 18px 16px;max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45)}#lendCard img{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.08);object-fit:cover}#lendCard h2{margin:2px 0 4px;font-size:21px}#lendCard .lc-k{margin:6px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#efbb5c}#lendCard .lc-b{margin:0 0 8px;opacity:.75;font-size:13.5px}#lendCard .k-box{text-align:left;margin:10px 0}#lendCard .lc-best{margin:6px 0 8px;font-size:13px;opacity:.85}#lendCard .lc-say{font-style:italic;margin:8px 0 14px}#lendCard .h-play{width:100%}</style>
 </body>
 </html>
