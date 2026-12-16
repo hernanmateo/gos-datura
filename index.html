@@ -3448,6 +3448,7 @@ function updWolf(w,dt){
   if(w.x<XA-50||w.x>XB+50||w.y<YA-50||w.y>YB+50){if(w.prey){const s=w.prey;w.prey=null;s.gone=false;lose(s,'lobo')}w.dead=true}}
  const out=w.x<BX0+20||w.x>BX1-20||w.y<BY0+20||w.y>BY1-20;
 
+ if(want>0)[tx,ty]=penDetour(w.x,w.y,tx,ty,22);
  const dx=tx-w.x,dy=ty-w.y,dist=Math.hypot(dx,dy);if(dist<4)want=0;
  if(want>0){const hd=Math.atan2(dy,dx),tr=(3+3/(1+w.cur/110))*dt;w.h+=clamp(adiff(w.h,hd),-tr,tr);want*=Math.max(.3,Math.cos(clamp(adiff(w.h,hd),-1.5,1.5)))}
  else if(F.n)w.h+=adiff(w.h,Math.atan2(F.cy-w.y,F.cx-w.x))*Math.min(1,dt*1.5);
@@ -3456,6 +3457,13 @@ function updWolf(w,dt){
   for(const wl of walls){if(wl[4]!=='cliff')continue;const [d,qx,qy]=segDist(w.x,w.y,wl[0],wl[1],wl[2],wl[3]);if(d<14){const nx=d?(w.x-qx)/d:1,ny=d?(w.y-qy)/d:0;w.x=qx+nx*14;w.y=qy+ny*14}}}
  penKeep(w,26);
  if(w.state!=='asoma')w.eye=Math.max(0,w.eye-dt*.6)}
+// si el corral és entremig, el llop l'envolta per la cantonada més curta (abans s'hi quedava encallat, tapant la porta)
+function penDetour(x,y,tx,ty,m){if(!PEN)return [tx,ty];const x0=PEN.x0-m,x1=PEN.x1+m,y0=PEN.y0-m,y1=PEN.y1+m;
+ if(tx>x0&&tx<x1&&ty>y0&&ty<y1){const d=[tx-x0,x1-tx,ty-y0,y1-ty],i=d.indexOf(Math.min(...d));if(i===0)tx=x0-40;else if(i===1)tx=x1+40;else if(i===2)ty=y0-40;else ty=y1+40}
+ const E=[[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]],hit=(ax,ay,bx,by)=>E.some(e=>crosses(ax,ay,bx,by,e));
+ if(!hit(x,y,tx,ty))return [tx,ty];
+ const g=45,C=[[x0-g,y0-g],[x1+g,y0-g],[x1+g,y1+g],[x0-g,y1+g]].filter(c=>!hit(x,y,c[0],c[1]));if(!C.length)return [tx,ty];
+ C.sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)+Math.hypot(tx-a[0],ty-a[1])-Math.hypot(b[0]-x,b[1]-y)-Math.hypot(tx-b[0],ty-b[1]));return C[0]}
 // el corral és sagrat: llops i serps no hi poden entrar (si hi són, surten pel costat més proper)
 function penKeep(o,m){if(!PEN)return;const x0=PEN.x0-m,x1=PEN.x1+m,y0=PEN.y0-m,y1=PEN.y1+m;if(o.x<=x0||o.x>=x1||o.y<=y0||o.y>=y1)return;const d=[o.x-x0,x1-o.x,o.y-y0,y1-o.y],i=d.indexOf(Math.min(...d));if(i===0)o.x=x0;else if(i===1)o.x=x1;else if(i===2)o.y=y0;else o.y=y1}
 function spook(){const out=sheep.filter(s=>!s.inPen);if(!out.length)return;
@@ -5875,7 +5883,7 @@ const npcName=id=>({max:'Max',montse:'Montse',rosa:'Rosa',pep:'Pep',dolors:'Dolo
 // del paso a nivel y pasa un tren. Mientras pasa nadie cruza, y las ovejas que estén cerca se asustan: hay que esperar
 // lejos de la vía y rodear el rebaño para que no se desparrame.
 // ---------- reptes: passera estreta, transbordador, dos corrals i cercavila ----------
-let RPT={};window.simRT=()=>RPT;
+let RPT={};window.simRT=()=>RPT;window.simWolves=()=>wolves;
 function rtReset(){walls=walls.filter(w=>w[7]!=='rt');RPT={};if(!L||yardOn)return;
  if(L.passera)RPT.pas={said:false};
  // el transbordador porta una part del ramat a cada viatge (més ovelles, més gran)
