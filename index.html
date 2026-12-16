@@ -1575,7 +1575,19 @@ const I18N_ES=/*ES-INICIO*/{
  "lend.sayC":"«Escúchalo y te hará quedar bien.»",
  "lend.sayP":"«Por aquí baja algún lobo. Con este al lado, dormirás tranquilo.»",
  "lend.go":"Vamos",
- "lend.kind":"Prestado"}/*ES-FIN*/;
+ "lend.kind":"Prestado",
+ "gift.k":"Donación",
+ "gift.title":"{name} te da {n} ovejas",
+ "gift.flock":"Rebaño de la trashumancia",
+ "gift.more":"El rebaño solo crece: cada pastor que se une suma sus ovejas.",
+ "gift.w0":"«Estas conocen el camino mejor que yo. Contigo andarán más lejos de lo que yo puedo.»",
+ "gift.w1":"«He visto cómo las trataste. Prefiero que vayan contigo que quedarse en un corral.»",
+ "gift.w2":"«Aquí ya no hay quien las saque a pastar. Llévatelas: que vean mundo.»",
+ "gift.w3":"«Cuando pase vuestro rebaño por el pueblo, quiero que se vean las mías.»",
+ "gift.w4":"«Mi abuelo hizo este camino. Mis ovejas lo harán por él.»",
+ "gift.w5":"«Un rebaño grande se cuida mejor que uno pequeño. Juntas pasan más tranquilas.»",
+ "gift.next":"En la próxima parada moverás {n} ovejas.",
+ "end.flock":"Rebaño de la trashumancia: {n} ovejas"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -3871,7 +3883,7 @@ function finish(){if(L&&L.esc){escFinish();return}if(L&&L.prac){pracFinish();ret
  {const r=rewardLevel(first,calmAcc/Math.max(calmT,.001)),e=$('eRew');e.innerHTML=`+${fmtNum(r.c)} ${COIN}`+(first?t('end.firstTime'):'')+(r.tb>0?' · '+t('end.timeBonus',{n:r.tb,coin:COIN}):'')+(r.ups.length?' · '+r.ups.join(' · '):'')+r.news.map(t=>`<br><span class="news">${t}.</span>`).join('');e.hidden=false}$('eTime').textContent=fmt(endTime);
  {const e=$('eRec'),p=progOf(LEVELS[LI]&&LEVELS[LI].file);if(p&&p.t){e.textContent=t(rec==='record'?'end.newRecord':'end.record',{time:fmt(p.t),dogs:t('dogs.n',{n:p.p})});e.hidden=false;e.classList.toggle('rec',rec==='record')}else e.hidden=true}$('eCalm').textContent=Math.round(100*calmAcc/Math.max(calmT,.001))+'%';$('ePen').textContent=`${F.inPen}/${N}`;
  {const e=$('eLost');if((MON||L.noche)&&lost.length){const c={};for(const w of lost)c[w]=(c[w]||0)+1;e.textContent=t('end.lost',{n:lost.length,list:tList(Object.entries(c).map(([k,v])=>t('lost.'+k,{n:v})))});e.hidden=false}else if(MON||L.noche){e.textContent=t('end.noneLost');e.hidden=false}else e.hidden=true}
- {const e=$('eStory'),c=capAt(LI),hi=c&&capHist(c);if(hi&&hi.fin&&LI===c.to-1){e.textContent=hi.fin;e.hidden=false}else e.hidden=true}
+ {const e=$('eStory'),c=capAt(LI),hi=c&&capHist(c);if(hi&&hi.fin&&LI===c.to-1){e.textContent=hi.fin;e.hidden=false}else e.hidden=true;if(HSTORY){e.textContent=(e.hidden?'':e.textContent+' ')+t('end.flock',{n:fmtNum(storyN())});e.hidden=false}}
  for(const d of dogs){d.path.length=0;d.key=false}closeRadial();
  nextUI();
  setTimeout(()=>{if(phase==='done')$('end').classList.add('on')},1800);
@@ -5212,7 +5224,14 @@ function storyAdvance(){const R=storyRegions(),r=HIST.r||0;HIST.l=(HIST.l||0)+1;
  if(HIST.l>=storyLv(R[r]).length){HIST.l=0;HIST.r=r+1;const c=R[r];join=c&&{name:SHEP_OF[c.pais]||'',place:capName(c),n:STORY_ADD}}histSave();
  // no pasa sola: la pantalla final se queda hasta que tocas «Seguir la historia»
  endNext(()=>{if(homeOn())return;$('end').classList.remove('on');const go=()=>{escStop();HSTORY=false;storyGo()};
-  igHide();const team=()=>dialog('tm'+(r%6),go);if(join&&join.name){DLG=null;dialogLines([['narr',['h.join',join]]],team)}else if(join)team();else go()})}
+  igHide();const team=()=>dialog('tm'+(r%6),go);if(join&&join.name)giftCard(join,r,team);else if(join)team();else go()})}
+// cada pastor que s'uneix a la transhumància hi aporta les seves ovelles: targeta amb el seu motiu i el comptador del ramat, que només creix
+const GIFTW=['gift.w0','gift.w1','gift.w2','gift.w3','gift.w4','gift.w5'];
+function giftCard(j,r,then){const n1=storyN(),n0=n1-j.n;let e=$('lendCard');if(!e){e=document.createElement('div');e.id='lendCard';document.body.appendChild(e)}
+ e.innerHTML=`<div class="lc-p"><p class="lc-k">${t('gift.k')}</p><h2>${t('gift.title',{name:j.name,n:j.n})}</h2><p class="lc-b">${j.place}</p><p class="lc-say">${t(GIFTW[r%6])}</p>
+  <div class="k-box lc-flock"><span>${t('gift.flock')}</span><b id="giftN">${fmtNum(n0)}</b><i>+${j.n}</i></div><p class="lc-best">${t('gift.more')} ${t('gift.next',{n:fmtNum(n1)})}</p><button type="button" class="h-play" id="lendGo"><b>${t('lend.go')}</b></button></div>`;
+ e.classList.add('on');buzz(12);const t0=performance.now(),tick=()=>{const k=Math.min(1,(performance.now()-t0-500)/1100),b=$('giftN');if(!b||!e.classList.contains('on'))return;if(k>0){b.textContent=fmtNum(Math.round(n0+(n1-n0)*k*k*(3-2*k)))}if(k<1)requestAnimationFrame(tick);else buzz(20)};requestAnimationFrame(tick);
+ $('lendGo').onclick=()=>{e.classList.remove('on');buzz(8);if(then)then()}}
 // ---------- Instagram: la Vera graba, publica y suma seguidores (y a en Quim también, sin que él lo sepa) ----------
 const fmtC=n=>{try{return new Intl.NumberFormat(LANG,{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return fmtN(n)}};
 const IG_CAP=['ig.c0','ig.c1','ig.c2','ig.c3','ig.c4','ig.c5','ig.c6','ig.c7','ig.c8','ig.c9','ig.c10','ig.c11'];
@@ -5676,6 +5695,6 @@ I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>
 </script>
 <style>#storyCap{position:fixed;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,calc(100vw - 32px));width:max-content;padding:10px 18px;border-radius:16px;background:rgba(40,22,14,.82);color:#fff3e6;font-size:15px;line-height:1.4;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:60}#storyCap.on{opacity:1;transform:translate(-50%,0)}
 #nightFade{position:fixed;inset:0;z-index:9999;background:#0b1022;opacity:0;pointer-events:none;transition:opacity 1.3s ease;display:flex;align-items:center;justify-content:center}#nightFade.on{opacity:1;pointer-events:auto}#nightFade p{color:#e9e2cf;font-size:21px;line-height:1.45;font-weight:600;max-width:520px;letter-spacing:.02em;padding:0 30px;text-align:center}</style>
-<style>#lendCard{position:fixed;inset:0;z-index:9000;background:rgba(20,12,8,.62);display:none;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#lendCard.on{display:flex}#lendCard .lc-p{background:#3a2618;color:#fff3e6;border-radius:22px;padding:18px 18px 16px;max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45)}#lendCard img{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.08);object-fit:cover}#lendCard h2{margin:2px 0 4px;font-size:21px}#lendCard .lc-k{margin:6px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#efbb5c}#lendCard .lc-b{margin:0 0 8px;opacity:.75;font-size:13.5px}#lendCard .k-box{text-align:left;margin:10px 0}#lendCard .lc-best{margin:6px 0 8px;font-size:13px;opacity:.85}#lendCard .lc-say{font-style:italic;margin:8px 0 14px}#lendCard .h-play{width:100%}</style>
+<style>#lendCard{position:fixed;inset:0;z-index:9000;background:rgba(20,12,8,.62);display:none;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#lendCard.on{display:flex}#lendCard .lc-p{background:#3a2618;color:#fff3e6;border-radius:22px;padding:18px 18px 16px;max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45)}#lendCard img{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.08);object-fit:cover}#lendCard h2{margin:2px 0 4px;font-size:21px}#lendCard .lc-k{margin:6px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#efbb5c}#lendCard .lc-b{margin:0 0 8px;opacity:.75;font-size:13.5px}#lendCard .k-box{text-align:left;margin:10px 0}#lendCard .lc-best{margin:6px 0 8px;font-size:13px;opacity:.85}#lendCard .lc-say{font-style:italic;margin:8px 0 14px}#lendCard .h-play{width:100%}#lendCard .lc-flock{display:flex;align-items:baseline;justify-content:center;gap:10px;text-align:center}#lendCard .lc-flock span{font-size:13px;opacity:.8}#lendCard .lc-flock b{font-size:30px;color:#efbb5c;font-variant-numeric:tabular-nums}#lendCard .lc-flock i{font-style:normal;color:#9fd38a;font-weight:700}</style>
 </body>
 </html>
