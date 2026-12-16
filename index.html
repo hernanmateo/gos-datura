@@ -1626,7 +1626,11 @@ const I18N_ES=/*ES-INICIO*/{
  "dev.prev":"Nivel anterior",
  "dev.next":"Nivel siguiente",
  "dev.coins":"+10.000 monedas",
- "dev.done":"Historia movida a este punto."}/*ES-FIN*/;
+ "dev.done":"Historia movida a este punto.",
+ "ota.now":"Buscar actualización",
+ "ota.look":"Buscando la última versión…",
+ "ota.apply":"Instalando la versión nueva…",
+ "ota.none":"Ya tienes la última versión."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2649,7 +2653,9 @@ const OTA={base:'https://hernanmateo.github.io/gos-datura/ota/',chan:()=>localSt
    if(document.hidden&&OTA.bid&&(homeOn()||yardOn||phase!=='play')){const U=OTA.up();if(U){const id=OTA.bid;OTA.bid=null;U.set({id}).catch(()=>{})}}})},
  async check(){const U=OTA.up();if(!U||OTA.busy)return;OTA.busy=true;OTA.last=Date.now();
   try{const r=await fetch(OTA.base+OTA.chan()+'.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
-   if(!j.version||j.version===OTA.ver||j.version===localStorage.getItem('gos.otaNext'))return;
+   if(!j.version||j.version===OTA.ver)return;
+   // ja baixada però mai aplicada (l'app es va tancar abans): es reaprofita en lloc de quedar-se encallada
+   if(j.version===localStorage.getItem('gos.otaNext')){try{const L=await U.list(),o=L&&L.bundles&&L.bundles.find(x=>x.version===j.version&&x.status!=='error');if(o){OTA.pend=o.id;OTA.bid=o.id;OTA.arm();return}}catch(e){}}
    const b=await U.download({url:j.url,version:j.version,checksum:j.checksum});OTA.pend=b.id;OTA.bid=b.id;localStorage.setItem('gos.otaNext',j.version);OTA.arm()}
   catch(e){}finally{OTA.busy=false}},
  // se aplica al salir de la app solo si no hay partida en marcha; si la hay, espera a volver a casa
@@ -4294,7 +4300,7 @@ function setRender(){if(!KEN)kenLoad();const R=storyRegions(),r=Math.min(HIST.r|
   <li><span>${t('set.levels')}</span><b>${fmtNum(done)} / ${fmtNum(LEVELS.length)}</b></li>
   <li><span>${t('set.dogs')}</span><b>${fmtNum(KEN.dogs.length)}</b></li>
   <li><span>${t('set.coins')}</span><b>${fmtNum(KEN.coins)}</b></li>
-  <li><span>${t('set.ver')}</span><b>${OTA.ver||'web'}${OTA.up()?` · ${OTA.chan()}`:''}</b></li><li><span>${t('set.conc')}</span><b>${best?`${fmtP(best.p)} · ${fmt(best.t)}`:'—'}</b></li></ul><div class="s-row"><button type="button" id="sMap">${t('map.open')}</button></div></div>
+  <li><span>${t('set.ver')}</span><b>${OTA.ver||'web'}${OTA.up()?` · ${OTA.chan()}`:''}</b></li>${OTA.up()?`<li><span></span><button type="button" id="sOta">${t('ota.now')}</button></li>`:''}<li><span>${t('set.conc')}</span><b>${best?`${fmtP(best.p)} · ${fmt(best.t)}`:'—'}</b></li></ul><div class="s-row"><button type="button" id="sMap">${t('map.open')}</button></div></div>
  ${PRUEBAS?devPanel():''}<h3 class="k-sec">${t('set.cloud')}</h3><div class="k-box m-cloud" id="sCloud"></div>
  <h3 class="k-sec">${t('set.reset')}</h3><div class="k-box"><p class="k-dim">${t('set.resetDesc')}</p>${setConfirm?`<p><b>${t('set.resetSure')}</b></p><div class="s-row"><button type="button" id="sResetNo">${t('set.resetNo')}</button><button type="button" class="s-danger" id="sResetYes">${t('set.resetYes')}</button></div>`:`<div class="s-row"><button type="button" class="s-danger" id="sReset">${t('set.resetBtn')}</button></div>`}</div>`;
  cloudUI()}
@@ -4317,7 +4323,7 @@ function devJump(k){const R=storyRegions(),keep={rv:HIST.rv,hid:HIST.hid,lseen:H
  else if(k==='coins'){KEN.coins+=10000;kenSave();coinsUI();setRender();return}
  HIST=Object.assign(H,keep);histSave();try{localStorage.setItem('gos.fb.force','1')}catch(e){}
  try{sessionStorage.setItem('gos.devJump','1')}catch(e){}location.reload()}
-$('sList').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(b&&PRUEBAS)devJump(b.dataset.dv)});
+$('sList').addEventListener('click',async e=>{if(e.target.closest('#sOta')){const U=OTA.up();if(!U)return;toast(t('ota.look'),3);OTA.last=0;await OTA.check();const id=OTA.bid;if(id){toast(t('ota.apply'),2);setTimeout(()=>U.set({id}).catch(()=>toast(t('ota.none'),3)),900)}else toast(t('ota.none'),3);return}const b=e.target.closest('[data-dv]');if(b&&PRUEBAS)devJump(b.dataset.dv)});
 try{if(sessionStorage.getItem('gos.devJump')){sessionStorage.removeItem('gos.devJump');setTimeout(()=>toast(t('dev.done'),4),3000)}}catch(e){}
 // superar el nivell a l'instant: totes les ovelles al corral
 function devWin(){if(!PRUEBAS||phase!=='play'||!PEN)return;if(uiOpen)$('bMore').click();if(paused)setPause(false);const P=PEN;for(const s of sheep){if(s.gone)continue;s.x=rnd(P.x0+20,P.x1-20);s.y=rnd(P.y0+20,P.y1-20);s.vx=s.vy=0;s.st=0;s.drift=0}}
