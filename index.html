@@ -6722,10 +6722,15 @@ function vUpd(dt){if(!QM)return;const q=QM;
   if(last)q.lt=(q.lt||0)+dt;else q.lt=0;if(!isFinite(q.x)||!isFinite(q.y)){q.x=1180;q.y=900;q.path=[];q.v=0}
   if(last&&(d<9||q.lt>3.5)){q.path.length=0;q.v=0;q.g=0;q.lt=0;vArrive()}
   else if(q.goal&&q.goal.npc){const n=q.goal.npc;if(Math.hypot(n.x-q.x,n.y-q.y)<62){q.path=[];q.v=0;q.g=0;vArrive()}}}
- for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}
+ for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;npcOut(n);if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}
   if(n.wz){if(n.tx){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);if(d<4){n.tx=null;n.g=0;n.wt=rnd(3,8)}else{n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*3);n.x+=Math.cos(n.h)*40*dt;n.y+=Math.sin(n.h)*40*dt;n.g+=dt*3}}
-   else if((n.wt-=dt)<=0){for(let k=0;k<12;k++){n.tx=rnd(n.wz[0],n.wz[2]);n.ty=rnd(n.wz[1],n.wz[3]);let ok=true;for(let u=0;u<=1;u+=.1)if(vFont(n.x+(n.tx-n.x)*u,n.y+(n.ty-n.y)*u,22))ok=false;if(ok)break;if(k===11){n.tx=null;n.wt=1}}}}
+   else if((n.wt-=dt)<=0){for(let k=0;k<16;k++){n.tx=rnd(n.wz[0],n.wz[2]);n.ty=rnd(n.wz[1],n.wz[3]);let ok=true;for(let u=0;u<=1;u+=.04){const x=n.x+(n.tx-n.x)*u,y=n.y+(n.ty-n.y)*u;if(Math.hypot(x-n.x,y-n.y)<20)continue;if(npcBad(x,y)){ok=false;break}}if(ok)break;if(k===15){n.tx=null;n.wt=1}}}}
   else if((n.wt-=dt)<=0){n.wt=rnd(3,7);n.h+=rnd(-1,1)}}}
+// la gent del poble no camina per sobre del 4x4 de la Vera, dels edificis ni dels bancs i fanals
+function npcBad(x,y){if(vFont(x,y,22))return true;for(const z of vBuild())if(x>z[0]-14&&x<z[2]+14&&y>z[1]-14&&y<z[3]+14)return true;return vSolid(x,y,8)}
+// si algú ja hi era a sobre (per exemple, el 4x4 acaba d'arribar), surt pel costat més curt
+const veraCarR=()=>{const P=VZ.plaza;return [P[2]-146,P[3]-96,P[2]-24,P[3]-28]};
+function npcOut(n){if(!veraHere())return;for(const z of [veraCarR()]){const m=14;if(n.x>z[0]-m&&n.x<z[2]+m&&n.y>z[1]-m&&n.y<z[3]+m){const d=[n.x-(z[0]-m),(z[2]+m)-n.x,n.y-(z[1]-m),(z[3]+m)-n.y],i=d.indexOf(Math.min(...d));if(i===0)n.x=z[0]-m-1;else if(i===1)n.x=z[2]+m+1;else if(i===2)n.y=z[1]-m-1;else n.y=z[3]+m+1;n.tx=null;n.wt=.5}}}
 function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
  if(g.npc){vTalkTo(g.npc);return}
  if(g.ev){evArrive(g.ev);return}
