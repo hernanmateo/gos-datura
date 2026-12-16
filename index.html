@@ -1814,9 +1814,6 @@ function drawGround(){
  gg.lineWidth=1.6;
  for(let i=0;i<G.grassN*AR;i++){const x=rnd(XA,XB),y=rnd(YA,YB),a=rnd(-2,-1.1),l=rnd(3,7);gg.strokeStyle=G.grass[i&1];gg.beginPath();gg.moveTo(x,y);gg.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);gg.stroke()}
  let gr=gg.createRadialGradient(START.x,START.y,20,START.x,START.y,190);gr.addColorStop(0,G.patch);gr.addColorStop(1,'rgba(0,0,0,0)');gg.fillStyle=gr;gg.beginPath();gg.arc(START.x,START.y,190,0,TAU);gg.fill();
- if(L.pond){const p=L.pond;gg.beginPath();for(let k=0;k<=48;k++){const a=k/48*TAU,r=p.r*(1+.05*Math.sin(a*3)+.03*Math.sin(a*7));k?gg.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92):gg.moveTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92)}gg.closePath();
-  gr=gg.createRadialGradient(p.x-60,p.y-60,20,p.x,p.y,p.r);gr.addColorStop(0,'#cfe2ee');gr.addColorStop(1,'#93b4cc');gg.fillStyle=gr;gg.fill();gg.strokeStyle='rgba(255,255,255,.85)';gg.lineWidth=7;gg.stroke();
-  gg.strokeStyle='rgba(255,255,255,.45)';gg.lineWidth=1.5;for(let k=0;k<14;k++){let x=p.x+rnd(-p.r*.6,p.r*.6),y=p.y+rnd(-p.r*.6,p.r*.6);gg.beginPath();gg.moveTo(x,y);for(let j=0;j<4;j++){x+=rnd(-40,40);y+=rnd(-40,40);gg.lineTo(x,y)}gg.stroke()}}
  if(river){const p=river.pts,w=river.w;gg.lineCap='round';gg.lineJoin='round';
   for(const [ww,c] of [[w+56,'rgba(90,75,45,.45)'],[w+26,'#6d6a48'],[w,'#2b5962'],[w*.78,'#326a73'],[w*.45,'#3e7d85'],[w*.16,'rgba(130,180,180,.35)']]){gg.strokeStyle=c;gg.lineWidth=ww;gg.beginPath();gg.moveTo(p[0][0],p[0][1]);for(const q of p)gg.lineTo(q[0],q[1]);gg.stroke()}
   gg.lineWidth=2;for(let k=0;k<900;k++){const [x,y,tx,ty]=riverAt(rnd(0,river.len)),side=Math.random()<.5?-1:1,o=w/2+rnd(2,16);const bx=x-ty*o*side,by=y+tx*o*side;if(onBridge(bx,by,20))continue;gg.strokeStyle=Math.random()<.5?'rgba(40,70,20,.7)':'rgba(120,150,60,.6)';gg.beginPath();gg.moveTo(bx,by);gg.lineTo(bx+rnd(-3,3),by-rnd(5,10));gg.stroke()}}
@@ -1830,6 +1827,15 @@ function drawGround(){
  if(L.casa)for(const vp of VPATHS){for(const [w,c,j] of PS){gg.strokeStyle=c;gg.lineWidth=w*.8;smooth(gg,vp,j*.6);gg.stroke()}
   for(let i=0;i<260;i++){const k=Math.random()*(vp.length-1),a=vp[k|0],b=vp[(k|0)+1],u=k%1;gg.fillStyle=Math.random()<.5?'rgba(120,98,60,.35)':'rgba(235,215,170,.35)';gg.beginPath();gg.arc(a[0]+(b[0]-a[0])*u+rnd(-18,18),a[1]+(b[1]-a[1])*u+rnd(-18,18),rnd(1,3),0,TAU);gg.fill()}}
  if(G.path==='dirt'&&!L.noPath)for(let i=0;i<500;i++){const k=Math.random()*(route.length-1),a=route[k|0],b=route[(k|0)+1],t=k%1;const x=a[0]+(b[0]-a[0])*t+rnd(-24,24),y=a[1]+(b[1]-a[1])*t+rnd(-24,24);if(river&&riverD(x,y)[0]<river.w/2+4)continue;gg.fillStyle=Math.random()<.5?'rgba(120,100,70,.5)':'rgba(235,220,180,.55)';gg.beginPath();gg.arc(x,y,rnd(1,2.6),0,TAU);gg.fill()}
+ if(L.pond){const p=L.pond;gg.beginPath();for(let k=0;k<=48;k++){const a=k/48*TAU,r=p.r*(1+.05*Math.sin(a*3)+.03*Math.sin(a*7));k?gg.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92):gg.moveTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92)}gg.closePath();
+  // gelat només a l'hivern o amb neu; la resta de l'any és aigua (al desert, un oasi amb vora verda)
+  if(L.snow||L.season==='hivern'){
+  gr=gg.createRadialGradient(p.x-60,p.y-60,20,p.x,p.y,p.r);gr.addColorStop(0,'#cfe2ee');gr.addColorStop(1,'#93b4cc');gg.fillStyle=gr;gg.fill();gg.strokeStyle='rgba(255,255,255,.85)';gg.lineWidth=7;gg.stroke();
+  gg.strokeStyle='rgba(255,255,255,.45)';gg.lineWidth=1.5;for(let k=0;k<14;k++){let x=p.x+rnd(-p.r*.6,p.r*.6),y=p.y+rnd(-p.r*.6,p.r*.6);gg.beginPath();gg.moveTo(x,y);for(let j=0;j<4;j++){x+=rnd(-40,40);y+=rnd(-40,40);gg.lineTo(x,y)}gg.stroke()}}
+  else{const dry=L.trees&&(L.trees.kind==='palm'||L.trees.kind==='acacia'||L.trees.kind==='shrub');
+   gg.save();gg.strokeStyle=dry?'rgba(108,140,62,.75)':'rgba(92,124,64,.6)';gg.lineWidth=dry?30:18;gg.stroke();gg.strokeStyle=dry?'rgba(214,196,140,.9)':'rgba(170,150,105,.8)';gg.lineWidth=9;gg.stroke();gg.restore();
+   gr=gg.createRadialGradient(p.x-p.r*.3,p.y-p.r*.3,10,p.x,p.y,p.r);gr.addColorStop(0,'#5fa3b5');gr.addColorStop(.7,'#3c7f98');gr.addColorStop(1,'#2f6a80');gg.fillStyle=gr;gg.fill();
+   gg.strokeStyle='rgba(255,255,255,.18)';gg.lineWidth=2;for(let k=0;k<6;k++){const r=p.r*rnd(.3,.75),a=rnd(0,TAU);gg.beginPath();gg.arc(p.x,p.y,r,a,a+rnd(.4,.9));gg.stroke()}}}
  gg.globalAlpha=.75;
  for(let i=0;i<G.flowersN*AR;i++){const cx=rnd(XA,XB),cy=rnd(YA,YB);if(routeDist(cx,cy)<40)continue;if(river&&riverD(cx,cy)[0]<river.w/2+20)continue;gg.fillStyle=G.flowers[(Math.random()*G.flowers.length)|0];const n=1+(Math.random()*4|0);for(let k=0;k<n;k++){gg.beginPath();gg.arc(cx+rnd(-9,9),cy+rnd(-9,9),rnd(1.2,2.3),0,TAU);gg.fill()}}
  gg.globalAlpha=1;
