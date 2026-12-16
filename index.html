@@ -4290,12 +4290,28 @@ function shepCall(stop){if(!AC||!soundOn||!SH)return;const t0=AC.currentTime+.03
   g.gain.setValueAtTime(0,t0+a);g.gain.linearRampToValueAtTime(g0,t0+a+.07);g.gain.setValueAtTime(g0*.9,t0+b-.12);g.gain.linearRampToValueAtTime(0,t0+b);
   os.start(t0+a);vib.start(t0+a);os.stop(t0+b+.02);vib.stop(t0+b+.02)}}
 // cómo empuja (o atrae) a cada oveja
-function shepForce(s,dt){s.fol=0;if(!SH)return [0,0];const RC=L.prac?540:SH_CALL;const dx=SH.x-s.x,dy=SH.y-s.y,d=Math.hypot(dx,dy)||.01;let ax=0,ay=0;
+// si el pastor és dins del corral i l'ovella fora (o al revés), la crida no la porta recta contra el mur: la porta cap a la porta del corral
+function penGatePts(){const P=PEN;if(!P||!P.gate)return null;const m=(P.a+P.b)/2;
+ return P.gate==='left'?[[P.x0-45,m],[P.x0+35,m]]:P.gate==='right'?[[P.x1+45,m],[P.x1-35,m]]:P.gate==='top'?[[m,P.y0-45],[m,P.y0+35]]:[[m,P.y1+45],[m,P.y1-35]]}
+const inPenR=(x,y)=>!!PEN&&x>PEN.x0&&x<PEN.x1&&y>PEN.y0&&y<PEN.y1;
+function segHitsRect(ax,ay,bx,by,x0,y0,x1,y1){let t0=0,t1=1;const dx=bx-ax,dy=by-ay;for(const [p,q] of [[-dx,ax-x0],[dx,x1-ax],[-dy,ay-y0],[dy,y1-ay]]){if(p===0){if(q<0)return false}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return true}
+function shepVia(s){if(!PEN)return null;const shIn=inPenR(SH.x,SH.y),sIn=inPenR(s.x,s.y);if(shIn===sIn)return null;const G=penGatePts();if(!G)return null;
+ const [o,i]=sIn?[G[1],G[0]]:G;   // primer el costat de la porta on és l'ovella, després l'altre
+ if(Math.hypot(i[0]-s.x,i[1]-s.y)<Math.hypot(i[0]-o[0],i[1]-o[1])+12)return i;   // ja és a la porta: endavant
+ if(sIn)return o;
+ // des de fora: si el corral és entre l'ovella i la porta, primer va a una cantonada (o dues) per fora
+ const P=PEN,e=18,X0=P.x0-e,Y0=P.y0-e,X1=P.x1+e,Y1=P.y1+e,hit=(ax,ay,bx,by)=>segHitsRect(ax,ay,bx,by,X0,Y0,X1,Y1);
+ if(!hit(s.x,s.y,o[0],o[1]))return o;
+ const C=[[P.x0-55,P.y0-55],[P.x1+55,P.y0-55],[P.x1+55,P.y1+55],[P.x0-55,P.y1+55]],D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),Q=[s.x,s.y];let best=null,bd=1e9;
+ for(const c of C){if(hit(s.x,s.y,c[0],c[1]))continue;if(!hit(c[0],c[1],o[0],o[1])){const d=D(Q,c)+D(c,o);if(d<bd){bd=d;best=c}}else for(const c2 of C){if(c2===c||hit(c[0],c[1],c2[0],c2[1])||hit(c2[0],c2[1],o[0],o[1]))continue;const d=D(Q,c)+D(c,c2)+D(c2,o);if(d<bd){bd=d;best=c}}}
+ return best||o}
+function shepForce(s,dt){s.fol=0;if(!SH)return [0,0];const RC=L.prac?540:SH_CALL;let dx=SH.x-s.x,dy=SH.y-s.y;const d=Math.hypot(dx,dy)||.01;let ax=0,ay=0;
  if(d<34){const f=1-d/34;ax-=dx/d*f*320;ay-=dy/d*f*320}
- else if(SH.call&&d<RC&&s.inPen&&L.prac&&PEN.gate==='left'){
+ else if(SH.call&&d<RC&&s.inPen&&L.prac&&PEN.gate==='left'&&!inPenR(SH.x,SH.y)){
   // en el prado: las que están en el corral salen por la puerta (y luego ya van con él)
   const gy=(PEN.a+PEN.b)/2,gx=PEN.x0-30,ex=gx-s.x,ey=gy-s.y,el=Math.hypot(ex,ey)||1;ax+=ex/el*90;ay+=ey/el*90+(gy-s.y)*.8;s.fol=.8}
- else if(SH.call&&d<RC&&(!s.inPen||CONC)){
+ else if(SH.call&&d<RC&&(!s.inPen||CONC||inPenR(SH.x,SH.y))){
+  {const v=shepVia(s);if(v){const vx=v[0]-s.x,vy=v[1]-s.y,vl=Math.hypot(vx,vy)||1;dx=vx/vl*d;dy=vy/vl*d}}
   // con el pastor las ovejas no van como con los perros: le siguen sin miedo pero sin prisa, cada una a su ritmo,
   // y poco a poco pierden el interés (más las de atrás). El rebaño se estira en flecha y se van quedando atrás.
   if(s.fi===undefined){s.fi=1;s.fk=rnd(.55,1.45)}
