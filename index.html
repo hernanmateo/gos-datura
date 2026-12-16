@@ -322,7 +322,7 @@ body.conc #info .count{display:none}body.conc #info.compact h1,body.conc #info.c
 .radial.on{display:block}
 .radial button{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:0 15px;white-space:nowrap;background:var(--glass2);border-color:var(--c);animation:pop .18s ease-out}
 .radial button[aria-pressed=true]{background:var(--c);color:var(--earth)}
-.radial .rname{position:absolute;left:0;top:calc(var(--R,84px) + 24px);transform:translate(-50%,0);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:34px;background:rgba(30,20,14,.78)}
+.radial .rname{border-radius:999px;color:var(--cream,#f5ebd9);position:absolute;left:0;top:calc(var(--R,84px) + 24px);transform:translate(-50%,0);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:34px;background:rgba(30,20,14,.78)}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
 /* interfaz plegable: solo lo necesario en pantalla */
 #info{cursor:pointer;position:relative;padding-right:34px}
@@ -970,7 +970,7 @@ const I18N_ES=/*ES-INICIO*/{
  "shep.callOn":"El pastor llama: las ovejas que le oyen le siguen unos segundos. Tócalo cada vez que quieras llamar.",
  "shep.callOff":"El pastor deja de llamar",
  "shep.say":"¡Eeeh, venid!",
- "shep.intro":"El del sombrero es el pastor. Arrastra desde él para que camine; tócalo para que llame a las ovejas",
+ "shep.intro":"El del sombrero es el pastor. Arrastra desde él para que camine; tócalo para llamar a las ovejas o a los perros, o para abrir y cerrar la puerta del corral.",
  "g.shep.t":"El pastor",
  "g.shep.x":"<p>En cada paisaje está el pastor, con su sombrero y su cayado. Va despacio y las ovejas no le tienen miedo: no las empuja como un perro.</p><ul><li><b>Arrastra desde él</b> para dibujarle un camino; por ejemplo, desde el principio hasta el corral.</li><li><b>Tócalo</b> para que <b>llame</b> a las ovejas: durante unos segundos, las que le oyen van con él, tranquilas. Cada toque es una llamada. Si camina, las que ya van por delante siguen adelante; y si un perro las está empujando, mandan los perros.</li></ul><p>Los perros las mueven más deprisa; el pastor sirve para guiarlas con calma, recoger a las rezagadas o meterlas en el corral.</p>",
  "yard.sheep":"Tus ovejas",
@@ -1639,7 +1639,19 @@ const I18N_ES=/*ES-INICIO*/{
  "ota.look":"Buscando la última versión…",
  "ota.apply":"Instalando la versión nueva…",
  "ota.none":"Ya tienes la última versión.",
- "ota.ready":"Nueva versión lista · toca para instalar"}/*ES-FIN*/;
+ "ota.ready":"Nueva versión lista · toca para instalar",
+ "shrad.call":"¡Venid, ovejas!",
+ "shrad.here":"Perros, ¡aquí!",
+ "shrad.stop":"Perros, ¡basta!",
+ "shrad.open":"Abrir la puerta",
+ "shrad.close":"Cerrar la puerta",
+ "shep.here":"¡Aquí!",
+ "shep.back":"¡Basta! ¡Atrás!",
+ "shep.goOpen":"¡Voy a abrir!",
+ "shep.goClose":"¡Voy a cerrar!",
+ "gate.opened":"Puerta abierta",
+ "gate.closed":"Puerta cerrada",
+ "gate.trap":"¡Hay un lobo encerrado en el corral! Solo puede asustar. Abre la puerta para que salga."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -1917,7 +1929,7 @@ function drawGround(){
  for(const h of HOUSES){if(h.kind==='font')continue;if(h.kind==='piramide'){const x0=h.x-h.w/2,y0=h.y-h.h/2,x1=x0+h.w,y1=y0+h.h,ax=h.x+h.w*.62,ay=h.y+h.h*.72;sg.beginPath();sg.moveTo(x1,y0);sg.lineTo(ax,ay);sg.lineTo(x0,y1);sg.lineTo(x0,y0);sg.closePath();sg.fill();continue}
  if(h.kind==='esfinx'){const k=Math.min(h.w,h.h)*.18;sg.beginPath();sg.roundRect(h.x-h.w/2+k,h.y-h.h/2+k*1.2,h.w,h.h,h.h*.3);sg.fill();continue}
  if(h.kind==='rasca'||h.kind==='templo'||h.kind==='pagoda'){const o=h.kind==='rasca'?34:h.kind==='piramide'?h.w*.35:22;sg.beginPath();sg.moveTo(h.x-h.w/2,h.y-h.h/2);sg.lineTo(h.x+h.w/2,h.y-h.h/2);sg.lineTo(h.x+h.w/2+o,h.y+h.h/2+o*1.2);sg.lineTo(h.x-h.w/2+o,h.y+h.h/2+o*1.2);sg.closePath();sg.fill();continue}sg.fillRect(h.x-h.w/2+9,h.y-h.h/2+11,h.w+2,h.h+2);if(h.kind==='esglesia'){const t=houseTower(h);sg.fillRect(t.x-t.s/2+22,t.y-t.s/2+26,t.s,t.s)}}
- for(const w of walls){if(w[4]==='cliff'||w[4]==='house')continue;sg.lineWidth={stone:20,wood:7,rail:7,rock:34,police:6,ciment:16}[w[4]]||7;sg.beginPath();sg.moveTo(w[0]+6,w[1]+7);sg.lineTo(w[2]+6,w[3]+7);sg.stroke()}
+ for(const w of walls){if(w[4]==='cliff'||w[4]==='house'||w[7]==='gate')continue;sg.lineWidth={stone:20,wood:7,rail:7,rock:34,police:6,ciment:16}[w[4]]||7;sg.beginPath();sg.moveTo(w[0]+6,w[1]+7);sg.lineTo(w[2]+6,w[3]+7);sg.stroke()}
  if(river&&river.bridge)for(const b of [river.bridge,...(L.xbr||[])]){sg.fillStyle='rgba(10,20,20,.5)';sg.fillRect(b.x0+8,b.y0+12,b.x1-b.x0,b.y1-b.y0)}
  gg.save();gg.setTransform(1,0,0,1,0,0);gg.filter='blur(5px)';gg.drawImage(sc,0,0);gg.restore()}
  for(const o of obs){if(o.kind!=='rock')continue;const g2=gg.createRadialGradient(o.x-o.r*.3,o.y-o.r*.3,1,o.x,o.y,o.r);g2.addColorStop(0,'#cfcbc0');g2.addColorStop(1,'#827d72');gg.fillStyle=g2;gg.beginPath();gg.ellipse(o.x,o.y,o.r,o.r*.85,rnd(0,3),0,TAU);gg.fill();if(G.snowCaps){gg.fillStyle='rgba(250,252,255,.92)';gg.beginPath();gg.ellipse(o.x-o.r*.2,o.y-o.r*.25,o.r*.7,o.r*.45,0,0,TAU);gg.fill()}}
@@ -1925,7 +1937,7 @@ function drawGround(){
   gg.fillStyle='#8a8172';gg.fillRect(b.x0,b.y0,b.x1-b.x0,7);gg.fillRect(b.x0,b.y1-7,b.x1-b.x0,7);if(L.season==='hivern'){gg.fillStyle='rgba(248,250,253,.9)';gg.fillRect(b.x0,b.y0,b.x1-b.x0,5);gg.fillRect(b.x0,b.y1-7,b.x1-b.x0,5)}}
  else if(river&&river.bridge){const b=river.bridge;gg.fillStyle='#9a7a4e';gg.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);gg.strokeStyle='rgba(90,64,38,.8)';gg.lineWidth=2;for(let x=b.x0+5;x<b.x1;x+=10){gg.beginPath();gg.moveTo(x,b.y0+2);gg.lineTo(x+rnd(-1,1),b.y1-2);gg.stroke()}}
  drawCliffs();
- for(const w of walls){if(w[4]==='cliff'||w[4]==='house')continue;
+ for(const w of walls){if(w[4]==='cliff'||w[4]==='house'||w[7]==='gate')continue;
   const len=Math.hypot(w[2]-w[0],w[3]-w[1]),ux=(w[2]-w[0])/len,uy=(w[3]-w[1])/len;
   if(w[4]==='stone'){for(let s=0;s<len;s+=7)for(let k=0;k<2;k++)stoneAt(w[0]+ux*s+rnd(-5,5),w[1]+uy*s+rnd(-5,5),rnd(4,7.5),G.snowCaps)}
   else if(w[4]==='rock'){for(let s=0;s<len;s+=9)for(let k=0;k<2;k++){const x=w[0]+ux*s+rnd(-7,7),y=w[1]+uy*s+rnd(-7,7),r=rnd(7,15),g2=gg.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);g2.addColorStop(0,'#c9c6bb');g2.addColorStop(1,'#6f6b62');gg.fillStyle=g2;gg.beginPath();gg.ellipse(x,y,r,r*.85,rnd(0,3),0,TAU);gg.fill()}}
@@ -2877,7 +2889,7 @@ function updDog(d,dt){
   if(d.stuck>2.6){d.stuck=0;d.nav=null;if(d.path.length>1)d.path.shift();else if(!d.drawing){d.path.length=0;d.order='quieto'}}
  }
  else if(L.prac&&d.order==='quieto'){mode='quieto';lie=true}
- else if(L.prac&&SH&&d.order==='sigue'&&d.fam!=='p'){mode='sigue';
+ else if(SH&&d.order==='sigue'&&(d.fam!=='p'||!L.prac)){mode='sigue';
   // en el prado, los perros sin órdenes van con en Quim (detrás de él, a su lado) y se tumban cuando él se para
   const a=SH.h+Math.PI+(d.i%2?1:-1)*(.5+.25*(d.i>>1)),R=55+22*(d.i>>1)+(SH.call?90:0);tx=SH.x+Math.cos(a)*R;ty=SH.y+Math.sin(a)*R;const dd=Math.hypot(tx-d.x,ty-d.y);want=dd>30?Math.min((PRAC&&PRAC.dogArr?85:200)*d.spd,dd*1.8):0;if(dd<=30&&SH.cur<3)lie=true}
  else if(!hasF){mode='descansa';const gx=PEN.gate==='left'?PEN.x0-70:PEN.x0-60,gy=PEN.gate==='top'?PEN.y0-60:PEN.y1+60;tx=gx-d.i*34;ty=gy+(d.i%2)*30;const dist=Math.hypot(tx-d.x,ty-d.y);want=dist>26?95:0;if(dist<=26)lie=true}
@@ -3115,9 +3127,10 @@ cv.addEventListener('pointermove',e=>{if(yardFull){yardMove(e);return}
  // el tros de traç que encara és dins la rodona del gos no compta: si l'has començat per la cua, no fa la volteta; tira endavant cap al primer punt de fora
  if(!P.out){const q=scr(d);if(Math.hypot(q.x-e.clientX,q.y-e.clientY)<46){d.path=[{x:d.x,y:d.y}];return}P.out=true;d.path=[w];return}
  const l=d.path[d.path.length-1];if(!l||Math.hypot(w.x-l.x,w.y-l.y)>14)d.path.push(w)});
-function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerId){const w=BAIM.pt;BAIM.down=null;if(e.type==='pointerup'&&w)pbThrowTo(w.x,w.y);else BAIM=null;pbBtn();return}if(shP&&e.pointerId===shP.id){const m=shP.moved;shP=null;if(SH){SH.drawing=false;if(!m&&e.type==='pointerup')shepToggle()}return}if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
+function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerId){const w=BAIM.pt;BAIM.down=null;if(e.type==='pointerup'&&w)pbThrowTo(w.x,w.y);else BAIM=null;pbBtn();return}if(shP&&e.pointerId===shP.id){const m=shP.moved;shP=null;if(SH){SH.drawing=false;if(!m&&e.type==='pointerup')openShepRadial()}return}if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
  touches.delete(e.pointerId);if(pinch){if(touches.size===0)pinch=null;return}
  {const Q=panP.get(e.pointerId);if(Q){panP.delete(e.pointerId);
+  if(!Q.moved&&e.type==='pointerup'&&GATE&&gateHit(e.clientX,e.clientY)){gateGo();return}
   if(!Q.moved&&e.type==='pointerup'&&Q.near&&(()=>{const q=scr(Q.near);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})()){dogTap(Q.near);return}
   if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){const pd=lastTap.d;lastTap=null;sendTo(Q.w,pd);tev('send')}else lastTap={t:now,x:e.clientX,y:e.clientY,d:Q.sel}}
   return}}
@@ -3147,8 +3160,17 @@ function applyOrder(d,o,wa,ws){if(!d)return;tev(o==='cw'||o==='ccw'?'rodea':o);d
  if(o==='libre'){d.lying=false;d.flank=false;d.stx=undefined;d.lieT=0;d.hold=false;if(F.n)d.side=Math.atan2(d.y-F.cy,d.x-F.cx)}
  lastDog=d;whistle(d.i,o);buzz(12);autoUI();
  if(o!=='quieto'&&Math.random()<.35)setTimeout(()=>bark(d,1,.8),260)}   // a veces contesta con un ladrido
-function openRadial(d){if(yardOn){closeRadial();return}tev('menu');radialDog=d;const r=$('radial');r.innerHTML=roList().map(([o,k])=>{const on=o==='cw'?d.order==='rodea'&&d.dir>0:o==='ccw'?d.order==='rodea'&&d.dir<0:d.order===o;return `<button type="button" data-o="${o}" aria-pressed="${on}">${t(o==='libre'&&d.fam==='p'?'rad.guard':k)}</button>`}).join('')+`<button type="button" class="rname" data-o="info" aria-label="${t('dinfo.aria',{name:d.name})}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1.1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>${d.name}</button>`;
+function openRadial(d){if(yardOn){closeRadial();return}if(d&&d===SH){openShepRadial();return}tev('menu');radialDog=d;const r=$('radial');r.innerHTML=roList().map(([o,k])=>{const on=o==='cw'?d.order==='rodea'&&d.dir>0:o==='ccw'?d.order==='rodea'&&d.dir<0:d.order===o;return `<button type="button" data-o="${o}" aria-pressed="${on}">${t(o==='libre'&&d.fam==='p'?'rad.guard':k)}</button>`}).join('')+`<button type="button" class="rname" data-o="info" aria-label="${t('dinfo.aria',{name:d.name})}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1.1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>${d.name}</button>`;
  r.style.setProperty('--c',d.ring);r.classList.add('on');placeRadial();r.querySelector('button').focus({preventScroll:true})}
+function openShepRadial(){if(!SH)return;if(CONC){shepToggle();return}tev('menu');radialDog=SH;const r=$('radial'),o=[['s.call','shrad.call'],['s.here','shrad.here'],['s.stop','shrad.stop']];if(GATE)o.push(['s.gate',GATE.open?'shrad.close':'shrad.open']);
+ r.innerHTML=o.map(([k,l])=>`<button type="button" data-o="${k}">${t(l)}</button>`).join('')+`<span class="rname" style="pointer-events:none">Quim</span>`;
+ r.style.setProperty('--c',SH.ring||'#f5ebd9');r.classList.add('on');placeRadial();r.querySelector('button').focus({preventScroll:true})}
+// els crits als gossos: «Aquí!» venen amb en Quim; «Prou!» s'aturen, s'aparten del ramat i se separen
+function shepDogs(k){if(!SH)return;initAudio();SH.said=1.6;SH.sayK=k==='here'?'shep.here':'shep.back';shepCall();buzz(18);
+ if(k==='here'){for(const d of dogs)applyOrder(d,'sigue');return}
+ const C=F.n?{x:F.cx,y:F.cy,r:F.r}:{x:SH.x,y:SH.y,r:40},b=FB(),ds=dogs.map(d=>({d,a:Math.atan2(d.y-C.y,d.x-C.x)})).sort((p,q)=>p.a-q.a);
+ for(let i=1;i<ds.length;i++)if(ds[i].a-ds[i-1].a<.6)ds[i].a=ds[i-1].a+.6;
+ for(const {d,a} of ds){const R=C.r+230,x=clamp(C.x+Math.cos(a)*R,b[0]+20,b[1]-20),y=clamp(C.y+Math.sin(a)*R,b[2]+20,b[3]-20);applyOrder(d,'quieto');d.path=[{x,y}]}}
 function closeRadial(){radialDog=null;$('radial').classList.remove('on')}
 // cartel y avisos arriba, justo debajo del marcador y los botones (nunca encima)
 let TOPL='';
@@ -3167,7 +3189,7 @@ const wsLabel=ws=>t(ws<.16?'pace.vslow':ws<.4?'pace.slow':ws<.75?'pace.calm':'pa
 // sin cartel en medio: un aviso pequeño arriba, y la línea de rumbo ya se ve desde el principio
 function startAim(d){aimDog=d;aimPt=null;aimDown=null;hideHint();toast(t('aim.toast',{name:d.name}),3.5)}
 function endAim(){if(aimDog){aimDog=null;aimPt=null;aimDown=null}}
-$('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();if(b.dataset.o==='info')dogInfo(d);else if(b.dataset.o==='camina')startAim(d);else if(b.dataset.o==='ladra')dogBark(d);else applyOrder(d,b.dataset.o)});
+$('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();const so=b.dataset.o||'';if(so.startsWith('s.')){if(so==='s.call')shepToggle();else if(so==='s.gate')gateGo();else shepDogs(so==='s.here'?'here':'stop');return}if(b.dataset.o==='info')dogInfo(d);else if(b.dataset.o==='camina')startAim(d);else if(b.dataset.o==='ladra')dogBark(d);else applyOrder(d,b.dataset.o)});
 cv.addEventListener('pointermove',e=>{if(aimDog)aimPt=toWorld(e.clientX,e.clientY);if(BAIM&&BAIM.down===e.pointerId)BAIM.pt=toWorld(e.clientX,e.clientY)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!dogsOn())return;initAudio();const d=dogs[+b.dataset.i];endAim();if(d)openRadial(d)});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(yardFull){if(QM)QM.follow=false;zoomAt(e.clientX,e.clientY,()=>{ycam.z=clamp(ycam.z*Math.exp(-e.deltaY*.0012),.28,3.2)});return}zoomAt(e.clientX,e.clientY,()=>{cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0012),.35,2.2)})},{passive:false});
@@ -3430,13 +3452,13 @@ function spawnWolf(pair){let best=null,bs=-1e9;
  howl(panOf(best.x),Math.max(.7,volOf(best.x,best.y)));if(!pair)toast(t(kind==='gris'?'wolf.howl':'wolf.howl.'+kind),3.2)}
 const wolvesOn=()=>MON||!!L.noche;
 function huntWolf(d,R0){let b=null,bd=R0||650;for(const w of wolves){if(w.state==='huye'||w.state==='asoma')continue;const dd=Math.hypot(w.x-d.x,w.y-d.y);if(dd<bd){bd=dd;b=w}}return b}
-function pickTarget(w){let b=null,bd=1e9;const bold=w.t>14;
- for(const s of sheep){if(s.inPen||s.wet>0)continue;const far=Math.hypot(s.x-F.cx,s.y-F.cy);if(!(s.nb<4||far>F.r*(bold?.95:1.45)))continue;
+function pickTarget(w){let b=null,bd=1e9;const bold=w.t>14;if(GATE&&!GATE.open&&inPenR(w.x,w.y))return null;
+ for(const s of sheep){if((s.inPen&&!(GATE&&GATE.open))||s.wet>0)continue;const far=Math.hypot(s.x-F.cx,s.y-F.cy);if(!(s.nb<4||far>F.r*(bold?.95:1.45)))continue;
   const dw=Math.hypot(s.x-w.x,s.y-w.y);if(dw>750)continue;let safe=false;for(const d of dogs)if(Math.hypot(d.x-s.x,d.y-s.y)<(bold?260:170)+d.pro*220){safe=true;break}if(safe)continue;if(dw<bd){bd=dw;b=s}}return b}
 function edgeOut(w){const c=[[w.x,YA-80],[w.x,YB+80],[XA-80,w.y],[XB+80,w.y]];let b=c[0],bd=1e9;for(const p of c){const d=Math.hypot(p[0]-w.x,p[1]-w.y);if(d<bd){bd=d;b=p}}return{x:b[0],y:b[1]}}
 function dropPrey(w){const s=w.prey;if(!s)return;w.prey=null;s.x=clamp(w.x,BX0+20,BX1-20);s.y=clamp(w.y,BY0+20,BY1-20);s.vx=s.vy=0;s.st=1;s.bolt=0;s.gone=false;sheep.push(s);toast(t('wolf.rescued'));buzz(30)}
 function updWolf(w,dt){
- w.t+=dt;let tx=w.x,ty=w.y,want=0,nd=1e9,nearDog=null;
+ const wox=w.x,woy=w.y;w.wolf=1;w.t+=dt;let tx=w.x,ty=w.y,want=0,nd=1e9,nearDog=null;
  for(const d of dogs){const dd=Math.hypot(d.x-w.x,d.y-w.y);if(dd<nd){nd=dd;nearDog=d}}
  if(phase!=='play'&&w.state!=='huye'){dropPrey(w);w.state='huye'}
  // cada perro espanta al lobo a su distancia: los de protección (y la Disuasión, y la Fuerza con la presa) desde mucho más lejos
@@ -3451,7 +3473,7 @@ function updWolf(w,dt){
   if(w.t>2.5){const s=pickTarget(w);if(s){w.target=s;w.state='ataca';w.t=0}}
   if(w.t>48){w.state='huye';w.t=0}}
  else if(w.state==='ataca'){const s=w.target;
-  if(!s||s.inPen||s.gone){w.state='acecha';w.t=0;w.target=null}
+  if(!s||(s.inPen&&!(GATE&&GATE.open))||s.gone){w.state='acecha';w.t=0;w.target=null}
   else{tx=s.x;ty=s.y;want=170*K.spd;if(Math.hypot(s.x-w.x,s.y-w.y)<14){s.gone=true;sheep=sheep.filter(o=>o!==s);w.prey=s;w.state='lleva';w.t=0;
    for(const o of sheep){const dd=Math.hypot(o.x-w.x,o.y-w.y);if(dd<260)o.st=Math.min(1,o.st+.6*(1-dd/260))}
    toast(t('wolf.took'));if(AC&&soundOn)bleat(panOf(w.x),s.sz<.8?1.5:1,.07*volOf(w.x,w.y));buzz(90)}
@@ -3467,13 +3489,18 @@ function updWolf(w,dt){
  w.cur+=(want-w.cur)*Math.min(1,dt*3);w.x+=Math.cos(w.h)*w.cur*dt;w.y+=Math.sin(w.h)*w.cur*dt;w.gait+=dt*(4+w.cur*.09);
  if(!out){const vx=w.vx,vy=w.vy;w.vx=Math.cos(w.h)*w.cur;w.vy=Math.sin(w.h)*w.cur;for(const wl of walls){if(wl[4]!=='rock')continue;/* muros y vallas los salta */const [d,qx,qy]=segDist(w.x,w.y,wl[0],wl[1],wl[2],wl[3]),m=10+MARGIN[wl[4]];if(d<m){const nx=d?(w.x-qx)/d:1,ny=d?(w.y-qy)/d:0;w.x=qx+nx*m;w.y=qy+ny*m}}
   for(const wl of walls){if(wl[4]!=='cliff')continue;const [d,qx,qy]=segDist(w.x,w.y,wl[0],wl[1],wl[2],wl[3]);if(d<14){const nx=d?(w.x-qx)/d:1,ny=d?(w.y-qy)/d:0;w.x=qx+nx*14;w.y=qy+ny*14}}}
- penKeep(w,26);
+ penFence(w,wox,woy);
  if(w.state!=='asoma')w.eye=Math.max(0,w.eye-dt*.6)}
 // si el corral és entremig, el llop l'envolta per la cantonada més curta (abans s'hi quedava encallat, tapant la porta)
-function penDetour(x,y,tx,ty,m){if(!PEN)return [tx,ty];const x0=PEN.x0-m,x1=PEN.x1+m,y0=PEN.y0-m,y1=PEN.y1+m;
+function penDetour(x,y,tx,ty,m){if(!PEN)return [tx,ty];
+ if(GATE){const a=inPenR(x,y),b=inPenR(tx,ty);if(a&&!GATE.open)return [tx,ty];   // tancat a dins: hi dona voltes
+  if(GATE.open&&a!==b){const pi=gatePt(-40),po=gatePt(50),q=gateSeg(),atG=segDist(x,y,q[0],q[1],q[2],q[3])[0]<48;if(a){if(!atG&&Math.hypot(x-pi.x,y-pi.y)>30)return [pi.x,pi.y];return [po.x,po.y]}if(!atG&&Math.hypot(x-po.x,y-po.y)>34){tx=po.x;ty=po.y}else return [pi.x,pi.y]}
+  if(a&&b)return [tx,ty]}const x0=PEN.x0-m,x1=PEN.x1+m,y0=PEN.y0-m,y1=PEN.y1+m;
  if(tx>x0&&tx<x1&&ty>y0&&ty<y1){const d=[tx-x0,x1-tx,ty-y0,y1-ty],i=d.indexOf(Math.min(...d));if(i===0)tx=x0-40;else if(i===1)tx=x1+40;else if(i===2)ty=y0-40;else ty=y1+40}
  const E=[[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]],hit=(ax,ay,bx,by)=>E.some(e=>crosses(ax,ay,bx,by,e));
  if(!hit(x,y,tx,ty))return [tx,ty];
+ // just a tocar de la tanca (per fora): primer s'aparta, si no tornaria a entrar per la porta
+ if(!inPenR(x,y)&&x>x0&&x<x1&&y>y0&&y<y1){const d=[x-x0,x1-x,y-y0,y1-y],i=d.indexOf(Math.min(...d));return i===0?[x0-70,y]:i===1?[x1+70,y]:i===2?[x,y0-70]:[x,y1+70]}
  const g=45,C=[[x0-g,y0-g],[x1+g,y0-g],[x1+g,y1+g],[x0-g,y1+g]].filter(c=>!hit(x,y,c[0],c[1]));if(!C.length)return [tx,ty];
  C.sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)+Math.hypot(tx-a[0],ty-a[1])-Math.hypot(b[0]-x,b[1]-y)-Math.hypot(tx-b[0],ty-b[1]));return C[0]}
 // el corral és sagrat: llops i serps no hi poden entrar (si hi són, surten pel costat més proper)
@@ -3645,7 +3672,7 @@ function desUpd(dt){const D=DES;if(!D||phase!=='play')return;
  for(const k of D.sn){k.t+=dt;let nd=1e9,nx=0,ny=0;for(const d of dogs){const dd=Math.hypot(d.x-k.x,d.y-k.y)-(d.fam==='p'?60+d.pro*90:0);if(dd<nd){nd=dd;nx=d.x;ny=d.y}}
   if(k.st==='repta'&&nd<95){k.st='huye';k.life=k.t+2.2;k.h=Math.atan2(k.y-ny,k.x-nx);if(Math.random()<.6)toast(t('des.snakeGone'),2)}
   const sp=k.st==='huye'?95:26;if(k.st==='repta'){k.h+=adiff(k.h,Math.atan2(F.cy-k.y,F.cx-k.x))*dt*.3+Math.sin(k.t*1.7)*dt*.6}
-  k.x+=Math.cos(k.h)*sp*dt;k.y+=Math.sin(k.h)*sp*dt;penKeep(k,18);if(k.t>k.life)k.dead=true}
+  const kox=k.x,koy=k.y;k.x+=Math.cos(k.h)*sp*dt;k.y+=Math.sin(k.h)*sp*dt;penFence(k,kox,koy);if(k.t>k.life)k.dead=true}
  if(D.sn.some(k=>k.dead))D.sn=D.sn.filter(k=>!k.dead);
  // tormenta de arena: avisa, sopla, no deja ver, y se va
  const A=D.ar;if(A){A.t-=dt;if(!A.on&&A.t<=9&&!A.warn){A.warn=true;toast(t('des.arena0'),3.4)}
@@ -5898,9 +5925,37 @@ const npcName=id=>({max:'Max',montse:'Montse',rosa:'Rosa',pep:'Pep',dolors:'Dolo
 // Una vía recta cruza el campo de arriba abajo. No es un muro: se cruza cuando no pasa nada. Cada tanto suenan las campanas
 // del paso a nivel y pasa un tren. Mientras pasa nadie cruza, y las ovejas que estén cerca se asustan: hay que esperar
 // lejos de la vía y rodear el rebaño para que no se desparrame.
+// ---------- la porta del corral: en Quim l'obre i la tanca ----------
+let GATE=null;window.simGate=()=>GATE;
+const gateOK=()=>!!(PEN&&L&&!CONC&&!L.dosCorrals&&!L.prac&&!yardOn&&!L.casa);
+function gateSeg(){const P=PEN;return P.gate==='left'?[P.x0,P.a,P.x0,P.b]:P.gate==='right'?[P.x1,P.a,P.x1,P.b]:P.gate==='top'?[P.a,P.y0,P.b,P.y0]:[P.a,P.y1,P.b,P.y1]}
+function gateN(){const g=PEN.gate;return g==='left'?[-1,0]:g==='right'?[1,0]:g==='top'?[0,-1]:[0,1]}
+function gatePt(off){const q=gateSeg(),n=gateN();return {x:(q[0]+q[2])/2+n[0]*off,y:(q[1]+q[3])/2+n[1]*off}}
+function gateReset(){if(GATE&&GATE.w)walls=walls.filter(w=>w!==GATE.w);GATE=gateOK()?{open:true,k:1,w:null}:null}
+function gateSet(open){if(!GATE||GATE.open===open)return;GATE.open=open;
+ if(open){walls=walls.filter(w=>w!==GATE.w);GATE.w=null}
+ else{GATE.w=[...gateSeg(),PEN.type||'wood',0,0,'gate'];walls.push(GATE.w);
+  // qui era just a la porta queda a un costat o a l'altre
+  const n=gateN(),q=gateSeg();for(const o of [...sheep,...dogs]){const [d,qx,qy]=segDist(o.x,o.y,q[0],q[1],q[2],q[3]);if(d<12){const sd=(o.x-qx)*n[0]+(o.y-qy)*n[1]>=0?1:-1;o.x=qx+n[0]*sd*13;o.y=qy+n[1]*sd*13}}
+  // un llop tancat a dins deixa anar la presa i només pot espantar
+  for(const w of wolves)if(inPenR(w.x,w.y)){dropPrey(w);w.state='huye';w.t=0;if(!GATE.trapSaid){GATE.trapSaid=1;setTimeout(()=>toast(t('gate.trap'),4),900)}}}
+ NAV=null;pbSfx('pum');buzz(20);toast(t(open?'gate.opened':'gate.closed'),2)}
+function gateGo(){if(!GATE||!SH)return;const p=gatePt(55);if(Math.hypot(SH.x-p.x,SH.y-p.y)<80){gateSet(!GATE.open);return}SH.gateGo=performance.now();SH.path=[p];SH.said=1.4;SH.sayK=GATE.open?'shep.goClose':'shep.goOpen'}
+function gateUpd(dt){if(!GATE)return;GATE.k+=((GATE.open?1:0)-GATE.k)*Math.min(1,dt*7);
+ if(SH&&SH.gateGo){const p=gatePt(55);if(Math.hypot(SH.x-p.x,SH.y-p.y)<80){SH.gateGo=0;SH.path=[];gateSet(!GATE.open)}else if(performance.now()-SH.gateGo>30000)SH.gateGo=0}}
+const gateHit=(cx,cy)=>{if(!GATE)return false;const c=gatePt(0),q=scr(c);return Math.hypot(q.x-cx,q.y-cy)<Math.max(46,cam.s*(PEN.b-PEN.a)*.55)};
+function gateDraw(){if(!GATE)return;const q=gateSeg(),n=gateN(),L0=Math.hypot(q[2]-q[0],q[3]-q[1]),a0=Math.atan2(q[3]-q[1],q[2]-q[0]),a1=Math.atan2(n[1],n[0]);let da=a1-a0;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+ const a=a0+da*GATE.k,ex=q[0]+Math.cos(a)*L0,ey=q[1]+Math.sin(a)*L0;ctx.save();ctx.lineCap='round';
+ ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(q[0]+4,q[1]+5);ctx.lineTo(ex+4,ey+5);ctx.stroke();
+ ctx.strokeStyle='#6b4a2c';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(ex,ey);ctx.stroke();
+ ctx.strokeStyle='#a57a4c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(ex,ey);ctx.stroke();
+ ctx.fillStyle='#4a321d';for(const [x,y] of [[q[0],q[1]],[q[2],q[3]]]){ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill()}ctx.restore()}
+// llops i serps: només passen per la porta oberta; les tanques del corral no les salten
+function penFence(o,ox,oy){if(!GATE){penKeep(o,o.wolf?26:18);return}const a=inPenR(ox,oy),b=inPenR(o.x,o.y);if(a===b)return;
+ if(GATE.open){const q=gateSeg();if(crosses(ox,oy,o.x,o.y,q))return}o.x=ox;o.y=oy}
 // ---------- reptes: passera estreta, transbordador, dos corrals i cercavila ----------
 let RPT={};window.simRT=()=>RPT;window.simWolves=()=>wolves;
-function rtReset(){walls=walls.filter(w=>w[7]!=='rt');RPT={};if(!L||yardOn)return;
+function rtReset(){walls=walls.filter(w=>w[7]!=='rt');RPT={};gateReset();if(!L||yardOn)return;
  if(L.passera)RPT.pas={said:false};
  // el transbordador porta una part del ramat a cada viatge (més ovelles, més gran)
  if(L.ferry){const f=L.ferry,n=sheep.length,cap=f.cap||Math.max(10,Math.round(Math.min(n*.18,30+n*.08))),sc=Math.sqrt(cap/40),w=Math.round(230*sc),h=Math.round(170*sc),xa=f.bankA+w/2-40,xb=f.bankB-w/2+40;
@@ -5912,7 +5967,7 @@ function rtReset(){walls=walls.filter(w=>w[7]!=='rt');RPT={};if(!L||yardOn)retur
   RPT.par={pts,cum,len:cum[cum.length-1],s:c.start||0,v:c.v||46,n:c.n||15,gap:c.gap||32,m:[],said:false,beat:0};rtUpd(0,true)}}
 function parAt(P,d){d=((d%P.len)+P.len)%P.len;let i=1;while(i<P.cum.length-1&&P.cum[i]<d)i++;const a=P.pts[i-1],b=P.pts[i],l=P.cum[i]-P.cum[i-1]||1,t=(d-P.cum[i-1])/l;return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}
 const onDeck=(fe,x,y,p)=>Math.abs(x-fe.x)<fe.w/2+(p||0)&&Math.abs(y-fe.y)<fe.h/2;
-function rtUpd(dt,force){if(phase!=='play'&&!force)return;
+function rtUpd(dt,force){if(phase!=='play'&&!force)return;gateUpd(dt);
  const fe=RPT.fe;if(fe){
   if(fe.st==='dock'){fe.t-=dt;const on=sheep.filter(s=>!s.gone&&onDeck(fe,s.x,s.y));fe.n=on.length;const dmp=Math.exp(-dt*4);for(const s of on){if(s.bolt>0)continue;s.vx*=dmp;s.vy*=dmp;if(Math.abs(s.x-fe.x)>fe.w/2-14){const k=Math.sign(fe.x-s.x)*(fe.side?-1:1);if(k>0)s.vx+=40*dt*Math.sign(fe.x-s.x)}}   // a bord es queden quietes (i no tornen a baixar soles)
    if(fe.t<=0){if(fe.n>fe.cap){fe.t=2.5;toast(t('fe.full',{n:fe.n,cap:fe.cap}),2.4);trenHornLite(fe.x)}
@@ -5937,7 +5992,7 @@ function pasFall(s,dt){if(!RPT.pas||s.drift>0||!river||!onBridge(s.x,s.y,0)||s.n
  if(Math.abs(s.y-cy)>hw-10&&Math.random()<dt*.6*(.4+s.st)){s.drift=rnd(3,4.5);s.st=1;bleat(panOf(s.x),1.2,.06*volOf(s.x,s.y));buzz(40);if(!RPT.pas.said){RPT.pas.said=true;toast(t('pas.fall'),4)}}}
 function pasDrift(s,dt){s.drift-=dt;const [d,tx,ty,qx,qy]=riverT(s.x,s.y),v=105;s.x=qx+tx*v*dt;s.y=qy+ty*v*dt;s.vx=tx*v;s.vy=ty*v;s.h=Math.atan2(ty,tx);s.st=1;
  if(s.drift<=0){const sd=Math.random()<.5?1:-1,m=river.w/2+24;s.x=qx-ty*sd*m;s.y=qy+tx*sd*m;s.vx=s.vy=0;s.rs=0;s.drift=0}}
-function rtDraw(t){
+function rtDraw(t){gateDraw();
  const fe=RPT.fe;if(fe){ctx.save();ctx.strokeStyle='rgba(60,45,30,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fe.xa-fe.w/2,fe.y-fe.h/2-14);ctx.lineTo(fe.xb+fe.w/2,fe.y-fe.h/2-14);ctx.stroke();
   ctx.fillStyle='rgba(0,0,0,.25)';rr(fe.x-fe.w/2+6,fe.y-fe.h/2+8,fe.w,fe.h,8);ctx.fill();ctx.fillStyle='#8a6a44';rr(fe.x-fe.w/2,fe.y-fe.h/2,fe.w,fe.h,8);ctx.fill();
   ctx.strokeStyle='rgba(60,40,24,.45)';ctx.lineWidth=2;for(let x=fe.x-fe.w/2+16;x<fe.x+fe.w/2;x+=18){ctx.beginPath();ctx.moveTo(x,fe.y-fe.h/2+4);ctx.lineTo(x,fe.y+fe.h/2-4);ctx.stroke()}
