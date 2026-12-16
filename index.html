@@ -316,7 +316,7 @@ body.conc #info .count{display:none}body.conc #info.compact h1,body.conc #info.c
 .radial.on{display:block}
 .radial button{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:0 15px;white-space:nowrap;background:var(--glass2);border-color:var(--c);animation:pop .18s ease-out}
 .radial button[aria-pressed=true]{background:var(--c);color:var(--earth)}
-.rname{pointer-events:none;position:absolute;left:0;top:30px;transform:translate(-50%,0);font-weight:700;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.radial .rname{position:absolute;left:0;top:calc(var(--R,84px) + 24px);transform:translate(-50%,0);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:34px;background:rgba(30,20,14,.78)}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
 /* interfaz plegable: solo lo necesario en pantalla */
 #info{cursor:pointer;position:relative;padding-right:34px}
@@ -1570,7 +1570,7 @@ const I18N_ES=/*ES-INICIO*/{
  "habd.fuerza":"Si un lobo se lleva una oveja, le hace soltarla desde más lejos.",
  "lend.title":"{from} te presta a {n}",
  "lend.roleC":"Perro de conducción: mueve el rebaño.",
- "lend.roleP":"Perro de protección: no mueve ovejas, las guarda. Si aparece un lobo, es el que lo espanta.",
+ "lend.roleP":"Perro de protección: no mueve ovejas, las guarda. Si aparece un lobo o una serpiente, es el que sale a espantarlo, y desde más lejos que los demás.",
  "lend.best":"Destaca en {a} y {b}.",
  "lend.sayC":"«Escúchalo y te hará quedar bien.»",
  "lend.sayP":"«Por aquí baja algún lobo. Con este al lado, dormirás tranquilo.»",
@@ -1593,7 +1593,10 @@ const I18N_ES=/*ES-INICIO*/{
  "shoot.2":"Sonrisa cansada, rebaño de fondo. Como si lo hubiera traído ella.",
  "ig.d0":"Nadie te avisa de que la trashumancia mancha. Yo lo he descubierto hoy, a las 17.42.",
  "ig.d1":"Real. Cruda. Sin maquillaje. (El barro es de una marca colaboradora, enlace en la bio.)",
- "ig.d2":"Cuando trabajas con las manos, las manos hablan por ti. Las mías dicen: manicura el martes."}/*ES-FIN*/;
+ "ig.d2":"Cuando trabajas con las manos, las manos hablan por ti. Las mías dicen: manicura el martes.",
+ "dinfo.aria":"Ficha de {name}",
+ "dinfo.now":"Ahora: {o}",
+ "dinfo.back":"Volver al juego"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -1832,10 +1835,20 @@ function drawGround(){
   if(L.snow||L.season==='hivern'){
   gr=gg.createRadialGradient(p.x-60,p.y-60,20,p.x,p.y,p.r);gr.addColorStop(0,'#cfe2ee');gr.addColorStop(1,'#93b4cc');gg.fillStyle=gr;gg.fill();gg.strokeStyle='rgba(255,255,255,.85)';gg.lineWidth=7;gg.stroke();
   gg.strokeStyle='rgba(255,255,255,.45)';gg.lineWidth=1.5;for(let k=0;k<14;k++){let x=p.x+rnd(-p.r*.6,p.r*.6),y=p.y+rnd(-p.r*.6,p.r*.6);gg.beginPath();gg.moveTo(x,y);for(let j=0;j<4;j++){x+=rnd(-40,40);y+=rnd(-40,40);gg.lineTo(x,y)}gg.stroke()}}
-  else{const dry=L.trees&&(L.trees.kind==='palm'||L.trees.kind==='acacia'||L.trees.kind==='shrub');
-   gg.save();gg.strokeStyle=dry?'rgba(108,140,62,.75)':'rgba(92,124,64,.6)';gg.lineWidth=dry?30:18;gg.stroke();gg.strokeStyle=dry?'rgba(214,196,140,.9)':'rgba(170,150,105,.8)';gg.lineWidth=9;gg.stroke();gg.restore();
-   gr=gg.createRadialGradient(p.x-p.r*.3,p.y-p.r*.3,10,p.x,p.y,p.r);gr.addColorStop(0,'#5fa3b5');gr.addColorStop(.7,'#3c7f98');gr.addColorStop(1,'#2f6a80');gg.fillStyle=gr;gg.fill();
-   gg.strokeStyle='rgba(255,255,255,.18)';gg.lineWidth=2;for(let k=0;k<6;k++){const r=p.r*rnd(.3,.75),a=rnd(0,TAU);gg.beginPath();gg.arc(p.x,p.y,r,a,a+rnd(.4,.9));gg.stroke()}}}
+  else{const dry=L.trees&&(L.trees.kind==='palm'||L.trees.kind==='acacia'||L.trees.kind==='shrub'),pth=new Path2D();
+   for(let k=0;k<=48;k++){const a=k/48*TAU,r=p.r*(1+.05*Math.sin(a*3)+.03*Math.sin(a*7));k?pth.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92):pth.moveTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92)}pth.closePath();
+   gg.save();gg.lineJoin='round';
+   // herba de la vora (al desert, un anell verd ample i viu) i sorra humida
+   gg.strokeStyle=dry?'#86a94e':'#6f9446';gg.lineWidth=dry?64:34;gg.stroke(pth);gg.strokeStyle=dry?'#9dbd5c':'#7fa552';gg.lineWidth=dry?40:22;gg.stroke(pth);
+   for(let k=0;k<70;k++){const a=rnd(0,TAU),r=p.r+rnd(4,dry?32:16),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.92;gg.fillStyle=Math.random()<.5?'#5f8a3a':'#a9c867';gg.beginPath();gg.ellipse(x,y,rnd(4,9),rnd(3,6),a,0,TAU);gg.fill()}
+   gg.strokeStyle='#d9c48c';gg.lineWidth=10;gg.stroke(pth);
+   // aigua: turquesa clara a la vora i blava al fons
+   gr=gg.createRadialGradient(p.x,p.y,p.r*.1,p.x,p.y,p.r);gr.addColorStop(0,'#1f7f9c');gr.addColorStop(.6,'#2a98ad');gr.addColorStop(.9,'#4fbcbf');gr.addColorStop(1,'#86d4c6');gg.fillStyle=gr;gg.fill(pth);
+   // nenúfars, joncs i reflexos
+   for(let k=0;k<4;k++){const a=rnd(0,TAU),r=p.r*rnd(.45,.75),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.92,rr=rnd(7,11);gg.fillStyle='#4f8f45';gg.beginPath();gg.moveTo(x,y);gg.arc(x,y,rr,a+.3,a+TAU-.3);gg.closePath();gg.fill();if(k===1){gg.fillStyle='#f4d9e4';gg.beginPath();gg.arc(x+3,y-2,3.2,0,TAU);gg.fill()}}
+   gg.strokeStyle='#4d7a32';gg.lineWidth=2;for(let k=0;k<26;k++){const a=rnd(0,TAU),r=p.r-rnd(2,10),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.92;gg.beginPath();gg.moveTo(x,y);gg.lineTo(x+rnd(-4,4),y-rnd(8,15));gg.stroke()}
+   gg.strokeStyle='rgba(255,255,255,.35)';gg.lineWidth=2.5;gg.lineCap='round';for(let k=0;k<5;k++){const x=p.x+rnd(-p.r*.5,p.r*.4),y=p.y+rnd(-p.r*.5,p.r*.3),l=rnd(14,30);gg.beginPath();gg.moveTo(x,y);gg.lineTo(x+l,y);gg.stroke()}
+   gg.restore()}}
  gg.globalAlpha=.75;
  for(let i=0;i<G.flowersN*AR;i++){const cx=rnd(XA,XB),cy=rnd(YA,YB);if(routeDist(cx,cy)<40)continue;if(river&&riverD(cx,cy)[0]<river.w/2+20)continue;gg.fillStyle=G.flowers[(Math.random()*G.flowers.length)|0];const n=1+(Math.random()*4|0);for(let k=0;k<n;k++){gg.beginPath();gg.arc(cx+rnd(-9,9),cy+rnd(-9,9),rnd(1.2,2.3),0,TAU);gg.fill()}}
  gg.globalAlpha=1;
@@ -2460,6 +2473,14 @@ function lentDog(){const R=storyRegions(),r=HIST.r||0;let b,n,from;
  if(!BR[b])b='border';const o={id:'lent'+b+n,b,n,c:0,xp:900,pj:12,h:{p:0,o:0,l:0}};o.s0=initStats(BR[b],seeded('lend'+n));return Object.assign(o,{from})}
 function hasHab(h){return dogs.some(d=>d.hab===h)}
 // quan algú et deixa un gos a la història, te'l presenta: raça, per a què serveix, la seva habilitat i en què destaca
+// fitxa d'un gos durant la partida (des del seu menú): què és, per a què serveix, la seva habilitat i les seves característiques
+function dogInfo(d){if(!d)return;if(!KEN)kenLoad();const o=d.own===-1?lentDog():KEN.dogs.find(x=>x.id===d.own);if(!o)return;
+ const B=BR[o.b]||BREEDS[0],st=dogStats(o),ix=STATN.filter(k=>k<6||B.fam==='p').sort((a,b)=>st[b]-st[a]),lc=k=>t('stat.'+k).toLowerCase();
+ let e=$('lendCard');if(!e){e=document.createElement('div');e.id='lendCard';document.body.appendChild(e)}
+ e.innerHTML=`<div class="lc-p"><img src="${portrait(o)}" alt="">${d.own===-1?`<p class="lc-k">${t('lend.kind')} · ${o.from}</p>`:''}<h2>${o.n}</h2><p class="lc-b">${bName(B)} · ${bOrig(B)}${d.own===-1?'':' · '+stageN(stageOf(o))}</p><p>${t(B.fam==='p'?'lend.roleP':'lend.roleC')}</p>
+  <div class="k-box"><p class="k-hab"><b>${habN(B)}.</b> ${t('habd.'+B.hab)}</p><p class="lc-best">${t('lend.best',{a:lc(ix[0]),b:lc(ix[1])})}</p>${bars(st,B.fam,null,st)}</div>
+  <p class="lc-best">${t('dinfo.now',{o:chipText(d)})}</p><button type="button" class="h-play" id="lendGo"><b>${t('dinfo.back')}</b></button></div>`;
+ const wasP=paused;setPause(true);e.classList.add('on');buzz(8);$('lendGo').onclick=()=>{e.classList.remove('on');if(!wasP)setPause(false)}}
 function lentIntro(then){const g=HSTORY&&lentDog(),seen=(HIST.lseen||'').split(',');if(!g||seen.includes(g.id)){if(then)then();return}
  HIST.lseen=(HIST.lseen?HIST.lseen+',':'')+g.id;histSave();
  const B=BR[g.b]||BREEDS[0],st=dogStats(g),ix=STATN.filter(k=>k<6||B.fam==='p').sort((a,b)=>st[b]-st[a]),lc=k=>t('stat.'+k).toLowerCase();
@@ -2751,7 +2772,8 @@ function updDog(d,dt){
  else if(d.order==='rodea'){mode='rodea';const ac=Math.atan2(d.y-F.cy,d.x-F.cx),a=ac+d.dir*.5,rr=rayWall(F.cx,F.cy,a,F.r+150);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=150*d.spd}
  else if(d.fam==='p'&&d.order==='libre'&&hasF){d.lying=false;
   // perro de protección: va con el rebaño por fuera, mirando hacia el peligro; si un lobo se acerca, sale a por él
-  const wv2=wolvesOn()&&huntWolf(d,450+d.pro*350);
+  // al desert, també les serps: el protector va a per la que repta cap al ramat (i l'espanta de més lluny que els altres)
+  const wv2=wolvesOn()&&huntWolf(d,450+d.pro*350)||(DES&&DES.sn&&DES.sn.find(k=>k.st==='repta'&&Math.hypot(k.x-F.cx,k.y-F.cy)<F.r+420));
   if(wv2){mode='lobo';tx=wv2.x;ty=wv2.y;want=230*d.spd*(d.hab==='carrera'?1.3:d.hab==='agil'?1.18:1);look=wv2}
   else{mode='guarda';let a=null,bd=1e9,nw=null;for(const w of wolves){const dd=Math.hypot(w.x-F.cx,w.y-F.cy);if(dd<bd){bd=dd;nw=w;a=Math.atan2(w.y-F.cy,w.x-F.cx)}}
    if(a===null){d.pa=(d.pa===undefined?Math.atan2(d.y-F.cy,d.x-F.cx):d.pa)+dt*.06*d.dir;a=d.pa+d.i*1.7}else d.pa=a;
@@ -3006,7 +3028,7 @@ function applyOrder(d,o,wa,ws){if(!d)return;tev(o==='cw'||o==='ccw'?'rodea':o);d
  if(o==='libre'){d.lying=false;d.flank=false;d.stx=undefined;d.lieT=0;d.hold=false;if(F.n)d.side=Math.atan2(d.y-F.cy,d.x-F.cx)}
  lastDog=d;whistle(d.i,o);buzz(12);autoUI();
  if(o!=='quieto'&&Math.random()<.35)setTimeout(()=>bark(d,1,.8),260)}   // a veces contesta con un ladrido
-function openRadial(d){if(yardOn){closeRadial();return}tev('menu');radialDog=d;const r=$('radial');r.innerHTML=roList().map(([o,k])=>{const on=o==='cw'?d.order==='rodea'&&d.dir>0:o==='ccw'?d.order==='rodea'&&d.dir<0:d.order===o;return `<button type="button" data-o="${o}" aria-pressed="${on}">${t(o==='libre'&&d.fam==='p'?'rad.guard':k)}</button>`}).join('')+`<span class="rname">${d.name}</span>`;
+function openRadial(d){if(yardOn){closeRadial();return}tev('menu');radialDog=d;const r=$('radial');r.innerHTML=roList().map(([o,k])=>{const on=o==='cw'?d.order==='rodea'&&d.dir>0:o==='ccw'?d.order==='rodea'&&d.dir<0:d.order===o;return `<button type="button" data-o="${o}" aria-pressed="${on}">${t(o==='libre'&&d.fam==='p'?'rad.guard':k)}</button>`}).join('')+`<button type="button" class="rname" data-o="info" aria-label="${t('dinfo.aria',{name:d.name})}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1.1" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>${d.name}</button>`;
  r.style.setProperty('--c',d.ring);r.classList.add('on');placeRadial();r.querySelector('button').focus({preventScroll:true})}
 function closeRadial(){radialDog=null;$('radial').classList.remove('on')}
 // cartel y avisos arriba, justo debajo del marcador y los botones (nunca encima)
@@ -3015,8 +3037,8 @@ function topLayout(){let b=0;if(yardFull){const y=document.querySelector('.y-bac
  const m=$('more');if(m&&m.classList.contains('on')){const r=m.getBoundingClientRect();if(r.height)b=Math.max(b,r.bottom)}
  const ht=Math.round(b+10),hv=!hint.classList.contains('off'),tt=hv?Math.round(ht+hint.offsetHeight+8):ht,k=ht+'/'+tt;if(k===TOPL)return;TOPL=k;
  document.documentElement.style.setProperty('--hintTop',ht+'px');document.documentElement.style.setProperty('--toastTop',tt+'px')}
-function placeRadial(){if(!radialDog)return;const r=$('radial'),R=vw<500?74:84,p=scr(radialDog),x=clamp(p.x,R+50,vw-R-50),y=clamp(p.y,R+40,vh-R-40);r.style.left=x+'px';r.style.top=y+'px';
- r.querySelectorAll('button').forEach((b,k)=>{const a=-Math.PI/2+k*TAU/roList().length;b.style.left=Math.cos(a)*R+'px';b.style.top=Math.sin(a)*R+'px'})}
+function placeRadial(){if(!radialDog)return;const r=$('radial'),R=vw<500?74:84,p=scr(radialDog),x=clamp(p.x,R+50,vw-R-50),y=clamp(p.y,R+40,vh-R-90);r.style.setProperty('--R',R+'px');r.style.left=x+'px';r.style.top=y+'px';
+ r.querySelectorAll('button:not(.rname)').forEach((b,k)=>{const a=-Math.PI/2+k*TAU/roList().length;b.style.left=Math.cos(a)*R+'px';b.style.top=Math.sin(a)*R+'px'})}
 let aimDog=null,aimPt=null,aimDown=null;
 const wsOf=(d,p)=>clamp((Math.hypot(p.x-d.x,p.y-d.y)-30)/230,.05,1);
 // bolita de rumbo del perro que camina: siempre separada de su círculo (más lejos cuanto más rápido va)
@@ -3026,7 +3048,7 @@ const wsLabel=ws=>t(ws<.16?'pace.vslow':ws<.4?'pace.slow':ws<.75?'pace.calm':'pa
 // sin cartel en medio: un aviso pequeño arriba, y la línea de rumbo ya se ve desde el principio
 function startAim(d){aimDog=d;aimPt=null;aimDown=null;hideHint();toast(t('aim.toast',{name:d.name}),3.5)}
 function endAim(){if(aimDog){aimDog=null;aimPt=null;aimDown=null}}
-$('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();if(b.dataset.o==='camina')startAim(d);else if(b.dataset.o==='ladra')dogBark(d);else applyOrder(d,b.dataset.o)});
+$('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();if(b.dataset.o==='info')dogInfo(d);else if(b.dataset.o==='camina')startAim(d);else if(b.dataset.o==='ladra')dogBark(d);else applyOrder(d,b.dataset.o)});
 cv.addEventListener('pointermove',e=>{if(aimDog)aimPt=toWorld(e.clientX,e.clientY);if(BAIM&&BAIM.down===e.pointerId)BAIM.pt=toWorld(e.clientX,e.clientY)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!dogsOn())return;initAudio();const d=dogs[+b.dataset.i];endAim();if(d)openRadial(d)});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(yardFull){if(QM)QM.follow=false;zoomAt(e.clientX,e.clientY,()=>{ycam.z=clamp(ycam.z*Math.exp(-e.deltaY*.0012),.28,3.2)});return}zoomAt(e.clientX,e.clientY,()=>{cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0012),.35,2.2)})},{passive:false});
@@ -3490,7 +3512,7 @@ function desReset(){const h=L.haz||{};DES=null;
 function desUpd(dt){const D=DES;if(!D||phase!=='play')return;
  // serpientes: salen delante del rebaño; un perro cerca las espanta
  if(D.snC&&F.n){D.snT-=dt;if(D.snT<=0){D.snT=D.snC.cada*rnd(.8,1.2);snakeSpawn()}}
- for(const k of D.sn){k.t+=dt;let nd=1e9,nx=0,ny=0;for(const d of dogs){const dd=Math.hypot(d.x-k.x,d.y-k.y);if(dd<nd){nd=dd;nx=d.x;ny=d.y}}
+ for(const k of D.sn){k.t+=dt;let nd=1e9,nx=0,ny=0;for(const d of dogs){const dd=Math.hypot(d.x-k.x,d.y-k.y)-(d.fam==='p'?60+d.pro*90:0);if(dd<nd){nd=dd;nx=d.x;ny=d.y}}
   if(k.st==='repta'&&nd<95){k.st='huye';k.life=k.t+2.2;k.h=Math.atan2(k.y-ny,k.x-nx);if(Math.random()<.6)toast(t('des.snakeGone'),2)}
   const sp=k.st==='huye'?95:26;if(k.st==='repta'){k.h+=adiff(k.h,Math.atan2(F.cy-k.y,F.cx-k.x))*dt*.3+Math.sin(k.t*1.7)*dt*.6}
   k.x+=Math.cos(k.h)*sp*dt;k.y+=Math.sin(k.h)*sp*dt;if(k.t>k.life)k.dead=true}
@@ -3854,7 +3876,17 @@ function applyLevel(i,ent){pan.x=pan.y=0;if(CONC&&!(ent&&ent.data&&ent.data.file
  river=null;if(L.river){const c0=L.river.ctrl,ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return [a[0]+dx/l*(OX+400),a[1]+dy/l*(OX+400)]};
   // el río sigue 400 px más allá de cada extremo: su punta redonda nunca queda al alcance de las ovejas (antes las «teletransportaba» a la otra orilla)
   const ctrl=[ext(c0[0],c0[1]),...c0,ext(c0[c0.length-1],c0[c0.length-2])],pts=catmull(ctrl,10),cum=[0];for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));river={pts,cum,len:cum[cum.length-1],w:L.river.w,bridge:L.river.bridge}}
+ // l'oasi del desert, apartat del camí: les ovelles assedegades hi van i s'hi queden fent rotllana; els gossos les han d'anar a buscar
+ const oasis=!!(L.pond&&!L.snow&&L.season!=='hivern'&&L.trees&&/palm|acacia|shrub/.test(L.trees.kind||''));
+ if(oasis&&!L.pond.moved){const p=L.pond;p.moved=1;if(routeDist(p.x,p.y)<p.r+220){let best=null,bs=-1e9;
+  for(let k=0;k<260;k++){const a=k*2.399,Rr=80+k*7,x=p.x+Math.cos(a)*Rr,y=p.y+Math.sin(a)*Rr;if(x<p.r+80||x>W-p.r-80||y<p.r+80||y>H-p.r-80)continue;
+   const rd=routeDist(x,y);if(rd<p.r+220)continue;if(x>PEN.x0-p.r-180&&x<PEN.x1+p.r+180&&y>PEN.y0-p.r-180&&y<PEN.y1+p.r+180)continue;if(START&&Math.hypot(x-START.x,y-START.y)<p.r+260)continue;
+   if(river&&riverD(x,y)[0]<river.w/2+p.r+80)continue;if(walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<p.r+70))continue;
+   const sc=-Math.abs(rd-(p.r+300))-Rr*.15;if(sc>bs){bs=sc;best={x,y}}}
+  if(best){p.x=best.x;p.y=best.y}}}
  obs.length=0;if(L.pond)obs.push({x:L.pond.x,y:L.pond.y,r:L.pond.r,cr:L.pond.r,kind:'pond'});
+ // palmeres a la vora de l'oasi, en un arc (pel costat obert s'hi arriba a beure)
+ if(oasis){const p=L.pond,r0=seeded('oasi'+p.x+p.y),a0=r0()*TAU;for(let k=0;k<7;k++){const a=a0+k*.42+(r0()-.5)*.15,Rr=p.r+42+r0()*46,cr=30+r0()*16;obs.push({x:p.x+Math.cos(a)*Rr,y:p.y+Math.sin(a)*Rr*.92,cr,r:cr*.3,kind:'tree',rot:r0()*TAU})}}
  for(let k=0,n=0;k<3000&&n<L.trees.n;k++){const cr=rnd(24,48),x=rnd(40,W-40),y=rnd(40,H-40);if(free(x,y,cr)){obs.push({x,y,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)});n++}}
  for(let k=0,n=0;k<2000&&n<L.rocks;k++){const r=rnd(8,20),x=rnd(40,W-40),y=rnd(40,H-40);if(free(x,y,r)){obs.push({x,y,cr:r,r,kind:'rock'});n++}}
  // exterior: bosquecillos y piedras (son obstáculos de verdad), y detrás del muro final un bosque cerrado
