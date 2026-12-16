@@ -1546,7 +1546,9 @@ const I18N_ES=/*ES-INICIO*/{
  "h.rpv.1":"Iñaki dice que aquí las ovejas tienen denominación de origen. Quiero una foto con una certificada.",
  "h.rpv.2":"Estas no posan. Comen.",
  "h.rpv.3":"He calculado que con esta pendiente vamos un veinte por ciento más lentos. Lo he puesto en una diapositiva.",
- "mat.hint":"Unas cuantas ovejas se han quedado comiendo en el matorral. Si no mandas un perro, no se moverán hasta acabárselo."}/*ES-FIN*/;
+ "mat.hint":"Unas cuantas ovejas se han quedado comiendo en el matorral. Si no mandas un perro, no se moverán hasta acabárselo.",
+ "shep.auto":"Quim no se queda plantado: sigue al rebaño por detrás, a su paso. Dibújale un camino cuando quieras.",
+ "eye.toast":"¡Frenada y mirada fija! Las ovejas de delante se apartan un poco."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2183,6 +2185,7 @@ function updSheep(dt){
    if((d.fam==='p'||d.hab==='serenidad')&&d2<28900)s.st=Math.max(0,s.st-dt*(d.hab==='vinculo'?.45:.2));
    if(d.hab==='presion'&&s.bolt>0&&d2<19600)s.bolt=0}
   if(s.gb){const m=matForce(s,dt);ax+=m[0];ay+=m[1];s.fol=0}else if(SH){const [fx,fy]=shepForce(s,dt);ax+=fx;ay+=fy}
+  for(const e of EYES){if(e.t>.55)continue;const dx=s.x-e.x,dy=s.y-e.y,d2=dx*dx+dy*dy,R=170;if(d2<R*R){const dd=Math.sqrt(d2)||.01,c=(dx*Math.cos(e.h)+dy*Math.sin(e.h))/dd;if(c>.35){const f=(1-dd/R)*(c-.35)/.65*e.k;ax+=dx/dd*f*520;ay+=dy/dd*f*520;s.st=Math.min(1,s.st+f*dt*1.2)}}}
   for(const b of BARKS){if(b.t>.9)continue;const dx=s.x-b.x,dy=s.y-b.y,d2=dx*dx+dy*dy,R=260;if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;ax+=dx/dd*f*720;ay+=dy/dd*f*720;s.st=Math.min(1,s.st+f*dt*.9)}}
   for(const w of wolves){if(w.state==='asoma')continue;const dx=s.x-w.x,dy=s.y-w.y,d2=dx*dx+dy*dy,R=270;
    if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;ax+=dx/dd*f*f*1300;ay+=dy/dd*f*f*1300;s.st=Math.min(1,s.st+f*dt*3.4)}}
@@ -2919,12 +2922,17 @@ function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerI
  clearTimeout(P.lp);if(P.barked)return;if(P.moved&&d.path.length>2)tev('draw');
  if(!P.moved&&e.type==='pointerup')dogTap(d)}
 // un toque sobre el perro abre su menú (sigue con lo que hacía); doble toque lo para
-function dogTap(d){const now=performance.now();if(lastDogTap&&lastDogTap.d===d&&now-lastDogTap.t<420){lastDogTap=null;closeRadial();applyOrder(d,'quieto');tev('dbl');buzz(25);return}
+function dogTap(d){const now=performance.now();if(lastDogTap&&lastDogTap.d===d&&now-lastDogTap.t<420){lastDogTap=null;closeRadial();dogEye(d);applyOrder(d,'quieto');tev('dbl');buzz(25);return}
  lastDogTap={d,t:now};openRadial(d);buzz(8)}
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);cv.addEventListener('lostpointercapture',endPtr);
 const roList=()=>L&&L.prac?[...RO,['sigue','rad.sigue']]:RO;
 const RO=[['quieto','rad.quieto'],['camina','rad.camina'],['cw','rad.cw'],['libre','rad.libre'],['ccw','rad.ccw'],['ladra','rad.ladra']];
-let BARKS=[];
+let BARKS=[],EYES=[];
+// aturar en sec un gos que corre just darrere les ovelles (doble toc abans que arribi): frena i les clava la mirada, i les ovelles del davant reben una empenta curta.
+// Menys que un lladruc, i només cap endavant.
+function dogEye(d){if(!d||(d.cur||0)<70||(!d.path.length&&d.order!=='camina'))return;const hx=Math.cos(d.h),hy=Math.sin(d.h);
+ if(!sheep.some(s=>{const dx=s.x-d.x,dy=s.y-d.y,dd=Math.hypot(dx,dy);return dd<170&&(dx*hx+dy*hy)/(dd||1)>.4}))return;
+ EYES.push({x:d.x,y:d.y,h:d.h,t:0,dog:d,k:clamp((d.cur-70)/110,.4,1)});buzz(30);if(!EYES.told){EYES.told=1;toast(t('eye.toast'),2.6)}}
 function dogBark(d){if(!d)return;if(CONC)concBark();bark(d,3,1.1,true);BARKS.push({x:d.x,y:d.y,t:0,dog:d});d.shake=0;d.barkA=.7;d.lie=0;d.lying=false;buzz(20)}
 // gestos hechos (el tutorial avanza solo cuando haces lo que pide DESPUÉS de leerlo)
 const TEV={};const tev=k=>{TEV[k]=(TEV[k]||0)+1};
@@ -3688,6 +3696,7 @@ function draw(t){
  if(HSTORY)drawVeraRec(t);
  drawTren(t);if(ZN)zonaSky(t);
  // ondas del ladrido
+ for(const e of EYES){const k=e.t/.7;if(k>=1)continue;ctx.strokeStyle=`rgba(255,214,120,${.7*(1-k)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,22+k*120,e.h-.45,e.h+.45);ctx.stroke()}
  for(const b of BARKS){const d=b.dog,k=b.t/1.2;if(k>=1)continue;ctx.strokeStyle=`rgba(255,240,210,${.55*(1-k)})`;ctx.lineWidth=2.5;for(let j=0;j<3;j++){const r=20+k*200+j*16;ctx.beginPath();ctx.arc(d.x,d.y,r,d.h-.7,d.h+.7);ctx.stroke()}}
  drawFlies(t);
  if(yardOn)drawYardNames(t);
@@ -4345,10 +4354,22 @@ function yardUp(e){const P=yPtrs.get(e.pointerId);yPtrs.delete(e.pointerId);if(y
 let SH=null,shP=null;const SH_SPD=20,SH_CALL=380,SH_DUR=8;
 function shepReset(){SH=null;shP=null;if(yardOn||!F.n)return;const a=Math.atan2(PENC.y-F.cy,PENC.x-F.cx),r=F.r+70;
  SH={x:F.cx-Math.cos(a)*r*.2+Math.cos(a+1.6)*r,y:F.cy-Math.sin(a)*r*.2+Math.sin(a+1.6)*r,vx:0,vy:0,h:a,path:[],call:false,callT:0,gait:0,cur:0,drawing:false,ring:'#f5ebd9',said:0};collide(SH,9,true)}
-function updShep(dt){if(!SH)return;const s=SH,ox=s.x,oy=s.y;let tx=null,ty=null;
+// si ningú no li diu res, en Quim no es queda plantat: a poc a poc segueix el ramat per darrere (darrere les ovelles i els gossos), cap al corral
+function shepAuto(s,dt){if(s.path.length||s.drawing||s.call||CONC||L.prac||L.esc||L.casa||phase!=='play'||!F.n||localStorage.getItem('gos.qauto')==='0'){s.idle=0;s.auto=null;return null}
+ s.idle=(s.idle||0)+dt;if(s.idle<6)return null;s.autoT=(s.autoT||0)-dt;
+ if(!s.auto||s.autoT<=0){s.autoT=1.5;const ux0=PENC.x-F.cx,uy0=PENC.y-F.cy,ul=Math.hypot(ux0,uy0)||1,ux=ux0/ul,uy=uy0/ul;
+  let back=F.r+150;for(const d of dogs){const p=(d.x-F.cx)*ux+(d.y-F.cy)*uy;back=Math.max(back,-p+90)}back=Math.min(back,F.r+420);
+  const sp=(s.x-F.cx)*ux+(s.y-F.cy)*uy,px=-uy,py=ux,side=((s.x-F.cx)*px+(s.y-F.cy)*py)>=0?1:-1;
+  // si encara és davant o al costat del ramat, primer el vora per fora (no hi passa pel mig)
+  if(sp>-F.r*.4&&Math.hypot(s.x-F.cx,s.y-F.cy)<F.r+260)s.auto={x:F.cx+px*side*(F.r+170)-ux*F.r*.4,y:F.cy+py*side*(F.r+170)-uy*F.r*.4};
+  else{const q=Math.max(-back,sp);s.auto={x:F.cx+ux*q,y:F.cy+uy*q}}   // mai no recula: si ja és prou enrere, s'hi queda alineat i avança quan el ramat avança
+  s.auto.x=clamp(s.auto.x,BX0+60,BX1-60);s.auto.y=clamp(s.auto.y,BY0+60,BY1-60);if(!s.autoSaid){s.autoSaid=1;toast(t('shep.auto'),3)}}
+ return Math.hypot(s.auto.x-s.x,s.auto.y-s.y)>45?s.auto:null}
+function updShep(dt){if(!SH)return;const s=SH,ox=s.x,oy=s.y;let tx=null,ty=null;const au=shepAuto(s,dt);
  if(s.path.length){let p=s.path[0];while(s.path.length>1&&Math.hypot(p.x-s.x,p.y-s.y)<16){s.path.shift();p=s.path[0]}
   if(!s.drawing&&s.path.length===1&&Math.hypot(p.x-s.x,p.y-s.y)<10)s.path.length=0;else{tx=p.x;ty=p.y}}
- let want=0;if(tx!==null){const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);if(d>3){want=Math.min(SH_SPD*(s.fast||1),d*2);s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4)}}
+ if(tx===null&&au){tx=au.x;ty=au.y}
+ let want=0;if(tx!==null){const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);if(d>3){want=Math.min(SH_SPD*(au&&!s.path.length?clamp(d/160,.8,2.2):(s.fast||1)),d*2);s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4)}}
  // sacando las ovejas al prado, en Quim va al paso del rebaño: si se le quedan atrás, las espera
  if(L.prac&&s.call&&F.n&&want>0){const fd=Math.hypot(F.cx-s.x,F.cy-s.y);want*=clamp(1.5-fd/260,.12,1)}
  s.cur+=(want-s.cur)*Math.min(1,dt*3);s.x+=Math.cos(s.h)*s.cur*dt;s.y+=Math.sin(s.h)*s.cur*dt;s.vx=(s.x-ox)/dt;s.vy=(s.y-oy)/dt;collide(s,9,true,ox,oy);if(river){s.sz=1.5;keepSide(s);
@@ -5584,6 +5605,7 @@ function frameBody(now){
  if(paused||DLG){if(trenRum&&AC)trenRum.g.gain.setTargetAtTime(0,AC.currentTime,.1);draw(T);requestAnimationFrame(frame);return}   // en pausa o con un diálogo abierto, el mundo se queda quieto
  T+=dt;
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
+ for(const e of EYES)e.t+=dt;if(EYES.length&&EYES[0].t>.7){const tl=EYES.told;EYES=EYES.filter(e=>e.t<=.7);EYES.told=tl}
  if(yardOn&&L.casa){if(yardFull&&!DLG)vUpd(dt);if(ASM)asmUpd(dt);if(!DLG)mxUpd(dt);for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);if(upL('juego'))updBall(dt)}
  else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);escTut(dt);trenUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt)}
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}
