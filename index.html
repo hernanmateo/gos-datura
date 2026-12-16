@@ -1587,7 +1587,13 @@ const I18N_ES=/*ES-INICIO*/{
  "gift.w4":"«Mi abuelo hizo este camino. Mis ovejas lo harán por él.»",
  "gift.w5":"«Un rebaño grande se cuida mejor que uno pequeño. Juntas pasan más tranquilas.»",
  "gift.next":"En la próxima parada moverás {n} ovejas.",
- "end.flock":"Rebaño de la trashumancia: {n} ovejas"}/*ES-FIN*/;
+ "end.flock":"Rebaño de la trashumancia: {n} ovejas",
+ "shoot.0":"Llega la Vera en su 4x4. Justo a tiempo para la foto.",
+ "shoot.1":"Un poco de barro en la mejilla. Y en el jersey. Autenticidad.",
+ "shoot.2":"Sonrisa cansada, rebaño de fondo. Como si lo hubiera traído ella.",
+ "ig.d0":"Nadie dice que la trashumancia sea fácil. Hoy, barro hasta las cejas.",
+ "ig.d1":"Sin filtros. Solo yo, la tierra y {n} ovejas que me adoran.",
+ "ig.d2":"Cuando trabajas con las manos, las manos hablan por ti. (Las uñas, impecables.)"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -3555,7 +3561,7 @@ function gameTS(){const cover=Math.max(RW/(BX1-BX0+150),RH/(BY1-BY0+150)),zMin=c
 function zoomAt(mx,my,fn){const w0=toWorld(mx,my);fn();cam.s=yardOn&&yardFull?yardTS():gameTS();const w1=toWorld(mx,my),dx=w0.x-w1.x,dy=w0.y-w1.y;cam.x+=dx;cam.y+=dy;if(yardOn&&yardFull){ycam.x+=dx;ycam.y+=dy}else{pan.x+=dx;pan.y+=dy}}
 function updCam(dt){let fx,fy,ts;if(introT>0)introT-=dt;
  // en casa: el patio, en la franja clara del centro de la pantalla de inicio
- if(CAMO){fx=CAMO.x;fy=CAMO.y;ts=Math.min(RW/1100,RH/950)}
+ if(CAMO){fx=CAMO.x;fy=CAMO.y;ts=Math.min(RW/(CAMO.w||1100),RH/(CAMO.h||950))}
  else if(yardOn&&yardFull){const c=YC();ts=yardTS();if(!yardSel&&QM&&QM.follow){ycam.x+=(QM.x-c.x-ycam.x)*Math.min(1,dt*2.5);ycam.y+=(QM.y-c.y-ycam.y)*Math.min(1,dt*2.5)}if(yardSel){ycam.x+=(yardSel.x-c.x-ycam.x)*Math.min(1,dt*3);ycam.y+=(yardSel.y-c.y-ycam.y)*Math.min(1,dt*3)}fx=c.x+ycam.x;fy=c.y+ycam.y+(yardSel?(RH*.22)/ts:0)}
  else if(yardOn){const c=YC();ts=yardScale();fx=c.x;fy=c.y-(RH*(RW<RH?.455:.47)-RCY)/ts}
  else if(LOOK&&phase==='play'){const p=LOOK.pts[LOOK.i];fx=p[0];fy=p[1];ts=Math.max(.32,gameTS()*.75);LOOK.t-=dt;if(LOOK.t<=0){LOOK.i++;if(LOOK.i>=LOOK.pts.length){LOOK=null;CAMS=3}else LOOK.t=LOOK.pts[LOOK.i][2]}}
@@ -3741,7 +3747,7 @@ function draw(t){
  drawShep(t);if(MSHOW)drawMShow(t);
  for(const d of dogs)drawDog(d,t);
  if(PB)drawPB(t);if(BAIM)drawBAim(t);
- if(HSTORY)drawVeraRec(t);
+ if(HSTORY&&!VSH)drawVeraRec(t);if(VSH)drawShoot(t);
  drawTren(t);if(ZN)zonaSky(t);
  // ondas del ladrido
  for(const e of EYES){const k=e.t/.7;if(k>=1)continue;ctx.strokeStyle=`rgba(255,214,120,${.7*(1-k)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,22+k*120,e.h-.45,e.h+.45);ctx.stroke()}
@@ -3817,7 +3823,7 @@ function scalePen(p){const k=Math.sqrt(Math.max(1,N/220));if(k===1)return p;cons
  return q}
 let seeT=0;
 let loadTok=0;
-function loadLevel(i){const e=LEVELS[i];if(!e)return;const tok=++loadTok;
+function loadLevel(i){const e=LEVELS[i];if(!e)return;const tok=++loadTok;if(VSH){VSH=null;CAMO=null}
  if(e.data){applyLevel(i);return}
  showHint(LOADER_HTML+`<p>${t('load.landscape')}</p>`,0,false,true);
  fetchLevel(e).then(()=>{if(tok===loadTok)applyLevel(i)}).catch(()=>showHint(`<h2>${t('load.oneFailTitle')}</h2><p>${t('load.oneFailBody')}</p>`,0,false,true))}
@@ -3886,7 +3892,7 @@ function finish(){if(L&&L.esc){escFinish();return}if(L&&L.prac){pracFinish();ret
  {const e=$('eStory'),c=capAt(LI),hi=c&&capHist(c);if(hi&&hi.fin&&LI===c.to-1){e.textContent=hi.fin;e.hidden=false}else e.hidden=true;if(HSTORY){e.textContent=(e.hidden?'':e.textContent+' ')+t('end.flock',{n:fmtNum(storyN())});e.hidden=false}}
  for(const d of dogs){d.path.length=0;d.key=false}closeRadial();
  nextUI();
- setTimeout(()=>{if(phase==='done')$('end').classList.add('on')},1800);
+ setTimeout(()=>{if(phase==='done'&&!VSH)$('end').classList.add('on')},1800);
  if(HSTORY&&HIST.s===4)storyAdvance();
  if(HPLAY&&HIST.s===0&&LI===0){HIST.s=1;histSave();endNext(()=>{$('end').classList.remove('on');backToVillage()})}   // historia: tras la tormenta, de vuelta al pueblo (y ha llegado en Max)
  if(AC&&soundOn){const t=AC.currentTime;[0,2,4,5,7].forEach((k,j)=>pluck(L.music.sc[Math.min(k,L.music.sc.length-1)],t+j*.22,.04))}buzz(60)}
@@ -5220,7 +5226,9 @@ function storyGo(){const R=storyRegions(),r=HIST.r||0;if(r>=R.length){storyEnd()
  // al empezar, la Vera le hace una cuenta a en Quim (y se la lleva ella: él no tiene móvil)
  const play=()=>{if(!HIST.fv){HIST.fv=48200;HIST.fq=12;histSave();dialog('ig',play1)}else play1()};
  const sc=RSCN[c.pais];if((HIST.ri||0)<=r&&sc&&SCN[sc]){HIST.ri=r+1;histSave();dialog(sc,play)}else play()}
-function storyAdvance(){const R=storyRegions(),r=HIST.r||0;HIST.l=(HIST.l||0)+1;let join=null;igPost(R[r]);
+function storyAdvance(){const R=storyRegions(),r=HIST.r||0;HIST.l=(HIST.l||0)+1;let join=null;
+ // no sempre: la primera vegada i després un de cada tres nivells, la Vera ve a fer-se la foto
+ if(HIST.fv&&(HIST.ig||0)%3===0){const c=R[r];shootStart(c,()=>{igPost(c,true);if(phase==='done')$('end').classList.add('on')})}else igPost(R[r]);
  if(HIST.l>=storyLv(R[r]).length){HIST.l=0;HIST.r=r+1;const c=R[r];join=c&&{name:SHEP_OF[c.pais]||'',place:capName(c),n:STORY_ADD}}histSave();
  // no pasa sola: la pantalla final se queda hasta que tocas «Seguir la historia»
  endNext(()=>{if(homeOn())return;$('end').classList.remove('on');const go=()=>{escStop();HSTORY=false;storyGo()};
@@ -5234,16 +5242,53 @@ function giftCard(j,r,then){const n1=storyN(),n0=n1-j.n;let e=$('lendCard');if(!
  $('lendGo').onclick=()=>{e.classList.remove('on');buzz(8);if(then)then()}}
 // ---------- Instagram: la Vera graba, publica y suma seguidores (y a en Quim también, sin que él lo sepa) ----------
 const fmtC=n=>{try{return new Intl.NumberFormat(LANG,{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return fmtN(n)}};
-const IG_CAP=['ig.c0','ig.c1','ig.c2','ig.c3','ig.c4','ig.c5','ig.c6','ig.c7','ig.c8','ig.c9','ig.c10','ig.c11'];
+const IG_DIRTY=['ig.d0','ig.d1','ig.d2'];const IG_CAP=['ig.c0','ig.c1','ig.c2','ig.c3','ig.c4','ig.c5','ig.c6','ig.c7','ig.c8','ig.c9','ig.c10','ig.c11'];
 const IG_SKY=[['#9cc8e8','#e6f0f4','#7fae5a'],['#f2b27a','#f7e0c0','#8a9a58'],['#b9c6d6','#e8ecef','#6c8f6a'],['#f0d28a','#faf0d0','#c9a25a']];
-function igPost(c){if(!HIST.fv)return;const n=HIST.ig||0,ov=HIST.fv,oq=HIST.fq;
- HIST.fv=Math.round(HIST.fv*rnd(1.16,1.22)+3000);HIST.fq=Math.round(HIST.fq*rnd(1.2,1.26)+rnd(250,600));HIST.ig=n+1;histSave();
- const quim=n%4===3,who=quim?'quim':'vera',sk=IG_SKY[n%IG_SKY.length];
+// la sessió de fotos: en acabar alguns nivells de la història arriba la Vera amb el 4x4, s'embruta una mica «per l'autenticitat»,
+// es fa una selfie amb el ramat de fons i la penja. Després surt el post i la pantalla final.
+let VSH=null;
+function shootStart(c,then){const u0x=(L.start?L.start.x:PENC.x-600)-PENC.x,u0y=(L.start?L.start.y:PENC.y)-PENC.y,ul=Math.hypot(u0x,u0y)||1,ux=u0x/ul,uy=u0y/ul;
+ const R0=PEN?Math.hypot(PEN.x1-PEN.x0,PEN.y1-PEN.y0)/2+170:220,sx=clamp(PENC.x+ux*R0,BX0+120,BX1-120),sy=clamp(PENC.y+uy*R0,BY0+120,BY1-120);
+ VSH={c,then,t:0,ux,uy,sx,sy,fx:sx+ux*900,fy:sy+uy*900,x:0,y:0,vx:0,vy:0,dirt:0,mud:[],said:0,flash:0,snap:0};
+ CAMO={x:sx-ux*90,y:sy-uy*90,w:560,h:480};shootEngine()}
+function shootUpd(dt){const S=VSH;if(!S)return;S.t+=dt;const tm=S.t,px=-S.uy,py=S.ux;
+ const k=clamp(tm/2.6,0,1),e=1-Math.pow(1-k,3);S.cx=S.fx+(S.sx-S.fx)*e;S.cy=S.fy+(S.sy-S.fy)*e;
+ if(tm<.1&&!S.said){S.said=1;showHint(t('shoot.0'),3,true,true)}
+ if(tm<3){S.x=S.cx+px*34;S.y=S.cy+py*34;S.h=Math.atan2(-S.uy,-S.ux);S.g=0;S.out=tm>2.8}
+ else if(tm<4.2){const q=(tm-3)/1.2,ax=S.cx+px*34,ay=S.cy+py*34,bx=S.sx-S.ux*130+px*20,by=S.sy-S.uy*130+py*20;S.x=ax+(bx-ax)*q;S.y=ay+(by-ay)*q;S.h=Math.atan2(by-ay,bx-ax);S.g+=dt*6;S.out=true}
+ else if(tm<6.6){if(S.said<2){S.said=2;showHint(t('shoot.1'),2.6,true,true)}S.dirt=clamp((tm-4.4)/1.8,0,1);S.h+=Math.sin(tm*9)*dt*2;
+  if(Math.random()<dt*14)S.mud.push({x:S.x+rnd(-14,14),y:S.y+rnd(-14,14),z:0,vz:rnd(60,110),tx:S.x+rnd(-8,8),ty:S.y+rnd(-9,9),a:1})}
+ else{if(S.said<3){S.said=3;showHint(t('shoot.2'),2.8,true,true)}S.h+=adiff(S.h,Math.atan2(S.uy,S.ux))*Math.min(1,dt*4);
+  if(tm>7.6&&!S.snap){S.snap=1;S.flash=1;camClick();buzz(25)}if(tm>8.1&&S.snap===1){S.snap=2;camClick()}}
+ for(const m of S.mud){m.z+=m.vz*dt;m.vz-=320*dt;m.x+=(m.tx-m.x)*dt*4;m.y+=(m.ty-m.y)*dt*4;if(m.z<0&&m.vz<0)m.a-=dt*3}S.mud=S.mud.filter(m=>m.a>0);
+ S.flash=Math.max(0,S.flash-dt*2.2);{const f=$('flashFx');if(f)f.style.opacity=S.flash.toFixed(2)}
+ if(tm>9.6){const th=S.then;VSH=null;CAMO=null;hideHint();const f=$('flashFx');if(f)f.style.opacity=0;if(th)th()}}
+function drawShoot(tt){const S=VSH;if(!S)return;const a=Math.atan2(-S.uy,-S.ux);
+ ctx.save();ctx.translate(S.cx,S.cy);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-49,-20,110,56);ctx.fillStyle='#f4f4f2';ctx.beginPath();ctx.roundRect(-55,-28,110,56,12);ctx.fill();
+ ctx.fillStyle='#2b3a44';ctx.fillRect(14,-22,22,44);ctx.fillStyle='#4aa86a';ctx.fillRect(-30,-24,40,48);ctx.fillStyle='#6a7b88';ctx.fillRect(-46,-20,12,40);
+ ctx.fillStyle=S.t<2.6?'#fff6c8':'#e8e2c8';ctx.fillRect(50,-22,5,10);ctx.fillRect(50,12,5,10);
+ // pols del camí mentre arriba
+ if(S.t<2.8){ctx.fillStyle='rgba(190,170,130,.35)';for(let k=0;k<5;k++){const r=10+((tt*60+k*13)%30);ctx.beginPath();ctx.arc(-60-k*16,Math.sin(tt*5+k)*12,r*(1-S.t/2.8),0,TAU);ctx.fill()}}
+ ctx.restore();if(!S.out)return;
+ drawPerson(S.x,S.y,S.h,AV.vera,S.g,false);
+ if(S.dirt>0){ctx.fillStyle=`rgba(92,64,38,${.6*S.dirt})`;const sp=[[-5,-4,2.2],[5,4,1.8],[-1,7,2],[6,-5,1.4]];for(const [dx,dy,r] of sp){ctx.beginPath();ctx.ellipse(S.x+dx,S.y+dy,r,r*.7,dx,0,TAU);ctx.fill()}}
+ for(const m of S.mud){ctx.fillStyle=`rgba(96,66,40,${m.a})`;ctx.beginPath();ctx.arc(m.x,m.y-m.z*.25,2.4,0,TAU);ctx.fill()}
+ if(S.t>6.6){const hx=Math.cos(S.h),hy=Math.sin(S.h);ctx.fillStyle='#1d1d22';ctx.save();ctx.translate(S.x+hx*22,S.y+hy*22);ctx.rotate(S.h);ctx.fillRect(-2,-5,4,10);ctx.restore()}}
+function shootEngine(){if(!AC||!soundOn)return;try{const n=AC.currentTime,o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,n);o.frequency.linearRampToValueAtTime(95,n+1.2);o.frequency.linearRampToValueAtTime(48,n+2.7);f.type='lowpass';f.frequency.value=260;
+ g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.12,n+.6);g.gain.setValueAtTime(.12,n+2.2);g.gain.linearRampToValueAtTime(0,n+3);o.connect(f);f.connect(g);g.connect(master||AC.destination);o.start(n);o.stop(n+3.1)}catch(e){}}
+function camClick(){if(!AC||!soundOn)return;try{const n=AC.currentTime,len=Math.floor(AC.sampleRate*.05),b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='highpass';f.frequency.value=1800;g.gain.value=.4;s.connect(f);f.connect(g);g.connect(master||AC.destination);s.start(n)}catch(e){}}
+// retrat de la Vera tacat de fang per al post
+function dirtyPic(src,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const W=c.width,H=c.height;
+ g.fillStyle='rgba(98,68,40,.78)';for(const [x,y,r] of [[.38,.5,.05],[.62,.56,.035],[.45,.62,.025],[.3,.86,.07],[.66,.9,.06],[.5,.82,.04]]){g.beginPath();g.ellipse(x*W,y*H,r*W,r*W*.7,x*3,0,TAU);g.fill()}cb(c.toDataURL())};im.src=src}
+function igPost(c,dirty){if(!HIST.fv)return;const n=HIST.ig||0,ov=HIST.fv,oq=HIST.fq;
+ HIST.fv=Math.round(HIST.fv*rnd(1.16,1.22)*(dirty?1.12:1)+3000);HIST.fq=Math.round(HIST.fq*rnd(1.2,1.26)+rnd(250,600));HIST.ig=n+1;histSave();
+ const quim=!dirty&&n%4===3,who=quim?'quim':'vera',sk=IG_SKY[n%IG_SKY.length];
  $('igAv').src=portraitOf(who);$('igUser').textContent=quim?'@quim.pastor':'@vera.planetaverd';$('igPlace').textContent=c?capName(c):'';
  let sh='';for(let k=0;k<7;k++){const x=150+((n*37+k*53)%170),y=118+((n*11+k*29)%40);sh+=`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="#f6f2e8"/><circle cx="${x+10}" cy="${y-1}" r="3.6" fill="#3a3028"/>`}
  $('igPh').innerHTML=`<svg viewBox="0 0 340 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="igs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="340" height="180" fill="url(#igs)"/><path d="M0 95 Q70 60 150 88 T340 80 V180 H0Z" fill="${sk[2]}" opacity=".7"/><path d="M0 120 Q90 100 190 115 T340 110 V180 H0Z" fill="${sk[2]}"/>${sh}</svg><img src="${portraitOf(who)}" alt="">`;
  $('igLikes').textContent=t('ig.likes',{n:fmtC(Math.round((quim?HIST.fq:HIST.fv)*rnd(.08,.14)))});
- $('igCap').innerHTML=`<b>${quim?'quim.pastor':'vera.planetaverd'}</b> ${t(quim?['ig.q0','ig.q1','ig.q2','ig.q3'][((n/4)|0)%4]:IG_CAP[n%IG_CAP.length])}`;
+ $('igCap').innerHTML=`<b>${quim?'quim.pastor':'vera.planetaverd'}</b> ${dirty?t(IG_DIRTY[(n/3|0)%3],{n:fmtNum(storyN())}):t(quim?['ig.q0','ig.q1','ig.q2','ig.q3'][((n/4)|0)%4]:IG_CAP[n%IG_CAP.length])}`;if(dirty)dirtyPic(portraitOf('vera'),u=>{const im=$('igPh').querySelector('img');if(im)im.src=u});
  $('igF').innerHTML=`<span><img src="${portraitOf('vera')}" alt="">${fmtC(HIST.fv)} <i>+${fmtC(HIST.fv-ov)}</i></span><span><img src="${portraitOf('quim')}" alt="">${fmtC(HIST.fq)} <i>+${fmtC(HIST.fq-oq)}</i></span><small>${t('ig.followers')}</small>`;
  $('igCard').hidden=false;buzz(8)}
 function igHide(){const e=$('igCard');if(e)e.hidden=true}
@@ -5662,7 +5707,7 @@ function frameBody(now){
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
  for(const e of EYES)e.t+=dt;if(EYES.length&&EYES[0].t>.7){const tl=EYES.told;EYES=EYES.filter(e=>e.t<=.7);EYES.told=tl}
  if(yardOn&&L.casa){if(yardFull&&!DLG)vUpd(dt);if(ASM)asmUpd(dt);if(!DLG)mxUpd(dt);for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);if(upL('juego'))updBall(dt)}
- else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);escTut(dt);trenUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt)}
+ else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);escTut(dt);trenUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(VSH)shootUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt)}
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}
  else endK=Math.min(1,endK+dt*.35);
  updFx(dt);upFxUpd(dt);if(L.casa)owlUpd(dt);if(MSHOW)msUpd(dt);if(KEN&&KEN.upq&&KEN.upq.length&&!UPFX)upFxPend();updCam(dt);topLayout();if(radialDog)placeRadial();
@@ -5696,5 +5741,6 @@ I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>
 <style>#storyCap{position:fixed;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,calc(100vw - 32px));width:max-content;padding:10px 18px;border-radius:16px;background:rgba(40,22,14,.82);color:#fff3e6;font-size:15px;line-height:1.4;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:60}#storyCap.on{opacity:1;transform:translate(-50%,0)}
 #nightFade{position:fixed;inset:0;z-index:9999;background:#0b1022;opacity:0;pointer-events:none;transition:opacity 1.3s ease;display:flex;align-items:center;justify-content:center}#nightFade.on{opacity:1;pointer-events:auto}#nightFade p{color:#e9e2cf;font-size:21px;line-height:1.45;font-weight:600;max-width:520px;letter-spacing:.02em;padding:0 30px;text-align:center}</style>
 <style>#lendCard{position:fixed;inset:0;z-index:9000;background:rgba(20,12,8,.62);display:none;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#lendCard.on{display:flex}#lendCard .lc-p{background:#3a2618;color:#fff3e6;border-radius:22px;padding:18px 18px 16px;max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45)}#lendCard img{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.08);object-fit:cover}#lendCard h2{margin:2px 0 4px;font-size:21px}#lendCard .lc-k{margin:6px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#efbb5c}#lendCard .lc-b{margin:0 0 8px;opacity:.75;font-size:13.5px}#lendCard .k-box{text-align:left;margin:10px 0}#lendCard .lc-best{margin:6px 0 8px;font-size:13px;opacity:.85}#lendCard .lc-say{font-style:italic;margin:8px 0 14px}#lendCard .h-play{width:100%}#lendCard .lc-flock{display:flex;align-items:baseline;justify-content:center;gap:10px;text-align:center}#lendCard .lc-flock span{font-size:13px;opacity:.8}#lendCard .lc-flock b{font-size:30px;color:#efbb5c;font-variant-numeric:tabular-nums}#lendCard .lc-flock i{font-style:normal;color:#9fd38a;font-weight:700}</style>
+<div id="flashFx" style="position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8500"></div>
 </body>
 </html>
