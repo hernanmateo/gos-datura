@@ -2319,7 +2319,8 @@ function drawUpFx(){const U=UPFX;if(!U)return;
  else{const k=U.t-U.pum;if(k<.6){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(U.x,U.y,2,U.x,U.y,30+k*160);g.addColorStop(0,`rgba(255,230,160,${.7*(1-k/.6)})`);g.addColorStop(1,'rgba(255,200,100,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(U.x,U.y,30+k*160,0,TAU);ctx.fill();ctx.restore();
    ctx.strokeStyle=`rgba(255,240,200,${.8*(1-k/.6)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(U.x,U.y,10+k*120,0,TAU);ctx.stroke()}}
  for(const q of U.parts){ctx.fillStyle=q.k==='dust'?`rgba(235,225,205,${q.a*.6})`:`rgba(255,226,120,${q.a})`;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill()}}
-const giftUp=id=>id==='cama'&&HIST.gift===1&&upL('cama')===0;
+// el regal de Max: el següent nivell de Descans, gratis, tant si ja n'havies comprat com si no
+const giftUp=id=>id==='cama'&&HIST.gift===1&&upL('cama')<UPMAX;
 function buyUp(id){const u=UPS.find(x=>x.id===id),l=upL(id);if(!u||l>=UPMAX)return;const p=giftUp(id)?0:u.preu[l];if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);kenTab('coins');return}
  KEN.coins-=p;KEN.up[id]=l+1;kenSave();coinsUI();buzz(30);const anim=upFxStart(id,l+1);if(!anim){KEN.upq=(KEN.upq||[]).filter(x=>x!==id).concat(id);kenSave()}const msg=()=>{if(!p&&HIST.gift===1){HIST.gift=2;histSave();vGoalUI();toast(t('gift.got',{item:upLv(id,l)}),3.4)}else toast(t('up.bought',{item:upLv(id,l)}),2.6)};if(anim){setTimeout(msg,1700);return}if(KEN.upq&&KEN.upq.includes(id))toast(t('up.later',{item:upLv(id,l)}),3);else msg();kenRender();if(yardOn)yardDogs()}
 function dogDef(o,k){const B=BR[o.b]||BREEDS[0],s=dogStats(o),lv=lvlOf(o.xp),cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),tir=sg!=='jubilado'&&tired(o);
@@ -4763,7 +4764,7 @@ function vTalkTo(n){vTalk=n;QM.h=Math.atan2(n.y-QM.y,n.x-QM.x);const b=npcBeat(n
 // frases que solo tienen sentido más adelante (Max aún no ha llegado; Quim aún no es famoso)
 const VREQ={'dolors.1':5,'dolors.0':1,'rosa.1':1,'pep.0':1,'montse.2':1,'jaume.0':1,'nuri.1':1};
 // el objetivo de ahora y adónde lleva
-function vGoal(){const s=HIST.s;if(HIST.gift===1)return {k:'h.g.gift',to:'shop'};if(s===0&&!HIST.esc)return {k:'h.g.escape',to:'pen'};if(s===0)return {k:'h.g.storm',to:'meadow'};if(s===1&&!HIST.met)return {k:'h.g.max',npc:'max'};if(s===1)return {k:'h.g.amateur',to:'camp'};
+function vGoal(){const s=HIST.s;if(HIST.gift===1&&upL('cama')>=UPMAX){HIST.gift=2;histSave()}if(HIST.gift===1)return {k:'h.g.gift',to:'shop'};if(s===0&&!HIST.esc)return {k:'h.g.escape',to:'pen'};if(s===0)return {k:'h.g.storm',to:'meadow'};if(s===1&&!HIST.met)return {k:'h.g.max',npc:'max'};if(s===1)return {k:'h.g.amateur',to:'camp'};
  if(s===2&&!HIST.vera&&!HIST.teach)return {k:'h.g.teach',to:'pen'};if(s===2&&!HIST.vera)return {k:'h.g.vera',npc:'vera'};if(s===2&&!HIST.pre)return {k:'h.g.assembly',npc:'montse'};if(s===2)return {k:'h.g.pre',to:'camp'};if(s===3)return {k:'h.g.leave',to:'exit'};if(s===4)return {k:'h.g.road',to:'exit'};return {k:'h.g.free',to:null}}
 // el objetivo del pueblo: se despliega cuando cambia, se lee y se recoge en un botón «i» arriba a la derecha
 let YGT=0,YGK='';
