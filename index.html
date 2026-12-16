@@ -5980,7 +5980,7 @@ function vBlocked(x,y){if(vFont(x,y,16)||vSolid(x,y,14))return true;for(const w 
 // los edificios por dentro no se pisan (sí sus alrededores)
 const veraHere=()=>HIST.s>2||!!HIST.vera||(HIST.s===2&&!!HIST.teach);
 function vBuild(){const a=VZ.ajunt,m=VZ.max,P=VZ.plaza,o=[[a[0]+10,a[1],a[2]-10,a[3]-10],[m[0]+20,m[1]+10,m[0]+270,m[1]+180],[m[0]+290,m[1]+20,m[0]+370,m[1]+100]];
- for(const k of ['shop','toys','vet','roba']){const z=VZ[k];o.push([z[0]+10,z[1]+10,z[2]-10,z[3]-10])}if(veraHere())o.push([P[2]-146,P[3]-96,P[2]-24,P[3]-28]);o.push(FZ.coop.slice());if(ramOn())o.push(FZ.barn.slice(),TURZ.slice());if(upL('casa')>=4){const w=masWing();o.push([w[0]+4,w[1],w[2],w[3]])}return o}
+ for(const k of ['shop','toys','vet','roba']){const z=VZ[k];o.push([z[0]+10,z[1]+10,z[2]-10,z[3]-10])}if(veraHere())o.push([P[2]-146,P[3]-96,P[2]-24,P[3]-28]);o.push(FZ.coop.slice());if(ramOn())o.push(FZ.bmk.slice(),FZ.bsh.slice(),TURZ.slice());if(upL('casa')>=4){const w=masWing();o.push([w[0]+4,w[1],w[2],w[3]])}return o}
 function vRoad(x,y){for(const r of (L.paved||[]))if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return true;
  for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<30)return true;return inBr(x,y)}
 function vGrid(){const key=L.file+':'+veraHere()+':'+vSolids().length+':'+obs.length+':'+(obs[0]?Math.round(obs[0].x):0)+':'+walls.length;if(VGRID&&VGRID_L===key)return;VGRID_L=key;VGRID=new Uint8Array(VC*VR);
@@ -6087,9 +6087,9 @@ function vTap(cx,cy){if(ASM)return true;const w=toWorld(cx,cy),r=40/Math.max(.4,
  vGo(w.x,w.y);return true}
 // ---------- la granja: a l'est del corral, el cobert amb la sala de munyir i l'esquilador; el galliner, a tocar del camí d'en Max ----------
 // Les ovelles s'hi porten pel prat comunal, amb els gossos: les que entren a un corral es munyen o s'esquilen una a una.
-const FZ={barn:[1980,330,2400,430],mk:[1980,430,2170,610],sh:[2210,430,2400,610],coop:[1640,430,1860,640]},FGATE=76;
-Object.assign(VZ,{granja:[1940,320,2410,700],gal:FZ.coop});
-function farmFences(){const o=[];if(!(typeof ramOn==='function'&&ramOn()))return o;for(const k of ['mk','sh']){const [x0,y0,x1,y1]=FZ[k],cx=(x0+x1)/2;o.push([x0,y0,x0,y1],[x1,y0,x1,y1],[x0,y1,cx-FGATE/2,y1],[cx+FGATE/2,y1,x1,y1])}o.push([FZ.mk[2],FZ.mk[3],FZ.sh[0],FZ.sh[3]]);return o}
+const FZ={barn:[1900,250,2450,330],bmk:[1900,250,2090,330],bsh:[2260,250,2450,330],mk:[1900,330,2090,510],sh:[2260,330,2450,510],coop:[1640,430,1860,640]},FGATE=96;
+Object.assign(VZ,{granja:[1880,230,2470,650],gal:FZ.coop});
+function farmFences(){const o=[];if(!(typeof ramOn==='function'&&ramOn()))return o;for(const k of ['mk','sh']){const [x0,y0,x1,y1]=FZ[k],cx=(x0+x1)/2;o.push([x0,y0,x0,y1],[x1,y0,x1,y1],[x0,y1,cx-FGATE/2,y1],[cx+FGATE/2,y1,x1,y1])}return o}
 const inRect=(s,r,m)=>s.x>r[0]+m&&s.x<r[2]-m&&s.y>r[1]+m&&s.y<r[3]-m;
 // dibuixos fixos, fets un cop i guardats (es refan si canvia el nivell o l'estació)
 const ARTC={};
@@ -6109,11 +6109,11 @@ function farmArt(g,se){const [bx0,by0,bx1,by1]=FZ.barn,bw=bx1-bx0,bh=by1-by0;
  {const [x0,y0,x1]=FZ.sh,cx=(x0+x1)/2;g.fillStyle='rgba(0,0,0,.2)';g.fillRect(cx-40,y0+18,86,56);g.fillStyle='#c2a070';g.fillRect(cx-44,y0+12,88,58);g.strokeStyle='#9a7a4e';g.lineWidth=1;for(let y=y0+20;y<y0+70;y+=8){g.beginPath();g.moveTo(cx-44,y);g.lineTo(cx+44,y);g.stroke()}
   g.strokeStyle='#4a4038';g.lineWidth=2;g.beginPath();g.moveTo(cx+30,y0+2);g.quadraticCurveTo(cx+52,y0+30,cx+34,y0+40);g.stroke();g.fillStyle='#6f7478';g.fillRect(cx+28,y0+36,12,7)}
  // el cobert: parets de pedra, teulada llarga, dues portes grans que donen als corrals
- g.fillStyle='rgba(0,0,0,.24)';g.fillRect(bx0+8,by0+10,bw,bh);g.fillStyle='#d8ccb4';g.fillRect(bx0+3,by0+3,bw,bh);
- roofRect(g,bx0-3,by0-3,bw+6,bh+6,'#a4502e',true,4211);if(se==='hivern')snowRoof(g,bx0-3,by0-3,bw+6,bh+6,true);
- for(const k of ['mk','sh']){const [x0,,x1]=FZ[k],cx=(x0+x1)/2;g.fillStyle='#4a3424';g.fillRect(cx-26,by1-2,52,8);g.fillStyle='#7a5634';g.fillRect(cx-26,by1-2,4,8);g.fillRect(cx+22,by1-2,4,8)}
- // ventilacions a la carena
- for(const x of [bx0+90,bx0+210,bx0+330]){g.fillStyle='#7d3a22';g.fillRect(x-9,(by0+by1)/2-7,18,14);g.fillStyle='#5a2a18';g.fillRect(x-6,(by0+by1)/2-4,12,8)}
+ for(const [bk,sd] of [['bmk',4211],['bsh',4377]]){const [x0,y0,x1,y1]=FZ[bk],w=x1-x0,h=y1-y0,cx=(x0+x1)/2;
+  g.fillStyle='rgba(0,0,0,.24)';g.fillRect(x0+8,y0+10,w,h);g.fillStyle='#d8ccb4';g.fillRect(x0+3,y0+3,w,h);
+  roofRect(g,x0-3,y0-3,w+6,h+6,'#a4502e',true,sd);if(se==='hivern')snowRoof(g,x0-3,y0-3,w+6,h+6,true);
+  g.fillStyle='#4a3424';g.fillRect(cx-26,y1-2,52,8);g.fillStyle='#7a5634';g.fillRect(cx-26,y1-2,4,8);g.fillRect(cx+22,y1-2,4,8);
+  for(const x of [x0+50,x1-50]){g.fillStyle='#7d3a22';g.fillRect(x-9,(y0+y1)/2-7,18,14);g.fillStyle='#5a2a18';g.fillRect(x-6,(y0+y1)/2-4,12,8)}}
  for(const f of farmFences())fenceSeg(g,...f);
  // abeurador allargat a la porta, per a quan surten
  {const x=FZ.sh[2]+16,y=FZ.sh[3]-80;g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+3,y+3,16,64);g.fillStyle='#8a8f93';g.fillRect(x,y,16,64);g.fillStyle='#6fa6c8';g.fillRect(x+3,y+3,10,58)}}
