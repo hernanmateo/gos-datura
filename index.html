@@ -4652,7 +4652,7 @@ function draw(t){
  for(const d of dogs){let u=0;for(const o of obs){if(o.kind!=='tree')continue;const dx=d.x-o.x,dy=d.y-o.y,R=o.cr*(L.trees.kind==='acacia'?1.25:1)+8;if(dx*dx+dy*dy<R*R){u=1;break}}
   d.under=(d.under||0)+((u?1:0)-(d.under||0))*.15;if(d.under<.02)continue;
   ctx.save();ctx.globalAlpha=.55*d.under;drawDog(d,t);ctx.restore()}
- drawNight(t);drawVNight(t);if(L.casa)drawOwl(t);
+ drawNight(t);drawVNight(t);if(L.casa){drawOwl(t);turBubbles()}
  drawWolfEyes(t);
  if(L.cloud)for(const c of clouds){const g=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,c.r);g.addColorStop(0,`rgba(${L.light[3]},${L.cloud})`);g.addColorStop(.6,`rgba(${L.light[3]},${L.cloud*.5})`);g.addColorStop(1,`rgba(${L.light[3]},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,TAU);ctx.fill()}
  // bird shadows on the ground
@@ -6464,14 +6464,15 @@ function turBubble(x,y,txt){const px=clamp(1/cam.s*.9,1,2.1);ctx.font=`600 ${Mat
  for(const w of words){const tst=cur?cur+' '+w:w;if(ctx.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w}else cur=tst}if(cur)lines.push(cur);
  const lh=17*px,w=Math.max(...lines.map(l=>ctx.measureText(l).width))+20*px,h=lines.length*lh+12*px,bx=x-w/2,by=y-h-14*px;
  ctx.fillStyle='rgba(255,250,240,.95)';rr(bx,by,w,h,9*px);ctx.fill();ctx.beginPath();ctx.moveTo(x-6*px,by+h);ctx.lineTo(x,by+h+8*px);ctx.lineTo(x+6*px,by+h);ctx.fill();
- ctx.fillStyle='#2c1a0e';ctx.textAlign='center';lines.forEach((l,i)=>ctx.fillText(l,x,by+6*px+lh*(i+.78)));ctx.textAlign='left'}
+ ctx.fillStyle='#2c1a0e';ctx.textAlign='center';ctx.textBaseline='alphabetic';lines.forEach((l,i)=>ctx.fillText(l,x,by+6*px+lh*(i+.78)));ctx.textAlign='left'}
 function turPet(p,t){const x=p.px,y=p.py,a=p.pa||0,c=p.pet;ctx.strokeStyle='rgba(60,40,20,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x+Math.cos(p.h+.6)*8,p.y+Math.sin(p.h+.6)*8);ctx.lineTo(x+Math.cos(a)*8,y+Math.sin(a)*8);ctx.stroke();
  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(1,2,10,5,0,0,TAU);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,0,9,4.6,0,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(9,0,4,0,TAU);ctx.fill();
  ctx.strokeStyle=c;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-13,Math.sin(t*12)*3);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(8,-3.4,2.2,1.4,.4,0,TAU);ctx.ellipse(8,3.4,2.2,1.4,-.4,0,TAU);ctx.fill();ctx.restore()}
 function turPerson(p,t){if(p.pet&&p.px!=null)turPet(p,t);ctx.save();ctx.translate(p.x,p.y);if(p.kid){const hop=p.lead&&p.lead.wait>0?Math.abs(Math.sin(t*7+p.ph))*3:0;ctx.translate(0,-hop);ctx.scale(.7,.7)}drawPerson(0,0,p.h,p.A,p.g);ctx.restore();
  if(p.photo>0){ctx.fillStyle='#222';ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.h);ctx.fillRect(10,-4,5,8);ctx.restore();if(p.photo>.18){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(p.x+Math.cos(p.h)*16,p.y+Math.sin(p.h)*16,7,0,TAU);ctx.fill()}}}
-function turDraw(t){for(const p of TUR)turPerson(p,t);for(const p of TUR)if(p.say)turBubble(p.x,p.y-20,p.say);
- if(L.prac)for(const p of PRV)turPerson(p,t);if(L.prac)for(const p of PRV)if(p.say)turBubble(p.x,p.y-20,p.say)}
+function turDraw(t){for(const p of TUR)turPerson(p,t);if(L.prac)for(const p of PRV)turPerson(p,t)}
+// les bombolles, per sobre de la foscor de la nit perquè es llegeixin
+function turBubbles(){const A=(yardOn?TUR:[]).concat(L.prac?PRV:[]);for(const p of A)if(p.say)turBubble(p.x,p.y-20,p.say)}
 function turTap(w){for(const p of TUR)if(Math.hypot(p.x-w.x,p.y-w.y)<28){p.say=turLine(p.kid?'kid':'t');p.sayT=5;buzz(8);return true}return false}
 // al prat: quan es munyeix o s'esquila, s'hi acosta una família a mirar (els nens salten, els pares fan fotos)
 function turFarm(dt){if(!turGuests().length&&!PRV.length)return;if(!FST||!(FST.mk.cur||FST.es.cur)){if(PRV.length&&Math.random()<dt*.02)PRV.length=0;}
@@ -7042,9 +7043,9 @@ function domBoard(D){if(!D.ch.length)return '';const P=[],MX=5.6,pip={1:[[.5,.5]
  const c=D.ch[D.c0],cd=c[0]===c[1];let g=cd?tile(-.5,-1,1,2,c[0],c[1],'T',D.ch.length===1):tile(-1,-.5,2,1,c[0],c[1],'L',D.ch.length===1);
  // la serp: quan s'acaba la fila, gira amb dues fitxes de través (cap avall a la dreta, cap amunt a l'esquerra) i torna en sentit contrari
  const arm=(list,sgn)=>{let x=sgn*(cd?.5:1),y=0,dir=sgn,turn=0,cx=0,vy=0;list.forEach(([u,v],k)=>{const end=k===list.length-1,dbl=u===v,len=dbl?1:2;
-   if(!turn&&((dir>0&&x+len>MX)||(dir<0&&x-len<-MX))){turn=2;cx=dir>0?x:x-1;vy=sgn>0?y-.5:y+.5}
-   if(turn){if(dbl){g+=tile(cx-.5,sgn>0?vy:vy-1,2,1,u,v,'L',end);vy+=sgn}else{g+=tile(cx,sgn>0?vy:vy-2,1,2,u,v,sgn>0?'T':'B',end);vy+=sgn*2}
-    if(--turn===0){y=sgn>0?vy-.5:vy+.5;dir=-dir;x=dir>0?cx+(dbl?1.5:1):cx-(dbl?.5:0)}return}
+   if(!turn&&!dbl&&((dir>0&&x+len>MX)||(dir<0&&x-len<-MX))){turn=2;cx=dir>0?x:x-1;vy=sgn>0?y-.5:y+.5}
+   if(turn){if(dbl){g+=tile(cx-.5,sgn>0?vy:vy-1,2,1,u,v,'L',end);vy+=sgn;return}g+=tile(cx,sgn>0?vy:vy-2,1,2,u,v,sgn>0?'T':'B',end);vy+=sgn*2;
+    if(--turn===0){y=sgn>0?vy-.5:vy+.5;dir=-dir;x=dir>0?cx+1:cx}return}
    if(dbl){const x0=dir>0?x:x-1;g+=tile(x0,y-1,1,2,u,v,'T',end);x+=dir}else{const x0=dir>0?x:x-2;g+=tile(x0,y-.5,2,1,u,v,dir>0?'L':'R',end);x+=2*dir}})};
  arm(D.ch.slice(D.c0+1).map(t=>[t[0],t[1]]),1);arm(D.ch.slice(0,D.c0).reverse().map(t=>[t[1],t[0]]),-1);
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of P){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}const m=.4;x0=Math.min(x0,-MX)-m;x1=Math.max(x1,MX)+m;y0-=m;y1+=m;
