@@ -483,6 +483,10 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 @keyframes dmSpin{to{transform:rotate(360deg)}}
 .dm-hw{display:block;margin-top:8px;opacity:.8}
 .dr-me td{color:#efbb5c;font-weight:700}.dr-rk{width:100%;max-width:420px}.dr-rk .o-tab{width:100%}.dr-rk h3{margin:6px 0}
+.y-vis{position:absolute;left:50%;transform:translateX(-50%);width:max-content;top:calc(env(safe-area-inset-top) + 112px);pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:rgba(40,24,14,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(239,187,92,.4);padding:8px 10px 8px 14px;border-radius:18px;font-size:14px}
+.y-vis[hidden]{display:none}.y-vis button{font:inherit;font-weight:700;border-radius:14px;padding:7px 12px;background:rgba(245,235,217,.12);color:#fff3e6}.y-vis button:last-child{background:#efbb5c;color:#3a2619}
+.vis-f{width:100%;text-align:left;color:inherit;font:inherit;margin-bottom:8px}.vis-b{margin-bottom:8px}.vis-b p{margin:4px 0 0}
+.dm-vs{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -584,7 +588,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
  </div>
 </div>
 <button type="button" class="up-cont" id="upCont" hidden data-i18n="up.cont">Continuar</button>
-<div class="yardui" id="yardUI"><button type="button" class="y-back" data-y="back"><span aria-hidden="true">‹</span> <span data-i18n="yard.back">Inicio</span></button><button type="button" class="y-back y-map" data-y="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span data-i18n="map.btn">Viaje</span></button><div class="y-cal" id="yCal" aria-live="polite"></div><div class="y-goal" id="yGoal" hidden></div><p class="y-hint" id="yHint" data-i18n="yard.hint">Toca un perro para conocerlo; tócalo otra vez para acariciarlo</p><div class="y-card" id="yCard"></div><div class="y-hearts" id="yHearts" aria-hidden="true"></div></div>
+<div class="yardui" id="yardUI"><button type="button" class="y-back" data-y="back"><span aria-hidden="true">‹</span> <span data-i18n="yard.back">Inicio</span></button><button type="button" class="y-back y-map" data-y="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg> <span data-i18n="map.btn">Viaje</span></button><div class="y-cal" id="yCal" aria-live="polite"></div><div class="y-vis" id="yVis" hidden></div><div class="y-goal" id="yGoal" hidden></div><p class="y-hint" id="yHint" data-i18n="yard.hint">Toca un perro para conocerlo; tócalo otra vez para acariciarlo</p><div class="y-card" id="yCard"></div><div class="y-hearts" id="yHearts" aria-hidden="true"></div></div>
 <div class="ov menu kennel guide" id="guide"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="k-head"><button id="gClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="gTitle" data-i18n="guide.title">Guía</h2></div>
   <div class="k-list" id="gList"></div></div></div>
@@ -2673,8 +2677,8 @@ const I18N_ES=/*ES-INICIO*/{
  "cv.nvmarti.0.1":"De todo un poco. Algunas dan más leche que paciencia.",
  "cv.nvmarti.0.2":"Como todas. Cuando haga el primer queso con tu leche, lo probaremos juntos.",
  "dom.onTitle":"Dominó con un amigo",
- "dom.onSub":"Tú y un amigo de pareja, cada uno desde su móvil, contra Pep y Jaume.",
- "dom.onIntro":"Crea una mesa y pasa el enlace a quien quieras. Cuando entre, se reparten las fichas. Si ganáis la partida, 40 monedas para cada uno.",
+ "dom.onSub":"Con un amigo, cada uno desde su móvil: en pareja contra Pep y Jaume, o uno contra otro.",
+ "dom.onIntro":"Crea una mesa y pasa el enlace a quien quieras. En pareja, hacéis equipo contra Pep y Jaume; uno contra otro, tú juegas con Dolors y tu amigo con Jaume. Quien gana la partida se lleva 40 monedas.",
  "dom.onNew":"Crear una mesa",
  "dom.onHave":"¿Te han pasado un código?",
  "dom.onGone":"Esta mesa ya no existe.",
@@ -2690,7 +2694,54 @@ const I18N_ES=/*ES-INICIO*/{
  "dr.rkProf":"Para salir aquí, ponte nombre de pastor en los concursos online del Ayuntamiento.",
  "dom.dominoYou":"Te has quedado sin fichas.",
  "g.obres.t":"Obras, vecinos nuevos y juegos con amigos",
- "g.obres.x":"<ul><li><b>Obras del pueblo</b>: en el Ayuntamiento puedes proponer un parque, un casal, un quiosco de música o un monumento a los perros. Después toca convencer a los vecinos: habla con ellos por el pueblo. Algunos están a favor enseguida, otros se lo piensan hasta el día siguiente y alguno votará en contra. Con cuatro votos, la obra se aprueba; la pagas y en unos días se levanta, con albañiles y andamios. El día que se acaba, se inaugura.</li><li><b>Cada pueblo es único</b>: dónde va cada obra, qué piensa cada vecino y los colores de las puertas y los detalles de las casas cambian de un jugador a otro.</li><li><b>Vecinos nuevos</b>: de vez en cuando alguien compra un solar, se construye una casa en unos días y viene a vivir: Aina, ceramista; Laia y su familia; Martí, quesero.</li><li><b>Dominó con un amigo</b>: en el bar, crea una mesa y envía el enlace. Hacéis pareja contra Pep y Jaume, cada uno desde su móvil.</li><li><b>Récords de los drones</b>: si tienes nombre de pastor, tu mejor tiempo con los drones de Max sale en la lista de todos los pueblos.</li></ul>"}/*ES-FIN*/;
+ "g.obres.x":"<ul><li><b>Obras del pueblo</b>: en el Ayuntamiento puedes proponer un parque, un casal, un quiosco de música o un monumento a los perros. Después toca convencer a los vecinos: habla con ellos por el pueblo. Algunos están a favor enseguida, otros se lo piensan hasta el día siguiente y alguno votará en contra. Con cuatro votos, la obra se aprueba; la pagas y en unos días se levanta, con albañiles y andamios. El día que se acaba, se inaugura.</li><li><b>Cada pueblo es único</b>: dónde va cada obra, qué piensa cada vecino y los colores de las puertas y los detalles de las casas cambian de un jugador a otro.</li><li><b>Vecinos nuevos</b>: de vez en cuando alguien compra un solar, se construye una casa en unos días y viene a vivir: Aina, ceramista; Laia y su familia; Martí, quesero.</li><li><b>Dominó con un amigo</b>: en el bar, crea una mesa y envía el enlace. Hacéis pareja contra Pep y Jaume, cada uno desde su móvil.</li><li><b>Récords de los drones</b>: si tienes nombre de pastor, tu mejor tiempo con los drones de Max sale en la lista de todos los pueblos.</li></ul>",
+ "fm.news":"¡Hoy es la fiesta mayor! Por la noche, baile en la plaza, música y fuegos.",
+ "fm.newsNit":"La fiesta mayor ya ha empezado en la plaza. ¡A las diez, fuegos!",
+ "v.montse.fm":"Este año la fiesta ha costado menos que el año pasado y es más bonita. No se lo digas a nadie.",
+ "v.dolors.fm":"De joven bailaba hasta el alba. Ahora, hasta las once, y gracias.",
+ "v.jaume.fm":"Hoy no hay vacas ni tractor. Hoy, camisa limpia.",
+ "v.pep.fm":"He cerrado la tienda a las siete. Una vez al año, el pienso puede esperar.",
+ "v.rosa.fm":"Si oyes un perro aullar con los fuegos, llévalo a casa. Les dan mucho miedo.",
+ "v.nuri.fm":"¡He vendido todos los molinillos en una hora! El año que viene traigo el doble.",
+ "v.ramon.fm":"Hoy el bar hace más caja que en todo el mes. ¡Viva la fiesta mayor!",
+ "vis.title":"Pueblos y amigos",
+ "vis.sub":"Visita el pueblo de otros pastores y deja una frase.",
+ "vis.intro":"Cada pueblo es distinto: las obras que se han hecho, los vecinos nuevos, los colores de las casas. Cuando visitas un pueblo, vas con tus perros; allí no puedes comprar ni votar, solo pasear y saludar.",
+ "vis.myCode":"Tu código de amigo: {c}",
+ "vis.addFriend":"Añadir un amigo con su código",
+ "vis.add":"Añadir",
+ "vis.friends":"Tus amigos",
+ "vis.noFriends":"Todavía no tienes ningún amigo añadido. Pasa tu código a quien quieras.",
+ "vis.book":"Libro de visitas de tu pueblo",
+ "vis.bookNone":"Todavía no te ha visitado nadie.",
+ "vis.recent":"Pueblos con vida estos días",
+ "vis.none":"Todavía no hay ningún pueblo abierto a visitas.",
+ "vis.yours":"El tuyo",
+ "vis.go":"Visitar",
+ "vis.who":"de {n}",
+ "vis.noCode":"No hay ningún pastor con el código {c}.",
+ "vis.added":"{n} ya está en tu lista de amigos.",
+ "vis.welcome":"Ya estás en {v}, el pueblo de {n}.",
+ "vis.bar":"Estás en {v} · pueblo de {n}",
+ "vis.leave":"Dejar una frase",
+ "vis.home":"Volver a mi pueblo",
+ "vis.msgIntro":"Elige qué quieres escribir en el libro de visitas de {n}.",
+ "vis.sent":"Frase dejada en el libro de visitas.",
+ "vis.shareTxt":"¡Visita mi pueblo en Atura! Mi código de amigo es {c}.",
+ "vis.notHere":"Aquí estás de visita: pasea y saluda, pero las tiendas y el Ayuntamiento son para la gente del pueblo.",
+ "vis.f0":"¡Qué pueblo más bonito!",
+ "vis.f1":"Tus perros trabajan muy bien.",
+ "vis.f2":"¡Me encanta el parque!",
+ "vis.f3":"Volveré para la fiesta mayor.",
+ "vis.f4":"¿Echamos un dominó un día?",
+ "vis.f5":"¡Saludos desde mi pueblo!",
+ "vis.f6":"Qué ovejas más tranquilas.",
+ "vis.f7":"¡Gracias por la acogida!",
+ "dom.onNewP":"Mesa en pareja",
+ "dom.onNewC":"Mesa uno contra otro",
+ "vis.shareBtn":"Compartir",
+ "g.festa.t":"Fiesta mayor y visitas",
+ "g.festa.x":"<ul><li><b>Fiesta mayor</b>: un sábado de la tercera semana de cada estación. De día, banderines en la plaza; por la noche, luces, un baile en corro alrededor de la fuente y la banda (en el quiosco, si lo habéis construido). A partir de las diez, fuegos artificiales. Los vecinos hablan de ella todo el día.</li><li><b>Pueblos y amigos</b> (en Concursos online): tu código de amigo, los amigos que has añadido, los pueblos con vida estos días y el libro de visitas de tu pueblo.</li><li><b>Visitar un pueblo</b>: vas con tus perros y ves sus obras, sus vecinos nuevos y los colores de sus casas. Allí no se compra ni se vota. Arriba tienes el botón para dejar una frase en el libro de visitas y el de volver a tu pueblo. Las frases son fijas: no hay texto libre.</li></ul>"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -3109,7 +3160,7 @@ function drawHouses(){const g=gg;
  for(const h of HOUSES){g.save();if(h.a){g.translate(h.x,h.y);g.rotate(h.a);g.translate(-h.x,-h.y)}try{
   if(MONU[h.kind]){MONU[h.kind](g,h);continue}
   if(L.casa&&h.kind==='casa'&&h.x===MASH.x&&h.y===MASH.y)continue;
-  if(L.casa&&h.kind==='casa')houseDeco(g,h);
+  if(L.casa&&h.kind==='casa'&&FEAT.cases)houseDeco(g,h);
   if(h.kind==='font'){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(h.x+4,h.y+5,17,0,TAU);g.fill();g.fillStyle='#bdb3a0';g.beginPath();g.arc(h.x,h.y,17,0,TAU);g.fill();g.fillStyle='#4f8a96';g.beginPath();g.arc(h.x,h.y,12,0,TAU);g.fill();g.fillStyle='rgba(220,240,240,.7)';g.beginPath();g.arc(h.x-3,h.y-3,3,0,TAU);g.fill();g.fillStyle='#9a917f';g.fillRect(h.x-2,h.y-2,4,4);continue}const x0=h.x-h.w/2,y0=h.y-h.h/2,alongX=h.w>=h.h,seed=Math.round(h.x*7+h.y*13);
   // fachada asomando por debajo del alero (un poco de pared encalada hacia la sombra)
   g.fillStyle='#e9dfcc';g.fillRect(x0+3,y0+3,h.w,h.h);
@@ -5043,7 +5094,7 @@ function draw(t){
  for(const d of dogs){if(!d.steerPt)continue;const p=d.steerPt;ctx.strokeStyle=d.ring;ctx.lineWidth=3*dpx();ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(p.x,p.y);dHalo();ctx.stroke();ctx.setLineDash([]);{const lb=wsLabel(d.ws);ctx.save();ctx.font='600 15px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.strokeText(lb,p.x,p.y-22);ctx.fillStyle='#fff';ctx.fillText(lb,p.x,p.y-22);ctx.restore()}
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
- if(L.casa){drawVillage(t);drawMas(t);drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawYard(t);drawUpFx();drawPuebloStatic(t);if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true)}
+ if(L.casa){drawVillage(t);drawMas(t);drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawFesta(t);drawYard(t);drawUpFx();drawPuebloStatic(t);if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true)}
  if(CONC)drawFloods(t);
  if(CONC)concGround(t);
  if(ZN)zonaDraw(t);else{poliDraw(t);semDraw(t)}
@@ -5331,7 +5382,7 @@ function dogDetail(o){const B=BR[o.b],lv=lvlOf(o.xp),sg=stageOf(o),inT=KEN.team.
   ${o.h&&o.h.p?`<div class="k-box"><h4>${t('ken.boxHist')}</h4>${histTxt(o)}</div>`:''}</div>`}
 // ---------- guía: todo explicado, por temas ----------
 function openGuide(){let gFrom=homeOn()?'home':'game';if(gFrom==='game'&&!paused&&phase==='play'){setPause(true);$('guide').dataset.unpause='1'}else delete $('guide').dataset.unpause;
- const S=[['play','sheep'],['ctrl','hand'],['ord','speech'],['shep','person'],['types','shield'],['stats','chart'],['breeds','dog'],['wolf','wolf'],['haz','mountain'],['mode','mountain'],['life','sprout'],['home','house'],['ramat','sheep'],['granja','house'],['conc','trophy'],['online','trophy'],['poble','house'],['obres','house'],['coins','coin']];
+ const S=[['play','sheep'],['ctrl','hand'],['ord','speech'],['shep','person'],['types','shield'],['stats','chart'],['breeds','dog'],['wolf','wolf'],['haz','mountain'],['mode','mountain'],['life','sprout'],['home','house'],['ramat','sheep'],['granja','house'],['conc','trophy'],['online','trophy'],['poble','house'],['obres','house'],['festa','house'],['coins','coin']];
  const extra={breeds:()=>`<p>${t('g.breeds.x')}</p>`+BREEDS.map(B=>`<div class="g-item"><div><b>${bName(B)}</b> ${roleTag(B)}<small><b>${habN(B)}</b> · ${t('breed.'+B.id+'.desc')}</small></div></div>`).join(''),
   coins:()=>t('g.coins.x')+`<p>${t('g.coins.y')}</p>`,
   conc:()=>`<p>${t('g.conc.x')}</p>`+CPRO.map(([k,m])=>`<div class="g-item"><div><b>${t('conc.p.'+k)} · ${t('conc.pts',{n:m})}</b><small>${t('conc.d.'+k)}</small></div></div>`).join(''),
@@ -5387,7 +5438,7 @@ $('bCont').onclick=()=>{initAudio();closeMenu()};
 $('bMenu').onclick=()=>{initAudio();openMenu(false)};
 $('bInfo').onclick=()=>{if(!LASTHINT)return;if(!hint.classList.contains('off')&&hint.dataset.msg){hideHint();return}showHint(LASTHINT,10,true)};
 // volver a casa desde la partida (el menú, el final o la barra de botones)
-function goHome(){dlgClose();raceStop();LASTHINT='';$('bInfo').hidden=true;concStop();escStop();trenStopSnd();TREN=null;closeRadial();if(paused)setPause(false);$('menu').classList.remove('on');$('end').classList.remove('on');hideHint();setAuto(false);fromHome=false;bootHome=true;openHome()}
+function goHome(){visEnd();dlgClose();raceStop();LASTHINT='';$('bInfo').hidden=true;concStop();escStop();trenStopSnd();TREN=null;closeRadial();if(paused)setPause(false);$('menu').classList.remove('on');$('end').classList.remove('on');hideHint();setAuto(false);fromHome=false;bootHome=true;openHome()}
 for(const id of ['bHome','bMHome','bEHome'])$(id).onclick=goHome;
 $('bClose').onclick=closeMenu;$('mBack').onclick=()=>{if(fromHome)goHome();else closeMenu()};
 $('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
@@ -6124,7 +6175,7 @@ function concLevel(){const b=LEVELS[0].data,g=CZ.gate,f=CZ.funnel,P=CZ.pen;
 // abrir: pantalla para elegir perro (y ver la mejor marca)
 function openConc(){if(!KEN)kenLoad();OBSCR=false;CPRO=CPRO_FULL;const best=concBest(),team=KEN.team.map(id=>KEN.dogs.find(d=>d.id===id)).filter(o=>o&&stageOf(o)!=='jubilado');
  $('cTitle').textContent=t('conc.title');
- $('cList').innerHTML=((HIST.s||0)>=2?`<button type="button" class="k-card ob-open" data-ob="open"><span class="ob-ico">${obIco()}</span><span class="k-info"><b>${t('ob.btn')}</b><span class="k-dim">${obSub()}</span></span><span class="k-buy">›</span></button>`:'')+`<div class="k-box"><p>${t('conc.intro')}</p><p class="k-dim">${best?t('conc.best',{p:best.p,max:cmax(),time:fmt(best.t),name:best.n}):t('conc.none')}</p></div>
+ $('cList').innerHTML=((HIST.s||0)>=2&&FEAT.obres?`<button type="button" class="k-card ob-open" data-ob="open"><span class="ob-ico">${obIco()}</span><span class="k-info"><b>${t('ob.btn')}</b><span class="k-dim">${obSub()}</span></span><span class="k-buy">›</span></button>`:'')+`<div class="k-box"><p>${t('conc.intro')}</p><p class="k-dim">${best?t('conc.best',{p:best.p,max:cmax(),time:fmt(best.t),name:best.n}):t('conc.none')}</p></div>
   <div class="k-box"><b>${t('conc.trials')}</b><ol class="c-ol">${CPRO.map(([k,m])=>`<li><b>${t('conc.p.'+k)}</b> · ${t('conc.pts',{n:m})}<br><span class="k-dim">${t('conc.d.'+k)}</span></li>`).join('')}</ol></div>
   <h3 class="k-sec">${t('conc.pick')}</h3>`+team.map(o=>`<button type="button" class="k-card" data-id="${o.id}">${pic(o)}<span class="k-info"><b>${o.n}</b><span class="k-dim">${bName(BR[o.b]||BREEDS[0])}</span></span><span class="k-buy">${t('conc.start')}</span></button>`).join('')
   +`<h3 class="k-sec">${t('conc.onH')}</h3><div class="k-box"><p>${t('onl.teaser')}</p></div><button type="button" class="h-play c-again" data-on="home"><b>${t('onl.enter')}</b></button>`;ONL.scr=false;
@@ -6299,7 +6350,7 @@ function openOnline(){if(!KEN)kenLoad();if(!profGet()){onlProfile();return}const
   <div class="k-box"><p>${t('onl.intro')}</p></div>
   <button type="button" class="h-play c-again" data-on="new"><b>${t('onl.new')}</b></button>
   <div class="k-box o-join"><label for="oCode">${t('onl.haveCode')}</label><span class="k-ren"><input id="oCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button type="button" data-on="join">${t('onl.join')}</button></span></div>
-  <h3 class="k-sec">${t('onl.board')}</h3><div id="oBoard">${onlWait()}</div>
+  ${FEAT.visites?`<button type="button" class="k-card ob-open" data-vs="home"><span class="ob-ico">${obIco()}</span><span class="k-info"><b>${t('vis.title')}</b><span class="k-dim">${t('vis.sub')}</span></span><span class="k-buy">›</span></button>`:''}<h3 class="k-sec">${t('onl.board')}</h3><div id="oBoard">${onlWait()}</div>
   <h3 class="k-sec">${t('onl.lliga')}</h3><div id="oLliga">${onlWait()}</div>`);
  const inp=$('oCode');if(inp)inp.onkeydown=e=>{if(e.key==='Enter')onlJoin()};
  onlBoard().then(ls=>{const el=$('oBoard');if(!el)return;ONL.board=ls;el.innerHTML=ls.length?ls.slice(0,15).map(m=>`<button type="button" class="k-card o-m" data-on="open" data-c="${m.code}"><span class="k-info"><b>${esc(mKind(m))}</b><span class="k-dim">${t('onl.by',{n:esc(m.n),v:esc(m.v)})} · ${mLeft(m.x)}</span></span><span class="k-buy">${t('onl.see')}</span></button>`).join(''):`<div class="k-box"><p class="k-dim">${t('onl.boardNone')}</p></div>`})
@@ -6526,7 +6577,7 @@ let QM=null,NPCS=[],VGRID=null,VGRID_L=null,vTalk=null;
 function vInit(){QM={x:1180,y:900,h:-Math.PI/2,g:0,v:0,path:[],goal:null,follow:true};vGrid();
  NPCS=[{id:'max',x:2860,y:520,only:()=>HIST.s>=1},{id:'montse',x:-390,y:680},{id:'rosa',x:105,y:1120},{id:'pep',x:-775,y:1150},{id:'nuri',x:-345,y:1220},
   {id:'dolors',x:-520,y:900,wz:[-580,720,-220,1000]},{id:'jaume',x:-300,y:960,wz:[-580,720,-220,1000]},{id:'vera',x:-240,y:900,only:veraHere}];
- NPCS.push(...evPeople(),...nvPeople());for(const n of NPCS){n.h=n.h??rnd(0,TAU);n.g=0;n.tx=null;n.wt=rnd(2,6)}}
+ NPCS.push(...evPeople(),...(FEAT.veins?nvPeople():[]));for(const n of NPCS){n.h=n.h??rnd(0,TAU);n.g=0;n.tx=null;n.wt=rnd(2,6)}}
 // rejilla para buscar camino por todo el pueblo (40 px): 0 hierba, 1 no se pasa, 2 camino o calle (se prefiere)
 const VG=40,VX0=BX0,VY0=BY0,VC=Math.ceil((BX1-BX0)/VG),VR=Math.ceil((BY1-BY0)/VG);
 const inBr=(x,y)=>[river&&river.bridge,...(L.xbr||[])].some(b=>b&&x>b.x0+4&&x<b.x1-4&&y>b.y0+6&&y<b.y1-6);
@@ -6609,7 +6660,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
  if(g.npc){vTalkTo(g.npc);return}
  if(g.ev){evArrive(g.ev);return}
  if(g.hid){if(Math.hypot(g.hid.x-QM.x,g.hid.y-QM.y)<90)hidFind(g.hid);return}
- if(g.place){const k=g.place;
+ if(g.place){const k=g.place;if(VIS&&k!=='meadow'){toast(t('vis.notHere'),3);return}
   if(k==='shop'&&HIST.gift===1&&upL('cama')<UPMAX){dialog('gp',()=>{openKennel('home');kUpF=['cama'];kenRender()});return}
   if(k==='roba'){openKennel('roba');return}
   if(k==='cem'){openCem();return}
@@ -6647,10 +6698,10 @@ const vistSave=()=>{try{localStorage.setItem('gos.vist',JSON.stringify(VIST))}ca
 const hasT=k=>t(k)!==k;
 // què pot dir algú ara: les frases de sempre (si ja toca a la història), la de l'estació, la del cap de setmana i la de la nit
 function npcLines(id){const out=[];for(let j=0;j<40;j++){const k='v.'+id+'.'+j;if(!hasT(k))break;if((HIST.s||0)>=(VREQ[id+'.'+j]||0))out.push(k)}
- const d=gDay(),h=gHour(),se=gSeaOf(d);if(hasT('v.'+id+'.s.'+se))out.push('v.'+id+'.s.'+se);if(turWknd(d)&&hasT('v.'+id+'.wk'))out.push('v.'+id+'.wk');if((h>=20.5||h<6.5)&&hasT('v.'+id+'.nit'))out.push('v.'+id+'.nit');return out}
+ const d=gDay(),h=gHour(),se=gSeaOf(d);if(hasT('v.'+id+'.s.'+se))out.push('v.'+id+'.s.'+se);if(turWknd(d)&&hasT('v.'+id+'.wk'))out.push('v.'+id+'.wk');if((h>=20.5||h<6.5)&&hasT('v.'+id+'.nit'))out.push('v.'+id+'.nit');if(festaOn()&&hasT('v.'+id+'.fm'))out.push('v.'+id+'.fm');return out}
 // una frase que encara no t'hagi dit; quan te les ha dit totes, torna a començar (sense repetir la darrera)
 function npcLine(id){const ls=npcLines(id);if(!ls.length)return null;const seen=VIST[id]||[];let fresh=ls.filter(k=>!seen.includes(k));
- if(!fresh.length){fresh=ls.filter(k=>k!==seen[seen.length-1]);VIST[id]=[];}const ctx=fresh.filter(k=>/\.(s\.|wk|nit)/.test(k)),k=pick(ctx.length&&Math.random()<.6?ctx:fresh);
+ if(!fresh.length){fresh=ls.filter(k=>k!==seen[seen.length-1]);VIST[id]=[];}const ctx=fresh.filter(k=>/\.(s\.|wk|nit|fm)/.test(k)),k=pick(ctx.length&&Math.random()<.6?ctx:fresh);
  (VIST[id]=VIST[id]||[]).push(k);vistSave();return k}
 // converses: l'altre parla, en Quim respon; cadascuna només una vegada
 const CVREQ={'montse.0':5,'nuri.0':1,'max.0':2,'max.1':2,'txell.0':5};
@@ -6706,7 +6757,7 @@ let OB=null,OBSCR=false;
 const obIco=()=>'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>';
 function obSub(){const O=obLoad(),C=O.cur;if(C&&C.ph==='vots')return t('ob.count',{n:obYes(),m:OBNEED})+' · '+obName(C.k);if(C&&C.ph==='aprov')return t('ob.approved',{p:obName(C.k)});if(C&&C.ph==='obra')return t('ob.news.obra',{p:obName(C.k)});return t('ob.btnx')}
 function obLoad(){if(OB)return OB;try{OB=JSON.parse(localStorage.getItem('gos.obres')||'null')}catch(e){}OB=OB||{};OB.done=OB.done||{};OB.nv=OB.nv||[];return OB}
-const obSave=()=>{try{localStorage.setItem('gos.obres',JSON.stringify(OB))}catch(e){}};
+const obSave=()=>{if(VIS)return;try{localStorage.setItem('gos.obres',JSON.stringify(OB))}catch(e){}};
 function obLot(k){const r=srnd(VSEED),ord=LOTC.map((l,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);return LOTC[ord[OBK.indexOf(k)]]}
 function nvOrder(){const r=srnd(VSEED*3+1);return NVK.map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
 const obName=k=>t('ob.k.'+k),obCap=k=>{const n=obName(k);return n.charAt(0).toUpperCase()+n.slice(1)};
@@ -6716,7 +6767,7 @@ function obStances(k){const r=srnd(VSEED+OBK.indexOf(k)*101+13),o={};for(const i
  let ok=VOTERS.filter(id=>o[id]!=='no').length;for(const id of VOTERS){if(ok>=OBNEED+1)break;if(o[id]==='no'){o[id]='dubte';ok++}}return o}
 const obYes=()=>{const C=obLoad().cur;return C?Object.values(C.v||{}).filter(v=>v===1).length:0};
 // parlar amb un veí mentre hi ha una votació oberta: et diu què vota (o que s'ho pensarà fins demà)
-function obVoteTalk(n){const O=obLoad(),C=O.cur;if(!C||C.ph!=='vots'||!VOTERS.includes(n.id))return false;const id=n.id,st=obStances(C.k)[id],v=(C.v=C.v||{})[id],p=obName(C.k),d=gDay();
+function obVoteTalk(n){if(VIS)return false;const O=obLoad(),C=O.cur;if(!C||C.ph!=='vots'||!VOTERS.includes(n.id))return false;const id=n.id,st=obStances(C.k)[id],v=(C.v=C.v||{})[id],p=obName(C.k),d=gDay();
  if(v===1||v===0)return false;
  let k;if(st==='si'){k='ob.si.'+id;C.v[id]=1}else if(st==='no'){k='ob.no.'+id;C.v[id]=0}
  else if(v&&v.d!=null&&d>v.d){k='ob.ok.'+id;C.v[id]=1}else if(v&&v.d!=null){k='ob.wait';}else{k='ob.dubte.'+id;C.v[id]={d}}
@@ -6726,9 +6777,9 @@ function obStart(k){const O=obLoad();if(O.cur)return;O.cur={k,ph:'vots',v:{},d:g
 function obPay(){const O=obLoad(),C=O.cur;if(!C||C.ph!=='aprov')return;const c=OBC[C.k];if(KEN.coins<c){needCoins(c);return}addCoins(-c);C.ph='obra';C.d0=gDay()+gHour()/24;obSave();buzz(30);openObres()}
 const obProg=()=>{const C=obLoad().cur;if(!C||C.ph!=='obra')return 0;return clamp((gDay()+gHour()/24-C.d0)/OBD[C.k],0,1)};
 // cada dia: les obres avancen; quan s'acaben, s'inauguren; i de tant en tant algú compra un solar
-function obTick(){const O=obLoad(),C=O.cur,d=gDay();
+function obTick(){if(VIS)return;const O=obLoad(),C=O.cur,d=gDay();
  if(C&&C.ph==='obra'&&obProg()>=1){O.done[C.k]=d;O.inaug=C.k;O.cur=null;obSave();vGridDirty()}
- if((HIST.s||0)>=2&&O.nv.length<NVK.length&&d>=(O.nvNext==null?(O.nvNext=d+6,obSave(),O.nvNext):O.nvNext)&&!O.nv.some(v=>d-v.d0<NVD+1)){O.nv.push({k:nvOrder()[O.nv.length],d0:d});O.nvNext=d+12+Math.floor(srnd(VSEED+d)()*8);obSave()}}
+ if(FEAT.veins&&(HIST.s||0)>=2&&O.nv.length<NVK.length&&d>=(O.nvNext==null?(O.nvNext=d+6,obSave(),O.nvNext):O.nvNext)&&!O.nv.some(v=>d-v.d0<NVD+1)){O.nv.push({k:nvOrder()[O.nv.length],d0:d});O.nvNext=d+12+Math.floor(srnd(VSEED+d)()*8);obSave()}}
 const nvStage=v=>{const s=gDay()+gHour()/24-v.d0;return s<1?'venut':s<1+NVD?'obra':'fet'};
 const nvProg=v=>clamp((gDay()+gHour()/24-v.d0-1)/NVD,0,1);
 const nvLot=v=>LOTH[NVK.indexOf(v.k)];
@@ -6837,12 +6888,12 @@ function nvPeople(){return NVK.map(k=>{const i=NVK.indexOf(k),R=LOTH[i],f=nvFoot
 function obTap(w,r){const O=obLoad();if(O.done.monument==null)return false;const R=obLot('monument'),cx=(R[0]+R[2])/2,cy=(R[1]+R[3])/2;if(Math.hypot(w.x-cx,w.y-cy)>Math.max(60,r+30))return false;
  const all=(KEN&&KEN.dogs||[]).map(d=>d.n).concat(((KEN&&KEN.esq)||[]).map(d=>d.n)).filter(Boolean),list=tList(all.slice(0,30));DLG=null;dialogLines([['narr',['ob.mon.txt',{list:list||'—'}]]],()=>{});return true}
 // avisos del dia sobre obres i veïns nous (s'afegeixen al de «avui al poble»)
-function obNews(){const O=obLoad(),out=[];const C=O.cur;if(C&&C.ph==='obra')out.push(t('ob.news.obra',{p:obName(C.k)}));if(C&&C.ph==='vots')out.push(t('ob.news.vots',{p:obName(C.k),n:obYes(),m:OBNEED}));
+function obNews(){if(VIS)return [];const O=obLoad(),out=[];const C=O.cur;if(C&&C.ph==='obra')out.push(t('ob.news.obra',{p:obName(C.k)}));if(C&&C.ph==='vots')out.push(t('ob.news.vots',{p:obName(C.k),n:obYes(),m:OBNEED}));
  for(const v of O.nv){const st=nvStage(v);if(st==='venut')out.push(t('nv.news.sold'));else if(st==='obra')out.push(t('nv.news.obra'))}return out}
 // la inauguració, la primera vegada que vas al poble després d'acabar
-function obInaug(){const O=obLoad();if(!O.inaug||DLG||!yardFull)return false;const k=O.inaug;O.inaug=null;O.inaugK=k;O.inaugD=gDay();obSave();
+function obInaug(){if(VIS)return false;const O=obLoad();if(!O.inaug||DLG||!yardFull)return false;const k=O.inaug;O.inaug=null;O.inaugK=k;O.inaugD=gDay();obSave();
  setTimeout(()=>{if(!yardFull)return;DLG=null;dialogLines([['montse','ob.in.'+k],['narr',['ob.inN',{p:obName(k)}]]],()=>{},'pueblo')},1200);return true}
-function nvGreet(){const O=obLoad();for(const v of O.nv){if(v.met||nvStage(v)!=='fet')continue;v.met=1;obSave();const id='nv'+v.k;setTimeout(()=>{if(!yardFull||DLG)return;toast(t('nv.arrived',{n:npcName(id)}),6)},2500);return true}return false}
+function nvGreet(){if(VIS)return false;const O=obLoad();for(const v of O.nv){if(v.met||nvStage(v)!=='fet')continue;v.met=1;obSave();const id='nv'+v.k;setTimeout(()=>{if(!yardFull||DLG)return;toast(t('nv.arrived',{n:npcName(id)}),6)},2500);return true}return false}
 // pantalla de l'Ajuntament: les obres
 function openObres(){const O=obLoad(),C=O.cur,on=(HIST.s||0)>=2;let h=`<div class="k-box"><p>${t('ob.intro')}</p></div>`;
  if(!on)h+=`<div class="k-box"><p class="k-dim">${t('ob.later')}</p></div>`;
@@ -6858,8 +6909,86 @@ function openObres(){const O=obLoad(),C=O.cur,on=(HIST.s||0)>=2;let h=`<div clas
  ONL.scr=false;OBSCR=true;$('cTitle').textContent=t('ob.title');$('cList').innerHTML=h;if(!$('concScr').classList.contains('on'))$('concScr').classList.add('on');$('cList').scrollTop=0}
 function obClick(b){const a=b.dataset.ob;if(a==='open')openObres();else if(a==='prop')obStart(b.dataset.k);else if(a==='pay')obPay();else if(a==='drop'){const O=obLoad();O.cur=null;obSave();openObres()}}
 
+// ================= MÒDULS OPCIONALS =================
+// Cada cosa nova té el seu interruptor: posa-la a 0 i desapareix del joc sense tocar res més.
+const FEAT={obres:1,veins:1,cases:1,domOnline:1,domContra:1,dronRank:1,festa:1,visites:1};
+
+// ---------- FESTA MAJOR: un dissabte per estació (la tercera setmana). De dia, banderetes; al vespre, llums, sardana a la plaça, la banda i focs. ----------
+const festaDay=d=>{d=d==null?gDay():d;const k=d%GSEAL;return k>=14&&k<=20&&gWd(d)===5};
+const festaOn=()=>FEAT.festa&&!!(L&&L.casa)&&festaDay()&&!VIS;
+const festaNit=()=>festaOn()&&gHour()>=19;
+let FWK=[],FWT=0;
+// la rotllana: veïns i forasters agafats de les mans al voltant de la font
+function festaRing(){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2-10,ids=FESTAV.slice();return {cx,cy,r:86,ids}}
+// la gent de la rotllana: veïns de tota la vida i de la rodalia (no són els que pots anar a saludar)
+const FESTAV=(()=>{const SK=['#efc4a2','#d9a07a','#b97c58','#e8b996','#c98d66','#f2c9a8'],CL=['#7a2f4f','#2e6da4','#3f8f5f','#d9a441','#b5532e','#4a6a7a','#e0533f','#6a4a8a'],HS=['bob','bun','long','pony','quiff','bald','cap','beret'],HC=['#3a2215','#a3a3a3','#1f1916','#6b3d22','#c9b28a','#e0e0e0'],o=[];for(let i=0;i<14;i++)o.push({skin:SK[i%SK.length],cloth:CL[(i*3)%CL.length],hairS:HS[(i*5)%HS.length],hair:HC[(i*7)%HC.length],hatC:CL[(i+2)%CL.length],old:i%4===0?.5:0});return o})();
+function festaGarland(t,top){const P=VZ.plaza,nit=festaNit(),C=['#e0533f','#efbb5c','#4f9be8','#3f8f5f','#f5ebd9','#d98ac0'];
+ if(top)ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<4;i++){const y0=P[1]+50+i*100,x0=P[0]+10,x1=P[2]-10,ye=y0+(i%2?-20:20);if(!top){ctx.strokeStyle='rgba(60,40,25,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,y0+22,x1,ye);ctx.stroke()}
+  for(let k=1;k<18;k++){const u=k/18,x=x0+(x1-x0)*u,y=(1-u)*(1-u)*y0+2*u*(1-u)*(y0+22)+u*u*ye;
+   if(top){const on=(Math.sin(t*3+k*1.7+i)+1)/2,c=C[(k+i)%C.length];if(k%2)continue;ctx.fillStyle=c;ctx.globalAlpha=.45+on*.4;ctx.beginPath();ctx.arc(x,y,2.1,0,TAU);ctx.fill();ctx.globalAlpha=.05+on*.07;ctx.beginPath();ctx.arc(x,y,7,0,TAU);ctx.fill();ctx.globalAlpha=1}
+   else if(!nit){ctx.fillStyle=C[(k+i)%C.length];ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);ctx.lineTo(x,y+8);ctx.closePath();ctx.fill()}}}
+ ctx.globalCompositeOperation='source-over'}
+function drawFesta(t){if(!festaOn())return;const P=VZ.plaza,nit=festaNit();festaGarland(t,false);
+ if(!nit)return;
+ // la sardana
+ const R=festaRing(),n=R.ids.length,rot=t*.18;for(let i=0;i<n;i++){const a=rot+i*TAU/n,x=R.cx+Math.cos(a)*R.r,y=R.cy+Math.sin(a)*R.r,b=Math.sin(t*4+i)*.5;
+  ctx.strokeStyle='rgba(60,40,25,.45)';ctx.lineWidth=2;const a2=rot+(i+1)*TAU/n;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(R.cx+Math.cos(a2)*R.r,R.cy+Math.sin(a2)*R.r);ctx.stroke();
+  drawPerson(x,y,a+Math.PI/2+b*.15,R.ids[i],0,false)}
+ // la banda: a la glorieta si n'hi ha; si no, a la vora de la plaça
+ const O=obLoad();let bx,by;if(O.done.glorieta!=null){const G=obLot('glorieta');bx=(G[0]+G[2])/2;by=(G[1]+G[3])/2}else{bx=P[0]+60;by=P[3]-60}
+ const MU=[{skin:'#e2a982',cloth:'#7a2a2a',hairS:'cap',hatC:'#2a2a2e',hair:'#3a2a1a'},{skin:'#c98d66',cloth:'#2e5e9e',hairS:'bob',hair:'#1f1916'},{skin:'#efc4a2',cloth:'#3f8f5f',hairS:'beret',hatC:'#7a2a2a',hair:'#a3a3a3'}];
+ for(let i=0;i<3;i++){const a=-Math.PI/2+(i-1)*.9,x=bx+Math.cos(a)*26,y=by+Math.sin(a)*26+20;drawPerson(x,y,Math.PI/2,MU[i],Math.abs(Math.sin(t*5+i))*.4,false);ctx.fillStyle='#e8c770';ctx.beginPath();ctx.arc(x+Math.cos(Math.PI/2)*14,y+14,3.2,0,TAU);ctx.fill()}
+ // notes musicals que pugen
+ for(let k=0;k<4;k++){const ph=(t*.5+k/4)%1,x=bx+Math.sin(t+k*2)*30,y=by-10-ph*90;ctx.fillStyle=`rgba(255,240,200,${1-ph})`;ctx.beginPath();ctx.ellipse(x,y,4,3,-.4,0,TAU);ctx.fill();ctx.fillRect(x+3,y-12,1.5,12)}
+ }
+// per sobre de la foscor de la nit: les bombetes i els focs
+function drawFestaTop(t){if(!festaNit())return;festaGarland(t,true);if(gHour()>=22)drawFW(t)}
+function drawFW(t){const P=VZ.plaza,now=performance.now()/1000;if(now>FWT){FWT=now+rnd(.6,1.6);const x=rnd(P[0]-200,P[2]+200),y=rnd(P[1]-260,P[1]+100),c=pick(['#ffd36b','#ff6b6b','#7fd1ff','#b6ff8a','#ff9be8','#ffffff']);const ps=[];for(let k=0;k<46;k++){const a=k/46*TAU,v=rnd(70,150);ps.push({a,v})}FWK.push({x,y,c,t0:now,ps});try{pClick(rnd(160,260),.07)}catch(e){}}
+ FWK=FWK.filter(f=>now-f.t0<2.2);ctx.save();ctx.globalCompositeOperation='lighter';for(const f of FWK){const e=now-f.t0,k=1-e/2.2;for(const p of f.ps){const d=p.v*(1-Math.exp(-e*2.2)),x=f.x+Math.cos(p.a)*d,y=f.y+Math.sin(p.a)*d+e*e*14;ctx.fillStyle=f.c;ctx.globalAlpha=Math.max(0,k);ctx.beginPath();ctx.arc(x,y,2.6*k+.6,0,TAU);ctx.fill()}}ctx.restore();ctx.globalAlpha=1}
+// l'avís del matí i les frases dels veïns el dia de la festa
+function festaNews(){return festaOn()?[t(festaNit()?'fm.newsNit':'fm.news')]:[]}
+
+// ---------- VISITES: cada pastor publica un resum del seu poble (llavor, obres, veïns nous, gossos). Pots visitar el de qualsevol i deixar-hi una frase al llibre de visites. ----------
+const VFR=['vis.f0','vis.f1','vis.f2','vis.f3','vis.f4','vis.f5','vis.f6','vis.f7'];
+let VIS=null,VISUP=0;
+const friendCode=uid=>{let h=7;for(const c of String(uid))h=(h*31+c.charCodeAt(0))>>>0;const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++){s+=A[h%A.length];h=Math.floor(h/A.length)^(h<<7>>>0)%9973}return s};
+function amics(){try{return JSON.parse(localStorage.getItem('gos.amics')||'[]')}catch(e){return []}}
+const amicsSave=a=>{try{localStorage.setItem('gos.amics',JSON.stringify(a.slice(0,40)))}catch(e){}};
+// el meu poble, tal com el veuran els altres (es puja com a molt un cop per dia de joc o quan canvia)
+async function visPublish(force){if(!FEAT.visites)return;const P=profGet();if(!P||VIS)return;const O=obLoad(),ob=JSON.stringify({d:Object.keys(O.done),n:O.nv.filter(v=>nvStage(v)==='fet').map(v=>v.k)});
+ const gs=((KEN&&KEN.dogs)||[]).map(d=>d.n).filter(Boolean).slice(0,12).join('|'),key=ob+gs+P.n+P.v;if(!force&&key===localStorage.getItem('gos.visKey'))return;
+ try{const uid=(await fbToken()).uid;await fsReq('PATCH','/pobles/'+uid,fsF({n:P.n,v:P.v,s:VSEED,ob,gs:gs.slice(0,300),c:friendCode(uid),at:new Date()}));localStorage.setItem('gos.visKey',key)}catch(e){}}
+async function visList(){const r=await fsReq('POST',':runQuery',{structuredQuery:{from:[{collectionId:'pobles'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:20}});return (r||[]).filter(x=>x.document).map(x=>Object.assign(fsO(x.document.fields),{uid:x.document.name.split('/').pop()}))}
+async function visByCode(c){const r=await fsReq('POST',':runQuery',{structuredQuery:{from:[{collectionId:'pobles'}],where:{fieldFilter:{field:{fieldPath:'c'},op:'EQUAL',value:{stringValue:c}}},limit:1}});const d=(r||[]).find(x=>x.document);return d?Object.assign(fsO(d.document.fields),{uid:d.document.name.split('/').pop()}):null}
+async function visBook(uid){const r=await fsReq('POST','/pobles/'+uid+':runQuery',{structuredQuery:{from:[{collectionId:'llibre'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:20}});return (r||[]).filter(x=>x.document).map(x=>Object.assign(fsO(x.document.fields),{uid:x.document.name.split('/').pop()}))}
+const visRow=(p,me)=>`<div class="k-card ob-c"><span class="k-info"><b>${esc(p.v)}</b><span class="k-dim">${t('vis.who',{n:esc(p.n)})}</span></span>${p.uid===me?`<span class="k-dim">${t('vis.yours')}</span>`:`<button type="button" class="k-buy" data-vs="go" data-u="${p.uid}">${t('vis.go')}</button>`}</div>`;
+let VISL={};
+async function openVisites(){if(!profGet()){onlProfile();return}visPublish();const me=onlUid(),A=amics();
+ onlShow(`<div class="k-box"><p>${t('vis.intro')}</p></div><div class="k-box o-me"><p>${t('vis.myCode',{c:`<b class="o-code">${friendCode(me)}</b>`})}</p><button type="button" class="o-link" data-vs="share">${t('vis.shareBtn')}</button></div>
+  <div class="k-box o-join"><label for="vCode">${t('vis.addFriend')}</label><span class="k-ren"><input id="vCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button type="button" data-vs="add">${t('vis.add')}</button></span></div>
+  <h3 class="k-sec">${t('vis.friends')}</h3><div id="vFr">${A.length?onlWait():`<p class="k-dim">${t('vis.noFriends')}</p>`}</div>
+  <h3 class="k-sec">${t('vis.book')}</h3><div id="vBook">${onlWait()}</div>
+  <h3 class="k-sec">${t('vis.recent')}</h3><div id="vList">${onlWait()}</div>`);$('cTitle').textContent=t('vis.title');
+ try{const L2=await visList();for(const p of L2)VISL[p.uid]=p;const el=$('vList');if(el)el.innerHTML=L2.length?L2.map(p=>visRow(p,me)).join(''):`<p class="k-dim">${t('vis.none')}</p>`;
+  const fr=$('vFr');if(fr&&A.length){const out=[];for(const a of A){let p=VISL[a.uid];if(!p){try{const r=await fsReq('GET','/pobles/'+a.uid);if(r){p=Object.assign(fsO(r.fields),{uid:a.uid});VISL[a.uid]=p}}catch(e){}}if(p)out.push(visRow(p,me))}fr.innerHTML=out.join('')||`<p class="k-dim">${t('vis.noFriends')}</p>`}}catch(e){const el=$('vList');if(el)el.innerHTML=`<p class="k-dim">${t('onl.err')}</p>`}
+ try{const B=await visBook(me),el=$('vBook');if(el)el.innerHTML=B.length?B.map(b=>`<div class="k-box vis-b"><b>${esc(b.n)}</b> <span class="k-dim">${esc(b.v)}</span><p>${t(VFR[b.f]||VFR[0])}</p></div>`).join(''):`<p class="k-dim">${t('vis.bookNone')}</p>`}catch(e){const el=$('vBook');if(el)el.innerHTML=''}}
+async function visAdd(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast(t('onl.badCode'),3);return}
+ try{const p=await visByCode(code);if(!p){toast(t('vis.noCode',{c:code}),4);return}if(p.uid===onlUid())return;const A=amics();if(!A.some(a=>a.uid===p.uid)){A.unshift({uid:p.uid,n:p.n});amicsSave(A)}VISL[p.uid]=p;toast(t('vis.added',{n:p.n}),4);openVisites()}catch(e){toast(t('onl.err'),4)}}
+// entrar al poble d'un altre: es fa servir la seva llavor, les seves obres i els seus veïns; el teu poble queda guardat tal com era
+function visGo(uid){const p=VISL[uid];if(!p)return;let ob={d:[],n:[]};try{ob=JSON.parse(p.ob)}catch(e){}
+ VIS={p,seed:VSEED,ob:OB};VSEED=p.s||1;const done={};for(const k of ob.d||[])if(OBK.includes(k))done[k]=-99;OB={done,nv:(ob.n||[]).filter(k=>NVK.includes(k)).map(k=>({k,d0:-99,met:1})),cur:null};
+ ONL.scr=false;closeConc();VSOL=null;drawGround();{const q=QM;vInit();if(q){QM.x=q.x;QM.y=q.y}}visBar();toast(t('vis.welcome',{v:p.v,n:p.n}),5)}
+function visEnd(){if(!VIS)return;VSEED=VIS.seed;OB=VIS.ob;VIS=null;VSOL=null;const b=$('yVis');if(b)b.hidden=true;if(L&&L.casa){drawGround();const q=QM;vInit();if(q){QM.x=q.x;QM.y=q.y}}}
+function visBar(){const b=$('yVis');if(!b)return;b.hidden=!VIS;if(!VIS)return;b.innerHTML=`<span>${t('vis.bar',{v:esc(VIS.p.v),n:esc(VIS.p.n)})}</span><button type="button" data-vs="msg">${t('vis.leave')}</button><button type="button" data-vs="end">${t('vis.home')}</button>`}
+function visMsg(){if(!VIS)return;const B=$('cList');ONL.scr=true;$('cTitle').textContent=t('vis.leave');B.innerHTML=`<div class="k-box"><p>${t('vis.msgIntro',{n:esc(VIS.p.n)})}</p></div>`+VFR.map((k,i)=>`<button type="button" class="k-card vis-f" data-vs="say" data-f="${i}">${t(k)}</button>`).join('');$('concScr').classList.add('on');B.scrollTop=0}
+async function visSay(f){const P=profGet();if(!VIS||!P)return;try{const uid=(await fbToken()).uid;await fsReq('PATCH','/pobles/'+VIS.p.uid+'/llibre/'+uid,fsF({n:P.n,v:P.v,f:+f,at:new Date()}));toast(t('vis.sent'),3)}catch(e){toast(t('onl.err'),3)}ONL.scr=false;closeConc()}
+function visShare(){const c=friendCode(onlUid()),txt=t('vis.shareTxt',{c});if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);toast(t('onl.copied'),3)}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vs]');if(!b)return;const a=b.dataset.vs;initAudio();
+ if(a==='home')openVisites();else if(a==='go')visGo(b.dataset.u);else if(a==='end')visEnd();else if(a==='msg')visMsg();else if(a==='say')visSay(b.dataset.f);else if(a==='add')visAdd(($('vCode')||{}).value);else if(a==='share')visShare()});
+
 // avís quan arribes al poble (una vegada al dia)
-function evNews(){if(!yardFull||DLG)return;obTick();if(obInaug()||nvGreet())return;const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews();if(!ks.length&&!ob.length)return;E.told=true;evSave();
+function evNews(){if(!yardFull||DLG)return;obTick();if(obInaug()||nvGreet())return;const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
  setTimeout(()=>{if(yardFull&&!DLG)toast(ks.map(k=>t('ev.news.'+k)).concat(ob).join(' '),7)},1800)}
 function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
  if(evOn('mercat')){const P=VZ.plaza,cols=[['#c0392b','#f5ebd9'],['#2e6da4','#f5ebd9'],['#3f8f5f','#f5ebd9'],['#d9a441','#5a3a2a']];
@@ -7187,7 +7316,7 @@ addEventListener('pointerup',e=>{const D=SOLDG.on;if(!D||e.pointerId!==D.id)retu
 addEventListener('pointercancel',()=>{const D=SOLDG.on;SOLDG.on=null;if(D)for(const el of D.els){el.style.transform='';el.style.zIndex='';el.style.pointerEvents=''}});
 // ---------- els drons d'en Max: arrossegues el dit, el dron hi vola i les ovelles fugen del brunzit fins al corral ----------
 let DRN=null;
-function openDron(first){initAudio();$('dron').classList.add('on');$('drTitle').textContent=t('dr.title');DRN={ph:'ready',first:!!first};drReset();drUI();drRank();drLoop.on||requestAnimationFrame(drLoop)}
+function openDron(first){initAudio();$('dron').classList.add('on');$('drTitle').textContent=t('dr.title');DRN={ph:'ready',first:!!first};drReset();drUI();if(FEAT.dronRank)drRank();drLoop.on||requestAnimationFrame(drLoop)}
 // el rànquing dels drons entre pobles: el millor temps de cada pastor (només si té nom de pastor als concursos online)
 async function drRank(){const el=$('drRank');if(!el)return;el.innerHTML=`<p class="k-dim">${t('onl.loading')}</p>`;
  try{const r=await fsReq('POST','/minis/dron:runQuery',{structuredQuery:{from:[{collectionId:'rec'}],orderBy:[{field:{fieldPath:'s'},direction:'ASCENDING'}],limit:10}});
@@ -7222,7 +7351,7 @@ function drStep(dt){const D=DRN,d=D.d,P=D.pen;if(D.ph!=='play'){for(const s of D
   if(was){nx=clamp(nx,P[0]+8,P[2]-8);ny=clamp(ny,P[1]+8,P[3]-8)}
   if(sp>4)s.h=Math.atan2(s.vy,s.vx);s.x=nx;s.y=ny;const inP=s.x>P[0]+6&&s.x<P[2]&&s.y>P[1]&&s.y<P[3];if(inP&&!s.inP){pClick(1600,.04);hap('tick')}s.inP=inP}
  if(Math.random()<dt*4)drUI();
- if(D.s.every(s=>s.inP)){D.ph='win';const sec=Math.round(D.t),best=+localStorage.getItem('gos.dronBest')||0;if(!best||sec<best)localStorage.setItem('gos.dronBest',sec);drUpload(sec);const day=gToday();if((localStorage.getItem('gos.dronDay')||'')!==day){localStorage.setItem('gos.dronDay',day);addCoins(30);D.paid=true}hap('ok');buzz(30);drUI()}
+ if(D.s.every(s=>s.inP)){D.ph='win';const sec=Math.round(D.t),best=+localStorage.getItem('gos.dronBest')||0;if(!best||sec<best)localStorage.setItem('gos.dronBest',sec);if(FEAT.dronRank)drUpload(sec);const day=gToday();if((localStorage.getItem('gos.dronDay')||'')!==day){localStorage.setItem('gos.dronDay',day);addCoins(30);D.paid=true}hap('ok');buzz(30);drUI()}
  else if(D.t>=D.T){D.ph='lose';hap('bad');drUI()}}
 function drDraw(tt){const c=$('drCv'),g=c.getContext('2d'),D=DRN,P=D.pen,k=c.width/360;g.setTransform(k,0,0,k,0,0);
  g.fillStyle='#7f9f55';g.fillRect(0,0,360,440);let r=17;const rr=()=>{r=(r*37+11)%97;return r/97};g.fillStyle='rgba(60,90,40,.35)';for(let i=0;i<70;i++){g.beginPath();g.ellipse(rr()*360,rr()*440,6+rr()*10,3,rr()*3,0,TAU);g.fill()}
@@ -7817,7 +7946,7 @@ function barRender(){coinsUI();const B=$('baBody');$('baTitle').textContent=t(ba
  const day=gToday(),seed=[...day].reduce((a,c)=>a*31+c.charCodeAt(0),3)>>>0,here=BARP.filter((p,i)=>((seed>>i)&1)||p==='dolors'||p==='jaume'||p==='pep');
  B.innerHTML=`<div class="k-list"><div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(npcLine('ramon')||'v.ramon.0'))}</small></div></div><p class="k-note">${t('bar.note')}</p>`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.title')}</b><small>${t('dom.sub')}</small></div><button type="button" class="k-buy" id="baPlay">${t('dom.play')}</button></div>`+
-  `<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`+
+  (FEAT.domOnline?`<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`:'')+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div></div>`;
  $('baPlay').onclick=()=>{initAudio();domNew();barView='dom';barRender()};$('baSol').onclick=()=>{initAudio();if(!SOL||SOL.won)solNew();barView='sol';barRender()}}
 // ---- dòmino: 28 fitxes, 4 jugadors, 7 cadascú; tu i la Dolors contra en Pep i en Jaume; a 50 punts
@@ -7826,7 +7955,7 @@ function domNew(){DOM={sc:[0,0],round:0,starter:-1};domDeal()}
 function domDeal(){const D=DOM,set=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)set.push([a,b]);for(let i=set.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[set[i],set[j]]=[set[j],set[i]]}
  D.h=[0,1,2,3].map(p=>set.slice(p*7,p*7+7));D.ch=[];D.c0=0;D.L=-1;D.R=-1;D.pass=0;D.over=null;D.pick=null;D.round++;
  D.turn=D.starter<0?D.h.findIndex(h=>h.some(x=>x[0]===6&&x[1]===6)):(D.starter+1)%4;D.starter=D.turn;D.first=true;D.msg=D.turn===0?t('dom.youStart'):t('dom.starts',{n:domName(D.turn)});domNext()}
-const domName=p=>p===0?t('dom.you'):p===2&&DOMO&&DOMO.on?(DOMO.other||'?'):npcName(DSEAT[p]);
+const domName=p=>{if(p===0)return t('dom.you');if(DOMO&&DOMO.on){const g=DOMO.host?p:(p+DOMO.r)%4;if(DOMO.host?g===DOMO.gs:g===0)return DOMO.other||'?';return npcName(DSEAT[g])}return npcName(DSEAT[p])};
 const fits=(x,D)=>D.ch.length===0||x[0]===D.L||x[1]===D.L||x[0]===D.R||x[1]===D.R;
 function domPlay(p,i,side){const D=DOM,x=D.h[p].splice(i,1)[0];
  if(!D.ch.length){D.ch.push(x);D.L=x[0];D.R=x[1]}
@@ -7885,31 +8014,34 @@ let DOMO=null;
 const domoName=()=>{const P=profGet();return cleanName(P&&P.n)||'Quim'};
 const domoUrl=c=>onlUrl(c).replace('?partida=','?domino=');
 // la mesa es guarda des del punt de vista de qui l'ha creat; l'amic la veu girada dues cadires (segueix sent el mateix equip)
-function domRot(o){const r=p=>(p+2)%4;o.h=[o.h[2],o.h[3],o.h[0],o.h[1]];o.turn=r(o.turn);if(o.starter>=0)o.starter=r(o.starter);if(o.last)o.last={p:r(o.last.p),x:o.last.x};return o}
-function domSer(D){const o=JSON.parse(JSON.stringify({sc:D.sc,round:D.round,starter:D.starter,h:D.h,ch:D.ch,c0:D.c0,L:D.L,R:D.R,pass:D.pass,over:D.over,turn:D.turn,first:D.first,last:D.last||null}));return JSON.stringify(DOMO.host?o:domRot(o))}
-const domMine=p=>DOMO.host?p!==2:p===0;
-async function domPush(){if(!DOMO||!DOM||!DOMO.on)return;const s=domSer(DOM);if(s===DOMO.last)return;DOMO.last=s;DOMO.v++;
- try{await fsReq('PATCH','/dominos/'+DOMO.code+'?updateMask.fieldPaths=st&updateMask.fieldPaths=v&updateMask.fieldPaths=at',fsF({st:s,v:DOMO.v,at:new Date()}))}catch(e){DOMO.err=1}}
+// la mesa girada k cadires: la cadira local i és la global (i+k); si k és senar, els equips també es giren
+function domRot(o,k){k=((k%4)+4)%4;if(!k)return o;const r=p=>(p-k+4)%4;o.h=[0,1,2,3].map(i=>o.h[(i+k)%4]);o.turn=r(o.turn);if(o.starter>=0)o.starter=r(o.starter);if(o.last)o.last={p:r(o.last.p),x:o.last.x};if(k%2){o.sc=[o.sc[1],o.sc[0]];if(o.over)o.over=Object.assign({},o.over,{team:o.over.team^1})}return o}
+function domSer(D){const o=JSON.parse(JSON.stringify({sc:D.sc,round:D.round,starter:D.starter,h:D.h,ch:D.ch,c0:D.c0,L:D.L,R:D.R,pass:D.pass,over:D.over,turn:D.turn,first:D.first,last:D.last||null,md:DOMO.md||'p'}));return JSON.stringify(DOMO.host?o:domRot(o,4-DOMO.r))}
+const domMine=p=>DOMO.host?p!==DOMO.gs:p===0;
+// una sola escriptura alhora i sempre la mesa més nova (si no, dues jugades seguides podien arribar desordenades)
+async function domPush(){const O=DOMO;if(!O||!DOM||!O.on)return;if(O.busy){O.again=1;return}const s=domSer(DOM);if(s===O.last)return;O.busy=1;O.last=s;O.v++;
+ try{await fsReq('PATCH','/dominos/'+O.code+'?updateMask.fieldPaths=st&updateMask.fieldPaths=v&updateMask.fieldPaths=at',fsF({st:s,v:O.v,at:new Date()}))}catch(e){O.last='';setTimeout(domPush,1500)}finally{O.busy=0;if(O.again&&DOMO===O){O.again=0;domPush()}}}
 async function domPoll(){const O=DOMO;if(!O)return;try{const r=await fsReq('GET','/dominos/'+O.code);if(DOMO!==O)return;if(!r){O.gone=1;domoRender();return}const d=fsO(r.fields);
   if(O.host&&!O.on&&d.g){O.on=true;O.other=d.gn;O.v=d.v;domNew();domPush();hap('ok');return}
   if(!O.host)O.other=d.hn;
-  if(d.v>O.v&&d.st&&d.st!==O.last){O.v=d.v;O.last=d.st;const o=JSON.parse(d.st);if(!O.host)domRot(o);const fresh=!DOM;if(!DOM)DOM={};if(DOM.tm)clearTimeout(DOM.tm);
+  if(O.busy||O.again)return;if(O.on&&DOM&&d.v<O.v){O.last='';O.v=d.v;domPush();return}
+  if(d.v>O.v&&d.st&&d.st!==O.last){O.v=d.v;O.last=d.st;const o=JSON.parse(d.st);if(!O.host){O.md=o.md||'p';O.r=O.md==='c'?1:2;domRot(o,O.r)}const fresh=!DOM;if(!DOM)DOM={};if(DOM.tm)clearTimeout(DOM.tm);
    const wasOver=DOM.over;Object.assign(DOM,o);DOM.pick=null;DOM.msg=DOM.over?'':DOM.turn===0?t('dom.yourTurn'):'';
    if(DOM.over&&!wasOver&&DOM.over.win&&DOM.over.team===0&&!DOM.over.paid){DOM.over.coins=40;addCoins(40)}
    if(!O.on){O.on=true;barView='dom'}if(DOM.last&&!DOM.over&&DOM.last.p!==0)domTick();if(fresh)hap('ok');
    if(!DOM.over&&domMine(DOM.turn))domNext();else barRender()}}
  catch(e){}finally{if(DOMO===O)O.tm=setTimeout(domPoll,DOMO.on?1100:1800)}}
 function domoStop(){if(!DOMO)return;clearTimeout(DOMO.tm);DOMO=null}
-async function domoCreate(){const code=onlCode(),uid=(await fbToken()).uid;DOMO={code,host:true,v:0,on:false,other:'',last:''};domoRender();
- try{await fsReq('POST','/dominos?documentId='+code,fsF({h:uid,g:'',hn:domoName(),gn:'',v:0,st:'',at:new Date(),x:new Date(Date.now()+24*3600e3)}));DOMO.ready=1;domoRender();domPoll()}catch(e){DOMO.err=1;domoRender()}}
+async function domoCreate(md){const code=onlCode(),uid=(await fbToken()).uid;md=md==='c'&&FEAT.domContra?'c':'p';DOMO={code,host:true,v:0,on:false,other:'',last:'',md,gs:md==='c'?1:2};domoRender();
+ try{await fsReq('POST','/dominos?documentId='+code,fsF({h:uid,g:'',hn:domoName(),gn:'',v:0,st:JSON.stringify({md}),at:new Date(),x:new Date(Date.now()+24*3600e3)}));DOMO.ready=1;domoRender();domPoll()}catch(e){DOMO.err=1;domoRender()}}
 async function domoJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast(t('onl.badCode'),3);return}
  DOMO={code,host:false,v:0,on:false,other:'',last:'',joining:1};barView='domo';domoRender();
  try{const r=await fsReq('GET','/dominos/'+code);if(!r)throw 0;const d=fsO(r.fields),uid=(await fbToken()).uid;
-  if(d.h===uid){DOMO.host=true;DOMO.on=!!d.g;DOMO.ready=1}else if(d.g&&d.g!==uid){DOMO.full=1;domoRender();return}
+  if(d.h===uid){let md='p';try{md=JSON.parse(d.st).md||'p'}catch(e){}DOMO.host=true;DOMO.md=md;DOMO.gs=md==='c'?1:2;DOMO.on=!!d.g;DOMO.ready=1}else if(d.g&&d.g!==uid){DOMO.full=1;domoRender();return}
   else if(!d.g)await fsReq('PATCH','/dominos/'+code+'?updateMask.fieldPaths=g&updateMask.fieldPaths=gn&updateMask.fieldPaths=at',fsF({g:uid,gn:domoName(),at:new Date()}));
   DOMO.joining=0;DOMO.other=d.hn;domoRender();domPoll()}catch(e){DOMO.gone=1;domoRender()}}
 function domoRender(){const B=$('baBody'),O=DOMO;$('baTitle').textContent=t('dom.onTitle');if(O&&O.on){barView='dom';domRender();return}let h='';
- if(!O)h=`<div class="k-box"><p>${t('dom.onIntro')}</p></div><button type="button" class="h-play c-again" data-dm="new"><b>${t('dom.onNew')}</b></button>
+ if(!O)h=`<div class="k-box"><p>${t('dom.onIntro')}</p></div><button type="button" class="h-play c-again" data-dm="new" data-md="p"><b>${t('dom.onNewP')}</b></button>${FEAT.domContra?`<button type="button" class="h-sec c-exit dm-vs" data-dm="new" data-md="c">${t('dom.onNewC')}</button>`:''}
   <div class="k-box o-join"><label for="dmCode">${t('dom.onHave')}</label><div class="k-ren"><input id="dmCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123"><button type="button" data-dm="join">${t('onl.join')}</button></div></div>`;
  else if(O.gone||O.err)h=`<div class="k-box"><p>${t(O.err?'onl.err':'dom.onGone')}</p></div>`;
  else if(O.full)h=`<div class="k-box"><p>${t('dom.onFull')}</p></div>`;
@@ -7918,7 +8050,7 @@ function domoRender(){const B=$('baBody'),O=DOMO;$('baTitle').textContent=t('dom
  B.innerHTML=`<div class="k-list">${h}</div>`}
 function domoShare(){const u=domoUrl(DOMO.code),txt=t('dom.onInvite',{c:DOMO.code});if(navigator.share)navigator.share({text:txt,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(txt+' '+u);toast(t('onl.copied'),3)}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;const a=b.dataset.dm;initAudio();
- if(a==='open'){barView='domo';domoRender()}else if(a==='new')domoCreate();else if(a==='join')domoJoin(($('dmCode')||{}).value);else if(a==='share')domoShare()});
+ if(a==='open'){barView='domo';domoRender()}else if(a==='new')domoCreate(b.dataset.md);else if(a==='join')domoJoin(($('dmCode')||{}).value);else if(a==='share')domoShare()});
 
 // la terrassa del bar, a la plaça
 const BARZ=()=>{const P=VZ.plaza;return [P[0]-164,P[1]+196,P[0]-22,P[1]+334]};
@@ -8568,11 +8700,13 @@ function drawVNight(t){let k=0;if(CONC){if(!CONC.night)return;k=1}else if(L.casa
   for(const kz of ['shop','toys','vet']){const z=VZ[kz],x=(z[0]+z[2])/2;hole(x,z[1]+30,200,.85);glow.push([x,z[1]+30,130,.3])}
   {const a=VZ.ajunt;hole((a[0]+a[2])/2,a[3]+20,200,.8);hole((a[0]+a[2])/2,a[1]-10,90,.7)}
   for(const [x,y] of CAMPM())hole(x,y,380,.75);for(const [x,y] of MAXL())hole(x,y,260,.8);
+  if(festaNit()){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2;hole(cx,cy,330,.9);glow.push([cx,cy,260,.28]);const O=obLoad();if(O.done.glorieta!=null){const G=obLot('glorieta');hole((G[0]+G[2])/2,(G[1]+G[3])/2,200,.85)}}
   {const f=L.casa.fuego;hole(f[0],f[1],260,.95);glow.push([f[0],f[1],200,.3+.04*Math.sin(t*9)])}
   if(yardOn){if(QM&&yardFull){hole(QM.x,QM.y,170,.85);glow.push([QM.x,QM.y,110,.22])}for(const n of NPCS)if(!n.only||n.only())hole(n.x,n.y,80,.4)}
   else{for(const d of dogs)hole(d.x,d.y,d.hab==='nocturno'?320:220,.9);if(F.n)hole(F.cx,F.cy,F.r+120,.55);if(SH)hole(SH.x,SH.y,180,.85);hole(PENC.x,PENC.y,220,.7)}}
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='multiply';ctx.fillStyle=CONC?'#c4d0e0':k>=1?'#8fa5c0':'#c7d0de';ctx.fillRect(0,0,vw,vh);ctx.globalCompositeOperation='source-over';ctx.drawImage(vnC,0,0,vw,vh);ctx.restore();
- for(const [x,y,r,a] of glow){const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(255,196,120,${a*k})`);gr.addColorStop(1,'rgba(255,196,120,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}}
+ for(const [x,y,r,a] of glow){const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(255,196,120,${a*k})`);gr.addColorStop(1,'rgba(255,196,120,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+ if(!CONC&&L.casa)drawFestaTop(t)}
 // los focos del concurso: torres en las esquinas del campo; de noche iluminan todo como en un estadio
 const FLOODS=[[-90,-90],[1200,-130],[2490,-90],[-90,1690],[1200,1730],[2490,1690]];
 function drawFloods(t){const on=!!(CONC&&CONC.night);for(const [x,y] of FLOODS)mast(x,y,W/2,H/2,on,1.4);
