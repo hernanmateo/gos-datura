@@ -4703,8 +4703,10 @@ function vInit(){QM={x:1180,y:900,h:-Math.PI/2,g:0,v:0,path:[],goal:null,follow:
 // rejilla para buscar camino por todo el pueblo (40 px): 0 hierba, 1 no se pasa, 2 camino o calle (se prefiere)
 const VG=40,VX0=BX0,VY0=BY0,VC=Math.ceil((BX1-BX0)/VG),VR=Math.ceil((BY1-BY0)/VG);
 const inBr=(x,y)=>[river&&river.bridge,...(L.xbr||[])].some(b=>b&&x>b.x0+4&&x<b.x1-4&&y>b.y0+6&&y<b.y1-6);
-const vHard=(x,y)=>(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&Math.abs(x-h.x)<h.w/2-4&&Math.abs(y-h.y)<h.h/2-4);
-function vBlocked(x,y){for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
+// la font de la plaça és sòlida
+const vFont=(x,y,m)=>!!(L&&L.casa)&&Math.hypot(x-(VZ.plaza[0]+VZ.plaza[2])/2,y-(VZ.plaza[1]+VZ.plaza[3])/2-10)<48+m;
+const vHard=(x,y)=>vFont(x,y,-2)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&Math.abs(x-h.x)<h.w/2-4&&Math.abs(y-h.y)<h.h/2-4);
+function vBlocked(x,y){if(vFont(x,y,16))return true;for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+14&&Math.abs(y-h.y)<h.h/2+14)return true;
  for(const o of obs)if(o.kind!=='tree'&&Math.hypot(x-o.x,y-o.y)<(o.r||o.cr*.4)+8)return true;
  for(const z of vBuild())if(x>z[0]-10&&x<z[2]+10&&y>z[1]-10&&y<z[3]+10)return true;
@@ -4747,7 +4749,7 @@ function vUpd(dt){if(!QM)return;const q=QM;
   else if(q.goal&&q.goal.npc){const n=q.goal.npc;if(Math.hypot(n.x-q.x,n.y-q.y)<62){q.path=[];q.v=0;q.g=0;vArrive()}}}
  for(const n of NPCS){if(n.only&&!n.only())continue;if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}
   if(n.wz){if(n.tx){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);if(d<4){n.tx=null;n.g=0;n.wt=rnd(3,8)}else{n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*3);n.x+=Math.cos(n.h)*40*dt;n.y+=Math.sin(n.h)*40*dt;n.g+=dt*3}}
-   else if((n.wt-=dt)<=0){n.tx=rnd(n.wz[0],n.wz[2]);n.ty=rnd(n.wz[1],n.wz[3])}}
+   else if((n.wt-=dt)<=0){for(let k=0;k<12;k++){n.tx=rnd(n.wz[0],n.wz[2]);n.ty=rnd(n.wz[1],n.wz[3]);let ok=true;for(let u=0;u<=1;u+=.1)if(vFont(n.x+(n.tx-n.x)*u,n.y+(n.ty-n.y)*u,22))ok=false;if(ok)break;if(k===11){n.tx=null;n.wt=1}}}}
   else if((n.wt-=dt)<=0){n.wt=rnd(3,7);n.h+=rnd(-1,1)}}}
 function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
  if(g.npc){vTalkTo(g.npc);return}
