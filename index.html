@@ -117,7 +117,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 @media (prefers-reduced-motion:reduce){.loader .spin{animation-duration:4s!important}.mark *,.sp-title,.sp-load,.home{animation:none!important;opacity:1!important}.mark .ring{stroke-dashoffset:22}.mark .dog{transform:rotate(287deg)}}
 .toast{position:fixed;left:50%;top:var(--toastTop,max(16px,env(safe-area-inset-top)));transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;background:rgba(40,22,14,.78);color:#fff3e6;font-size:15px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;z-index:5;max-width:calc(100vw - 32px);width:max-content;text-align:center;line-height:1.3;border-radius:18px}
 .ota-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:60;min-height:44px;padding:0 18px;border-radius:999px;background:#efbb5c;color:#2c1a0e;border:0;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 28px);white-space:normal}.ota-pill[hidden]{display:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast.on.force{opacity:1!important;top:calc(env(safe-area-inset-top) + 64px)}
 .stormbar[hidden]{display:none}
 .stormbar{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;opacity:.9}
 .stormbar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;max-width:160px}
@@ -3207,7 +3207,7 @@ function drawUpFx(){const U=UPFX;if(!U)return;
  for(const q of U.parts){ctx.fillStyle=q.k==='dust'?`rgba(235,225,205,${q.a*.6})`:`rgba(255,226,120,${q.a})`;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill()}}
 // el regal de Max: el següent nivell de Descans, gratis, tant si ja n'havies comprat com si no
 const giftUp=id=>id==='cama'&&HIST.gift===1&&upL('cama')<UPMAX;
-function buyUp(id){const u=UPS.find(x=>x.id===id),l=upL(id);if(!u||l>=UPMAX)return;const p=giftUp(id)?0:u.preu[l];if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);kenTab('coins');return}
+function buyUp(id){const u=UPS.find(x=>x.id===id),l=upL(id);if(!u||l>=UPMAX)return;const p=giftUp(id)?0:u.preu[l];if(KEN.coins<p){needCoins(p);return}
  KEN.coins-=p;KEN.up[id]=l+1;kenSave();coinsUI();buzz(30);const anim=upFxStart(id,l+1);if(!anim){KEN.upq=(KEN.upq||[]).filter(x=>x!==id).concat(id);kenSave()}const msg=()=>{if(!p&&HIST.gift===1){HIST.gift=2;histSave();vGoalUI();toast(t('gift.got',{item:upLv(id,l)}),3.4)}else toast(t('up.bought',{item:upLv(id,l)}),2.6)};if(anim){setTimeout(msg,1700);return}if(KEN.upq&&KEN.upq.includes(id))toast(t('up.later',{item:upLv(id,l)}),3);else msg();kenRender();if(yardOn)yardDogs()}
 function dogDef(o,k){const B=BR[o.b]||BREEDS[0],s=dogStats(o),lv=lvlOf(o.xp),cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),tir=sg!=='jubilado'&&tired(o);
  return {name:o.n,tr:traitsOf(o),tired:tir,enMax:tir?.55:1,main:cz[0],chest:cz[1],ring:RINGS[k%RINGS.length],own:o.id,gold:!!(o.ch||(KEN.pase&&KEN.pase>Date.now())),breed:B.id,fam:B.fam,hab:B.hab,clima:B.clima||'',size:B.size*(sg==='cachorro'?.68:1),lvl:lv,stage:sg,
@@ -3308,7 +3308,7 @@ const pupPrice=b=>Math.round(b.preu*.6*(b.id===dealId()?.7:1)/10)*10;
 function dogValue(o){const B=BR[o.b],lv=lvlOf(o.xp),sg=stageOf(o),k=sg==='cachorro'?.6:sg==='joven'?1.15:sg==='esplendor'?1:sg==='veterano'?.35:0;return Math.round(B.preu*(.5+lv*.2)*k/10)*10}
 const sellPrice=o=>Math.round(dogValue(o)*.5/10)*10;
 function addDog(o){o.id=KEN.next++;o.h=o.h||{p:0,o:0,l:0};if(!o.s0)o.s0=initStats(BR[o.b],Math.random);traitsOf(o);KEN.dogs.push(o);if(KEN.team.length<MAXTEAM&&stageOf(o)!=='jubilado')KEN.team.push(o.id);kenSave();coinsUI();return o}
-function buyPup(id){const b=BR[id],p=pupPrice(b);if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);kenTab('coins');return}
+function buyPup(id){const b=BR[id],p=pupPrice(b);if(KEN.coins<p){needCoins(p);return}
  KEN.coins-=p;KEN.buys=(KEN.buys||0)+1;const o=addDog({b:id,n:newName(id),c:(Math.random()*b.coats.length)|0,xp:0,pj:0});buzz(30);toast(t('buy.pupOk',{name:o.n}),3);kenTab('mine',o.id)}
 // la Fira: perros ya entrenados, distintos cada día (jóvenes buenos, adultos en su esplendor y viejos baratos)
 function fairStock(){const r=seeded('fira'+gToday()),out=[];
@@ -3319,7 +3319,7 @@ function fairStock(){const r=seeded('fira'+gToday()),out=[];
   for(let n=0,i=0;n<lv*PTS_LVL&&i<300;i++){const s=i<60?order[i%Math.min(3,order.length)]:order[i%order.length];if(s0[s]+.5*p[s]<B.st[s]){p[s]++;n++}}
   const o={fid:gToday()+'-'+k,b:B.id,n:newName(B.id,r),c:(r()*B.coats.length)|0,xp:xpFor(lv),pj,p,s0,h:{p:pj,o:Math.round(pj*rnd(150,260)),l:0}};o.price=dogValue(o);out.push(o)}
  return out.filter(o=>!(KEN.fb||[]).includes(o.fid))}
-function buyFair(fid){const o=fairStock().find(x=>x.fid===fid);if(!o)return;if(KEN.coins<o.price){toast(t('coins.short',{n:o.price-KEN.coins,coin:COINW()}),2.4);kenTab('coins');return}
+function buyFair(fid){const o=fairStock().find(x=>x.fid===fid);if(!o)return;if(KEN.coins<o.price){needCoins(o.price);return}
  KEN.coins-=o.price;KEN.fb=(KEN.fb||[]).filter(x=>x.startsWith(gToday()+'-')).concat(fid);const p=o.price;delete o.fid;delete o.price;const d=addDog(o);buzz(30);toast(t('buy.fairOk',{name:d.n,p,coin:COINW()}),3);kenTab('mine',d.id)}
 function sellDog(id){const o=KEN.dogs.find(d=>d.id===id);if(!o)return;if(KEN.dogs.filter(d=>stageOf(d)!=='jubilado').length<=1&&stageOf(o)!=='jubilado'){toast(t('sell.last'),2.4);return}
  const p=sellPrice(o);KEN.dogs=KEN.dogs.filter(d=>d!==o);KEN.team=KEN.team.filter(x=>x!==id);fixTeam();KEN.coins+=p;kenSave();coinsUI();toast(t('sell.ok',{name:o.n,p,coin:COINW()}),3)}
@@ -4890,9 +4890,11 @@ function openGuide(){let gFrom=homeOn()?'home':'game';if(gFrom==='game'&&!paused
 function closeGuide(){$('guide').classList.remove('on');if($('guide').dataset.unpause)setPause(false)}
 $('gClose').onclick=closeGuide;$('hGuide').onclick=openGuide;$('bGuide').onclick=()=>{$('more').classList.remove('on');openGuide()};
 function saveRen(){const o=KEN.dogs.find(d=>d.id===kRen),v=($('kRenIn')||{}).value;if(o&&v&&v.trim()){o.n=v.trim().slice(0,16);kDirty=kDirty||KEN.team.includes(o.id);kenSave()}kRen=null;kenRender()}
+// et falten monedes: t'ho diu i t'obre la botiga de monedes, des d'on siguis
+function needCoins(p){if(p!=null)toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.6);hap('bad');if($('kennel').classList.contains('on'))kenTab('coins');else{const top=[...document.querySelectorAll('.ov.on')].length>0;openKennel('coins');if(top)$('kennel').style.zIndex=48}const e=$('toast');e.style.zIndex=70;e.classList.add('force');clearTimeout(needCoins.tm);needCoins.tm=setTimeout(()=>{e.style.zIndex='';e.classList.remove('force')},3200)}
 function openKennel(tab){if(!KEN)kenLoad();kFrom=homeOn()?'home':'game';kWasPaused=paused;if(kFrom==='game'&&!paused&&phase==='play')setPause(true);
  const n=dailyGift();kOpen=null;kTab=tab||'mine';kDirty=false;kSell=null;kRen=null;$('kennel').classList.add('on');kenRender();if(n)toast(t('ken.giftToast',{n,coin:COINW()})+(KEN.racha>1?t('ken.streak',{n:KEN.racha}):''),3)}
-function closeKennel(){if(kRen)saveRen();$('kennel').classList.remove('on');
+function closeKennel(){if(kRen)saveRen();$('kennel').classList.remove('on');$('kennel').style.zIndex='';
  if(kDirty){teamDefs();if(yardOn)yardDogs();else if(phase==='play'&&kFrom==='game'){reset();toast(t('ken.newTeam'),2.6)}else{spawnDogs();chips()}}
  if(kFrom==='game'&&!kWasPaused&&paused)setPause(false);homeUI&&homeUI()}
 $('kTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)kenTab(b.dataset.t,null)});
@@ -5291,7 +5293,7 @@ const TOYIC={pilota:'<circle cx="20" cy="20" r="11" fill="#d6e04a"/><path d="M10
 function openToys(){toysLoad();toyRender();$('toyshop').classList.add('on');$('tyList').scrollTop=0}
 function toyRender(){coinsUI();const T0=toysLoad();$('tyList').innerHTML=`<p class="k-intro">${t('toy.intro')}</p>`+TOYS.map(o=>`<div class="k-card"><span class="k-pic ho-ic fm-ic"><svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true">${TOYIC[o.k]}</svg></span><div class="k-name"><b>${t('toy.'+o.k)}</b><small>${t('toy.'+o.k+'.x')}</small></div>${T0[o.k]?`<span class="k-home">${t('toy.have')}</span>`:`<button type="button" class="k-buy" data-toy="${o.k}"${KEN.coins<o.p?' data-short="1"':''}>${fmtN(o.p)} ${COIN}</button>`}</div>`).join('')+`<p class="k-small">${t('toy.note')}</p>`}
 $('tyList').addEventListener('click',e=>{const b=e.target.closest('[data-toy]');if(!b)return;const k=b.dataset.toy,o=TOYS.find(x=>x.k===k),T0=toysLoad();if(!o||T0[k])return;initAudio();
- if(KEN.coins<o.p){toast(t('coins.short',{n:o.p-KEN.coins,coin:COINW()}),2.4);openKennel('coins');return}
+ if(KEN.coins<o.p){needCoins(o.p);return}
  KEN.coins-=o.p;T0[k]=1;KEN.up=KEN.up||{};KEN.up.juego=Math.min(3,Math.floor(Object.keys(T0).length*3/TOYS.length));kenSave();coinsUI();buzz(30);
  $('toyshop').classList.remove('on');const anim=upFxStart('toy_'+k,1);setTimeout(()=>toast(t('toy.bought',{t:t('toy.'+k)}),2.8),anim?1700:0);if(!anim)toyRender()});
 $('tyClose').onclick=()=>$('toyshop').classList.remove('on');
@@ -5547,7 +5549,7 @@ function gearRow(it){const own=gearOwn(it.id),open=gearOpen(it.id),cur=gearOf()[
  return `<div class="k-up k-gr${open?'':' lock'}${cur?' on':''}"><canvas class="k-gear" data-g="${it.id}" width="52" height="52" aria-hidden="true"></canvas><div class="k-name"><b>${t('gear.'+it.id)}</b><small>${sub}</small></div>${btn}</div>`}
 function gearList(){const sec=g=>`<h3 class="k-sec">${t('gear.sec.'+g)}</h3>`+GEAR[g].slice().sort((a,b)=>(gearOpen(b.id)-gearOpen(a.id))||((a.reg?1:0)-(b.reg?1:0))).map(gearRow).join('');
  return `<p class="k-intro">${t('ken.robaNote')}</p>`+sec('hat')+sec('coat')+sec('crook')}
-function gearBuy(id){const it=GBY[id];if(!it||gearOwn(id)||!gearOpen(id))return;if(KEN.coins<it.p){toast(t('coins.short',{n:it.p-KEN.coins,coin:COINW()}),2.4);kenTab('coins');return}
+function gearBuy(id){const it=GBY[id];if(!it||gearOwn(id)||!gearOpen(id))return;if(KEN.coins<it.p){needCoins(it.p);return}
  KEN.coins-=it.p;KEN.gear=Object.assign({own:[]},KEN.gear||{});KEN.gear.own=(KEN.gear.own||[]).concat(id);KEN.gear[it.g]=id;kenSave();coinsUI();buzz(30);initAudio();upSfx('pum');toast(t('gear.got',{item:t('gear.'+id)}),2.8);kenRender()}
 function gearWear(id){const it=GBY[id];if(!it||!gearOwn(id))return;KEN.gear=Object.assign({own:[]},KEN.gear||{});KEN.gear[it.g]=id;kenSave();buzz(12);initAudio();upSfx('ok');kenRender()}
 // en Quim pel poble, amb la seva roba
@@ -6166,7 +6168,7 @@ function drawFarmSigns(){const on=typeof ramOn==='function'&&ramOn(),tap=!!(yard
 // ---- el galliner ----
 let GAL=null,GALH=[];
 const GALCAP=[0,6,12,20],GALP=[600,1200,2200],HENP=40,EGGP=3,GALSEA={primavera:1,estiu:.9,tardor:.6,hivern:.3};
-function galLoad(){try{GAL=JSON.parse(localStorage.getItem('gos.gal')||'null')}catch(e){GAL=null}if(!GAL||typeof GAL!=='object')GAL={lv:0,n:0,nest:0,st:0,t:0}}
+function galLoad(){try{GAL=JSON.parse(localStorage.getItem('gos.gal')||'null')}catch(e){GAL=null}if(!GAL||typeof GAL!=='object')GAL={};GAL=Object.assign({lv:0,n:0,nest:0,st:0,t:0},GAL)}
 function galSave(){try{localStorage.setItem('gos.gal',JSON.stringify(GAL))}catch(e){}}
 function galTick(){if(!GAL)galLoad();const d=GT()/864e5;if(!GAL.t||GAL.t>d+2)GAL.t=d;const dd=Math.min(6,d-GAL.t);if(dd<.01)return;GAL.t=d;
  if(GAL.lv&&GAL.n){const se=gSeaOf(dayN());GAL.nest=Math.min(GAL.n*4,GAL.nest+GAL.n*dd*.9*(GALSEA[se]||.6))}galSave()}
@@ -6224,7 +6226,7 @@ function galRender(){coinsUI();const G=GAL,cap=GALCAP[G.lv],L0=$('glList');$('gl
 const GALIC='<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M7 14c-2 6 0 12 5 15" stroke="#3a302a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="19" cy="24" rx="11" ry="9" fill="#f1ece0"/><path d="M12 23c4 4 10 4 13 0" stroke="#d8d0c0" stroke-width="2.4" fill="none"/><circle cx="28" cy="14" r="5.4" fill="#f1ece0"/><path d="M24.5 9.5c.8-2.6 2.2-2.6 3 0 .8-2.6 2.4-2.6 3.2.2" fill="#d8402c"/><path d="M28.5 19c0 2.6-1.6 3.6-2.6 3" fill="#d8402c"/><path d="M33 13.6l4.4 1.6-4.4 1.6z" fill="#e9a83a"/><circle cx="29.6" cy="13" r="1" fill="#2b211c"/><path d="M15 33v4M21 33v4" stroke="#e9a83a" stroke-width="2" stroke-linecap="round"/></svg>';
 $('glClose').onclick=closeGal;
 $('glList').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b)return;const k=b.dataset.gl,G=GAL;
- const pay=p=>{if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);return false}KEN.coins-=p;kenSave();coinsUI();return true};
+ const pay=p=>{if(KEN.coins<p){needCoins(p);return false}KEN.coins-=p;kenSave();coinsUI();return true};
  if(k==='build'||k==='grow'){if(!pay(GALP[G.lv]))return;G.lv++;if(k==='build')G.t=GT()/864e5;galSave();hap('ok');buzz(30);delete ARTC.gal;closeGal();const a=upFxStart('gal',G.lv);setTimeout(()=>toast(t(k==='build'?'gal.built':'gal.grown'),2.6),a?1700:0);return}
  if(k==='hen'){if(G.n>=GALCAP[G.lv]||!pay(HENP))return;G.n++;galSave();hap('ok');toast(t('gal.henOk'),2.2)}
  if(k==='collect'){const n=Math.floor(G.nest);if(!n)return;G.nest-=n;G.st+=n;galSave();hap('ok');pClick(1800,.05);toast(t('gal.got',{n}),2.2)}
@@ -6457,9 +6459,9 @@ function mercRender(){coinsUI();const c=MC,br=RBREED[c.pais]||SB_PAIS[c.pais]||'
  if(B){const o={b:db,c:0,n:'',xp:xpFor(4)};h+=`<h3 class="k-sec">${t('merc.dog')}</h3><div class="k-card merc-ch">${pic(o,'pup')}<div class="k-name"><b>${t('merc.champOf',{b:bName(B)})}</b><small>${t('merc.champTxt',{n:4})}</small></div><button type="button" class="k-buy" data-mc="dog:${db}"${(KEN.gems||0)<CHAMP?' data-short="1"':''}>${CHAMP} ${GEM}</button></div>`}
  h+=`<p class="k-small">${t('merc.note')}</p>`;$('mcList').innerHTML=h}
 $('mcList').addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(!b)return;const [k,x,y]=b.dataset.mc.split(':');initAudio();
- if(k==='sh'){const n=+x,p=+y,br=RBREED[MC.pais]||SB_PAIS[MC.pais]||'ripollesa';if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);return}if(ramTot()+n>RCAP){toast(t('ram.full'),2.6);return}
+ if(k==='sh'){const n=+x,p=+y,br=RBREED[MC.pais]||SB_PAIS[MC.pais]||'ripollesa';if(KEN.coins<p){needCoins(p);return}if(ramTot()+n>RCAP){toast(t('ram.full'),2.6);return}
   KEN.coins-=p;kenSave();if(!RAM.unl.includes(br))RAM.unl.push(br);ramAdd(br,n,dayN()-RYEAR*2);ramSave();hap('ok');buzz(30);toast(t('merc.gotSheep',{n,b:t('sb.'+br)}),2.6);mercRender()}
- if(k==='dog'){if((KEN.gems||0)<CHAMP){toast(t('gem.short',{n:CHAMP-(KEN.gems||0)}),2.6);return}KEN.gems-=CHAMP;const o=addDog({b:x,n:newName(x),c:(Math.random()*BR[x].coats.length)|0,xp:xpFor(4),pj:0,ch:1});hap('ok');buzz(40);toast(t('merc.gotDog',{n:o.n}),3);mercRender()}});
+ if(k==='dog'){if((KEN.gems||0)<CHAMP){toast(t('gem.short',{n:CHAMP-(KEN.gems||0)}),2.6);needCoins(null);return}KEN.gems-=CHAMP;const o=addDog({b:x,n:newName(x),c:(Math.random()*BR[x].coats.length)|0,xp:xpFor(4),pj:0,ch:1});hap('ok');buzz(40);toast(t('merc.gotDog',{n:o.n}),3);mercRender()}});
 $('mcClose').onclick=()=>$('merc').classList.remove('on');
 $('bMerc').onclick=()=>{initAudio();openMerc(capAt(LI))};
 // ---------- el cementiri: la història dels gossos que ja no hi són ----------
@@ -6619,7 +6621,7 @@ function hortRender(){hortTick();coinsUI();const L0=$('hoList');for(const b of $
 function hortAct(a){const [k,x]=a.split(':');const now=GT();initAudio();
  if(k==='tab'){hTab=x;hPick=null;hortRender();$('hoList').scrollTop=0;return}
  if(k==='water'){let n=0;for(const b of HORT.beds){bedAdv(b,now);if(b.k&&b.p<1&&!bedWet(b))n++;b.w=now+HWAT}hortSave();buzz(20);toast(t(n?'hort.watered':'hort.wetAll'),2.4);hortRender();return}
- if(k==='femb'){if((HORT.fems||0)>=FEMX){toast(t('hort.femFull'),2.4);return}if(KEN.coins<FEMP){toast(t('coins.short',{n:FEMP-KEN.coins,coin:COINW()}),2.4);return}KEN.coins-=FEMP;kenSave();HORT.fems=Math.min(FEMX,(HORT.fems||0)+3);hortSave();buzz(20);toast(t('hort.femGot'),2);hortRender();return}
+ if(k==='femb'){if((HORT.fems||0)>=FEMX){toast(t('hort.femFull'),2.4);return}if(KEN.coins<FEMP){needCoins(FEMP);return}KEN.coins-=FEMP;kenSave();HORT.fems=Math.min(FEMX,(HORT.fems||0)+3);hortSave();buzz(20);toast(t('hort.femGot'),2);hortRender();return}
  if(k==='pick'){hPick=+x;hortRender();return}
  if(k==='till'){const b=HORT.beds[+x];if(!b||b.k)return;b.t=1;hortSave();buzz(25);upSfx&&upSfx('pum');toast(t('hort.tilledT'),2);hortRender();return}
  if(k==='pull'){const b=HORT.beds[+x];if(!b||!b.dead)return;HORT.beds[+x]={w:b.w||0};hortSave();buzz(20);hortRender();return}
@@ -6627,8 +6629,8 @@ function hortAct(a){const [k,x]=a.split(':');const now=GT();initAudio();
  if(k==='plant'){const i=hPick,b=HORT.beds[i];if(i===null||!b||b.k||!b.t||!(HORT.inv[x]>0)||!inSeason(VEGK[x]))return;HORT.inv[x]--;HORT.beds[i]={k:x,p:0,last:now,w:b.w||0,f:0,t:1,s:SEASON};hPick=null;hortSave();buzz(20);toast(t('hort.planted',{v:vegN(x)}),2.4);hortRender();return}
  if(k==='harv'){const b=HORT.beds[+x];if(!b||!b.k||b.p<1)return;const n=Math.round(VEGK[b.k].y*(b.f?1.5:1));HORT.reb[b.k]=(HORT.reb[b.k]||0)+n;HORT.n=(HORT.n||0)+1;HORT.beds[+x]={w:b.w||0};hortSave();buzz(30);upSfx&&upSfx('pum');toast(t('hort.got',{v:vegN(b.k),n}),2.6);hortRender();return}
  if(k==='feed'){const b=HORT.beds[+x];if(!b||!b.k||b.f||!(HORT.fems>0))return;HORT.fems--;b.f=1;hortSave();buzz(16);toast(t('hort.fedT'),2.4);hortRender();return}
- if(k==='buy'){const v=VEGK[x];if(!v)return;if(KEN.coins<v.sp){toast(t('coins.short',{n:v.sp-KEN.coins,coin:COINW()}),2.4);return}KEN.coins-=v.sp;kenSave();HORT.inv[x]=(HORT.inv[x]||0)+1;hortSave();buzz(20);toast(t('hort.bought',{v:vegN(x)}),2);hortRender();return}
- if(k==='bed'){const p=HBEDP[HORT.beds.length-HBED0];if(p==null)return;if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);return}KEN.coins-=p;kenSave();HORT.beds.push({});hortSave();hortZone();buzz(30);toast(t('hort.bedOk'),2.4);hortRender();return}
+ if(k==='buy'){const v=VEGK[x];if(!v)return;if(KEN.coins<v.sp){needCoins(v.sp);return}KEN.coins-=v.sp;kenSave();HORT.inv[x]=(HORT.inv[x]||0)+1;hortSave();buzz(20);toast(t('hort.bought',{v:vegN(x)}),2);hortRender();return}
+ if(k==='bed'){const p=HBEDP[HORT.beds.length-HBED0];if(p==null)return;if(KEN.coins<p){needCoins(p);return}KEN.coins-=p;kenSave();HORT.beds.push({});hortSave();hortZone();buzz(30);toast(t('hort.bedOk'),2.4);hortRender();return}
  const sell=(kk,n)=>{n=Math.min(n,HORT.reb[kk]||0);if(!n)return 0;const p=n*sellP(kk);HORT.reb[kk]-=n;if(!HORT.reb[kk])delete HORT.reb[kk];addCoins(p);return p};
  if(k==='sell1'||k==='sell'){const p=sell(x,k==='sell1'?1:1e9);if(p){hortSave();buzz(20);toast(t('hort.sold',{p,coin:COINW()}),2.2);hortRender()}return}
  if(k==='sellall'){let p=0;for(const kk of Object.keys(HORT.reb))p+=sell(kk,1e9);if(p){hortSave();buzz(30);toast(t('hort.sold',{p,coin:COINW()}),2.6);hortRender()}}}
@@ -6761,7 +6763,7 @@ function ramRender(){coinsUI();for(const b of $('raTabs').querySelectorAll('butt
 $('raTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rTab=b.dataset.t;FARM=null;ramRender();$('raList').scrollTop=0}});
 $('raList').addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(!b||!RAM)return;const [k,x]=b.dataset.ra.split(':');initAudio();
  if(farmAct(k,x))return;
- if(k==='buy'){const p=RPRICE(x);if(!RAM.unl.includes(x))return;if(KEN.coins<p){toast(t('coins.short',{n:p-KEN.coins,coin:COINW()}),2.4);return}if(ramTot()+2>RCAP){toast(t('ram.full'),2.6);return}
+ if(k==='buy'){const p=RPRICE(x);if(!RAM.unl.includes(x))return;if(KEN.coins<p){needCoins(p);return}if(ramTot()+2>RCAP){toast(t('ram.full'),2.6);return}
   KEN.coins-=p;kenSave();ramAdd(x,2,dayN()-RYEAR*2);ramSave();buzz(30);toast(t('ram.bought',{b:t('sb.'+x)}),2.6);ramRender()}});
 $('raClose').onclick=()=>{if(FARM){FARM=null;ramRender();return}closeRam()};$('hRam').onclick=()=>{initAudio();openRam()};
 window.simRam=()=>RAM;
@@ -6933,7 +6935,7 @@ function pCaught(){const P=PSF,f=P.fish;P.st='caught';const cm=f.k==='bota'?0:P.
  const c=$('peCard');c.hidden=false;c.innerHTML=`<img src="${fishImg(f.k)}" alt=""><b>${fishN(f.k)}</b><small>${f.k==='bota'?t('pesca.boot'):t('pesca.size',{cm})}${fresh&&f.k!=='bota'?' · '+t('pesca.new'):rec&&f.k!=='bota'?' · '+t('pesca.record'):''}</small>${val?`<small>+${val} ${COIN}</small>`:''}`;pMsg('');
  pBtn()}
 $('peTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pTab=b.dataset.t;pRender()}});
-$('peBody').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b){pReg=b.dataset.pr;pRender();return}const hb=e.target.closest('[data-hb]');if(hb){const h=HK[hb.dataset.hb],c=h.p*5;if(KEN.coins<c){toast(t('coins.short',{n:c-KEN.coins,coin:COINW()}),2.4);return}KEN.coins-=c;kenSave();PLOG.h[h.k]=(PLOG.h[h.k]||0)+5;PLOG.hk=h.k;plogSave();buzz(20);toast(t('hook.bought',{n:5}),2);pRender()}});
+$('peBody').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b){pReg=b.dataset.pr;pRender();return}const hb=e.target.closest('[data-hb]');if(hb){const h=HK[hb.dataset.hb],c=h.p*5;if(KEN.coins<c){needCoins(c);return}KEN.coins-=c;kenSave();PLOG.h[h.k]=(PLOG.h[h.k]||0)+5;PLOG.hk=h.k;plogSave();buzz(20);toast(t('hook.bought',{n:5}),2);pRender()}});
 $('peClose').onclick=closePesca;
 window.simPesca=()=>({PSF,PLOG});
 // al poble: un embarcador al riu, a prop de casa
