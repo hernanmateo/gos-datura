@@ -1723,7 +1723,7 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
  if(j.pond)o.pond={x:j.pond.center[0],y:j.pond.center[1],r:j.pond.radius};
  o.noche=!!j.noche;
  o.cliffs=(j.barrancos||[]).map(b=>({points:b.points,lado:b.lado||1}));o.haz=j.peligros||{};
- o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0}));o.paved=j.empedrado||[];o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
+ o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0,dir:h.dir||1}));o.paved=j.empedrado||[];o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
  return o}
 // el índice trae los capítulos; cada nivel se descarga cuando se juega (y el siguiente se adelanta)
 let CAPS=[];
@@ -1905,7 +1905,9 @@ function drawGround(){
  {const [sc,sg]=mkW();sg.fillStyle=L.shadow;
  for(const o of [...obs,...deco]){if(o.kind==='pond')continue;sg.beginPath();if(o.kind==='tree'){const k=L.trees.kind==='shrub'?.5:L.trees.kind==='acacia'?1.25:1,sh=L.trees.kind==='shrub'?.25:L.trees.kind==='palm'?1.1:.5;sg.ellipse(o.x+o.cr*sh,o.y+o.cr*sh*1.2,o.cr*1.05*k,o.cr*.85*k,.3,0,TAU)}else sg.ellipse(o.x+o.r*.35,o.y+o.r*.45,o.r*1.1,o.r*.9,0,0,TAU);sg.fill()}
  sg.strokeStyle=L.shadow;sg.lineCap='butt';
- for(const h of HOUSES){if(h.kind==='font')continue;if(h.kind==='rasca'||h.kind==='piramide'||h.kind==='templo'||h.kind==='pagoda'){const o=h.kind==='rasca'?34:h.kind==='piramide'?h.w*.35:22;sg.beginPath();sg.moveTo(h.x-h.w/2,h.y-h.h/2);sg.lineTo(h.x+h.w/2,h.y-h.h/2);sg.lineTo(h.x+h.w/2+o,h.y+h.h/2+o*1.2);sg.lineTo(h.x-h.w/2+o,h.y+h.h/2+o*1.2);sg.closePath();sg.fill();continue}sg.fillRect(h.x-h.w/2+9,h.y-h.h/2+11,h.w+2,h.h+2);if(h.kind==='esglesia'){const t=houseTower(h);sg.fillRect(t.x-t.s/2+22,t.y-t.s/2+26,t.s,t.s)}}
+ for(const h of HOUSES){if(h.kind==='font')continue;if(h.kind==='piramide'){const x0=h.x-h.w/2,y0=h.y-h.h/2,x1=x0+h.w,y1=y0+h.h,ax=h.x+h.w*.62,ay=h.y+h.h*.72;sg.beginPath();sg.moveTo(x1,y0);sg.lineTo(ax,ay);sg.lineTo(x0,y1);sg.lineTo(x0,y0);sg.closePath();sg.fill();continue}
+ if(h.kind==='esfinx'){const k=Math.min(h.w,h.h)*.18;sg.beginPath();sg.roundRect(h.x-h.w/2+k,h.y-h.h/2+k*1.2,h.w,h.h,h.h*.3);sg.fill();continue}
+ if(h.kind==='rasca'||h.kind==='templo'||h.kind==='pagoda'){const o=h.kind==='rasca'?34:h.kind==='piramide'?h.w*.35:22;sg.beginPath();sg.moveTo(h.x-h.w/2,h.y-h.h/2);sg.lineTo(h.x+h.w/2,h.y-h.h/2);sg.lineTo(h.x+h.w/2+o,h.y+h.h/2+o*1.2);sg.lineTo(h.x-h.w/2+o,h.y+h.h/2+o*1.2);sg.closePath();sg.fill();continue}sg.fillRect(h.x-h.w/2+9,h.y-h.h/2+11,h.w+2,h.h+2);if(h.kind==='esglesia'){const t=houseTower(h);sg.fillRect(t.x-t.s/2+22,t.y-t.s/2+26,t.s,t.s)}}
  for(const w of walls){if(w[4]==='cliff'||w[4]==='house')continue;sg.lineWidth={stone:20,wood:7,rail:7,rock:34,police:6,ciment:16}[w[4]]||7;sg.beginPath();sg.moveTo(w[0]+6,w[1]+7);sg.lineTo(w[2]+6,w[3]+7);sg.stroke()}
  if(river&&river.bridge)for(const b of [river.bridge,...(L.xbr||[])]){sg.fillStyle='rgba(10,20,20,.5)';sg.fillRect(b.x0+8,b.y0+12,b.x1-b.x0,b.y1-b.y0)}
  gg.save();gg.setTransform(1,0,0,1,0,0);gg.filter='blur(5px)';gg.drawImage(sc,0,0);gg.restore()}
@@ -1971,6 +1973,35 @@ const MONU={
   for(let k=0;k<4;k++){g.fillStyle=shadeHex(h.roof,sh[k]);g.beginPath();g.moveTo(c[k][0],c[k][1]);g.lineTo(c[(k+1)%4][0],c[(k+1)%4][1]);g.lineTo(m[0],m[1]);g.closePath();g.fill()}
   g.strokeStyle='rgba(90,60,20,.18)';g.lineWidth=1;for(let i=12;i<s/2;i+=12){g.strokeRect(x0+i,y0+i,s-2*i,s-2*i)}
   g.strokeStyle='rgba(120,80,30,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+s,y0+s);g.moveTo(x0+s,y0);g.lineTo(x0,y0+s);g.stroke()},
+ // l'esfinx, ajaguda i mirant a l'est (h.dir=-1: a l'oest)
+ esfinx(g,h){const c=h.roof&&h.roof!=='#b5532e'?h.roof:'#d6b47c',w=h.w,hh=h.h;g.save();g.translate(h.x,h.y);if(h.dir===-1)g.scale(-1,1);
+  const S=(k)=>shadeHex(c,k),x0=-w/2,y0=-hh/2;
+  // pedestal gastat
+  g.fillStyle='rgba(150,120,75,.22)';g.fillRect(x0-10,y0-8,w+20,hh+16);
+  // cos de lleó: anques rodones al darrere, llom amb una mica de relleu
+  const bw=w*.7,bh=hh*.64;g.fillStyle=S(-.04);g.beginPath();g.roundRect(x0,-bh/2,bw,bh,bh*.48);g.fill();
+  const gr=g.createLinearGradient(0,-bh/2,0,bh/2);gr.addColorStop(0,'rgba(255,240,210,.35)');gr.addColorStop(.5,'rgba(255,240,210,0)');gr.addColorStop(1,'rgba(60,40,15,.25)');g.fillStyle=gr;g.beginPath();g.roundRect(x0,-bh/2,bw,bh,bh*.48);g.fill();
+  g.strokeStyle='rgba(110,80,40,.35)';g.lineWidth=2;g.beginPath();g.moveTo(x0+bh*.4,0);g.lineTo(x0+bw-hh*.2,0);g.stroke();
+  // potes del darrere plegades
+  g.fillStyle=S(-.1);for(const sy of [-1,1]){g.beginPath();g.ellipse(x0+bh*.45,sy*bh*.42,bh*.34,bh*.17,0,0,TAU);g.fill()}
+  // cua enrotllada al costat
+  g.strokeStyle=S(-.18);g.lineWidth=Math.max(3,hh*.05);g.lineCap='round';g.beginPath();g.moveTo(x0+4,bh*.12);g.quadraticCurveTo(x0-hh*.05,bh*.5,x0+bw*.35,bh*.5+2);g.stroke();
+  // potes del davant, llargues i paral·leles
+  const pw=hh*.17,px=x0+bw-hh*.25;g.fillStyle=S(.02);for(const sy of [-1,1]){g.beginPath();g.roundRect(px,sy*hh*.3-pw/2,w/2-px,pw,pw*.45);g.fill();g.strokeStyle='rgba(110,80,40,.35)';g.lineWidth=1.2;for(let i=1;i<4;i++){g.beginPath();g.moveTo(w/2-pw*.5,sy*hh*.3-pw/2+pw*i/4);g.lineTo(w/2-1,sy*hh*.3-pw/2+pw*i/4);g.stroke()}}
+  // contorn suau del cos i les potes (pedra tallada)
+  g.strokeStyle='rgba(95,68,32,.45)';g.lineWidth=1.6;g.beginPath();g.roundRect(x0,-bh/2,bw,bh,bh*.48);g.stroke();for(const sy of [-1,1]){g.beginPath();g.roundRect(px,sy*hh*.3-pw/2,w/2-px,pw,pw*.45);g.stroke()}
+  // cap: el mocador (nemes) s'obre en dues ales que cauen sobre les espatlles, a ratlles daurades i blaves gastades
+  const hx=x0+bw-hh*.02,hr=hh*.27;g.fillStyle=S(.04);g.beginPath();g.moveTo(hx-hr*1.5,-hr*1.55);g.quadraticCurveTo(hx-hr*.2,-hr*1.5,hx+hr*.55,-hr*.85);g.lineTo(hx+hr*.55,hr*.85);g.quadraticCurveTo(hx-hr*.2,hr*1.5,hx-hr*1.5,hr*1.55);g.closePath();g.fill();
+  g.save();g.clip();for(let y=-hr*1.6,i=0;y<hr*1.6;y+=6,i++){g.strokeStyle=i%2?'rgba(70,90,140,.32)':'rgba(230,190,90,.35)';g.lineWidth=3;g.beginPath();g.moveTo(hx-hr*1.6,y);g.lineTo(hx+hr,y);g.stroke()}g.restore();
+  g.strokeStyle='rgba(95,68,32,.5)';g.lineWidth=1.6;g.stroke();
+  // la cara (vista des de dalt: front, nas i el cobra al front)
+  g.fillStyle=S(.16);g.beginPath();g.roundRect(hx-hr*.15,-hr*.62,hr*1.05,hr*1.24,hr*.35);g.fill();g.strokeStyle='rgba(95,68,32,.5)';g.lineWidth=1.4;g.stroke();
+  g.fillStyle='rgba(80,55,25,.55)';g.beginPath();g.ellipse(hx+hr*.82,0,hr*.12,hr*.16,0,0,TAU);g.fill();
+  g.fillStyle='rgba(60,40,20,.6)';for(const sy of [-1,1]){g.beginPath();g.ellipse(hx+hr*.55,sy*hr*.3,hr*.06,hr*.12,0,0,TAU);g.fill()}
+  g.fillStyle=S(-.12);g.beginPath();g.arc(hx+hr*.1,0,hr*.13,0,TAU);g.fill();
+  // la barba trenada que penja al pit, entre les potes
+  g.fillStyle=S(-.08);g.beginPath();g.roundRect(hx+hr*.85,-hr*.13,hr*.55,hr*.26,hr*.1);g.fill();
+  g.restore()},
  templo(g,h){const n=6,s=h.w;for(let i=0;i<n;i++){const w=s*(1-i/(n+1.2)),x=h.x-w/2,y=h.y-w/2;g.fillStyle=shadeHex(h.roof,i%2?-.05:.08-i*.03);g.fillRect(x,y,w,w);g.strokeStyle='rgba(40,40,30,.3)';g.lineWidth=1.5;g.strokeRect(x,y,w,w)}
   g.fillStyle=shadeHex(h.roof,-.2);g.fillRect(h.x-s*.09,h.y,s*.18,s/2);g.strokeStyle='rgba(30,30,20,.3)';g.lineWidth=1;for(let y=h.y+4;y<h.y+s/2;y+=6){g.beginPath();g.moveTo(h.x-s*.09,y);g.lineTo(h.x+s*.09,y);g.stroke()}
   const tw=s*.22;g.fillStyle='#5a5446';g.fillRect(h.x-tw/2,h.y-tw/2,tw,tw);g.fillStyle='#3a3428';g.fillRect(h.x-tw*.2,h.y,tw*.4,tw/2);
