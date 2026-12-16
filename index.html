@@ -5361,7 +5361,7 @@ const SHEP_OF={'Pirineos':'Arnau','País Vasco':'Iñaki','Marruecos':'Youssef','
 const RSCN={'Pirineos':'r0','País Vasco':'rpv','Marruecos':'r3','Sáhara':'rs','Egipto':'reg','India':'r4','Himalaya':'r5','China':'rch','Mongolia':'r6','Rusia':'rru','Siberia':'rsi','Alaska':'ral','Canadá':'rca','Estados Unidos':'rny','Guatemala':'rgt','Perú':'r10','Argentina':'r7'};
 const storyRegions=()=>ROUTE.map(p=>p==='Pirineos'?CAPS.find(c=>c.pais==='Pirineos'&&/^c06-/.test((LEVELS[c.from]||{}).file||'')):CAPS.find(c=>c.zona==='mundo'&&c.pais===p)).filter(Boolean);
 // paisajes que se juegan en cada parada (Nueva York es una sola etapa: el desfile por la Quinta Avenida)
-const storyLv=c=>c&&c.to-c.from<3?[0]:STORY_LV;
+const storyLv=c=>c&&c.to-c.from<3?[...Array(c.to-c.from).keys()]:STORY_LV;   // capítols curts (Nova York): tots els nivells
 const storyN=()=>STORY_FL[Math.min(HIST.r||0,STORY_FL.length-1)];
 function storyGo(){const R=storyRegions(),r=HIST.r||0;if(r>=R.length){storyEnd();return}const c=R[r];
  const LV=storyLv(c),play1=()=>{igHide();histPlay(Math.min(c.to-1,c.from+LV[Math.min(HIST.l||0,LV.length-1)]),true)};
@@ -5780,14 +5780,16 @@ const npcName=id=>({max:'Max',montse:'Montse',rosa:'Rosa',pep:'Pep',dolors:'Dolo
 // del paso a nivel y pasa un tren. Mientras pasa nadie cruza, y las ovejas que estén cerca se asustan: hay que esperar
 // lejos de la vía y rodear el rebaño para que no se desparrame.
 let TREN=null,trenRum=null;
-function trenReset(){trenStopSnd();const j=L&&L.tren;TREN=j&&!yardOn?{x:j.x,paso:j.paso,cada:j.cada||[45,65],len:j.len||640,v:j.v||400,t:j.primero||18,st:'wait',y:0,dir:1,bellT:0,k:0,cars:null}:null}
+function trenReset(){trenStopSnd();const j=L&&L.tren;TREN=j&&!yardOn?{x:j.x,paso:j.paso,cada:[16,28],len:j.len||640,v:j.v||400,t:Math.min(j.primero||14,14),st:'wait',y:0,dir:1,bellT:0,k:0,cars:null}:null}
 function trenBody(){const T=TREN;return T.dir>0?[T.y-T.len,T.y]:[T.y,T.y+T.len]}
 // el paso sigue cerrado hasta que la cola ha pasado
 function trenRinging(){const T=TREN;if(!T||T.st==='wait')return false;if(T.st==='warn')return true;const [a,b]=trenBody();return T.dir>0?a<T.paso+60:b>T.paso-60}
 function trenUpd(dt){const T=TREN;if(!T)return;T.k+=((trenRinging()?1:0)-T.k)*Math.min(1,dt*2.5);if(phase!=='play')return;
+ // quan el ramat s'acosta a la via, el tren no es fa esperar: ve aviat (i després torna a passar cada poc)
+ if(T.st==='wait'&&F.n){const near=Math.abs(F.cx-T.x)<F.r+520&&Math.abs(F.cy-T.paso)<900;if(near&&!T.forced&&T.t>4){T.t=rnd(1.5,3.5);T.forced=true}if(!near&&Math.abs(F.cx-T.x)>F.r+900)T.forced=false}
  if(T.st==='wait'){T.t-=dt;if(T.t<=0){T.st='warn';T.t=6;T.dir=Math.random()<.5?1:-1;T.cars=trenCars(T);T.bellT=0;if(!T.seen){T.seen=true;toast(t('tren.warn'),6)}}}
- else if(T.st==='warn'){T.t-=dt;if(T.t<=0){T.st='pass';T.y=T.dir>0?BY0-80:BY1+80;trenHorn();trenStartSnd()}}
- else{T.y+=T.dir*T.v*dt;const [a,b]=trenBody();if(a>BY1+60||b<BY0-60){T.st='wait';T.t=rnd(T.cada[0],T.cada[1]);trenStopSnd()}}
+ else if(T.st==='warn'){T.t-=dt;if(T.t<=0){T.st='pass';T.y=T.dir>0?Math.max(BY0-80,T.paso-1700):Math.min(BY1+80,T.paso+1700);trenHorn();trenStartSnd()}}
+ else{T.y+=T.dir*T.v*dt;const [a,b]=trenBody();if(T.dir>0?a>Math.max(BY1+60,T.paso+1900):b<Math.min(BY0-60,T.paso-1900)){T.st='wait';T.t=rnd(T.cada[0],T.cada[1]);trenStopSnd()}}
  if(trenRinging()){T.bellT-=dt;if(T.bellT<=0){T.bellT=.55;trenBell(T)}}
  if(trenRum&&AC){const [a,b]=trenBody(),ny=clamp(cam.y,a,b),d=Math.hypot(T.x-cam.x,ny-cam.y)*cam.s/Math.max(vw,vh);trenRum.g.gain.setTargetAtTime(soundOn?.32*clamp(1.15-d,0,1):0,AC.currentTime,.15);if(trenRum.p.pan)trenRum.p.pan.setTargetAtTime(panOf(T.x),AC.currentTime,.2)}}
 // el tren de esta pasada: locomotora y vagones (de pasajeros o de mercancías)
