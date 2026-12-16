@@ -1896,7 +1896,7 @@ let AC=null,master=null,revIn=null,musBus=null,padLP=null,windLvl=null,waterG=nu
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function initAudio(){
  if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
- try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+ try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}acWatch();
  master=AC.createGain();master.gain.value=soundOn?.9:0;
  // limitador: la música va más alta y así nunca satura
  {const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.005;lim.release.value=.25;master.connect(lim).connect(AC.destination)}
@@ -1922,15 +1922,24 @@ function initAudio(){
 }
 // iOS: al volver del segundo plano el audio queda «interrumpido» (o «en marcha» pero mudo).
 // Al volver se reanuda; si no arranca, con el siguiente toque se rehace el contexto de audio.
-let AUDIO_BG=false;
-function audioWake(gesture){if(!AC||(paused&&phase==='play'))return;
- if(AC.state!=='running')AC.resume().catch(()=>{});else if(AUDIO_BG)AC.suspend().then(()=>AC.resume()).catch(()=>{});
- AUDIO_BG=false;if(gesture)setTimeout(()=>{if(AC&&AC.state!=='running'&&!(paused&&phase==='play'))audioRebuild()},700)}
-function audioRebuild(){const old=AC;AC=null;noiseBuf=null;BARKN=null;BARKSH=null;initAudio();try{old.close()}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){AUDIO_BG=true;if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}else audioWake(false)});
-addEventListener('pageshow',()=>audioWake(false));addEventListener('focus',()=>audioWake(false));
-// iOS pot dir «running» i estar mut després del segon pla: al primer toc en tornar (sense pausa), es refà el context d'àudio sencer
-for(const ev of ['pointerdown','touchend'])document.addEventListener(ev,()=>{if(!AC)return;if(AUDIO_BG&&!(paused&&phase==='play')){AUDIO_BG=false;audioRebuild();return}if(AC.state!=='running')audioWake(true)},true);
+// iOS: en tornar del segon pla (o després d'una trucada, una alarma...) el context d'àudio pot quedar «interrumpit»,
+// o dir que funciona i estar mut. Només es pot tornar a engegar dins d'un toc real (touchend / click), així que:
+// es marca com a «brut» i al primer toc es refà sencer. Si el rellotge de l'àudio no avança, també es marca.
+let AUDIO_BG=false,AC_OWN=false,AC_T=-1;
+function audioDirty(){AUDIO_BG=true}
+function audioWake(){if(!AC||(paused&&phase==='play'))return;if(AC.state!=='running')AC.resume().catch(()=>{})}
+function audioRebuild(){const old=AC;AC=null;noiseBuf=null;BARKN=null;BARKSH=null;initAudio();try{old&&old.close()}catch(e){}
+ if(AC){try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}acWatch()}AC_T=-1}
+function acWatch(){if(!AC)return;AC.onstatechange=()=>{if(!AC)return;if(AC.state==='interrupted'||(AC.state==='suspended'&&!AC_OWN&&!document.hidden&&!(paused&&phase==='play')))audioDirty()}}
+function acSuspend(){if(AC&&AC.state==='running'){AC_OWN=true;AC.suspend().catch(()=>{}).then(()=>{AC_OWN=false})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){audioDirty();acSuspend()}else audioWake()});
+addEventListener('pageshow',audioWake);addEventListener('focus',audioWake);addEventListener('pagehide',audioDirty);
+// al primer toc de veritat després de qualsevol problema, es refà l'àudio (si estem en pausa, es deixa aturat fins que es reprengui)
+function audioGesture(){if(!AC||(window.OfflineAudioContext&&AC instanceof OfflineAudioContext))return;const need=AUDIO_BG||(AC.state!=='running'&&!(paused&&phase==='play'));if(!need)return;AUDIO_BG=false;audioRebuild();if(paused&&phase==='play')acSuspend()}
+for(const ev of ['touchend','click','keydown'])document.addEventListener(ev,audioGesture,true);
+window.simAudio=()=>({AC,BG:AUDIO_BG});
+// mut però «running»: si el rellotge no avança en 2 s, és que està penjat
+setInterval(()=>{if(!AC||document.hidden||AC.state!=='running'||(window.OfflineAudioContext&&AC instanceof OfflineAudioContext)){AC_T=-1;return}const t=AC.currentTime;if(AC_T>=0&&t-AC_T<.5)audioDirty();AC_T=t},2000);
 function out(pan,wet){const p=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();if(p.pan)p.pan.value=clamp(pan,-1,1);p.connect(master);if(wet){const s=AC.createGain();s.gain.value=wet;p.connect(s).connect(revIn)}return p}
 function bell(f,pan,vol){if(!AC||!soundOn)return;const t=AC.currentTime,o=out(pan,.6);
  for(const [m,v,dec] of [[1,1,1.6],[2.76,.32,.55],[5.4,.1,.25]]){const os=AC.createOscillator(),g=AC.createGain();os.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dec);os.connect(g).connect(o);os.start(t);os.stop(t+dec+.05)}}
@@ -3805,7 +3814,7 @@ function kenRender(){const L0=$('kList');coinsUI();
     ${op?`<div class="k-more"><p class="k-orig">${t('ken.fairStats',{n:lvlOf(o.xp),p:lvlOf(o.xp)*PTS_LVL})}</p><div class="k-bars">${bars(dogStats(o),B.fam,null,B.st)}</div>${lifeBar(o)}${histTxt(o)}${habTxt(B)}<p class="k-orig">${sg==='veterano'?t('ken.fairOld'):t('ken.fairLeft',{n:Math.max(0,lifeOf(o.b)-o.pj)})}</p></div>`:''}</div>`}).join(''):`<p class="k-intro">${t('ken.fairEmpty')}</p>`)}
  else if(kTab==='home'){if(kUpF)$('kTitle').textContent=t(kUpF[0]==='vet'?'yard.vet':'yard.shop');
   L0.innerHTML=`<p class="k-intro">${t('ken.homeNote')}</p>`+UPS.filter(u=>!kUpF||kUpF.includes(u.id)).map(u=>{const l=upL(u.id),nx=l<UPMAX?(giftUp(u.id)?0:u.preu[l]):0;return `<div class="k-up${giftUp(u.id)?' gift':''}"><div class="k-uplv" title="${t('up.lvl',{l,max:UPMAX})}">${[...Array(UPMAX).keys()].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}</div><div class="k-name"><b>${t(`up.${u.id}.name`)}${l?` · ${upLv(u.id,l-1)}`:''}</b><small>${t(`up.${u.id}.txt`).replace(/ %/g,'\u00a0%')} ${t('up.lvl',{l,max:UPMAX})}.${l<UPMAX?' '+t('up.next',{item:upLv(u.id,l)}):''}</small></div>
-   ${l<UPMAX?`<button type="button" class="k-buy" data-up="${u.id}"${KEN.coins<nx?' data-short="1"':''}>${fmtN(nx)} ${COIN}</button>`:`<span class="k-home">${t('up.full')}</span>`}</div>`}).join('')}
+   ${l<UPMAX?`<button type="button" class="k-buy" data-up="${u.id}"${KEN.coins<nx?' data-short="1"':''}>${giftUp(u.id)?`<s>${fmtN(u.preu[l])}</s> `:''}${fmtN(nx)} ${COIN}</button>`:`<span class="k-home">${t('up.full')}</span>`}</div>`}).join('')}
  else if(kTab==='roba'){L0.innerHTML=gearList();gearPrev()}
  else{const g=KEN.gift===today();
   const wl=welcomeLeft(),h=Math.floor(wl/3600e3);
@@ -4020,7 +4029,7 @@ const ICON_MENU='<svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="tr
 const ICON_PAUSE='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/><rect x="7.4" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/></svg>',ICON_PLAY='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><path d="M2 1.2v10.6c0 .7.8 1.1 1.4.7l7.6-5.3c.5-.4.5-1.1 0-1.4L3.4.5C2.8.1 2 .5 2 1.2z" fill="currentColor"/></svg>';
 function setPause(p){if(p===paused)return;paused=p;$('bPause').innerHTML=p?ICON_PLAY:ICON_PAUSE;$('bPause').setAttribute('aria-label',t(p?'btn.resume':'btn.pause'));$('bPause').setAttribute('aria-pressed',String(p));
  if(p){closeRadial();endAim();for(const [k,v] of ptrs){v.d.drawing=false}ptrs.clear();pauseHint()}else{hint.classList.remove('tap');hideHint();const a=document.activeElement;if(a&&hint.contains(a))a.blur()}
- if(AC){if(p)AC.suspend().catch(()=>{});else if(AUDIO_BG){AUDIO_BG=false;audioRebuild()}else{AC.resume().catch(()=>{});setTimeout(()=>{if(AC&&AC.state!=='running'&&!paused)audioRebuild()},700)}}}
+ if(AC){if(p)acSuspend();else if(AUDIO_BG){AUDIO_BG=false;audioRebuild()}else{AC.resume().catch(()=>{});setTimeout(()=>{if(AC&&AC.state!=='running'&&!paused)audioDirty()},700)}}}
 function pauseHint(){showHint(`<h2>${t('pause.title')}</h2><p>${t('pause.body')}</p>`,0,false,true);hint.classList.add('tap')}
 $('bPause').onclick=()=>setPause(!paused);
 hint.addEventListener('click',()=>{if(paused)setPause(false)});   // el cartel de pausa también sirve para seguir
@@ -4162,7 +4171,7 @@ function drawYard(t){const c=L.casa;if(!c)return;drawToys();const [fx,fy]=c.fueg
  if(uv>=3){const x=1440,y=700;pop('vet',x,y,()=>{ctx.globalAlpha=.85;for(let q=0;q<6;q++){ctx.fillStyle=q%2?'#f4f1ea':'#3f9a63';ctx.fillRect(1395+q*15,640,15,90)}ctx.globalAlpha=1;ctx.strokeStyle='rgba(30,50,30,.5)';ctx.lineWidth=1.5;ctx.strokeRect(1395,640,90,90)})}
  if(up>=1){const [bx,by]=c.cuencos[1];pop('pienso',bx+34,by-12,()=>{const x=bx+34,y=by-12;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+2,y+3,11,13,0,0,TAU);ctx.fill();ctx.fillStyle=up>=3?'#c94a3a':'#c8a86a';ctx.beginPath();ctx.ellipse(x,y,10,12,0,0,TAU);ctx.fill();ctx.fillStyle=up>=3?'#f0e6d0':'#8a6a3a';ctx.fillRect(x-6,y-2,12,4)})}
  // la manta junto al fuego, los cuencos y el fuego (piedras, leña y llamas)
- ctx.fillStyle='rgba(150,60,40,.55)';ctx.beginPath();ctx.ellipse(fx-62,fy+30,34,22,.3,0,TAU);ctx.fill();ctx.strokeStyle='rgba(240,210,150,.35)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+ if(!uc){ctx.save();ctx.translate(fx-62,fy+30);ctx.rotate(.3);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(-29,-17,62,38);ctx.fillStyle='#9c3e2e';ctx.fillRect(-32,-20,62,38);ctx.fillStyle='rgba(240,210,150,.35)';for(let q=-24;q<30;q+=14)ctx.fillRect(q,-20,4,38);for(let q=-14;q<18;q+=12)ctx.fillRect(-32,q,62,3);ctx.restore()}   // la manta vella: quan hi ha llits, ja no hi és
  for(const [k,b] of c.cuencos.entries()){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(b[0]+2,b[1]+3,9,0,TAU);ctx.fill();ctx.fillStyle=up?'#c9c9c4':k?'#6d8fa8':'#b9673f';ctx.beginPath();ctx.arc(b[0],b[1],9+up,0,TAU);ctx.fill();if(up>=2){ctx.strokeStyle='#e8c25a';ctx.lineWidth=1.5;ctx.stroke()}ctx.fillStyle=k?'#9fd3ea':'#7a4d2a';ctx.beginPath();ctx.arc(b[0],b[1],6,0,TAU);ctx.fill()}
  ctx.save();ctx.globalCompositeOperation='lighter';const gR=120+uh*25,gl=ctx.createRadialGradient(fx,fy,4,fx,fy,gR);const fl=.8+.2*Math.sin(t*7)*Math.sin(t*3.1);gl.addColorStop(0,`rgba(255,170,70,${.35*fl})`);gl.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(fx,fy,gR,0,TAU);ctx.fill();ctx.restore();
  for(let k=0;k<9;k++){const a=k/9*TAU;ctx.fillStyle=k%2?'#8d8478':'#a39a8c';ctx.beginPath();ctx.arc(fx+Math.cos(a)*17,fy+Math.sin(a)*17,5.5,0,TAU);ctx.fill()}
@@ -4367,9 +4376,9 @@ function drawCem(t){const [x0,y0,x1,y1]=VZ.cem,w=x1-x0,h=y1-y0,win=L.season==='h
  ctx.fillStyle=win?'rgba(255,255,255,.18)':'rgba(120,150,80,.22)';ctx.fillRect(x0,y0,w,h);
  ctx.fillStyle=win?'rgba(220,220,225,.5)':'rgba(205,190,160,.55)';ctx.fillRect(x0+w/2-14,y0,28,h-10);
  // mur de pedra amb la porta a dalt
- ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=11;ctx.strokeRect(x0+3,y0+4,w,h);ctx.strokeStyle=win?'#c9c7c2':'#9b958a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x0+w/2-26,y0);ctx.lineTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.lineTo(x1,y0);ctx.lineTo(x0+w/2+26,y0);ctx.stroke();
+ ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=11;ctx.strokeRect(x0+3,y0+4,w,h);ctx.strokeStyle=win?'#c9c7c2':'#9b958a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x0+w/2-56,y0);ctx.lineTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.lineTo(x1,y0);ctx.lineTo(x0+w/2+56,y0);ctx.stroke();
  ctx.strokeStyle='rgba(60,50,40,.25)';ctx.lineWidth=1;for(let x=x0+12;x<x1;x+=18){ctx.beginPath();ctx.moveTo(x,y1-5);ctx.lineTo(x,y1+5);ctx.stroke()}
- ctx.fillStyle='#4a3a2c';ctx.fillRect(x0+w/2-30,y0-9,6,18);ctx.fillRect(x0+w/2+24,y0-9,6,18);
+ ctx.fillStyle='#4a3a2c';ctx.fillRect(x0+w/2-60,y0-9,6,18);ctx.fillRect(x0+w/2+54,y0-9,6,18);
  // xiprers
  for(const [cx,cy] of [[x0+22,y0+24],[x1-22,y0+24],[x0+22,y1-26],[x1-22,y1-26]]){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(cx+8,cy+10,14,18,0,0,TAU);ctx.fill();ctx.fillStyle='#2f4a32';ctx.beginPath();ctx.ellipse(cx,cy,12,16,0,0,TAU);ctx.fill();ctx.fillStyle='#3d5c3e';ctx.beginPath();ctx.ellipse(cx-3,cy-4,6,9,0,0,TAU);ctx.fill();if(win){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(cx-2,cy-5,6,7,0,0,TAU);ctx.fill()}}
  const E=(KEN&&KEN.esq)||[],n=Math.min(E.length,24);
@@ -4705,8 +4714,27 @@ const VG=40,VX0=BX0,VY0=BY0,VC=Math.ceil((BX1-BX0)/VG),VR=Math.ceil((BY1-BY0)/VG
 const inBr=(x,y)=>[river&&river.bridge,...(L.xbr||[])].some(b=>b&&x>b.x0+4&&x<b.x1-4&&y>b.y0+6&&y<b.y1-6);
 // la font de la plaça és sòlida
 const vFont=(x,y,m)=>!!(L&&L.casa)&&Math.hypot(x-(VZ.plaza[0]+VZ.plaza[2])/2,y-(VZ.plaza[1]+VZ.plaza[3])/2-10)<48+m;
-const vHard=(x,y)=>vFont(x,y,-2)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&Math.abs(x-h.x)<h.w/2-4&&Math.abs(y-h.y)<h.h/2-4);
-function vBlocked(x,y){if(vFont(x,y,16))return true;for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
+// tots els objectes del poble i del pati són sòlids: bancs, arbres, el foc, la llenya, les cames, els cuencos, el cementiri...
+// c: cercle [x,y,r] · r: rectangle [x0,y0,x1,y1] · s: segment (mur) [x0,y0,x1,y1]
+let VSOL=null,VSOL_K='';
+function vSolids(){if(!L||!L.casa)return [];const k=['cama','hogar','vet','juego','pienso'].map(upL).join('')+':'+((KEN&&KEN.esq&&KEN.esq.length)|0);if(VSOL&&VSOL_K===k)return VSOL;VSOL_K=k;const o=[],P=VZ.plaza,c=L.casa,[fx,fy]=c.fuego;
+ for(const [bx,by] of [[P[0]+40,P[1]+70],[P[2]-100,P[1]+70],[P[0]+40,P[3]-70],[P[2]-100,P[3]-70]])o.push({r:[bx,by,bx+60,by+12]});
+ for(const px of [P[0]+70,P[2]-70])o.push({c:[px,(P[1]+P[3])/2,16]});
+ o.push({c:[fx,fy,30]});for(const b of c.cuencos)o.push({c:[b[0],b[1],11]});
+ const uc=Math.min(3,upL('cama')),uh=Math.min(3,upL('hogar')),uv=Math.min(3,upL('vet')),uj=Math.min(3,upL('juego'));
+ for(let q=0;q<Math.min(uc,2);q++){const a=1.2+q*1.5;o.push({c:[fx+Math.cos(a)*78,fy+Math.sin(a)*58,22]})}
+ if(uc>=3)o.push({r:[c.cama[0]-34,c.cama[1]-26,c.cama[0]+34,c.cama[1]+24]});
+ if(uh>=1)o.push({r:[fx+46-15,fy+30-19,fx+46+15,fy+30+12]});if(uh>=2)o.push({r:[fx+10-34,fy-58-6,fx+10+34,fy-58+6]});
+ if(uv>=1)o.push({r:[1411,661,1429,675]});if(uv>=2)o.push({r:[1445,710,1495,728]});if(uj>=2)o.push({c:[c.zona[2]-90,c.zona[3]-70,18]});
+ // cementiri: mur amb la porta a dalt, xiprers i làpides
+ const [x0,y0,x1,y1]=VZ.cem,w=x1-x0,h=y1-y0,mx=x0+w/2;o.push({s:[x0,y0,mx-56,y0]},{s:[mx+56,y0,x1,y0]},{s:[x0,y0,x0,y1]},{s:[x1,y0,x1,y1]},{s:[x0,y1,x1,y1]});
+ for(const [cx,cy] of [[x0+22,y0+24],[x1-22,y0+24],[x0+22,y1-26],[x1-22,y1-26]])o.push({c:[cx,cy,13]});
+ const n=Math.min(((KEN&&KEN.esq)||[]).length,24),cw=(w-120)/4;for(let i=0;i<n;i++){const col=i%4,row=(i/4)|0,gx=x0+60+col*cw+cw/2+(col<2?-12:12),gy=y0+58+row*62;if(gy>y1-30)break;o.push({r:[gx-11,gy-15,gx+11,gy+26]})}
+ return VSOL=o}
+function vSolid(x,y,m){for(const q of vSolids()){if(q.c){if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+m)return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m*1.4)return true}
+ for(const o of obs){const r=o.kind==='tree'?10:(o.r||o.cr*.4);if(Math.hypot(x-o.x,y-o.y)<r+m)return true}return false}
+const vHard=(x,y)=>vFont(x,y,-2)||vSolid(x,y,4)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&Math.abs(x-h.x)<h.w/2-4&&Math.abs(y-h.y)<h.h/2-4);
+function vBlocked(x,y){if(vFont(x,y,16)||vSolid(x,y,14))return true;for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+14&&Math.abs(y-h.y)<h.h/2+14)return true;
  for(const o of obs)if(o.kind!=='tree'&&Math.hypot(x-o.x,y-o.y)<(o.r||o.cr*.4)+8)return true;
  for(const z of vBuild())if(x>z[0]-10&&x<z[2]+10&&y>z[1]-10&&y<z[3]+10)return true;
@@ -4714,10 +4742,10 @@ function vBlocked(x,y){if(vFont(x,y,16))return true;for(const w of walls)if(segD
 // los edificios por dentro no se pisan (sí sus alrededores)
 const veraHere=()=>HIST.s>2||!!HIST.vera||(HIST.s===2&&!!HIST.teach);
 function vBuild(){const a=VZ.ajunt,m=VZ.max,P=VZ.plaza,o=[[a[0]+10,a[1],a[2]-10,a[3]-10],[m[0]+20,m[1]+10,m[0]+270,m[1]+180],[m[0]+290,m[1]+20,m[0]+370,m[1]+100]];
- for(const k of ['shop','toys','vet']){const z=VZ[k];o.push([z[0]+10,z[1]+56,z[2]-10,z[3]-10])}if(veraHere())o.push([P[2]-146,P[3]-96,P[2]-24,P[3]-28]);return o}
+ for(const k of ['shop','toys','vet','roba']){const z=VZ[k];o.push([z[0]+10,z[1]+56,z[2]-10,z[3]-10])}if(veraHere())o.push([P[2]-146,P[3]-96,P[2]-24,P[3]-28]);return o}
 function vRoad(x,y){for(const r of (L.paved||[]))if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return true;
  for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<30)return true;return inBr(x,y)}
-function vGrid(){const key=L.file+':'+veraHere()+':'+obs.length+':'+(obs[0]?Math.round(obs[0].x):0)+':'+walls.length;if(VGRID&&VGRID_L===key)return;VGRID_L=key;VGRID=new Uint8Array(VC*VR);
+function vGrid(){const key=L.file+':'+veraHere()+':'+vSolids().length+':'+obs.length+':'+(obs[0]?Math.round(obs[0].x):0)+':'+walls.length;if(VGRID&&VGRID_L===key)return;VGRID_L=key;VGRID=new Uint8Array(VC*VR);
  for(let j=0;j<VR;j++)for(let i=0;i<VC;i++){const x=VX0+i*VG+VG/2,y=VY0+j*VG+VG/2;VGRID[i+j*VC]=vBlocked(x,y)?1:vRoad(x,y)?2:0}}
 const vCell=(x,y)=>[clamp(Math.floor((x-VX0)/VG),0,VC-1),clamp(Math.floor((y-VY0)/VG),0,VR-1)];
 const VNB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
@@ -4755,7 +4783,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
  if(g.npc){vTalkTo(g.npc);return}
  if(g.hid){if(Math.hypot(g.hid.x-QM.x,g.hid.y-QM.y)<90)hidFind(g.hid);return}
  if(g.place){const k=g.place;
-  if(k==='shop'&&HIST.gift===1&&upL('cama')<UPMAX){dialog('gp',()=>{openKennel('home');kUpF=['cama'];kenRender();setTimeout(()=>{if(HIST.gift===1)buyUp('cama')},500)});return}
+  if(k==='shop'&&HIST.gift===1&&upL('cama')<UPMAX){dialog('gp',()=>{openKennel('home');kUpF=['cama'];kenRender()});return}
   if(k==='roba'){openKennel('roba');return}
   if(k==='cem'){openKennel('mine');setTimeout(()=>{const e=document.querySelector('#kList .k-esq');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},250);if(!(KEN.esq&&KEN.esq.length))toast(t('cem.empty'),3.4);return}
   if(k==='shop'||k==='toys'||k==='vet'){openKennel('home');kUpF=k==='vet'?['vet']:k==='toys'?['juego']:['pienso','cama','hogar'];kenRender()}
