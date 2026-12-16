@@ -133,7 +133,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .pracui{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px);z-index:8;display:flex;gap:8px}.pracui[hidden]{display:none}
 body.nodogs #chips{opacity:0;pointer-events:none}
 .c-ranks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.c-ranks li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:12px;background:rgba(245,235,217,.06)}.c-ranks .k-dim{grid-column:1}.c-ranks em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(239,187,92,.18);color:#efbb5c}
-.pracui button{min-height:46px;border-radius:999px;padding:0 16px 0 12px;border:0;background:rgba(40,24,14,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5ebd9;font:600 14px Outfit,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pracui button[aria-pressed=true]{background:#efbb5c;color:#3a2619}.pracui button{min-height:46px;border-radius:999px;padding:0 16px 0 12px;border:0;background:rgba(40,24,14,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5ebd9;font:600 14px Outfit,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .y-back{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 12px);pointer-events:auto;min-height:44px;border-radius:999px;padding:0 16px 0 12px;background:rgba(40,24,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600}
 .s-seg{display:flex;flex-wrap:wrap;gap:6px}.s-seg button{flex:1 1 30%;min-height:40px;border-radius:12px;background:rgba(245,235,217,.08);color:inherit;border:1px solid rgba(245,235,217,.15);font-weight:600}.s-seg button[aria-pressed=true]{background:#efbb5c;color:#3a2619;border-color:#efbb5c}
 #upCont{position:fixed;left:50%;bottom:calc(max(28px,env(safe-area-inset-bottom)) + 18px);transform:translateX(-50%);z-index:60;min-width:200px;min-height:54px;padding:0 30px;border-radius:27px;border:0;background:#efbb5c;color:#3a2619;font-family:inherit;font-weight:700;font-size:18px;box-shadow:0 8px 28px rgba(40,18,6,.4);animation:upIn .45s ease-out}@keyframes upIn{from{opacity:0;transform:translate(-50%,14px)}}
@@ -1517,7 +1517,8 @@ const I18N_ES=/*ES-INICIO*/{
  "conc.pr.bell":"El cencerro: Quim entra a quitárselo a una oveja. Que nadie se mueva. Tú tampoco, Max.",
  "conc.pr.funnel":"El embudo: estrecho como la calle Mayor en día de mercado.",
  "conc.pr.pen":"¡Y la pleta! Quien gane, se va de viaje. Quien pierda, se queda a escuchar a Max.",
- "rad.sigue":"Conmigo"}/*ES-FIN*/;
+ "rad.sigue":"Conmigo",
+ "pr.ballAim":"Toca donde quieras lanzar la pelota (o arrastra para apuntar)."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2826,7 +2827,7 @@ cv.addEventListener('pointerdown',e=>{if(yardFull){yardDown(e);return}if(e.point
    pinch={d0:Math.max(30,pinchDist()),z0:cam.z,m:pinchMid()};introT=0;hideHint();e.preventDefault();return}}}
  if(pinch){e.preventDefault();return}
  if(phase!=='play'||paused)return;e.preventDefault();initAudio();
- if(introT>0||(!aimDog&&!hint.classList.contains('off')&&hint.querySelector('h2'))){introT=0;hideHint();return}
+ if(introT>0||(!aimDog&&!BAIM&&!hint.classList.contains('off')&&hint.querySelector('h2'))){introT=0;hideHint();return}
  let forced=null;if(radialDog){const rd=radialDog,sp0=scr(rd);closeRadial();if(Math.hypot(sp0.x-e.clientX,sp0.y-e.clientY)<58){
    // segundo toque seguido sobre el mismo perro: doble toque = quieto
    if(lastDogTap&&lastDogTap.d===rd&&performance.now()-lastDogTap.t<420){lastDogTap=null;applyOrder(rd,'quieto');tev('dbl');buzz(25)}return}
@@ -2835,6 +2836,7 @@ cv.addEventListener('pointerdown',e=>{if(yardFull){yardDown(e);return}if(e.point
    try{cv.setPointerCapture(e.pointerId)}catch(_){}panP.set(e.pointerId,{x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,w:toWorld(e.clientX,e.clientY),sel:rd});return}
  // elegir hacia dónde camina: se ve la línea mientras el dedo está apoyado y se arrastra; al soltar, sale
  if(aimDog){aimPt=toWorld(e.clientX,e.clientY);aimDown=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+ if(BAIM){BAIM.pt=toWorld(e.clientX,e.clientY);BAIM.down=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
  if(e.isPrimary){for(const d of dogs){d.ptr=null;d.drawing=false}ptrs.clear();panP.clear()}
  for(const d of dogs)if(d.ptr===e.pointerId){d.ptr=null;d.drawing=false}
  if(SH&&!forced){const sp=scr(SH),ds=Math.hypot(sp.x-e.clientX,sp.y-e.clientY);let dn=1e9;for(const d of dogs){if(!dogsOn())break;const q=scr(d);dn=Math.min(dn,Math.hypot(q.x-e.clientX,q.y-e.clientY))}
@@ -2872,7 +2874,7 @@ cv.addEventListener('pointermove',e=>{if(yardFull){yardMove(e);return}
  if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;d.ptr=e.pointerId;d.drawing=true;d.path=[P.w];d.lying=false;d.react=(1-d.obed)*1.4;whistle(d.i,'go');buzz(10)}
  if(!P.moved)return;
  const w=toWorld(e.clientX,e.clientY),l=d.path[d.path.length-1];if(!l||Math.hypot(w.x-l.x,w.y-l.y)>14)d.path.push(w)});
-function endPtr(e){if(yardFull){yardUp(e);return}if(shP&&e.pointerId===shP.id){const m=shP.moved;shP=null;if(SH){SH.drawing=false;if(!m&&e.type==='pointerup')shepToggle()}return}if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
+function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerId){const w=BAIM.pt;BAIM.down=null;if(e.type==='pointerup'&&w)pbThrowTo(w.x,w.y);else BAIM=null;pbBtn();return}if(shP&&e.pointerId===shP.id){const m=shP.moved;shP=null;if(SH){SH.drawing=false;if(!m&&e.type==='pointerup')shepToggle()}return}if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
  touches.delete(e.pointerId);if(pinch){if(touches.size===0)pinch=null;return}
  {const Q=panP.get(e.pointerId);if(Q){panP.delete(e.pointerId);
   if(!Q.moved&&e.type==='pointerup'&&Q.near&&(()=>{const q=scr(Q.near);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})()){dogTap(Q.near);return}
@@ -2919,7 +2921,7 @@ const wsLabel=ws=>t(ws<.16?'pace.vslow':ws<.4?'pace.slow':ws<.75?'pace.calm':'pa
 function startAim(d){aimDog=d;aimPt=null;aimDown=null;hideHint();toast(t('aim.toast',{name:d.name}),3.5)}
 function endAim(){if(aimDog){aimDog=null;aimPt=null;aimDown=null}}
 $('radial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=radialDog;closeRadial();if(b.dataset.o==='camina')startAim(d);else if(b.dataset.o==='ladra')dogBark(d);else applyOrder(d,b.dataset.o)});
-cv.addEventListener('pointermove',e=>{if(aimDog)aimPt=toWorld(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{if(aimDog)aimPt=toWorld(e.clientX,e.clientY);if(BAIM&&BAIM.down===e.pointerId)BAIM.pt=toWorld(e.clientX,e.clientY)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!dogsOn())return;initAudio();const d=dogs[+b.dataset.i];endAim();if(d)openRadial(d)});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(yardFull){if(QM)QM.follow=false;zoomAt(e.clientX,e.clientY,()=>{ycam.z=clamp(ycam.z*Math.exp(-e.deltaY*.0012),.28,3.2)});return}zoomAt(e.clientX,e.clientY,()=>{cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0012),.35,2.2)})},{passive:false});
 const keys=new Set();
@@ -3594,7 +3596,7 @@ function draw(t){
  if(CONC)concDraw(t);
  drawShep(t);
  for(const d of dogs)drawDog(d,t);
- if(PB)drawPB(t);
+ if(PB)drawPB(t);if(BAIM)drawBAim(t);
  if(HSTORY)drawVeraRec(t);
  drawTren(t);if(ZN)zonaSky(t);
  // ondas del ladrido
@@ -5153,7 +5155,10 @@ function pracUpd(dt){const P=PRAC;if(!P||phase!=='play')return;P.st+=dt;
  const n=sheep.filter(inPrado).length;if(!P.dogs&&n>=sheep.length*.3){P.dogs=true;P.dogArr=true;document.body.classList.remove('nodogs');toast(t('pr.dogsCome'),3);for(const d of dogs)d.order=d.fam==='p'?'libre':'sigue'}
  if(P.dogArr&&SH&&dogs.every(d=>Math.hypot(d.x-SH.x,d.y-SH.y)<160))P.dogArr=false;
  if(!P.out&&n>=sheep.length*.6){P.out=true;if(!P.teach){hideHint();toast(t('pr.there'),3)}}
- if(PB){if(PB.fly>0){PB.fly-=dt;const u=1-Math.max(0,PB.fly)/PB.f0;PB.x=PB.x0+(PB.x1-PB.x0)*u;PB.y=PB.y0+(PB.y1-PB.y0)*u;PB.z=Math.sin(u*Math.PI)*60}else PB.z=0;
+ if(PB){if(PB.wind>0&&SH){PB.wind-=dt;const a=Math.atan2(PB.y1-SH.y,PB.x1-SH.x),k=1-PB.wind/.22;PB.x=SH.x-Math.cos(a)*(10-k*16);PB.y=SH.y-Math.sin(a)*(10-k*16);PB.z=14+k*10;if(PB.wind<=0){PB.x0=PB.x;PB.y0=PB.y}}
+  else if(PB.fly>0){PB.fly-=dt;const u=1-Math.max(0,PB.fly)/PB.f0;PB.x=PB.x0+(PB.x1-PB.x0)*u;PB.y=PB.y0+(PB.y1-PB.y0)*u;PB.z=24*(1-u)+Math.sin(u*Math.PI)*(PB.H||60);if(PB.fly<=0){PB.bt=0;PB.bz=1;pbSfx('pum')}}
+  else if(PB.bz>0&&!PB.dog){PB.bt+=dt;const b=Math.abs(Math.sin(PB.bt*10))*14*Math.exp(-PB.bt*4.5),dx=PB.x1-PB.x0,dy=PB.y1-PB.y0,l=Math.hypot(dx,dy)||1;if(PB.bt<.7){PB.x+=dx/l*40*dt*(1-PB.bt/.7);PB.y+=dy/l*40*dt*(1-PB.bt/.7)}PB.z=b;if(PB.bt>.31&&PB.bz===1){PB.bz=2;pbSfx('pum2')}if(PB.bt>1){PB.bz=0;PB.z=0}}
+  else PB.z=0;
   if(PB.dog){PB.x=PB.dog.x+Math.cos(PB.dog.h)*13;PB.y=PB.dog.y+Math.sin(PB.dog.h)*13}
   if(PB.chase&&!PB.dog&&PB.fly<=0&&(PB.wait=(PB.wait||0)+dt)>12)PB.chase=false}
  if(!P.teach)return;
@@ -5166,11 +5171,26 @@ function pracFinish(){phase='done';hideHint();dogs.slice(0,2).forEach((d,k)=>set
    backToVillage(()=>{vGoalUI();toast(t('pr.gift',{item:upLv('cama',l-1)}),5)})});
   else{toast(t('pr.done'),2.6);setTimeout(()=>{if(phase==='done')backToVillage()},1500)}},1500)}
 // la pelota: Quim la lanza lejos de las ovejas; el perro que llega primero se la trae y los demás le acompañan
-function pbThrow(){if(!SH||phase!=='play'||PB&&PB.chase)return;if(!dogsOn()){toast(t('pr.dogsLater'),2.6);return}initAudio();let a0=F.n?Math.atan2(SH.y-F.cy,SH.x-F.cx):SH.h,best=null;
- for(const da of [0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,Math.PI]){const a=a0+da+rnd(-.2,.2),r=rnd(190,250),x=SH.x+Math.cos(a)*r,y=SH.y+Math.sin(a)*r;if(x>BX0+80&&x<BX1-80&&y>BY0+80&&y<BY1-80&&!vBlocked(x,y)&&los(SH.x,SH.y,x,y)){best=[x,y];break}}
- if(!best)best=[SH.x+Math.cos(SH.h)*120,SH.y+Math.sin(SH.h)*120];const n=PB?PB.n:0;
- PB={x:SH.x,y:SH.y,z:0,x0:SH.x,y0:SH.y,x1:best[0],y1:best[1],fly:.7,f0:.7,dog:null,chase:true,n,wait:0};buzz(12);hideHint()}
-function pbDrop(d){PB.dog=null;PB.chase=false;PB.n++;PB.x=SH.x+Math.cos(SH.h)*18;PB.y=SH.y+Math.sin(SH.h)*18;buzz(14);if(Math.random()<.6)bark(d,1,.3,true)}
+// la pilota: toques el botó, després toques (o arrossegues) on la vols i en Quim la llança cap allà
+let BAIM=null;window.simPB=()=>({PB,BAIM});
+function pbBtn(){const b=$('bBall');if(b)b.setAttribute('aria-pressed',String(!!BAIM))}
+function pbThrow(){if(!SH||phase!=='play')return;if(BAIM){BAIM=null;pbBtn();return}if(PB&&PB.chase)return;if(!dogsOn()){toast(t('pr.dogsLater'),2.6);return}initAudio();closeRadial();endAim();BAIM={pt:null,down:null};pbBtn();hideHint();toast(t('pr.ballAim'),3.2)}
+function pbTarget(tx,ty){const dx=tx-SH.x,dy=ty-SH.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;let r=clamp(dd,90,430);
+ // si cau en un lloc on no es pot anar (una casa, un mur, el riu), s'escurça el tir fins a un lloc lliure
+ for(;r>=60;r-=15){const x=SH.x+ux*r,y=SH.y+uy*r;if(x>BX0+60&&x<BX1-60&&y>BY0+60&&y<BY1-60&&!vBlocked(x,y)&&los(SH.x,SH.y,x,y))return [x,y]}
+ return [SH.x+ux*60,SH.y+uy*60]}
+function pbThrowTo(tx,ty){BAIM=null;pbBtn();if(!SH||phase!=='play')return;const [x,y]=pbTarget(tx,ty),dist=Math.hypot(x-SH.x,y-SH.y),f=.45+dist/700,n=PB?PB.n:0;
+ SH.h=Math.atan2(y-SH.y,x-SH.x);SH.path=[];
+ PB={x:SH.x,y:SH.y,z:0,x0:SH.x,y0:SH.y,x1:x,y1:y,fly:f,f0:f,H:30+dist*.16,wind:.22,bt:0,bz:0,dog:null,chase:true,n,wait:0};
+ pbSfx('fwip');buzz(12);hideHint();for(const d of dogs)if(!d.path.length&&Math.random()<.5)bark(d,1,.35,true)}
+function pbSfx(k){if(!AC||!soundOn)return;try{const t0=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(out(0,.1));
+ if(k==='fwip'){o.type='sine';o.frequency.setValueAtTime(320,t0);o.frequency.exponentialRampToValueAtTime(900,t0+.12);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.12,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.16);o.start(t0);o.stop(t0+.18)}
+ else{o.type='sine';o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(70,t0+.1);g.gain.setValueAtTime(.18*(k==='pum2'?.5:1),t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.14);o.start(t0);o.stop(t0+.16)}}catch(e){}}
+// la trajectòria mentre apuntes: un arc de punts i on caurà
+function drawBAim(t){if(!BAIM||!SH)return;const px=Math.max(1,1/cam.s*.6),w=BAIM.pt;if(!w){ctx.strokeStyle='rgba(239,187,92,.7)';ctx.lineWidth=2.5*px;ctx.beginPath();ctx.arc(SH.x,SH.y,30+Math.sin(t*5)*4,0,TAU);ctx.stroke();return}
+ const [x,y]=pbTarget(w.x,w.y),dist=Math.hypot(x-SH.x,y-SH.y),H=30+dist*.16;ctx.fillStyle='rgba(255,246,220,.9)';
+ for(let k=1;k<16;k++){const u=k/16,cx=SH.x+(x-SH.x)*u,cy=SH.y+(y-SH.y)*u-(24*(1-u)+Math.sin(u*Math.PI)*H);ctx.beginPath();ctx.arc(cx,cy,2.2*px,0,TAU);ctx.fill()}
+ const pu=.5+.5*Math.sin(t*6);ctx.strokeStyle=`rgba(212,69,47,${.6+.3*pu})`;ctx.lineWidth=2.5*px;ctx.beginPath();ctx.ellipse(x,y,14+pu*4,10+pu*3,0,0,TAU);ctx.stroke()}
 function drawPB(t){const px=Math.max(1,1/cam.s*.6);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(PB.x+2,PB.y+3,5*px,3.5*px,0,0,TAU);ctx.fill();
  const y=PB.y-(PB.z||0);ctx.fillStyle='#d4452f';ctx.beginPath();ctx.arc(PB.x,y,5*px,0,TAU);ctx.fill();ctx.strokeStyle='#f5ebd9';ctx.lineWidth=1.4*px;ctx.beginPath();ctx.arc(PB.x,y,5*px,-.6,.9);ctx.stroke()}
 $('bBall').onclick=pbThrow;
