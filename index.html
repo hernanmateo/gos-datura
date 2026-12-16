@@ -5214,7 +5214,9 @@ function escStop(){HSTORY=false;LOOK=null;ESCT=null;if(escBack){N=escBack.N;escB
 // ---------- la trashumancia: región a región, con escenas entre medio ----------
 // Cada región del mundo son tres paisajes. Al empezar una región hay una escena (la Vera, Max y en Quim, con su humor);
 // al acabarla, el pastor o la pastora de allí se une con su rebaño: cada vez más ovejas, cada vez más difícil.
-let HSTORY=false;const STORY_LV=[0,4,8],STORY_ADD=15;
+let HSTORY=false;const STORY_LV=[0,4,8];
+// el ramat de la transhumància a cada parada: de 40 als Pirineus a 220 de seguida (Sàhara), 500 a mig món (Rússia) i 1000 en arribar a la fi
+const STORY_FL=[40,90,150,220,260,300,340,390,440,500,560,630,700,770,840,900,950,1000];
 // la vuelta al mundo del modo historia: 16 paradas, de los Pirineos a la Patagonia (Escocia, Islandia, Nueva Zelanda
 // y Australia quedan como capítulos libres). HIST.r = cuántas paradas llevas hechas.
 const ROUTE=['Pirineos','País Vasco','Marruecos','Sáhara','Egipto','India','Himalaya','China','Mongolia','Rusia','Siberia','Alaska','Canadá','Estados Unidos','Guatemala','Perú','Argentina'];
@@ -5224,7 +5226,7 @@ const RSCN={'Pirineos':'r0','País Vasco':'rpv','Marruecos':'r3','Sáhara':'rs',
 const storyRegions=()=>ROUTE.map(p=>p==='Pirineos'?CAPS.find(c=>c.pais==='Pirineos'&&/^c06-/.test((LEVELS[c.from]||{}).file||'')):CAPS.find(c=>c.zona==='mundo'&&c.pais===p)).filter(Boolean);
 // paisajes que se juegan en cada parada (Nueva York es una sola etapa: el desfile por la Quinta Avenida)
 const storyLv=c=>c&&c.to-c.from<3?[0]:STORY_LV;
-const storyN=()=>40+STORY_ADD*(HIST.r||0);
+const storyN=()=>STORY_FL[Math.min(HIST.r||0,STORY_FL.length-1)];
 function storyGo(){const R=storyRegions(),r=HIST.r||0;if(r>=R.length){storyEnd();return}const c=R[r];
  const LV=storyLv(c),play1=()=>{igHide();histPlay(Math.min(c.to-1,c.from+LV[Math.min(HIST.l||0,LV.length-1)]),true)};
  // al empezar, la Vera le hace una cuenta a en Quim (y se la lleva ella: él no tiene móvil)
@@ -5233,7 +5235,7 @@ function storyGo(){const R=storyRegions(),r=HIST.r||0;if(r>=R.length){storyEnd()
 function storyAdvance(){const R=storyRegions(),r=HIST.r||0;HIST.l=(HIST.l||0)+1;let join=null;
  // no sempre: la primera vegada i després un de cada tres nivells, la Vera ve a fer-se la foto
  if(HIST.fv&&(HIST.ig||0)%3===0){const c=R[r];shootStart(c,()=>{igPost(c,true);if(phase==='done')$('end').classList.add('on')})}else igPost(R[r]);
- if(HIST.l>=storyLv(R[r]).length){HIST.l=0;HIST.r=r+1;const c=R[r];join=c&&{name:SHEP_OF[c.pais]||'',place:capName(c),n:STORY_ADD}}histSave();
+ if(HIST.l>=storyLv(R[r]).length){HIST.l=0;HIST.r=r+1;const c=R[r];join=c&&{name:SHEP_OF[c.pais]||'',place:capName(c),n:STORY_FL[Math.min(r+1,STORY_FL.length-1)]-STORY_FL[r]}}histSave();
  // no pasa sola: la pantalla final se queda hasta que tocas «Seguir la historia»
  endNext(()=>{if(homeOn())return;$('end').classList.remove('on');const go=()=>{escStop();HSTORY=false;storyGo()};
   igHide();const team=()=>dialog('tm'+(r%6),go);if(join&&join.name)giftCard(join,r,team);else if(join)team();else go()})}
