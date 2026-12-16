@@ -2962,9 +2962,12 @@ cv.addEventListener('pointermove',e=>{if(yardFull){yardMove(e);return}
   Q.lx=e.clientX;Q.ly=e.clientY;return}}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;
  if(P.steer){if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10)P.moved=true;if(P.moved){const w=toWorld(e.clientX,e.clientY);if(Math.hypot(w.x-d.x,w.y-d.y)>20){d.wa=Math.atan2(w.y-d.y,w.x-d.x);d.ws=wsOf(d,w);d.steerPt=w}}return}
- if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;d.ptr=e.pointerId;d.drawing=true;d.path=[P.w];d.lying=false;d.react=(1-d.obed)*1.4;whistle(d.i,'go');buzz(10)}
+ if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;d.ptr=e.pointerId;d.drawing=true;P.prev={path:d.path.slice(),order:d.order};d.path=[{x:d.x,y:d.y}];P.out=false;d.lying=false;d.react=(1-d.obed)*1.4;whistle(d.i,'go');buzz(10)}
  if(!P.moved)return;
- const w=toWorld(e.clientX,e.clientY),l=d.path[d.path.length-1];if(!l||Math.hypot(w.x-l.x,w.y-l.y)>14)d.path.push(w)});
+ const w=toWorld(e.clientX,e.clientY);
+ // el tros de traç que encara és dins la rodona del gos no compta: si l'has començat per la cua, no fa la volteta; tira endavant cap al primer punt de fora
+ if(!P.out){const q=scr(d);if(Math.hypot(q.x-e.clientX,q.y-e.clientY)<46){d.path=[{x:d.x,y:d.y}];return}P.out=true;d.path=[w];return}
+ const l=d.path[d.path.length-1];if(!l||Math.hypot(w.x-l.x,w.y-l.y)>14)d.path.push(w)});
 function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerId){const w=BAIM.pt;BAIM.down=null;if(e.type==='pointerup'&&w)pbThrowTo(w.x,w.y);else BAIM=null;pbBtn();return}if(shP&&e.pointerId===shP.id){const m=shP.moved;shP=null;if(SH){SH.drawing=false;if(!m&&e.type==='pointerup')shepToggle()}return}if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
  touches.delete(e.pointerId);if(pinch){if(touches.size===0)pinch=null;return}
  {const Q=panP.get(e.pointerId);if(Q){panP.delete(e.pointerId);
@@ -2973,7 +2976,8 @@ function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerI
   return}}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;if(d.ptr===e.pointerId){d.ptr=null;d.drawing=false}ptrs.delete(e.pointerId);
  if(P.steer){d.steerPt=null;if(!P.moved&&e.type==='pointerup')toast(t('steer.help'),2.6);else if(P.moved){buzz(8);whistle(d.i,'camina')}return}
- clearTimeout(P.lp);if(P.barked)return;if(P.moved&&d.path.length>2)tev('draw');
+ clearTimeout(P.lp);if(P.barked)return;if(P.moved&&!P.out&&P.prev){d.path=P.prev.path;d.order=P.prev.order;return}   // no ha sortit de la rodona: com si no l'haguessis tocat
+ if(P.moved&&d.path.length>2)tev('draw');
  if(!P.moved&&e.type==='pointerup')dogTap(d)}
 // un toque sobre el perro abre su menú (sigue con lo que hacía); doble toque lo para
 function dogTap(d){const now=performance.now();if(lastDogTap&&lastDogTap.d===d&&now-lastDogTap.t<420){lastDogTap=null;closeRadial();dogEye(d);applyOrder(d,'quieto');tev('dbl');buzz(25);return}
