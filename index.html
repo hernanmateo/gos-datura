@@ -95,7 +95,7 @@ body.homing .hud,body.homing .dogs,body.homing .hint,body.homing .toast{opacity:
 .home{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;
  padding:max(28px,calc(env(safe-area-inset-top) + 18px)) max(20px,env(safe-area-inset-right)) max(22px,calc(env(safe-area-inset-bottom) + 12px)) max(20px,env(safe-area-inset-left));
  background:linear-gradient(180deg,rgba(74,36,18,.72) 0%,rgba(74,36,18,.18) 30%,rgba(0,0,0,0) 48%,rgba(52,28,14,.25) 62%,rgba(52,28,14,.82) 100%);color:#f5ebd9;animation:homein .8s ease both}
-.home.on{display:flex}
+.home.on{display:flex}.home{overflow-y:auto;-webkit-overflow-scrolling:touch}.home>*{flex-shrink:0}
 @keyframes homein{from{opacity:0}to{opacity:1}}
 .h-top .mark{width:min(30vw,128px);filter:drop-shadow(0 4px 14px rgba(40,18,6,.45))}
 .mark.still .ring{animation:none;stroke-dashoffset:22}.mark.still .dog{animation:none;opacity:1;transform:rotate(287deg)}.mark.still .sheep{animation:none}
@@ -450,6 +450,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 .m-lang{margin-top:10px}
 .m-cloud{margin-top:10px;font-size:13px;opacity:.85;text-align:center;line-height:1.4}.m-cloud button{margin-top:6px;width:100%}
 .hint .lang{margin-top:10px;pointer-events:auto}
+@media (max-height:900px){.home .h-top .mark{width:min(20vw,84px)}.home .h-top h1{font-size:clamp(34px,10vw,46px);margin:2px 0 2px}.home .h-top p{margin:0 0 6px;font-size:14px}.home .h-play{min-height:58px}.home .h-list .h-item{min-height:52px;padding:6px 14px}.home .h-link{min-height:26px}.home .h-bot{gap:7px}.home{padding-top:max(16px,calc(env(safe-area-inset-top) + 8px))}}
 </style>
 </head>
 <body>
@@ -2279,7 +2280,8 @@ const I18N_ES=/*ES-INICIO*/{
  "sleep.nap":"Una siesta larga... Quim no se despierta hasta mañana por la mañana.",
  "sleep.morning":"Buenos días: día {d} de {s}",
  "lend.sayAlfa":"«Esta noche ronda un lobo alfa. Tus perros solos no le dan miedo. Llévate a Tro, que no se le escapa ninguno.»",
- "wolf.alfaLent":"La Montse te ha dejado a Tro, su mastín: él espanta al lobo alfa"}/*ES-FIN*/;
+ "wolf.alfaLent":"La Montse te ha dejado a Tro, su mastín: él espanta al lobo alfa",
+ "set.audio":"Música y sonido"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2742,7 +2744,7 @@ function drawCanopy(g=cg,list=obs,clear=list===obs){
 
 /* ---------- audio ---------- */
 const MUSV=2;   // volumen de la música (antes .75: casi no se oía)
-let AC=null,master=null,revIn=null,musBus=null,padLP=null,windLvl=null,waterG=null,soundOn=true,musicOn=true;
+let AC=null,master=null,revIn=null,musBus=null,padLP=null,windLvl=null,waterG=null,soundOn=localStorage.getItem('gos.sound')!=='0',musicOn=localStorage.getItem('gos.music')!=='0';
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function initAudio(){
  if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
@@ -3904,7 +3906,7 @@ window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
 window.simScr=p=>scr(p);window.simSheep=()=>sheep;window.simCam=(x,y)=>{if(x!=null){ycam.x=cam.x=x;ycam.y=cam.y=y;if(QM)QM.follow=false}return {x:cam.x,y:cam.y,s:cam.s}};window.simShep=()=>SH;window.simCar=()=>({L,obs,dogs,phase,HSTORY,ZN,hares,ESCT,TEV,LOOK,river,F,rs:(x,y)=>riverSide(x,y),rd:(x,y)=>riverD(x,y)});window.simTren=()=>TREN;window.simYcam=()=>ycam;window.simMax=()=>({MXS,MXD,MXO});window.simPrac=()=>({PRAC,PB,step:pracStep,dogs});window.simV=()=>({QM,NPCS,vGo,vTap,HIST,MEADOW,EXITW,VZ});window.simCam=()=>cam;window.simOrder=(i,o)=>applyOrder(dogs[i],o);window.simEsc=()=>({LOOK,ESCT,phase,cam:[cam.x|0,cam.y|0,cam.s],F:[F.cx|0,F.cy|0,F.r|0]});window.simDogs=()=>dogs;window.simLoad=i=>{closeHome();loadLevel(i)};window.simCaps=()=>CAPS;window.simConc=()=>({finish,HIST,C:CONC,dogs,sheep,applyOrder,concSkip,phase});window.simBreed=()=>({LI,b:sheepBreed(),caps:CAPS.map(c=>[c.pais,c.from,c.to])});window.simGallery=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.style.cssText='position:fixed;inset:0;z-index:99;background:#6a9a3f';document.body.appendChild(c);const g=c.getContext('2d');let row=0;g.font='16px sans-serif';for(const k of Object.keys(SB)){sheepSprites(k);g.fillStyle='#fff';g.fillText(k,10,40+row*72);for(let i=0;i<10;i++){const V=SPR.var[i%SPR.var.length],x=170+i*100,y=30+row*72;g.save();g.translate(x,y);g.rotate(-.3);g.drawImage(SPR.shadow,-30+9,-24+12,60,48);g.drawImage(V.body,-30,-24,60,48);g.drawImage(V.head,-18+V.off*3,-18,36,36);g.restore()}row++}SPR.body=null};window.simSheep=()=>sheep;
 // prueba de sonido: graba ladridos de varias razas en un WAV (solo para depurar)
 window.simBarks=async(list)=>{const sr=44100,dur=list.length*1.1+.5,oc=new OfflineAudioContext(2,sr*dur,sr),sv=[AC,master,revIn,soundOn,lastBarkT];
- AC=oc;master=oc.createGain();master.gain.value=.9;master.connect(oc.destination);revIn=oc.createGain();soundOn=true;
+ AC=oc;master=oc.createGain();master.gain.value=soundOn?.9:0;master.connect(oc.destination);revIn=oc.createGain();
  list.forEach((b,i)=>{const B=BR[b];const d={x:cam.x,y:cam.y,size:B.size,stage:'joven',tr:{ms:1},breed:b};const t0=i*1.1+.2;
   const old=oc.currentTime;Object.defineProperty(d,'_t',{value:t0});const base=AC;const fake=new Proxy(base,{get:(o,k)=>k==='currentTime'?t0:(typeof o[k]==='function'?o[k].bind(o):o[k])});AC=fake;bark(d,2,1,true);AC=base});
  const buf=await oc.startRendering();[AC,master,revIn,soundOn,lastBarkT]=sv;
@@ -4948,7 +4950,7 @@ $('bAgain').onclick=()=>{initAudio();reset()};
 $('bNext').onclick=()=>{initAudio();if(STNEXT){const f=STNEXT;STNEXT=null;f();return}loadLevel((LI+1)%LEVELS.length)};
 $('bSound').onclick=()=>{soundOn=!soundOn;initAudio();if(master)master.gain.setTargetAtTime(soundOn?.9:0,AC.currentTime,.1);soundUI()};
 $('bMusic').onclick=()=>{musicOn=!musicOn;initAudio();if(musBus)musBus.gain.setTargetAtTime(musicOn?MUSV:0,AC.currentTime,.4);if(musicOn&&AC)mNext=AC.currentTime+.2;soundUI()};
-function soundUI(){$('bSound').textContent=t(soundOn?'btn.soundOn':'btn.soundOff');$('bSound').setAttribute('aria-pressed',String(soundOn));$('bMusic').textContent=t(musicOn?'btn.musicOn':'btn.musicOff');$('bMusic').setAttribute('aria-pressed',String(musicOn))}
+function soundUI(){try{localStorage.setItem('gos.sound',soundOn?'1':'0');localStorage.setItem('gos.music',musicOn?'1':'0')}catch(e){}$('bSound').textContent=t(soundOn?'btn.soundOn':'btn.soundOff');$('bSound').setAttribute('aria-pressed',String(soundOn));$('bMusic').textContent=t(musicOn?'btn.musicOn':'btn.musicOff');$('bMusic').setAttribute('aria-pressed',String(musicOn))}
 $('bDogLess').onclick=()=>{if(dogs.length<=1)return;const d=dogs.pop();for(const [k,v] of ptrs)if(v===d)ptrs.delete(k);chips()};
 // ---------- el mapa del viaje: la ruta, dónde estás, lo que falta y cómo te va (y a la Vera) ----------
 const GEO={'Pirineos':[1,42.6],'País Vasco':[-2.5,43.2],'Marruecos':[-7.9,31.1],'Sáhara':[3,24],'Egipto':[31.1,29.9],'India':[73,26.9],'Himalaya':[77.6,34.1],'China':[110,25],'Mongolia':[106.9,47.9],'Rusia':[90,58],'Siberia':[129,62],'Alaska':[-147.7,64.8],'Canadá':[-71,46.8],'Estados Unidos':[-74,40.7],'Guatemala':[-89.6,17.2],'Perú':[-72,-13.5],'Argentina':[-70,-50]};
@@ -5053,7 +5055,7 @@ function openSet(){setConfirm=false;setRender();$('setScr').classList.add('on');
 function setRender(){if(!KEN)kenLoad();const R=storyRegions(),r=Math.min(HIST.r||0,R.length-1),c=R[r],best=concBest(),done=LEVELS.filter(e=>PROG[e.file]).length;
  const st=(HIST.r||0)>=R.length?t('set.storyEnd'):!HIST.s&&!HIST.r?t('set.storyStart'):t('set.storyAt',{n:r+1,m:R.length,name:c?capName(c):''});
  $('sList').innerHTML=`<h3 class="k-sec">${t('set.lang')}</h3><div class="s-langs">${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-l="${k}" class="${k===LANG?'on':''}" lang="${k}">${v}</button>`).join('')}</div>
- <h3 class="k-sec">${t('set.season')}</h3><div class="k-box"><div class="s-seg" id="sSeason">${['auto','primavera','estiu','tardor','hivern'].map(k=>`<button type="button" data-se="${k}" aria-pressed="${(localStorage.getItem('gos.season')||'auto')===k}">${t('season.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.seasonNote')}</p></div><h3 class="k-sec">${t('set.hora')}</h3><div class="k-box"><div class="s-seg" id="sHora">${['auto','dia','noche'].map(k=>`<button type="button" data-ho="${k}" aria-pressed="${(localStorage.getItem('gos.hora')||'auto')===k}">${t('hora.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.horaNote')}</p></div><h3 class="k-sec">${t('set.buzz')}</h3><div class="k-box"><div class="s-row"><button type="button" id="sBuzz" aria-pressed="${localStorage.getItem('gos.buzz')!=='0'}">${t(localStorage.getItem('gos.buzz')==='0'?'set.buzzOff':'set.buzzOn')}</button></div></div><h3 class="k-sec">${t('set.progress')}</h3><div class="k-box"><ul class="s-stats">
+ <h3 class="k-sec">${t('set.season')}</h3><div class="k-box"><div class="s-seg" id="sSeason">${['auto','primavera','estiu','tardor','hivern'].map(k=>`<button type="button" data-se="${k}" aria-pressed="${(localStorage.getItem('gos.season')||'auto')===k}">${t('season.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.seasonNote')}</p></div><h3 class="k-sec">${t('set.hora')}</h3><div class="k-box"><div class="s-seg" id="sHora">${['auto','dia','noche'].map(k=>`<button type="button" data-ho="${k}" aria-pressed="${(localStorage.getItem('gos.hora')||'auto')===k}">${t('hora.'+k)}</button>`).join('')}</div><p class="k-dim">${t('set.horaNote')}</p></div><h3 class="k-sec">${t('set.audio')}</h3><div class="k-box"><div class="s-row"><button type="button" id="sMusic" aria-pressed="${musicOn}">${t(musicOn?'btn.musicOn':'btn.musicOff')}</button><button type="button" id="sSound" aria-pressed="${soundOn}">${t(soundOn?'btn.soundOn':'btn.soundOff')}</button></div></div><h3 class="k-sec">${t('set.buzz')}</h3><div class="k-box"><div class="s-row"><button type="button" id="sBuzz" aria-pressed="${localStorage.getItem('gos.buzz')!=='0'}">${t(localStorage.getItem('gos.buzz')==='0'?'set.buzzOff':'set.buzzOn')}</button></div></div><h3 class="k-sec">${t('set.progress')}</h3><div class="k-box"><ul class="s-stats">
   <li><span>${t('set.story')}</span><b>${st}</b></li>
   <li><span>${t('set.flock')}</span><b>${fmtNum(storyN())}</b></li>
   <li><span>${t('set.levels')}</span><b>${fmtNum(done)} / ${fmtNum(LEVELS.length)}</b></li>
@@ -5067,7 +5069,7 @@ async function storyReset(){HIST={s:0};histSave();try{localStorage.setItem('gos.
  try{await cloudSync()}catch(e){}try{sessionStorage.setItem('gos.storyReset','1')}catch(e){}location.reload()}
 $('sList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.l){setLang(b.dataset.l).then(setRender);return}
- if(b.id==='sMap'){openMap();return}if(b.dataset.ho){localStorage.setItem('gos.hora',b.dataset.ho);DAYT=realHour();if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}if(yardOn)for(const d of dogs)d.yt=Math.min(d.yt,1+Math.random()*3);YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.dataset.se){localStorage.setItem('gos.season',b.dataset.se);SEASON=realSeason();YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.id==='sBuzz'){const on=localStorage.getItem('gos.buzz')==='0';localStorage.setItem('gos.buzz',on?'1':'0');setRender();if(on)buzz(30);return}if(b.id==='sReset'){setConfirm=true;setRender();return}if(b.id==='sResetNo'){setConfirm=false;setRender();return}if(b.id==='sResetYes')storyReset()});
+ if(b.id==='sMap'){openMap();return}if(b.dataset.ho){localStorage.setItem('gos.hora',b.dataset.ho);DAYT=realHour();if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}if(yardOn)for(const d of dogs)d.yt=Math.min(d.yt,1+Math.random()*3);YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.dataset.se){localStorage.setItem('gos.season',b.dataset.se);SEASON=realSeason();YARD=null;if(yardOn&&homeOn()&&!yardFull){yardOn=false;enterYard()}setRender();return}if(b.id==='sMusic'){$('bMusic').click();setRender();return}if(b.id==='sSound'){$('bSound').click();setRender();return}if(b.id==='sBuzz'){const on=localStorage.getItem('gos.buzz')==='0';localStorage.setItem('gos.buzz',on?'1':'0');setRender();if(on)buzz(30);return}if(b.id==='sReset'){setConfirm=true;setRender();return}if(b.id==='sResetNo'){setConfirm=false;setRender();return}if(b.id==='sResetYes')storyReset()});
 // ---------- mode proves: saltar a qualsevol punt de la història ----------
 const DEVF={met:1,mvis:1,gift:2,teach:1,vera:1,pre:1,esc:1};
 const DEVPTS=[['dev.p0',{s:0}],['dev.p1',{s:0,esc:1}],['dev.p2',{s:1,esc:1}],['dev.p3',{s:1,esc:1,met:1,mvis:1,gift:2}],['dev.p4',{s:2,esc:1,met:1,mvis:1,gift:2}],['dev.p5',{s:2,esc:1,met:1,mvis:1,gift:2,teach:1}],['dev.p6',{s:2,esc:1,met:1,mvis:1,gift:2,teach:1,vera:1}],['dev.p7',{s:2,esc:1,met:1,mvis:1,gift:2,teach:1,vera:1,pre:1}],['dev.p8',{s:3,...DEVF}]];
