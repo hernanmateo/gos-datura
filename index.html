@@ -35,7 +35,9 @@ button:hover{border-color:rgba(245,235,217,.42)}
 .pri:hover,.count+button:hover{filter:brightness(1.06)}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-.dogs{position:fixed;left:max(14px,env(safe-area-inset-left));right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.dogs{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}.dogs::-webkit-scrollbar{display:none}.dogs.scrolls{pointer-events:auto;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.dogs .chip{flex:0 0 auto}.dogs::after{content:'';flex:0 0 6px}
+/* amb el menú obert o en pausa, els avisos s'amaguen (no es solapen amb res) */
+body.menuon .toast,body.paused .toast,body.menuon .hint:not(.tap){opacity:0!important;pointer-events:none}
 .chip{pointer-events:auto;min-height:42px;border:0;font-weight:400;display:flex;align-items:center;gap:9px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:5px 18px 5px 6px;font-size:13px}
 .dot{display:block;width:24px;height:24px;border-radius:50%;border:3px solid}
 .chip b{font-weight:600;margin-right:2px}
@@ -343,7 +345,8 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 .dogs.slim .chip span:not(.dot){display:none}
 @media(max-width:620px){
  .hud{flex-direction:row}
- #info{min-width:0;flex:0 1 auto;max-width:calc(100vw - 140px - env(safe-area-inset-left) - env(safe-area-inset-right))}.btns{flex:0 0 auto}
+ #info{min-width:0;flex:0 1 auto;max-width:calc(100vw - 178px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:9px 30px 9px 12px}
+ body.menuon #info{max-width:calc(100vw - 215px - env(safe-area-inset-left) - env(safe-area-inset-right))}.btns{flex:0 0 auto}
  .count>span{white-space:normal}.count b{white-space:nowrap}
  #info.compact .count{white-space:normal;font-size:12px;line-height:1.5}
  #info.compact .count b{font-size:15px}
@@ -3968,7 +3971,8 @@ function hideHint(){const was=!hint.classList.contains('off');hint.classList.add
  // se recoge hacia el botón «i», que da un pequeño salto para que sepas dónde está
  const b=$('bInfo');if(was&&hint.dataset.msg&&b&&!b.hidden){const r=hint.getBoundingClientRect(),q=b.getBoundingClientRect();hint.style.setProperty('--ix',(q.left+q.width/2-(r.left+r.width/2))+'px');hint.style.setProperty('--iy',(q.top+q.height/2-r.top)+'px');hint.classList.add('toI');b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping')}}
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function chips(){$('chips').innerHTML=dogs.map(d=>`<button type="button" class="chip" data-i="${d.i}" aria-label="${t('aria.ordersFor',{name:d.name})}"><span class="dot" style="background:${d.main};border-color:${d.ring}"></span>${d.fam==='p'?'<i class="shield">'+ic('shield')+'</i>':''}<b>${d.name}</b>${d.lent!==undefined?`<small class="lent">${t('dog.lent')}</small>`:''}<span id="m${d.i}"></span></button>`).join('');$('bDog').disabled=false;$('bDogLess').hidden=dogs.length<=1}   // al menú no hi ha botons apagats: si no es pot, no surt
+function chipsFit(){const c=$('chips');if(c)c.classList.toggle('scrolls',c.scrollWidth>c.clientWidth+2)}addEventListener('resize',()=>requestAnimationFrame(chipsFit));
+function chips(){requestAnimationFrame(chipsFit);$('chips').innerHTML=dogs.map(d=>`<button type="button" class="chip" data-i="${d.i}" aria-label="${t('aria.ordersFor',{name:d.name})}"><span class="dot" style="background:${d.main};border-color:${d.ring}"></span>${d.fam==='p'?'<i class="shield">'+ic('shield')+'</i>':''}<b>${d.name}</b>${d.lent!==undefined?`<small class="lent">${t('dog.lent')}</small>`:''}<span id="m${d.i}"></span></button>`).join('');$('bDog').disabled=false;$('bDogLess').hidden=dogs.length<=1}   // al menú no hi ha botons apagats: si no es pot, no surt
 // el corral crece con el rebaño (el lado de la puerta no se mueve)
 function scalePen(p){const k=Math.sqrt(Math.max(1,N/220));if(k===1)return p;const q={...p},w=(p.x1-p.x0)*k,h=(p.y1-p.y0)*k;
  const fit=(a0,a1,len,lo,hi,fix)=>{let b0,b1;if(fix==='lo'){b0=a0;b1=a0+len}else if(fix==='hi'){b1=a1;b0=a1-len}else{const c=(a0+a1)/2;b0=c-len/2;b1=c+len/2}
@@ -4384,7 +4388,7 @@ $('bDog').onclick=()=>{openKennel();return;if(dogs.length>=DOGDEF.length)return;
 let paused=false;
 const ICON_MENU='<svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><rect y=".5" width="16" height="2" rx="1" fill="currentColor"/><rect y="5.5" width="16" height="2" rx="1" fill="currentColor"/><rect y="10.5" width="16" height="2" rx="1" fill="currentColor"/></svg>',ICON_X='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const ICON_PAUSE='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/><rect x="7.4" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/></svg>',ICON_PLAY='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><path d="M2 1.2v10.6c0 .7.8 1.1 1.4.7l7.6-5.3c.5-.4.5-1.1 0-1.4L3.4.5C2.8.1 2 .5 2 1.2z" fill="currentColor"/></svg>';
-function setPause(p){if(p===paused)return;paused=p;$('bPause').innerHTML=p?ICON_PLAY:ICON_PAUSE;$('bPause').setAttribute('aria-label',t(p?'btn.resume':'btn.pause'));$('bPause').setAttribute('aria-pressed',String(p));
+function setPause(p){if(p===paused)return;paused=p;document.body.classList.toggle('paused',!!p);$('bPause').innerHTML=p?ICON_PLAY:ICON_PAUSE;$('bPause').setAttribute('aria-label',t(p?'btn.resume':'btn.pause'));$('bPause').setAttribute('aria-pressed',String(p));
  if(p){closeRadial();endAim();for(const [k,v] of ptrs){v.d.drawing=false}ptrs.clear();if(!uiOpen)pauseHint()}else{hint.classList.remove('tap');hideHint();const a=document.activeElement;if(a&&hint.contains(a))a.blur()}
  if(AC){if(p)acSuspend();else if(AUDIO_BG){AUDIO_BG=false;audioRebuild()}else{AC.resume().catch(()=>{});setTimeout(()=>{if(AC&&AC.state!=='running'&&!paused)audioDirty()},700)}}}
 function pauseHint(){showHint(`<h2>${t('pause.title')}</h2><p>${t('pause.body')}</p>`,0,false,true);hint.classList.add('tap')}
@@ -4393,7 +4397,7 @@ hint.addEventListener('click',()=>{if(paused)setPause(false)});   // el cartel d
 // interfaz plegable (se recuerda); en pantallas pequeñas empieza todo plegado
 const smallScreen=Math.min(innerWidth,innerHeight)<620;
 let uiCompact=smallScreen,uiOpen=false;try{const v=localStorage.getItem('gos.ui.compacto');if(v!==null)uiCompact=v==='1'}catch(e){}
-function applyUI(){$('info').classList.toggle('compact',uiCompact);try{$('bMenu').hidden=!!HSTORY}catch(e){};const b=document.querySelector('.btns');b.classList.toggle('open',uiOpen);$('bMore').setAttribute('aria-expanded',String(uiOpen));$('bMore').innerHTML=uiOpen?ICON_X:ICON_MENU}
+function applyUI(){$('info').classList.toggle('compact',uiCompact);document.body.classList.toggle('menuon',!!uiOpen);try{$('bMenu').hidden=!!HSTORY}catch(e){};const b=document.querySelector('.btns');b.classList.toggle('open',uiOpen);$('bMore').setAttribute('aria-expanded',String(uiOpen));$('bMore').innerHTML=uiOpen?ICON_X:ICON_MENU}
 $('info').addEventListener('click',e=>{if(e.target.closest('button'))return;uiCompact=!uiCompact;try{localStorage.setItem('gos.ui.compacto',uiCompact?'1':'0')}catch(e2){}applyUI()});
 // el menú és el menú de pausa: obrir-lo atura la partida (sense el cartell de pausa) i la X la torna a engegar
 let MENUP=false;
