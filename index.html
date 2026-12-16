@@ -339,7 +339,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 #bInfo{min-width:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center}#bInfo[hidden]{display:none}
 #bPause{min-width:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center}
 #bMore{min-width:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center}
-.btns.open #bMore{background:var(--acc);color:var(--earth);border-color:transparent}
+.btns.open #bPause,#bView{display:none!important}.btns.open #bMore{background:var(--acc);color:var(--earth);border-color:transparent}
 .dogs.slim .chip span:not(.dot){display:none}
 @media(max-width:620px){
  .hud{flex-direction:row}
@@ -350,9 +350,9 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
  #info.compact .count .sep{margin:0 5px}
  .btns{flex-wrap:nowrap}
  #info:not(.compact) .count{white-space:normal}
- .btns.open{flex-direction:column-reverse;align-items:flex-end}
+ .btns.open{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
  .hud .panel h1+.sub{display:none}
- .btns.open .more{flex-direction:column;align-items:stretch}
+ .btns.open .more{order:9;flex-basis:100%;display:grid;justify-content:end;grid-template-columns:max-content}
  .dogs .chip span:not(.dot){display:none}
  h1{font-size:18px}.sub{display:none}
  .btns{justify-content:flex-start}
@@ -2051,7 +2051,8 @@ function acSuspend(){if(AC&&AC.state==='running'){AC_OWN=true;AC.suspend().catch
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audioDirty();acSuspend()}else audioWake()});
 addEventListener('pageshow',audioWake);addEventListener('focus',audioWake);addEventListener('pagehide',audioDirty);
 // al primer toc de veritat després de qualsevol problema, es refà l'àudio (si estem en pausa, es deixa aturat fins que es reprengui)
-function audioGesture(){if(!AC||(window.OfflineAudioContext&&AC instanceof OfflineAudioContext))return;const need=AUDIO_BG||(AC.state!=='running'&&!(paused&&phase==='play'));if(!need)return;AUDIO_BG=false;audioRebuild();if(paused&&phase==='play')acSuspend()}
+// en pausa no es toca res: l'àudio es refà de nou (context nou, en marxa) just en el toc que reprèn la partida; així no queda un context suspès que l'iPhone no vol tornar a engegar
+function audioGesture(){if(!AC||(window.OfflineAudioContext&&AC instanceof OfflineAudioContext))return;if(paused&&phase==='play')return;const need=AUDIO_BG||AC.state!=='running';if(!need)return;AUDIO_BG=false;audioRebuild()}
 for(const ev of ['touchend','click','keydown'])document.addEventListener(ev,audioGesture,true);
 window.simAudio=()=>({AC,BG:AUDIO_BG});
 // mut però «running»: si el rellotge no avança en 2 s, és que està penjat
@@ -2589,11 +2590,13 @@ const PRUEBAS=true;
 const OTA={base:'https://hernanmateo.github.io/gos-datura/ota/',chan:()=>localStorage.getItem('gos.ota')||(PRUEBAS?'pruebas':'produccion'),ver:'',pend:null,
  up:()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorUpdater,
  async start(){const U=OTA.up();if(!U)return;try{await U.notifyAppReady()}catch(e){}try{const c=await U.current();OTA.ver=c&&c.bundle&&c.bundle.version!=='builtin'?c.bundle.version:'app'}catch(e){}
-  setTimeout(OTA.check,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(OTA.last||0)>3600e3)OTA.check()})},
+  setTimeout(OTA.check,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(OTA.last||0)>300e3)OTA.check();
+   // en sortir de l'app (fora d'una partida), la versió nova ja baixada s'instal·la: en tornar, ja hi és
+   if(document.hidden&&OTA.bid&&(homeOn()||yardOn||phase!=='play')){const U=OTA.up();if(U){const id=OTA.bid;OTA.bid=null;U.set({id}).catch(()=>{})}}})},
  async check(){const U=OTA.up();if(!U||OTA.busy)return;OTA.busy=true;OTA.last=Date.now();
   try{const r=await fetch(OTA.base+OTA.chan()+'.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
    if(!j.version||j.version===OTA.ver||j.version===localStorage.getItem('gos.otaNext'))return;
-   const b=await U.download({url:j.url,version:j.version,checksum:j.checksum});OTA.pend=b.id;localStorage.setItem('gos.otaNext',j.version);OTA.arm()}
+   const b=await U.download({url:j.url,version:j.version,checksum:j.checksum});OTA.pend=b.id;OTA.bid=b.id;localStorage.setItem('gos.otaNext',j.version);OTA.arm()}
   catch(e){}finally{OTA.busy=false}},
  // se aplica al salir de la app solo si no hay partida en marcha; si la hay, espera a volver a casa
  arm(){const U=OTA.up();if(!U||!OTA.pend)return;if(phase==='play'&&!homeOn()&&!yardOn)return;U.next({id:OTA.pend}).catch(()=>{});OTA.pend=null}};
@@ -4243,7 +4246,7 @@ let paused=false;
 const ICON_MENU='<svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><rect y=".5" width="16" height="2" rx="1" fill="currentColor"/><rect y="5.5" width="16" height="2" rx="1" fill="currentColor"/><rect y="10.5" width="16" height="2" rx="1" fill="currentColor"/></svg>',ICON_X='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const ICON_PAUSE='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/><rect x="7.4" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/></svg>',ICON_PLAY='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><path d="M2 1.2v10.6c0 .7.8 1.1 1.4.7l7.6-5.3c.5-.4.5-1.1 0-1.4L3.4.5C2.8.1 2 .5 2 1.2z" fill="currentColor"/></svg>';
 function setPause(p){if(p===paused)return;paused=p;$('bPause').innerHTML=p?ICON_PLAY:ICON_PAUSE;$('bPause').setAttribute('aria-label',t(p?'btn.resume':'btn.pause'));$('bPause').setAttribute('aria-pressed',String(p));
- if(p){closeRadial();endAim();for(const [k,v] of ptrs){v.d.drawing=false}ptrs.clear();pauseHint()}else{hint.classList.remove('tap');hideHint();const a=document.activeElement;if(a&&hint.contains(a))a.blur()}
+ if(p){closeRadial();endAim();for(const [k,v] of ptrs){v.d.drawing=false}ptrs.clear();if(!uiOpen)pauseHint()}else{hint.classList.remove('tap');hideHint();const a=document.activeElement;if(a&&hint.contains(a))a.blur()}
  if(AC){if(p)acSuspend();else if(AUDIO_BG){AUDIO_BG=false;audioRebuild()}else{AC.resume().catch(()=>{});setTimeout(()=>{if(AC&&AC.state!=='running'&&!paused)audioDirty()},700)}}}
 function pauseHint(){showHint(`<h2>${t('pause.title')}</h2><p>${t('pause.body')}</p>`,0,false,true);hint.classList.add('tap')}
 $('bPause').onclick=()=>setPause(!paused);
@@ -4251,11 +4254,13 @@ hint.addEventListener('click',()=>{if(paused)setPause(false)});   // el cartel d
 // interfaz plegable (se recuerda); en pantallas pequeñas empieza todo plegado
 const smallScreen=Math.min(innerWidth,innerHeight)<620;
 let uiCompact=smallScreen,uiOpen=false;try{const v=localStorage.getItem('gos.ui.compacto');if(v!==null)uiCompact=v==='1'}catch(e){}
-function applyUI(){$('info').classList.toggle('compact',uiCompact);const b=document.querySelector('.btns');b.classList.toggle('open',uiOpen);$('bMore').setAttribute('aria-expanded',String(uiOpen));$('bMore').innerHTML=uiOpen?ICON_X:ICON_MENU}
+function applyUI(){$('info').classList.toggle('compact',uiCompact);try{$('bMenu').hidden=!!HSTORY}catch(e){};const b=document.querySelector('.btns');b.classList.toggle('open',uiOpen);$('bMore').setAttribute('aria-expanded',String(uiOpen));$('bMore').innerHTML=uiOpen?ICON_X:ICON_MENU}
 $('info').addEventListener('click',e=>{if(e.target.closest('button'))return;uiCompact=!uiCompact;try{localStorage.setItem('gos.ui.compacto',uiCompact?'1':'0')}catch(e2){}applyUI()});
-$('bMore').onclick=()=>{uiOpen=!uiOpen;applyUI()};
+// el menú és el menú de pausa: obrir-lo atura la partida (sense el cartell de pausa) i la X la torna a engegar
+let MENUP=false;
+$('bMore').onclick=()=>{uiOpen=!uiOpen;if(uiOpen){if(phase==='play'&&!homeOn()&&!yardOn){if(!paused){MENUP=true;setPause(true)}else MENUP=true;hint.classList.remove('tap');hideHint()}}else if(MENUP){MENUP=false;if(paused)setPause(false)}applyUI()};
 // al elegir algo del desplegable, se vuelve a plegar (salvo los que se pulsan varias veces)
-$('more').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='bMenu'||b.id==='bHome'||b.id==='bGuide'||b.id==='bView'||b.id==='bCam')){uiOpen=false;applyUI()}});
+$('more').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='bMenu'||b.id==='bHome'||b.id==='bGuide'||b.id==='bView'||b.id==='bCam')){uiOpen=false;if(MENUP&&b.id==='bGuide')$('guide').dataset.unpause='1';MENUP=false;applyUI()}});
 applyUI();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')setPause(true)});
 let last=performance.now();
