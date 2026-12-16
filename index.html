@@ -1923,7 +1923,8 @@ function audioWake(gesture){if(!AC||(paused&&phase==='play'))return;
 function audioRebuild(){const old=AC;AC=null;noiseBuf=null;BARKN=null;BARKSH=null;initAudio();try{old.close()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){AUDIO_BG=true;if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}else audioWake(false)});
 addEventListener('pageshow',()=>audioWake(false));addEventListener('focus',()=>audioWake(false));
-for(const ev of ['pointerdown','touchend'])document.addEventListener(ev,()=>{if(AC&&(AUDIO_BG||AC.state!=='running'))audioWake(true)},true);
+// iOS pot dir «running» i estar mut després del segon pla: al primer toc en tornar (sense pausa), es refà el context d'àudio sencer
+for(const ev of ['pointerdown','touchend'])document.addEventListener(ev,()=>{if(!AC)return;if(AUDIO_BG&&!(paused&&phase==='play')){AUDIO_BG=false;audioRebuild();return}if(AC.state!=='running')audioWake(true)},true);
 function out(pan,wet){const p=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();if(p.pan)p.pan.value=clamp(pan,-1,1);p.connect(master);if(wet){const s=AC.createGain();s.gain.value=wet;p.connect(s).connect(revIn)}return p}
 function bell(f,pan,vol){if(!AC||!soundOn)return;const t=AC.currentTime,o=out(pan,.6);
  for(const [m,v,dec] of [[1,1,1.6],[2.76,.32,.55],[5.4,.1,.25]]){const os=AC.createOscillator(),g=AC.createGain();os.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dec);os.connect(g).connect(o);os.start(t);os.stop(t+dec+.05)}}
@@ -4012,7 +4013,7 @@ const ICON_MENU='<svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="tr
 const ICON_PAUSE='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/><rect x="7.4" y="1" width="3.6" height="11" rx="1.2" fill="currentColor"/></svg>',ICON_PLAY='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><path d="M2 1.2v10.6c0 .7.8 1.1 1.4.7l7.6-5.3c.5-.4.5-1.1 0-1.4L3.4.5C2.8.1 2 .5 2 1.2z" fill="currentColor"/></svg>';
 function setPause(p){if(p===paused)return;paused=p;$('bPause').innerHTML=p?ICON_PLAY:ICON_PAUSE;$('bPause').setAttribute('aria-label',t(p?'btn.resume':'btn.pause'));$('bPause').setAttribute('aria-pressed',String(p));
  if(p){closeRadial();endAim();for(const [k,v] of ptrs){v.d.drawing=false}ptrs.clear();pauseHint()}else{hint.classList.remove('tap');hideHint();const a=document.activeElement;if(a&&hint.contains(a))a.blur()}
- if(AC){if(p)AC.suspend().catch(()=>{});else{AC.resume().catch(()=>{});setTimeout(()=>{if(AC&&AC.state!=='running'&&!paused)audioRebuild()},700)}}}
+ if(AC){if(p)AC.suspend().catch(()=>{});else if(AUDIO_BG){AUDIO_BG=false;audioRebuild()}else{AC.resume().catch(()=>{});setTimeout(()=>{if(AC&&AC.state!=='running'&&!paused)audioRebuild()},700)}}}
 function pauseHint(){showHint(`<h2>${t('pause.title')}</h2><p>${t('pause.body')}</p>`,0,false,true);hint.classList.add('tap')}
 $('bPause').onclick=()=>setPause(!paused);
 hint.addEventListener('click',()=>{if(paused)setPause(false)});   // el cartel de pausa también sirve para seguir
