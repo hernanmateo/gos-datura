@@ -1518,7 +1518,10 @@ const I18N_ES=/*ES-INICIO*/{
  "conc.pr.funnel":"El embudo: estrecho como la calle Mayor en día de mercado.",
  "conc.pr.pen":"¡Y la pleta! Quien gane, se va de viaje. Quien pierda, se queda a escuchar a Max.",
  "rad.sigue":"Conmigo",
- "pr.ballAim":"Toca donde quieras lanzar la pelota (o arrastra para apuntar)."}/*ES-FIN*/;
+ "pr.ballAim":"Toca donde quieras lanzar la pelota (o arrastra para apuntar).",
+ "h.night.0":"El sol se esconde detrás de la sierra. Max se va a casa a pasar las notas a limpio; Quim cierra el corral.",
+ "h.night.1":"Esa noche, los perros duermen en la paja de siempre. El regalo sueco, intacto.",
+ "h.night.2":"A la mañana siguiente, un motor que no es de tractor se para en la plaza."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2957,8 +2960,12 @@ const HORAS={
 // la hora y la estación de verdad: en casa, en el pueblo y en el campo de concurso del pueblo se vive el momento real
 // (de día, al atardecer, de noche; y nieve en invierno, hojas en otoño, flores y el río crecido en primavera)
 const QSP=new URLSearchParams(location.search);
-function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;const m=new Date().getMonth();return m===11||m<2?'hivern':m<5?'primavera':m<8?'estiu':'tardor'}
-function realHour(){const q=QSP.get('hora');if(q)return q;const u=localStorage.getItem('gos.hora');if(u==='dia'||u==='noche')return u;const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h<6.5||h>=21.5?'noche':h<8.5?'alba':h<17.5?'dia':h<19.7?'dorada':'tarde'}
+// mentre dura la història, l'estació i l'hora són les de la història (no les del rellotge): primavera quan arriba en Max, estiu de concursos, tardor de viatge
+let STORYH=null;
+function storyS(){try{const h=JSON.parse(localStorage.getItem('gos.historia')||'{"s":0}');return h.s||0}catch(e){return 0}}
+const inStory=()=>storyS()<5;
+function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;if(inStory()){const k=storyS();return k<2?'primavera':k<4?'estiu':'tardor'}const m=new Date().getMonth();return m===11||m<2?'hivern':m<5?'primavera':m<8?'estiu':'tardor'}
+function realHour(){const q=QSP.get('hora');if(q)return q;const u=localStorage.getItem('gos.hora');if(u==='dia'||u==='noche')return u;if(STORYH)return STORYH;if(inStory())return 'dia';const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h<6.5||h>=21.5?'noche':h<8.5?'alba':h<17.5?'dia':h<19.7?'dorada':'tarde'}
 let SEASON=realSeason(),DAYT=realHour();
 setInterval(()=>{const h=realHour();if(h!==DAYT&&!QSP.get('hora')){DAYT=h;if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}}},60000);
 function seasonize(o){const s=SEASON;o.season=s;const G={...o.ground},T={...o.trees};
@@ -4307,7 +4314,7 @@ function shepVia(s){if(!PEN)return null;const shIn=inPenR(SH.x,SH.y),sIn=inPenR(
  return best||o}
 function shepForce(s,dt){s.fol=0;if(!SH)return [0,0];const RC=L.prac?540:SH_CALL;let dx=SH.x-s.x,dy=SH.y-s.y;const d=Math.hypot(dx,dy)||.01;let ax=0,ay=0;
  if(d<34){const f=1-d/34;ax-=dx/d*f*320;ay-=dy/d*f*320}
- else if(SH.call&&d<RC&&s.inPen&&L.prac&&PEN.gate==='left'&&!inPenR(SH.x,SH.y)){
+ else if(SH.call&&d<RC&&s.inPen&&L.prac&&PEN.gate==='left'&&!inPenR(SH.x,SH.y)&&!(PRAC&&PRAC.out)){
   // en el prado: las que están en el corral salen por la puerta (y luego ya van con él)
   const gy=(PEN.a+PEN.b)/2,gx=PEN.x0-30,ex=gx-s.x,ey=gy-s.y,el=Math.hypot(ex,ey)||1;ax+=ex/el*90;ay+=ey/el*90+(gy-s.y)*.8;s.fol=.8}
  else if(SH.call&&d<RC&&(!s.inPen||CONC||inPenR(SH.x,SH.y))){
@@ -4658,7 +4665,7 @@ const SCN={am0:['narr','jaume','max','quim','max','jaume'],mv:['narr','max','qui
  r6:['narr','max','quim','vera'],r7:['narr','vera','max','quim'],r8:['narr','max','quim','vera'],r9:['narr','vera','quim','max'],r10:['narr','vera','max','quim'],fin:['narr','vera','max','quim','narr'],
  rs:['narr','vera','quim','nil'],reg:['narr','max','quim','vera'],rch:['narr','vera','nil','quim'],rru:['narr','max','quim','vera'],rsi:['narr','vera','quim','max'],ral:['narr','max','quim','vera'],rca:['narr','vera','nil','quim'],rny:['narr','vera','max','quim'],rgt:['narr','vera','quim','max']};
 let HIST={s:0};try{HIST=JSON.parse(localStorage.getItem('gos.historia')||'{"s":0}')}catch(e){}
-const histSave=()=>{try{localStorage.setItem('gos.historia',JSON.stringify(HIST))}catch(e){}};
+const histSave=()=>{try{localStorage.setItem('gos.historia',JSON.stringify(HIST))}catch(e){}const se=realSeason();if(se!==SEASON){SEASON=se;YARD=null}DAYT=realHour()};
 let DLG=null,HPLAY=false;
 // un diálogo: líneas [quién, clave]; quién es un vecino (con su retrato) o 'narr' (narrador, sin cara)
 function dialog(scene,done){dialogLines(SCN[scene].map((p,i)=>[p,'h.'+scene+'.'+i]),done,(/^(r\d|fin|ig)/.test(scene)||Object.values(RSCN).includes(scene))?'campo':/^tm/.test(scene)?'set':'pueblo')}
@@ -5169,6 +5176,17 @@ function pracStart(){if(!YARD)return;const teach=HIST.s===2&&!HIST.vera&&!HIST.t
  PRAC={out:false,step:0,st:0,dogT:0,teach,dogs:false};document.body.classList.add('nodogs');PB=null;$('pracUI').hidden=false;
  if(teach)setTimeout(()=>{if(PRAC&&phase==='play')dialog('tea0',()=>showHint(`<p class="story-k">${t('pr.teachName')}</p><p>${t('pr.t0')}</p>`,9))},900);
  else showHint(`<p class="story-k">${t('pr.name')}</p><p>${t('pr.goal')}</p>`,7)}
+// pas d'un dia: es va fent fosc, s'encenen els fanals i les finestres, els gossos s'adormen; fos a negre i l'endemà al matí
+// rètol de la història, a dalt (sota l'«Ara:» del poble): al poble els avisos normals estan amagats
+let scapT=0;function storyCap(m,secs){let e=$('storyCap');if(!e){e=document.createElement('div');e.id='storyCap';document.body.appendChild(e)}e.textContent=m;e.classList.add('on');clearTimeout(scapT);scapT=setTimeout(()=>e.classList.remove('on'),(secs||5)*1000)}
+function nightPass(after){const setH=h=>{STORYH=h;DAYT=h;if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}};
+ storyCap(t('h.night.0'),6);setH('dorada');
+ setTimeout(()=>setH('tarde'),2600);
+ setTimeout(()=>{setH('noche');for(const d of dogs)d.yt=0;},5200);
+ setTimeout(()=>{let f=$('nightFade');if(!f){f=document.createElement('div');f.id='nightFade';document.body.appendChild(f)}f.innerHTML=`<p>${t('h.night.1')}</p>`;
+  requestAnimationFrame(()=>f.classList.add('on'));
+  setTimeout(()=>{setH('alba');for(const d of dogs)d.yt=0;f.classList.remove('on');
+   setTimeout(()=>{storyCap(t('h.night.2'),5);setTimeout(()=>{STORYH=null;setH(realHour());if(after)after()},3500)},1400)},3200)},9500)}
 function pracStop(){PRAC=null;PB=null;document.body.classList.remove('nodogs');const e=$('pracUI');if(e)e.hidden=true;const mn=NPCS.find(n=>n.id==='max');if(mn&&!(MXO&&MXO.on&&MXO.mode==='max')){mn.x=2860;mn.y=520}}
 const pracCanEnd=()=>!!PRAC&&PRAC.out&&(!PRAC.teach||PRAC.step>=3);
 const inPrado=o=>{const z=VZ.prado;return o.x>z[0]&&o.x<z[2]&&o.y>z[1]&&o.y<z[3]};
@@ -5190,11 +5208,11 @@ function pracUpd(dt){const P=PRAC;if(!P||phase!=='play')return;P.st+=dt;
 function pracFinish(){phase='done';hideHint();dogs.slice(0,2).forEach((d,k)=>setTimeout(()=>bark(d,2+k,.9,true),400+k*600));const teach=PRAC&&PRAC.teach&&PRAC.step>=3;
  setTimeout(()=>{if(phase!=='done')return;
   if(teach)dialog('teach',()=>{HIST.teach=1;histSave();if(!KEN)kenLoad();KEN.up=KEN.up||{};const l=Math.min(UPMAX,upL('cama')+1);KEN.up.cama=l;kenSave();
-   backToVillage(()=>{vGoalUI();toast(t('pr.gift',{item:upLv('cama',l-1)}),5)})});
+   backToVillage(()=>nightPass(()=>{vGoalUI();storyCap(t('pr.gift',{item:upLv('cama',l-1)}),6)}))});
   else{toast(t('pr.done'),2.6);setTimeout(()=>{if(phase==='done')backToVillage()},1500)}},1500)}
 // la pelota: Quim la lanza lejos de las ovejas; el perro que llega primero se la trae y los demás le acompañan
 // la pilota: toques el botó, després toques (o arrossegues) on la vols i en Quim la llança cap allà
-let BAIM=null;window.simPB=()=>({PB,BAIM});
+let BAIM=null;window.simPB=()=>({PB,BAIM,PRAC});
 function pbBtn(){const b=$('bBall');if(b)b.setAttribute('aria-pressed',String(!!BAIM))}
 function pbThrow(){if(!SH||phase!=='play')return;if(BAIM){BAIM=null;pbBtn();return}if(PB&&PB.chase)return;if(!dogsOn()){toast(t('pr.dogsLater'),2.6);return}initAudio();closeRadial();endAim();BAIM={pt:null,down:null};pbBtn();hideHint();toast(t('pr.ballAim'),3.2)}
 function pbTarget(tx,ty){const dx=tx-SH.x,dy=ty-SH.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;let r=clamp(dd,90,430);
@@ -5420,5 +5438,7 @@ I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>
  .catch(()=>{hideSplash();showHint(`<h2>${t('load.failTitle')}</h2><p>${t('load.failBody')}</p>`,0,false,true)});
 }
 </script>
+<style>#storyCap{position:fixed;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,calc(100vw - 32px));width:max-content;padding:10px 18px;border-radius:16px;background:rgba(40,22,14,.82);color:#fff3e6;font-size:15px;line-height:1.4;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:60}#storyCap.on{opacity:1;transform:translate(-50%,0)}
+#nightFade{position:fixed;inset:0;z-index:9999;background:#0b1022;opacity:0;pointer-events:none;transition:opacity 1.3s ease;display:flex;align-items:center;justify-content:center}#nightFade.on{opacity:1;pointer-events:auto}#nightFade p{color:#e9e2cf;font-size:21px;line-height:1.45;font-weight:600;max-width:520px;letter-spacing:.02em;padding:0 30px;text-align:center}</style>
 </body>
 </html>
