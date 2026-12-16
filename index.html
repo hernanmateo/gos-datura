@@ -3304,7 +3304,7 @@ let AC=null,master=null,revIn=null,musBus=null,padLP=null,windLvl=null,waterG=nu
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function initAudio(){
  if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
- try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}acWatch();
+ audioKick();try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}acWatch();
  master=AC.createGain();master.gain.value=soundOn?.9:0;
  // limitador: la música va más alta y así nunca satura
  {const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.005;lim.release.value=.25;master.connect(lim).connect(AC.destination)}
@@ -3336,12 +3336,21 @@ function initAudio(){
 let AUDIO_BG=false,AC_OWN=false,AC_T=-1;
 function audioDirty(){AUDIO_BG=true}
 function audioWake(){if(!AC||(paused&&phase==='play'))return;if(AC.state!=='running')AC.resume().catch(()=>{})}
-function audioRebuild(){const old=AC;AC=null;noiseBuf=null;BARKN=null;BARKSH=null;initAudio();try{old&&old.close()}catch(e){}
+// a l'iPhone, fer sonar un element <audio> (mut i curtíssim) dins del toc torna a obrir la sessió d'àudio del sistema;
+// sense això, un context nou a vegades arrenca però continua mut fins que tanques l'app
+let AUDEL=null;
+function audioKick(){try{if(!AUDEL){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+  let bin='';for(const x of b)bin+=String.fromCharCode(x);AUDEL=new Audio('data:audio/wav;base64,'+btoa(bin));AUDEL.setAttribute('playsinline','');AUDEL.preload='auto'}
+ AUDEL.currentTime=0;const p=AUDEL.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function audioRebuild(){const old=AC;AC=null;noiseBuf=null;BARKN=null;BARKSH=null;audioKick();initAudio();try{old&&old.close()}catch(e){}
  if(AC){try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}acWatch()}AC_T=-1}
 function acWatch(){if(!AC)return;AC.onstatechange=()=>{if(!AC)return;if(AC.state==='interrupted'||(AC.state==='suspended'&&!AC_OWN&&!document.hidden&&!(paused&&phase==='play')))audioDirty()}}
 function acSuspend(){if(AC&&AC.state==='running'){AC_OWN=true;AC.suspend().catch(()=>{}).then(()=>{AC_OWN=false})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audioDirty();acSuspend()}else audioWake()});
-addEventListener('pageshow',audioWake);addEventListener('focus',audioWake);addEventListener('pagehide',audioDirty);
+addEventListener('pageshow',audioWake);const AC_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('focus',()=>{if(AC_IOS)audioDirty();audioWake()});addEventListener('blur',()=>{if(AC_IOS)audioDirty()});addEventListener('pagehide',audioDirty);
+try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',audioDirty)}catch(e){}
 // al primer toc de veritat després de qualsevol problema, es refà l'àudio (si estem en pausa, es deixa aturat fins que es reprengui)
 // en pausa no es toca res: l'àudio es refà de nou (context nou, en marxa) just en el toc que reprèn la partida; així no queda un context suspès que l'iPhone no vol tornar a engegar
 function audioGesture(){if(!AC||(window.OfflineAudioContext&&AC instanceof OfflineAudioContext))return;if(paused&&phase==='play')return;const need=AUDIO_BG||AC.state!=='running';if(!need)return;AUDIO_BG=false;audioRebuild()}
@@ -5523,8 +5532,8 @@ $('bClosePen').onclick=()=>{if(CONC){concSkip();return}if(phase==='play')finish(
 $('bReset').onclick=()=>{initAudio();closeMenu();reset()};
 $('bAgain').onclick=()=>{initAudio();reset()};
 $('bNext').onclick=()=>{initAudio();if(STNEXT){const f=STNEXT;STNEXT=null;f();return}loadLevel((LI+1)%LEVELS.length)};
-$('bSound').onclick=()=>{soundOn=!soundOn;initAudio();if(master)master.gain.setTargetAtTime(soundOn?.9:0,AC.currentTime,.1);soundUI()};
-$('bMusic').onclick=()=>{musicOn=!musicOn;initAudio();if(musBus)musBus.gain.setTargetAtTime(musicOn?MUSV:0,AC.currentTime,.4);if(musicOn&&AC)mNext=AC.currentTime+.2;soundUI()};
+$('bSound').onclick=()=>{soundOn=!soundOn;if(soundOn&&AC){AUDIO_BG=false;audioRebuild()}else initAudio();if(master)master.gain.setTargetAtTime(soundOn?.9:0,AC.currentTime,.1);soundUI()};
+$('bMusic').onclick=()=>{musicOn=!musicOn;if(musicOn&&AC){AUDIO_BG=false;audioRebuild()}else initAudio();if(musBus)musBus.gain.setTargetAtTime(musicOn?MUSV:0,AC.currentTime,.4);if(musicOn&&AC)mNext=AC.currentTime+.2;soundUI()};
 function soundUI(){try{localStorage.setItem('gos.sound',soundOn?'1':'0');localStorage.setItem('gos.music',musicOn?'1':'0')}catch(e){}$('bSound').textContent=t(soundOn?'btn.soundOn':'btn.soundOff');$('bSound').setAttribute('aria-pressed',String(soundOn));$('bMusic').textContent=t(musicOn?'btn.musicOn':'btn.musicOff');$('bMusic').setAttribute('aria-pressed',String(musicOn))}
 $('bDogLess').onclick=()=>{if(dogs.length<=1)return;const d=dogs.pop();for(const [k,v] of ptrs)if(v===d)ptrs.delete(k);chips()};
 // ---------- el mapa del viaje: la ruta, dónde estás, lo que falta y cómo te va (y a la Vera) ----------
