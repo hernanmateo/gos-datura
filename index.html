@@ -1146,7 +1146,7 @@ const I18N_ES=/*ES-INICIO*/{
  "v.nuri.1":"Max me pidió un juguete con wifi. Le di una pelota y le dije que la conectara él.",
  "v.nuri.2":"Un perro que juega es un perro que trabaja contento. Lo decía mi abuela, que tenía tres.",
  "h.r0.0":"Seis de la mañana. Quim sale por el camino real con el rebaño. Detrás, dos 4x4 blancos de Planeta Verd Global y Max con una furgoneta llena de drones.",
- "h.r0.1":"Primera etapa: País Vasco. Quim, camina más despacio, que el dron necesita la luz dorada.",
+ "h.r0.1":"Primera etapa: los Pirineos, por el collado. Quim, camina más despacio, que el dron necesita la luz dorada.",
  "h.r0.2":"Las ovejas no saben qué es la luz dorada. Ni yo.",
  "h.r0.3":"Yo voy recogiendo datos. Llevo un sensor en cada oveja. Bueno, en tres. Los otros se los comieron.",
  "h.r1.0":"Escocia. Llueve de lado. El equipo de la Vera se aloja en un castillo convertido en hotel con spa.",
@@ -1541,7 +1541,12 @@ const I18N_ES=/*ES-INICIO*/{
  "conc.mxa.0":"Sale Lord, recién salido de la peluquería. Max le ha puesto chaleco de cachemir.",
  "conc.mxa.1":"Se para. Mira la hierba. La hierba está mojada.",
  "conc.mxa.2":"Lord se sienta. Max negocia. Lord no negocia.",
- "conc.mxa.3":"¡Tiempo! Dos puntos, por la presencia."}/*ES-FIN*/;
+ "conc.mxa.3":"¡Tiempo! Dos puntos, por la presencia.",
+ "h.rpv.0":"Al bajar de los Pirineos, las montañas se vuelven lomas verdes y suaves. País Vasco. Iñaki los espera en la borda.",
+ "h.rpv.1":"Iñaki dice que aquí las ovejas tienen denominación de origen. Quiero una foto con una certificada.",
+ "h.rpv.2":"Estas no posan. Comen.",
+ "h.rpv.3":"He calculado que con esta pendiente vamos un veinte por ciento más lentos. Lo he puesto en una diapositiva.",
+ "mat.hint":"Unas cuantas ovejas se han quedado comiendo en el matorral. Si no mandas un perro, no se moverán hasta acabárselo."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -2177,7 +2182,7 @@ function updSheep(dt){
    // calman: los guardianes (sobre todo el de Maremma) y el pastor vasco; la presión corporal para a la que se desboca
    if((d.fam==='p'||d.hab==='serenidad')&&d2<28900)s.st=Math.max(0,s.st-dt*(d.hab==='vinculo'?.45:.2));
    if(d.hab==='presion'&&s.bolt>0&&d2<19600)s.bolt=0}
-  if(SH){const [fx,fy]=shepForce(s,dt);ax+=fx;ay+=fy}
+  if(s.gb){const m=matForce(s,dt);ax+=m[0];ay+=m[1];s.fol=0}else if(SH){const [fx,fy]=shepForce(s,dt);ax+=fx;ay+=fy}
   for(const b of BARKS){if(b.t>.9)continue;const dx=s.x-b.x,dy=s.y-b.y,d2=dx*dx+dy*dy,R=260;if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;ax+=dx/dd*f*720;ay+=dy/dd*f*720;s.st=Math.min(1,s.st+f*dt*.9)}}
   for(const w of wolves){if(w.state==='asoma')continue;const dx=s.x-w.x,dy=s.y-w.y,d2=dx*dx+dy*dy,R=270;
    if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;ax+=dx/dd*f*f*1300;ay+=dy/dd*f*f*1300;s.st=Math.min(1,s.st+f*dt*3.4)}}
@@ -2394,7 +2399,7 @@ let DOGDEF=[];
 function teamDefs(){if(!KEN)kenLoad();DOGDEF=KEN.team.map(id=>KEN.dogs.find(d=>d.id===id)).filter(o=>o&&stageOf(o)!=='jubilado').slice(0,MAXTEAM).map((o,k)=>dogDef(o,k));
  const g=HSTORY&&lentDog();if(g&&DOGDEF.length<MAXTEAM){const D=dogDef(g,DOGDEF.length);D.own=-1;D.lent=g.from;DOGDEF.push(D)}return DOGDEF}
 // en la historia, el pastor de cada sitio os presta uno de sus perros (y en casa, antes de salir, la Montse, o Max, que lo tiene de adorno)
-const LEND={'País Vasco':['basc','Txuri'],'Marruecos':['atura','Amazigh'],'Sáhara':['kangal','Tamat'],'Egipto':['kangal','Nefer'],'India':['kangal','Raja'],'Himalaya':['mastipir','Dawa'],'China':['corgi','Bao'],'Mongolia':['alabai','Khuslen'],'Rusia':['alemany','Tractor'],'Siberia':['huntaway','Sever'],'Alaska':['alemany','Nanuq'],'Canadá':['border','Érable'],'Estados Unidos':['aussie','Liberty'],'Guatemala':['carea','Balam'],'Perú':['mallorqui','Inti'],'Argentina':['kelpie','Pampa']};
+const LEND={'Pirineos':['pirineu','Boira'],'País Vasco':['basc','Txuri'],'Marruecos':['atura','Amazigh'],'Sáhara':['kangal','Tamat'],'Egipto':['kangal','Nefer'],'India':['kangal','Raja'],'Himalaya':['mastipir','Dawa'],'China':['corgi','Bao'],'Mongolia':['alabai','Khuslen'],'Rusia':['alemany','Tractor'],'Siberia':['huntaway','Sever'],'Alaska':['alemany','Nanuq'],'Canadá':['border','Érable'],'Estados Unidos':['aussie','Liberty'],'Guatemala':['carea','Balam'],'Perú':['mallorqui','Inti'],'Argentina':['kelpie','Pampa']};
 function lentDog(){const R=storyRegions(),r=HIST.r||0;let b,n,from;
  if((HIST.s||0)<4&&!(HIST.r>0)){if(!HIST.esc||(HIST.s||0)<1)return null;[b,n,from]=(HIST.s||0)%2?['border','Bit','Max']:['pirineu','Llamp','Montse']}
  else{const c=R[Math.min(r,R.length-1)];if(!c||!LEND[c.pais])return null;[b,n]=LEND[c.pais];from=SHEP_OF[c.pais]||''}
@@ -3007,7 +3012,7 @@ function pickHora(){if(L&&(L.casa||L.file==='(concurso)'))return DAYT;const tx=(
  return ['dia','dorada','alba','dia','tarde','dorada','dia','alba'][h%8]}
 window.setHora=h=>{HORA=h;HL=HORAS[h]};
 // pruebas: adelanta la simulación sin dibujar (para ver si los perros en libre resuelven un nivel)
-window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);trenUpd(dt);zonaUpd(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}}
+window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);matUpd(dt);if(L.prac)pracUpd(dt);trenUpd(dt);zonaUpd(dt);if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}}
  return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
 window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
 window.simScr=p=>scr(p);window.simShep=()=>SH;window.simCar=()=>({L,obs,dogs,phase,HSTORY,ZN,hares,ESCT,TEV,LOOK,river,F,rs:(x,y)=>riverSide(x,y),rd:(x,y)=>riverD(x,y)});window.simTren=()=>TREN;window.simYcam=()=>ycam;window.simMax=()=>({MXS,MXD,MXO});window.simPrac=()=>({PRAC,PB,step:pracStep,dogs});window.simV=()=>({QM,NPCS,vGo,vTap,HIST,MEADOW,EXITW,VZ});window.simCam=()=>cam;window.simOrder=(i,o)=>applyOrder(dogs[i],o);window.simEsc=()=>({LOOK,ESCT,phase,cam:[cam.x|0,cam.y|0,cam.s],F:[F.cx|0,F.cy|0,F.r|0]});window.simDogs=()=>dogs;window.simLoad=i=>{closeHome();loadLevel(i)};window.simCaps=()=>CAPS;window.simConc=()=>({finish,HIST,C:CONC,dogs,sheep,applyOrder,concSkip,phase});window.simBreed=()=>({LI,b:sheepBreed(),caps:CAPS.map(c=>[c.pais,c.from,c.to])});window.simGallery=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.style.cssText='position:fixed;inset:0;z-index:99;background:#6a9a3f';document.body.appendChild(c);const g=c.getContext('2d');let row=0;g.font='16px sans-serif';for(const k of Object.keys(SB)){sheepSprites(k);g.fillStyle='#fff';g.fillText(k,10,40+row*72);for(let i=0;i<10;i++){const V=SPR.var[i%SPR.var.length],x=170+i*100,y=30+row*72;g.save();g.translate(x,y);g.rotate(-.3);g.drawImage(SPR.shadow,-30+9,-24+12,60,48);g.drawImage(V.body,-30,-24,60,48);g.drawImage(V.head,-18+V.off*3,-18,36,36);g.restore()}row++}SPR.body=null};window.simSheep=()=>sheep;
@@ -3187,7 +3192,7 @@ function lose(s,why){if(s.gone)return;s.gone=true;lost.push(why);
 function hazCfg(){const h=L.haz||{};return{lobos:h.lobos===false?null:Object.assign({primero:45,cada:70,max:wolfMax()},h.lobos||{}),tormenta:h.tormenta||null}}
 function resetHaz(){try{zonaReset()}catch(e){ZN=null}MON=MODE==='monte';hares=[];scareT=rnd(35,55);wolves=[];lost=[];fallers=[];boltCD=0;const c=hazCfg();wolfT=c.lobos?c.lobos.primero*(DOGDEF.some(d=>d.hab==='vela')?1.5:1):1e9;
  storm=MON&&c.tormenta?{llega:(c.tormenta.llega||240)*.55,t:0,next:rnd(18,30),flash:0,on:false,lightT:2,rain:[]}:null;
- desReset();$('stormBar').hidden=!storm;$('sLostW').hidden=!(MON||L.noche);$('sLost').textContent='0';levelHUD()}
+ desReset();matInit();$('stormBar').hidden=!storm;$('sLostW').hidden=!(MON||L.noche);$('sLost').textContent='0';levelHUD()}
 function levelHUD(){if(!L)return;if(CONC){concHUD();return}$('lvName').textContent=curName();const e=$('lvGoal');e.textContent=curGoal()+(MON?t('hud.monteSuffix'):'');
  if(HSTORY&&HIST.fv){const sp=document.createElement('span');sp.className='ig-hud';sp.innerHTML=`<img src="${portraitOf('vera')}" alt="">${fmtC(HIST.fv)} <img src="${portraitOf('quim')}" alt="">${fmtC(HIST.fq)} <small>${t('ig.followers')}</small>`;e.appendChild(sp)}}
 function wolfEntrances(){const c=hazCfg().lobos,e=c&&c.entradas;if(e&&e.length)return e.map(p=>({x:p[0],y:p[1]}));
@@ -3356,6 +3361,54 @@ function drawHazards(t){
 /* ---------- el desierto (sed y oasis, serpientes, tormenta de arena) y Nueva York (prensa y policía) ---------- */
 let DES=null;
 const PRESS_LOOK=[['#2f3a4a','#e5b08c','#3a2c22'],['#7a2a2a','#c99872','#1a1410'],['#e8e2d6','#8a5a3a','#2a1e16'],['#2a5a7a','#f0caa8','#b8862e'],['#3a3a3a','#d8a888','#5a3a22'],['#c8a040','#6a4630','#141010'],['#5a3a6a','#f0caa8','#8a5a30']];
+/* ---------- matolls golosos: algunes ovelles s'hi queden a menjar (les que hi caben) i ja no segueixen ningú ----------
+   Si el gos no hi va, se'l van menjant i quan s'acaba tornen soles (temps perdut). Si un gos les espanta i se separen
+   una mica, o el matoll els queda fora de la vista, ja no hi tornen. */
+let MAT=[];
+const matHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+function matInit(){MAT=[];if(!L||L.casa||L.prac||CONC||L.esc||L.prensa||(L.haz&&L.haz.sed))return;
+ const file=(LEVELS[LI]&&LEVELS[LI].file)||L.file||'',own=L.matolls;
+ let pts=[];
+ if(Array.isArray(own))pts=own.map(m=>Array.isArray(m)?{x:m[0],y:m[1],cap:m[2]}:m);
+ else{if(LI<8)return;const h=matHash(file);if(h%100>=40)return;const n=1+((h>>>8)%2);let rs=h;const R=()=>{rs=Math.imul(rs^(rs>>>15),2246822507)>>>0;return (rs%10000)/10000};
+  const sx=(START&&START.x)||F.cx||W/2,sy=(START&&START.y)||F.cy||H/2,ex=PENC.x,ey=PENC.y,L0=Math.hypot(ex-sx,ey-sy)||1,nx=-(ey-sy)/L0,ny=(ex-sx)/L0;
+  for(let k=0;k<n;k++){for(let a=0;a<40;a++){const u=.28+R()*.44,off=(R()<.5?-1:1)*(140+R()*190),x=sx+(ex-sx)*u+nx*off,y=sy+(ey-sy)*u+ny*off;
+    if(x<BX0+120||x>BX1-120||y<BY0+120||y>BY1-120)continue;
+    if(walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<80))continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||o.cr||20)+60))continue;
+    if(river&&riverD(x,y)[0]<river.w/2+80)continue;if(L.pond&&Math.hypot(x-L.pond.x,y-L.pond.y)<L.pond.r+90)continue;
+    if(x>PEN.x0-140&&x<PEN.x1+140&&y>PEN.y0-140&&y<PEN.y1+140)continue;if(pts.some(p=>Math.hypot(p.x-x,p.y-y)<300))continue;
+    pts.push({x,y});break}}}
+ const cap=clamp(Math.round(N*.05),3,12),kind=L.snow||L.season==='hivern'?'palla':L.season==='tardor'?'castanyer':'mora';
+ MAT=pts.map((p,i)=>({x:p.x,y:p.y,R:22+Math.sqrt(p.cap||cap)*5,cap:p.cap||cap,food:1,occ:[],kind,i,seed:matHash(file+i),said:false}));for(const s of sheep){s.gb=null;s.gbNo=0}}
+// la vista de l'ovella: el matoll ha de ser davant seu (no d'esquena)
+function matSees(s,b){const v=Math.hypot(s.vx,s.vy),h=v>4?Math.atan2(s.vy,s.vx):(s.h||0),a=Math.atan2(b.y-s.y,b.x-s.x);return Math.abs(adiff(h,a))<1.9}
+function matUpd(dt){if(!MAT.length||phase!=='play')return;
+ for(const b of MAT){
+  b.occ=b.occ.filter(s=>s.gb===b&&!s.gone&&!s.inPen);
+  if(b.food>0&&b.occ.length){b.food-=dt*b.occ.length/(26*b.cap);if(b.food<=0){b.food=0;for(const s of b.occ){s.gb=null;s.gbNo|=1<<b.i}b.occ=[]}}
+  // en surten: un gos a prop (espant) o se n'han separat una mica
+  for(const s of b.occ){let sc=s.st>.7;if(!sc)for(const d of dogs){if(Math.hypot(d.x-s.x,d.y-s.y)<120){sc=true;break}}
+   if(sc||Math.hypot(s.x-b.x,s.y-b.y)>b.R+140){s.gb=null;s.gbNo|=1<<b.i}}
+  b.occ=b.occ.filter(s=>s.gb===b);
+  if(b.food<=0||b.occ.length>=b.cap)continue;
+  for(const s of sheep){if(b.occ.length>=b.cap)break;if(s.gb||s.inPen||s.gone||s.bolt>0||(s.gbNo&(1<<b.i))||s.st>.35)continue;
+   const d=Math.hypot(s.x-b.x,s.y-b.y);if(d>190||!matSees(s,b))continue;
+   if(dogs.some(o=>Math.hypot(o.x-s.x,o.y-s.y)<130))continue;
+   s.gb=b;s.gbA=(b.occ.length/b.cap)*TAU+rnd(-.3,.3);b.occ.push(s);
+   if(!b.said){b.said=true;toast(t('mat.hint'),3.6)}}}}
+// força cap al seu lloc al voltant del matoll; mentre hi són, la crida del pastor i el ramat gairebé no compten
+function matForce(s,dt){const b=s.gb;if(!b)return null;const tx=b.x+Math.cos(s.gbA)*(b.R+4),ty=b.y+Math.sin(s.gbA)*(b.R*.85+2),dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy)||1;
+ if(d>8)return [dx/d*Math.min(160,40+d*2),dy/d*Math.min(160,40+d*2)];s.vx*=.85;s.vy*=.85;s.h+=adiff(s.h||0,Math.atan2(b.y-s.y,b.x-s.x))*Math.min(1,dt*3);return [0,0]}
+function matDraw(t){ctx.globalAlpha=1;for(const b of MAT){const k=.45+.55*b.food,r=b.R*k,rnd2=(i)=>((matHash(b.seed+':'+i)%1000)/1000);
+  ctx.save();ctx.translate(b.x,b.y);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(5,7,r+8,r*.8+6,0,0,TAU);ctx.fill();
+  if(b.food<=0){ctx.fillStyle='rgba(120,92,52,.55)';for(let i=0;i<9;i++){const a=i/9*TAU,rr=10+rnd2(i)*14;ctx.fillRect(Math.cos(a)*rr-1,Math.sin(a)*rr-3,2,6)}ctx.restore();continue}
+  if(b.kind==='palla'){ctx.fillStyle='#d8b65e';ctx.beginPath();ctx.ellipse(0,0,r+4,r*.75+3,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(150,110,40,.7)';ctx.lineWidth=1.2;for(let i=0;i<14;i++){const a=rnd2(i)*TAU,rr=rnd2(i+20)*r;ctx.beginPath();ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr*.7);ctx.lineTo(Math.cos(a)*rr+6*Math.cos(a+1),Math.sin(a)*rr*.7+6*Math.sin(a+1));ctx.stroke()}ctx.restore();continue}
+  const base=b.kind==='castanyer'?['#7a6a2a','#94823a','#a8933e']:['#3f6a2e','#4d7c36','#5f8f40'];
+  for(let i=0;i<7;i++){const a=rnd2(i)*TAU,rr=rnd2(i+7)*r*.55,cr=r*(.42+rnd2(i+14)*.25);ctx.fillStyle=base[i%3];ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr,cr,0,TAU);ctx.fill()}
+  ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(-r*.25,-r*.3,r*.35,0,TAU);ctx.fill();
+  const bc=b.kind==='castanyer'?'#7a4a1e':'#3a1838',nb=Math.round(10*b.food);for(let i=0;i<nb;i++){const a=rnd2(i+30)*TAU,rr=rnd2(i+40)*r*.8;ctx.fillStyle=bc;ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr,2.4,0,TAU);ctx.fill()}
+  ctx.restore()}}
 function desReset(){const h=L.haz||{};DES=null;
  if(!(h.sed||h.serpientes||h.arena||L.prensa))return;
  DES={sed:h.sed&&L.pond?h.sed:null,sedMsg:false,sn:[],snC:h.serpientes||null,snT:h.serpientes?h.serpientes.cada*rnd(.45,.7):1e9,
@@ -3625,6 +3678,7 @@ function draw(t){
  if(CONC)drawFloods(t);
  if(CONC)concGround(t);
  if(ZN)zonaDraw(t);
+ if(MAT.length)matDraw(t);
  drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  drawHazards(t);desDraw(t);
  if(CONC)concDraw(t);
@@ -4613,7 +4667,7 @@ function concUpd(dt){const C=CONC;if(!C||phase!=='play'||C.i>=CPRO.length)return
  else if(k==='circle'){const c=CZ.circle,inn=sheep.every(s=>Math.hypot(s.x-c.x,s.y-c.y)<c.r);C.hold=inn?C.hold+dt:0;if(C.hold>=6)concNext(5-clamp(Math.floor((C.t-46)/20),0,3))}
  else if(k==='bell'){const c=CZ.circle,bs=C.bs;
   for(const s of sheep){const o=Math.hypot(s.x-c.x,s.y-c.y)>c.r*1.45;if(o&&!s.co){s.co=1;C.pen++;toast(t('conc.j.out'),2.2)}}
-  if(SH&&bs){if(C.sub!=='back'){if(C.t>1.2){SH.fast=2;const dd=Math.hypot(SH.x-bs.x,SH.y-bs.y);if(dd<42){C.take+=dt;SH.path.length=0}else{C.take=0;if(!SH.path.length||C.w<=0){SH.path=[{x:bs.x,y:bs.y}];C.w=.8}}C.w-=dt}
+  if(SH&&bs){if(C.sub!=='back'){if(C.t>3.5){SH.fast=2;const dd=Math.hypot(SH.x-bs.x,SH.y-bs.y);if(dd<42){C.take+=dt;SH.path.length=0}else{C.take=0;if(!SH.path.length||C.w<=0){SH.path=[{x:bs.x,y:bs.y}];C.w=.8}}C.w-=dt}
     if(C.take>=3){bs.bell=0;C.sub='back';SH.fast=1.4;SH.path=[{x:CZ.post[0],y:CZ.post[1]}];toast(t('conc.j.bellOff'),2.4);C.w=1.2}}else{C.w-=dt;if(C.w<=0)concNext(7-C.pen)}}}
  else if(k==='funnel'){const f=CZ.funnel;let all=true;for(const s of sheep){const ns=s.x>f.x1?1:-1;if(s.cs<0&&ns>0&&Math.abs(s.y-f.y)>f.gap+4&&Math.abs(s.y-f.y)<700&&!s.ca){s.ca=1;C.pen++;toast(t('conc.j.around'),2.2)}s.cs=ns;if(s.x<f.x1+10)all=false}
   if(all)concNext(11-2*C.pen-clamp(Math.floor((C.t-90)/30),0,3))}
@@ -4721,10 +4775,12 @@ function concDraw(t){const C=CONC,F2=CZ.flag;
 let frameErr=0;// ---------- mode història: diálogos y pasos ----------
 // En Quim (tú), un pagès de 81 años; en Max, recién salido de Harvard; la Vera, de «Planeta Verd Global». Sátira amable.
 const SCN={am0:['narr','jaume','max','quim','max','jaume'],mv:['narr','max','quim','max','max','quim','max'],gp:['narr','pep','quim','pep','quim','pep'],intro:['narr','quim','narr','quim'],esc:['narr','quim','quim'],max:['narr','max','quim','max','max','quim'],result:['narr','max','quim','max'],vera:['narr','vera','vera','quim','vera','max','max','vera','max','quim','quim','vera','narr'],teach:['narr','max','quim','max','quim','max','narr'],ig:['vera','quim','vera','quim','vera'],tm0:['narr','nil','vera','nil','quim'],tm1:['narr','vera','nil','quim'],tm2:['narr','vera','quim','nil','max'],tm3:['narr','vera','nil','quim'],tm4:['narr','vera','quim','nil'],tm5:['max','vera','nil','quim'],tea0:['max','quim'],pre:['narr','montse','max','jaume','max','pep','quim','narr','rosa','montse','quim'],won:['narr','max','vera','quim','narr'],
- r0:['narr','vera','quim','max'],r1:['narr','vera','quim','narr'],r2:['narr','max','quim','vera'],r3:['narr','vera','quim','max'],r4:['narr','vera','max','quim'],r5:['narr','vera','quim','narr'],
+ r0:['narr','vera','quim','max'],rpv:['narr','vera','quim','max'],r1:['narr','vera','quim','narr'],r2:['narr','max','quim','vera'],r3:['narr','vera','quim','max'],r4:['narr','vera','max','quim'],r5:['narr','vera','quim','narr'],
  r6:['narr','max','quim','vera'],r7:['narr','vera','max','quim'],r8:['narr','max','quim','vera'],r9:['narr','vera','quim','max'],r10:['narr','vera','max','quim'],fin:['narr','vera','max','quim','narr'],
  rs:['narr','vera','quim','nil'],reg:['narr','max','quim','vera'],rch:['narr','vera','nil','quim'],rru:['narr','max','quim','vera'],rsi:['narr','vera','quim','max'],ral:['narr','max','quim','vera'],rca:['narr','vera','nil','quim'],rny:['narr','vera','max','quim'],rgt:['narr','vera','quim','max']};
 let HIST={s:0};try{HIST=JSON.parse(localStorage.getItem('gos.historia')||'{"s":0}')}catch(e){}
+// els Pirineus són ara la primera parada del viatge: qui ja l'havia començat, avança una parada
+if(!HIST.rv){if((HIST.ri||0)>0||(HIST.r||0)>0){HIST.r=(HIST.r||0)+1;HIST.ri=(HIST.ri||0)+1}HIST.rv=2;try{localStorage.setItem('gos.historia',JSON.stringify(HIST))}catch(e){}}
 const histSave=()=>{try{localStorage.setItem('gos.historia',JSON.stringify(HIST))}catch(e){}const se=realSeason();if(se!==SEASON){SEASON=se;YARD=null}DAYT=realHour()};
 let DLG=null,HPLAY=false;
 // un diálogo: líneas [quién, clave]; quién es un vecino (con su retrato) o 'narr' (narrador, sin cara)
@@ -5082,11 +5138,11 @@ function escStop(){HSTORY=false;LOOK=null;ESCT=null;if(escBack){N=escBack.N;escB
 let HSTORY=false;const STORY_LV=[0,4,8],STORY_ADD=15;
 // la vuelta al mundo del modo historia: 16 paradas, de los Pirineos a la Patagonia (Escocia, Islandia, Nueva Zelanda
 // y Australia quedan como capítulos libres). HIST.r = cuántas paradas llevas hechas.
-const ROUTE=['País Vasco','Marruecos','Sáhara','Egipto','India','Himalaya','China','Mongolia','Rusia','Siberia','Alaska','Canadá','Estados Unidos','Guatemala','Perú','Argentina'];
-const SHEP_OF={'País Vasco':'Iñaki','Marruecos':'Youssef','Sáhara':'Moussa','Egipto':'Amira','India':'Meera','Himalaya':'Tenzin','China':'Mei','Mongolia':'Bat','Rusia':'Olga','Siberia':'Aian','Alaska':'Kiana','Canadá':'Émilie','Guatemala':'Itzel','Perú':'Quispe','Argentina':'Ramona'};
+const ROUTE=['Pirineos','País Vasco','Marruecos','Sáhara','Egipto','India','Himalaya','China','Mongolia','Rusia','Siberia','Alaska','Canadá','Estados Unidos','Guatemala','Perú','Argentina'];
+const SHEP_OF={'Pirineos':'Arnau','País Vasco':'Iñaki','Marruecos':'Youssef','Sáhara':'Moussa','Egipto':'Amira','India':'Meera','Himalaya':'Tenzin','China':'Mei','Mongolia':'Bat','Rusia':'Olga','Siberia':'Aian','Alaska':'Kiana','Canadá':'Émilie','Guatemala':'Itzel','Perú':'Quispe','Argentina':'Ramona'};
 // la escena con la que empieza cada parada
-const RSCN={'País Vasco':'r0','Marruecos':'r3','Sáhara':'rs','Egipto':'reg','India':'r4','Himalaya':'r5','China':'rch','Mongolia':'r6','Rusia':'rru','Siberia':'rsi','Alaska':'ral','Canadá':'rca','Estados Unidos':'rny','Guatemala':'rgt','Perú':'r10','Argentina':'r7'};
-const storyRegions=()=>ROUTE.map(p=>CAPS.find(c=>c.zona==='mundo'&&c.pais===p)).filter(Boolean);
+const RSCN={'Pirineos':'r0','País Vasco':'rpv','Marruecos':'r3','Sáhara':'rs','Egipto':'reg','India':'r4','Himalaya':'r5','China':'rch','Mongolia':'r6','Rusia':'rru','Siberia':'rsi','Alaska':'ral','Canadá':'rca','Estados Unidos':'rny','Guatemala':'rgt','Perú':'r10','Argentina':'r7'};
+const storyRegions=()=>ROUTE.map(p=>p==='Pirineos'?CAPS.find(c=>c.pais==='Pirineos'&&/^c06-/.test((LEVELS[c.from]||{}).file||'')):CAPS.find(c=>c.zona==='mundo'&&c.pais===p)).filter(Boolean);
 // paisajes que se juegan en cada parada (Nueva York es una sola etapa: el desfile por la Quinta Avenida)
 const storyLv=c=>c&&c.to-c.from<3?[0]:STORY_LV;
 const storyN=()=>40+STORY_ADD*(HIST.r||0);
@@ -5297,7 +5353,7 @@ function pracFinish(){phase='done';hideHint();dogs.slice(0,2).forEach((d,k)=>set
   else{toast(t('pr.done'),2.6);setTimeout(()=>{if(phase==='done')backToVillage()},1500)}},1500)}
 // la pelota: Quim la lanza lejos de las ovejas; el perro que llega primero se la trae y los demás le acompañan
 // la pilota: toques el botó, després toques (o arrossegues) on la vols i en Quim la llança cap allà
-let BAIM=null;window.simPB=()=>({PB,BAIM,PRAC,MSHOW,CAMO,ASM,OWL,CONC,vHard});
+let BAIM=null;window.simPB=()=>({PB,BAIM,PRAC,MSHOW,CAMO,ASM,OWL,CONC,vHard,MAT,storyRegions});
 function pbBtn(){const b=$('bBall');if(b)b.setAttribute('aria-pressed',String(!!BAIM))}
 function pbThrow(){if(!SH||phase!=='play')return;if(BAIM){BAIM=null;pbBtn();return}if(PB&&PB.chase)return;if(!dogsOn()){toast(t('pr.dogsLater'),2.6);return}initAudio();closeRadial();endAim();BAIM={pt:null,down:null};pbBtn();hideHint();toast(t('pr.ballAim'),3.2)}
 function pbTarget(tx,ty){const dx=tx-SH.x,dy=ty-SH.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;let r=clamp(dd,90,430);
@@ -5529,7 +5585,7 @@ function frameBody(now){
  T+=dt;
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
  if(yardOn&&L.casa){if(yardFull&&!DLG)vUpd(dt);if(ASM)asmUpd(dt);if(!DLG)mxUpd(dt);for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);if(upL('juego'))updBall(dt)}
- else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);escTut(dt);trenUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt)}
+ else{keyboard();flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);escTut(dt);trenUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt)}
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}
  else endK=Math.min(1,endK+dt*.35);
  updFx(dt);upFxUpd(dt);if(L.casa)owlUpd(dt);if(MSHOW)msUpd(dt);if(KEN&&KEN.upq&&KEN.upq.length&&!UPFX)upFxPend();updCam(dt);topLayout();if(radialDog)placeRadial();
