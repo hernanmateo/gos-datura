@@ -8883,18 +8883,26 @@ let vnC=null,vnG=null;
 let OWL=null;
 const owlNight=()=>DAYT==='noche'||DAYT==='tarde';
 function owlPerch(o){return {x:o.x+o.cr*.28,y:o.y-o.cr*.22}}
-function owlInit(){const trees=obs.filter(o=>o.kind==='tree');if(!trees.length||!L.casa){OWL=null;return}const [fx,fy]=L.casa.fuego;
+function owlInit(){const all=obs.filter(o=>o.kind==='tree'),big=all.filter(o=>o.cr>=34),trees=big.length?big:all;if(!trees.length||!L.casa){OWL=null;return}const [fx,fy]=L.casa.fuego;
  let home=trees[0],bd=1e9;for(const o of trees){const d=Math.hypot(o.x-(fx+260),o.y-(fy-160));if(d<bd){bd=d;home=o}}const p=owlPerch(home);OWL={L,home,tree:home,x:p.x,y:p.y,fly:null,head:0,hd:0,ht:2,nt:rnd(8,16),ft:rnd(15,30),bl:0}}
 function owlUpd(dt){if(!L||!L.casa||CONC)return;if(!OWL||OWL.L!==L)owlInit();let w=OWL;if(!w)return;
  // si li han tret l'arbre (galliner, obres, granja...), en busca un altre: mai no es queda a terra
  if(!obs.includes(w.home)){const x=w.x,y=w.y;owlInit();w=OWL;if(!w)return;const p=owlPerch(w.home);w.x=x;w.y=y;w.fly={x0:x,y0:y,x1:p.x,y1:p.y,u:0,sp:150/Math.max(80,Math.hypot(p.x-x,p.y-y)),to:w.home}}
  else if(!w.fly&&!obs.includes(w.tree)){const p=owlPerch(w.home);w.fly={x0:w.x,y0:w.y,x1:p.x,y1:p.y,u:0,sp:150/Math.max(80,Math.hypot(p.x-w.x,p.y-w.y)),to:w.home}}const night=owlNight();
- if(w.fly){const f=w.fly;f.u=Math.min(1,f.u+dt*f.sp);const e=f.u<.5?2*f.u*f.u:1-Math.pow(-2*f.u+2,2)/2;w.x=f.x0+(f.x1-f.x0)*e;w.y=f.y0+(f.y1-f.y0)*e-Math.sin(f.u*Math.PI)*40;w.fh=Math.atan2(f.y1-f.y0,f.x1-f.x0);if(f.u>=1){w.fly=null;w.tree=f.to}return}
- if(!night){if(w.tree!==w.home){const p=owlPerch(w.home),d=Math.hypot(p.x-w.x,p.y-w.y);w.fly={x0:w.x,y0:w.y,x1:p.x,y1:p.y,u:0,sp:150/Math.max(80,d),to:w.home}}w.head+=(0-w.head)*dt*2;return}
+ if(w.fly){const f=w.fly;f.u=Math.min(1,f.u+dt*f.sp);const e=f.u<.5?2*f.u*f.u:1-Math.pow(-2*f.u+2,2)/2;w.x=f.x0+(f.x1-f.x0)*e;const arc=f.arc||40,sw=f.sw||0,nx=-(f.y1-f.y0),ny=f.x1-f.x0,nl=Math.hypot(nx,ny)||1;w.x+=nx/nl*Math.sin(f.u*Math.PI)*sw;w.y+=ny/nl*Math.sin(f.u*Math.PI)*sw-Math.sin(f.u*Math.PI)*arc;const px=w.px==null?w.x:w.px,py=w.py==null?w.y:w.py;if(Math.hypot(w.x-px,w.y-py)>.01)w.fh=Math.atan2(w.y-py,w.x-px);w.px=w.x;w.py=w.y;if(f.hoot&&f.u>.45&&!f.hd){f.hd=1;owlHoot(w)}if(f.u>=1){w.fly=null;w.px=w.py=null;w.tree=f.to;w.ox=0;w.ruf=.6}return}
+ // al branc: de tant en tant fa un saltiró de costat, s'estarrufa o obre les ales
+ w.ox+=((w.ot||0)-(w.ox||0))*Math.min(1,dt*8);w.ruf=Math.max(0,(w.ruf||0)-dt);w.jt=(w.jt==null?rnd(6,14):w.jt)-dt;if(w.jt<=0){w.jt=rnd(night?5:8,night?12:20);const r=Math.random();if(r<.5)w.ot=rnd(-5,5);else w.ruf=1.1}
+ if(!night){
+  // de dia mig dorm, però gira el cap a poc a poc i parpelleja; molt de tant en tant canvia d'arbre una estona
+  if(w.tree!==w.home&&(w.stay=(w.stay||0)-dt)<=0){const p=owlPerch(w.home),d=Math.hypot(p.x-w.x,p.y-w.y);w.fly={x0:w.x,y0:w.y,x1:p.x,y1:p.y,u:0,sp:120/Math.max(80,d),to:w.home};return}
+  w.ht-=dt;if(w.ht<=0){w.hd=Math.random()<.5?0:rnd(-1,1);w.ht=rnd(3,8)}w.head+=(w.hd-w.head)*Math.min(1,dt*2);
+  w.bl-=dt;if(w.bl<-rnd(6,14))w.bl=rnd(.7,1.4);
+  w.dt2=(w.dt2==null?rnd(70,160):w.dt2)-dt;if(w.dt2<=0){w.dt2=rnd(90,200);if(w.tree===w.home&&Math.random()<.45){const c=obs.filter(o=>o.kind==='tree'&&o.cr>=30&&o!==w.home&&Math.hypot(o.x-w.home.x,o.y-w.home.y)<380);if(c.length){const o=c[(Math.random()*c.length)|0],p=owlPerch(o),d=Math.hypot(p.x-w.x,p.y-w.y);w.stay=rnd(25,60);w.fly={x0:w.x,y0:w.y,x1:p.x,y1:p.y,u:0,sp:110/Math.max(80,d),to:o,arc:30}}}}
+  return}
  w.ht-=dt;if(w.ht<=0){w.hd=rnd(-1.4,1.4);w.ht=rnd(1.5,4)}w.head+=(w.hd-w.head)*Math.min(1,dt*6);
  w.bl-=dt;if(w.bl<-rnd(2.5,5))w.bl=.14;
  w.nt-=dt;if(w.nt<=0){w.nt=rnd(12,24);owlHoot(w)}
- w.ft-=dt;if(w.ft<=0){w.ft=rnd(22,40);const c=obs.filter(o=>o.kind==='tree'&&o!==w.tree&&Math.hypot(o.x-w.home.x,o.y-w.home.y)<700);if(c.length){const o=c[(Math.random()*c.length)|0],p=owlPerch(o),d=Math.hypot(p.x-w.x,p.y-w.y);w.fly={x0:w.x,y0:w.y,x1:p.x,y1:p.y,u:0,sp:140/Math.max(80,d),to:o}}}}
+ w.ft-=dt;if(w.ft<=0){w.ft=rnd(14,30);const big=Math.random()<.25,c=obs.filter(o=>o.kind==='tree'&&o.cr>=30&&o!==w.tree&&Math.hypot(o.x-w.home.x,o.y-w.home.y)<(big?1100:700));if(c.length){const o=c[(Math.random()*c.length)|0],p=owlPerch(o),d=Math.hypot(p.x-w.x,p.y-w.y);w.fly={x0:w.x,y0:w.y,x1:p.x,y1:p.y,u:0,sp:(big?95:140)/Math.max(80,d),to:o,arc:big?110:40,sw:big?rnd(-1,1)*Math.min(260,d*.45):0,hoot:big}}}}
 function owlHoot(w){if(!AC||!soundOn)return;const v=volOf(w.x,w.y);if(v<.05)return;try{const t0=AC.currentTime,o=out(panOf(w.x),.6);
  for(const [d,len,f] of [[0,.42,410],[.72,.16,430],[.94,.5,400]]){const os=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;os.type='sine';
   os.frequency.setValueAtTime(f,t0+d);os.frequency.linearRampToValueAtTime(f*.9,t0+d+len);g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.05*v,t0+d+.06);g.gain.setValueAtTime(.05*v,t0+d+len*.6);g.gain.exponentialRampToValueAtTime(.0001,t0+d+len);
@@ -8903,7 +8911,8 @@ function drawOwl(t){const w=OWL;if(!w||w.L!==L||!L.casa||CONC)return;const night
  if(w.fly){const fl=Math.sin(t*16);ctx.rotate(w.fh+Math.PI/2);ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(6,30,12,5,0,0,TAU);ctx.fill();
   ctx.fillStyle='#7a5a3c';for(const sd of [-1,1]){ctx.beginPath();ctx.moveTo(0,-2);ctx.quadraticCurveTo(sd*16,-8-fl*5,sd*(20+fl*3),2);ctx.quadraticCurveTo(sd*12,6,0,5);ctx.fill()}
   ctx.fillStyle='#8f6c48';ctx.beginPath();ctx.ellipse(0,1,5.5,8,0,0,TAU);ctx.fill();ctx.fillStyle='#d8c29c';ctx.beginPath();ctx.arc(0,-6,4.6,0,TAU);ctx.fill();ctx.restore();return}
- const br=1+Math.sin(t*(night?2.2:1.1))*.03;ctx.scale(br,br);
+ ctx.translate(w.ox||0,0);const br=1+Math.sin(t*(night?2.2:1.1))*.03+(w.ruf>0?Math.sin(w.ruf*Math.PI/1.1)*.12:0);ctx.scale(br,br);
+ if(w.ruf>.2){const k=Math.sin((w.ruf-.2)*Math.PI/.9);ctx.fillStyle='#6b4d32';for(const sd of [-1,1]){ctx.beginPath();ctx.moveTo(sd*4,-2);ctx.quadraticCurveTo(sd*(10+k*8),-6-k*4,sd*(12+k*10),4);ctx.quadraticCurveTo(sd*8,8,sd*3,6);ctx.fill()}}
  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(3,5,8,10,0,0,TAU);ctx.fill();
  ctx.fillStyle='#7a5a3c';ctx.beginPath();ctx.ellipse(0,2,7.5,9.5,0,0,TAU);ctx.fill();
  ctx.fillStyle='#a8865e';ctx.beginPath();ctx.ellipse(0,4,4.6,6,0,0,TAU);ctx.fill();
@@ -8912,12 +8921,12 @@ function drawOwl(t){const w=OWL;if(!w||w.L!==L||!L.casa||CONC)return;const night
  ctx.fillStyle='#7a5a3c';for(const sd of [-1,1]){ctx.beginPath();ctx.moveTo(sd*3,-4.5);ctx.lineTo(sd*6.4,-9);ctx.lineTo(sd*6,-3);ctx.closePath();ctx.fill()}
  ctx.fillStyle='#8f6c48';ctx.beginPath();ctx.arc(0,0,6.2,0,TAU);ctx.fill();
  ctx.fillStyle='#e2cfa8';for(const sd of [-1,1]){ctx.beginPath();ctx.arc(sd*2.6,.3,2.9,0,TAU);ctx.fill()}
- const open=night&&w.bl<=0;
+ const open=night?w.bl<=0:w.bl>0;
  if(open){ctx.fillStyle='#f3c03e';for(const sd of [-1,1]){ctx.beginPath();ctx.arc(sd*2.6,.3,1.9,0,TAU);ctx.fill()}ctx.fillStyle='#1d140c';for(const sd of [-1,1]){ctx.beginPath();ctx.arc(sd*2.6,.4,.95,0,TAU);ctx.fill()}}
  else{ctx.strokeStyle='#4a3220';ctx.lineWidth=1;for(const sd of [-1,1]){ctx.beginPath();ctx.arc(sd*2.6,-.2,1.6,.2,Math.PI-.2);ctx.stroke()}}
  ctx.fillStyle='#d9a441';ctx.beginPath();ctx.moveTo(-.9,1.6);ctx.lineTo(.9,1.6);ctx.lineTo(0,3.6);ctx.closePath();ctx.fill();
  ctx.restore();
- if(open){ctx.globalCompositeOperation='lighter';ctx.rotate(w.head);for(const sd of [-1,1]){const g=ctx.createRadialGradient(sd*2.6,-5.7,0,sd*2.6,-5.7,6);g.addColorStop(0,'rgba(255,210,90,.35)');g.addColorStop(1,'rgba(255,210,90,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(sd*2.6,-5.7,6,0,TAU);ctx.fill()}}
+ if(open&&night){ctx.globalCompositeOperation='lighter';ctx.rotate(w.head);for(const sd of [-1,1]){const g=ctx.createRadialGradient(sd*2.6,-5.7,0,sd*2.6,-5.7,6);g.addColorStop(0,'rgba(255,210,90,.35)');g.addColorStop(1,'rgba(255,210,90,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(sd*2.6,-5.7,6,0,TAU);ctx.fill()}}
  ctx.restore()}
 function drawVNight(t){let k=0;if(CONC){if(!CONC.night)return;k=1}else if(L.casa){hlTick();k=nightK()}if(!k)return;
  const q=3,w=Math.ceil(vw/q),h=Math.ceil(vh/q);if(!vnC){vnC=document.createElement('canvas');vnG=vnC.getContext('2d')}if(vnC.width!==w||vnC.height!==h){vnC.width=w;vnC.height=h}
