@@ -200,9 +200,10 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 .dm-score{display:flex;justify-content:space-between;font-size:14px}.dm-score b{color:#efbb5c;font-size:17px}
 .dm-seat{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;opacity:.85}.dm-seat.on{opacity:1}.dm-seat.on b{color:#efbb5c}
 .dm-back{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:70px}.dm-back i{width:9px;height:16px;border-radius:2px;background:#6b4a2a;border:1px solid #8a6440}
-.dm-mid{display:flex;align-items:center;gap:6px;flex:1;min-height:0}.dm-s1,.dm-s3{flex:none;width:64px}
-.dm-board{flex:1;align-self:stretch;overflow:auto;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;background:rgba(70,46,30,.55);border:1px solid rgba(245,235,217,.1);border-radius:18px;padding:12px}
-.dm-board{align-items:center}.dm-board svg{flex:none}.dm-board svg:first-child,.dm-board svg:last-child{filter:drop-shadow(0 0 3px #efbb5c)}.dm-empty{opacity:.7}
+.dm-seats{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.dm-seats .dm-seat{flex:1}.dm-seats .dm-s3{align-items:flex-start}.dm-seats .dm-s1{align-items:flex-end}
+.dm-svg{width:100%;height:100%;display:block}.dm-end rect{stroke:#efbb5c;stroke-width:.1}.dm-ends{margin:0;text-align:center;font-size:14px;opacity:.85}
+.dm-board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:rgba(70,46,30,.55);border:1px solid rgba(245,235,217,.1);border-radius:18px;padding:12px}
+.dm-empty{opacity:.7}
 .dm-msg{margin:0;text-align:center;min-height:20px;font-weight:600}
 .dm-hand{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}.dm-t{padding:3px;border-radius:10px;min-width:44px;background:transparent;border:2px solid transparent;opacity:.45}.dm-t.ok{opacity:1;border-color:rgba(239,187,92,.6)}.dm-t.sel{border-color:#efbb5c;background:rgba(239,187,92,.2)}.dm-t svg{display:block}
 .dm-side{display:flex;justify-content:center;gap:10px}
@@ -1940,7 +1941,9 @@ const I18N_ES=/*ES-INICIO*/{
  "pesca.pull":"¡Tira!",
  "pesca.reel":"Mantén para recoger",
  "pesca.waiting":"Esperando...",
- "dom.youStart":"Empiezas tú"}/*ES-FIN*/;
+ "dom.youStart":"Empiezas tú",
+ "dom.ends":"Puntas abiertas: {a} y {b}",
+ "dom.rule":"Pon una ficha que tenga el mismo número que una de las puntas"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -5950,13 +5953,13 @@ function barRender(){coinsUI();const B=$('baBody');$('baTitle').textContent=t(ba
 const DSEAT=['quim','pep','dolors','jaume'],DGOAL=50;
 function domNew(){DOM={sc:[0,0],round:0,starter:-1};domDeal()}
 function domDeal(){const D=DOM,set=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)set.push([a,b]);for(let i=set.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[set[i],set[j]]=[set[j],set[i]]}
- D.h=[0,1,2,3].map(p=>set.slice(p*7,p*7+7));D.ch=[];D.L=-1;D.R=-1;D.pass=0;D.over=null;D.pick=null;D.round++;
+ D.h=[0,1,2,3].map(p=>set.slice(p*7,p*7+7));D.ch=[];D.c0=0;D.L=-1;D.R=-1;D.pass=0;D.over=null;D.pick=null;D.round++;
  D.turn=D.starter<0?D.h.findIndex(h=>h.some(x=>x[0]===6&&x[1]===6)):(D.starter+1)%4;D.starter=D.turn;D.first=true;D.msg=D.turn===0?t('dom.youStart'):t('dom.starts',{n:domName(D.turn)});domNext()}
 const domName=p=>p===0?t('dom.you'):npcName(DSEAT[p]);
 const fits=(x,D)=>D.ch.length===0||x[0]===D.L||x[1]===D.L||x[0]===D.R||x[1]===D.R;
 function domPlay(p,i,side){const D=DOM,x=D.h[p].splice(i,1)[0];
  if(!D.ch.length){D.ch.push(x);D.L=x[0];D.R=x[1]}
- else if(side==='L'){const o=x[1]===D.L?x:[x[1],x[0]];D.ch.unshift(o);D.L=o[0]}
+ else if(side==='L'){const o=x[1]===D.L?x:[x[1],x[0]];D.ch.unshift(o);D.c0++;D.L=o[0]}
  else{const o=x[0]===D.R?x:[x[1],x[0]];D.ch.push(o);D.R=o[1]}
  D.pass=0;D.first=false;D.last={p,x};domTick();if(!D.h[p].length){domEnd(p);return true}return false}
 function domTick(){try{if(!AC)return;const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=900+Math.random()*200;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+.06);o.connect(g);g.connect(master);o.start(n);o.stop(n+.07)}catch(e){}}
@@ -5973,16 +5976,27 @@ function domEnd(p,blocked){const D=DOM,team=p%2,pts=D.h.reduce((a,h)=>a+h.reduce
 function tileSVG(a,b,vert,s){const w=vert?s:s*2,h=vert?s*2:s,P={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.22],[.75,.22],[.25,.5],[.75,.5],[.25,.78],[.75,.78]]};
  const pip=(n,ox,oy)=>(P[n]||[]).map(([x,y])=>`<circle cx="${ox+x*s}" cy="${oy+y*s}" r="${s*.09}" fill="#2a1a10"/>`).join('');
  return `<svg class="dt" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="${a}-${b}"><rect x=".5" y=".5" width="${w-1}" height="${h-1}" rx="${s*.14}" fill="#f6efe0" stroke="#b8a888"/>${vert?`<line x1="${s*.15}" y1="${s}" x2="${s*.85}" y2="${s}" stroke="#b8a888"/>`:`<line x1="${s}" y1="${s*.15}" x2="${s}" y2="${s*.85}" stroke="#b8a888"/>`}${pip(a,0,0)}${pip(b,vert?0:s,vert?s:0)}</svg>`}
+// la filera com a la taula: surt del centre, cada fitxa toca el número igual i gira als extrems
+function domBoard(D){if(!D.ch.length)return '';const P=[],MX=4.6,pip={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.2],[.75,.2],[.25,.5],[.75,.5],[.25,.8],[.75,.8]]};
+ const half=(n,x,y)=>(pip[n]||[]).map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r=".1" fill="#2a1a10"/>`).join('');
+ // u, v: el número del costat que connecta (cap a l'anterior) i l'altre; o: on va u ('L','R','T','B')
+ const tile=(x,y,w,h,u,v,o,end)=>{const vert=h>w;let a=u,b=v;if(o==='R'||o==='B'){a=v;b=u}P.push({x,y,w,h});return `<g${end?' class="dm-end"':''}><rect x="${x+.03}" y="${y+.03}" width="${w-.06}" height="${h-.06}" rx=".14" fill="#f6efe0" stroke="#b8a888" stroke-width=".04"/>${vert?`<line x1="${x+.15}" y1="${y+1}" x2="${x+.85}" y2="${y+1}" stroke="#b8a888" stroke-width=".04"/>`+half(a,x,y)+half(b,x,y+1):`<line x1="${x+1}" y1="${y+.15}" x2="${x+1}" y2="${y+.85}" stroke="#b8a888" stroke-width=".04"/>`+half(a,x,y)+half(b,x+1,y)}</g>`};
+ const c=D.ch[D.c0],cd=false;let g=cd?tile(-.5,-1,1,2,c[0],c[1],'T',D.ch.length===1):tile(-1,-.5,2,1,c[0],c[1],'L',D.ch.length===1);
+ const arm=(list,sgn)=>{let x=sgn*(cd?.5:1),y=0,dir=sgn;list.forEach(([u,v],k)=>{const end=k===list.length-1,dbl=false,len=2;
+   if((dir>0&&x+len>MX)||(dir<0&&x-len<-MX)){const x0=dir>0?x:x-1,y0=sgn>0?y-.5:y-1.5;g+=tile(x0,y0,1,2,u,v,sgn>0?'T':'B',end);y+=sgn*2;x=dir>0?x0+1:x0;dir=-dir;return}
+   if(dbl){const x0=dir>0?x:x-1;g+=tile(x0,y-1,1,2,u,v,'T',end);x+=dir}else{const x0=dir>0?x:x-2;g+=tile(x0,y-.5,2,1,u,v,dir>0?'L':'R',end);x+=2*dir}})};
+ arm(D.ch.slice(D.c0+1).map(t=>[t[0],t[1]]),1);arm(D.ch.slice(0,D.c0).reverse().map(t=>[t[1],t[0]]),-1);
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of P){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}const m=.4;x0=Math.min(x0,-MX)-m;x1=Math.max(x1,MX)+m;y0-=m;y1+=m;
+ return `<svg class="dm-svg" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" preserveAspectRatio="xMidYMid meet">${g}</svg>`}
 function domRender(){const D=DOM,B=$('baBody');if(!D)return;const back=n=>`<span class="dm-back">${'<i></i>'.repeat(n)}</span>`;
  const seat=p=>`<div class="dm-seat dm-s${p}${D.turn===p&&!D.over?' on':''}"><b>${domName(p)}</b>${back(D.h[p].length)}</div>`;
  let hand='';if(!D.over){const my=D.turn===0;hand=D.h[0].map((x,i)=>{const ok=my&&fits(x,D);return `<button type="button" class="dm-t${ok?' ok':''}${D.pick===i?' sel':''}" data-dt="${i}"${ok?'':' disabled'}>${tileSVG(x[0],x[1],true,30)}</button>`}).join('')}
  const sides=D.pick!==null&&!D.over?`<div class="dm-side"><button type="button" class="k-buy" data-ds="L">${t('dom.atEnd',{n:D.L})}</button><button type="button" class="k-buy" data-ds="R">${t('dom.atEnd',{n:D.R})}</button></div>`:'';
- const chain=D.ch.map(x=>tileSVG(x[0],x[1],x[0]===x[1],22)).join('');
+ const chain=domBoard(D);
  let over='';if(D.over){const o=D.over;over=`<div class="dm-over"><b>${t(o.team===0?'dom.weWin':'dom.theyWin')}</b><small>${t(o.blocked?'dom.blocked':'dom.domino',{n:domName(D.last?D.last.p:0)})} ${t('dom.pts',{n:o.pts})}</small>${o.win?`<small>${t(o.team===0?'dom.matchWin':'dom.matchLose')}${o.coins?` +${o.coins} ${COIN}`:''}</small><button type="button" class="k-buy" id="dmNew">${t('dom.again')}</button>`:`<button type="button" class="k-buy" id="dmNext">${t('dom.next')}</button>`}</div>`}
  B.innerHTML=`<div class="dm"><div class="dm-score"><span>${t('dom.us')} <b>${D.sc[0]}</b></span><span>${t('dom.goal',{n:DGOAL})}</span><span>${t('dom.them')} <b>${D.sc[1]}</b></span></div>
-  ${seat(2)}<div class="dm-mid">${seat(3)}<div class="dm-board">${chain||`<small class="dm-empty">${t('dom.empty')}</small>`}</div>${seat(1)}</div>
-  <p class="dm-msg">${esc(D.msg||'')}</p>${over}${sides}<div class="dm-hand">${hand}</div></div>`;
- const b=B.querySelector('.dm-board');if(b)b.scrollTop=b.scrollHeight;
+  <div class="dm-seats">${seat(3)}${seat(2)}${seat(1)}</div><div class="dm-board">${chain||`<small class="dm-empty">${t('dom.empty')}</small>`}</div>
+  <p class="dm-ends">${D.ch.length?t('dom.ends',{a:D.L,b:D.R}):t('dom.rule')}</p><p class="dm-msg">${esc(D.msg||'')}</p>${over}${sides}<div class="dm-hand">${hand}</div></div>`;
  const nx=$('dmNext');if(nx)nx.onclick=()=>{domDeal()};const nw=$('dmNew');if(nw)nw.onclick=()=>{domNew()}}
 $('baBody').addEventListener('click',e=>{const D=DOM;if(!D||D.over||D.turn!==0)return;let b=e.target.closest('[data-dt]');
  if(b){const i=+b.dataset.dt,x=D.h[0][i];if(!fits(x,D))return;let side='R';if(D.ch.length){const l=x[0]===D.L||x[1]===D.L,r=x[0]===D.R||x[1]===D.R;if(l&&r&&D.L!==D.R){D.pick=i;domRender();return}side=l?'L':'R'}
