@@ -344,7 +344,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 @media(max-width:620px){
  .hud{flex-direction:row}
  #info{min-width:0;flex:0 1 auto;max-width:calc(100vw - 140px - env(safe-area-inset-left) - env(safe-area-inset-right))}.btns{flex:0 0 auto}
- .count>span{white-space:nowrap}
+ .count>span{white-space:normal}.count b{white-space:nowrap}
  #info.compact .count{white-space:normal;font-size:12px;line-height:1.5}
  #info.compact .count b{font-size:15px}
  #info.compact .count .sep{margin:0 5px}
@@ -352,7 +352,10 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
  #info:not(.compact) .count{white-space:normal}
  .btns.open{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
  .hud .panel h1+.sub{display:none}
- .btns.open .more{order:9;flex-basis:100%;display:grid;justify-content:end;grid-template-columns:max-content}
+ .btns{position:relative}
+ /* el menú surt per sota, per sobre del joc: no ocupa lloc a la barra i el requadre de l'esquerra no s'estreny */
+ .btns.open .more{position:absolute;top:calc(100% + 8px);right:0;display:grid;justify-content:end;grid-template-columns:max-content;max-width:calc(100vw - 28px)}
+ .btns.open .more button{white-space:normal;text-align:center}
  .dogs .chip span:not(.dot){display:none}
  h1{font-size:18px}.sub{display:none}
  .btns{justify-content:flex-start}
@@ -1670,7 +1673,8 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W=2400,H=1600,TAU=Math.PI*2;
 // exterior: alrededor del campo de juego (W×H) hay una franja de OX px por la que también se camina, cerrada por un muro final
 // a EDGE px del borde del mundo; detrás del muro, bosque.
-const OX=1400,XA=-OX,XB=W+OX,YA=-OX,YB=H+OX,WW=W+2*OX,HH=H+2*OX,EDGE=150,AR=WW*HH/(W*H),BX0=XA+EDGE,BX1=XB-EDGE,BY0=YA+EDGE,BY1=YB-EDGE;
+// OT: marge extra per dalt (al poble el prat comunal queda a dalt i calia més espai per anar-hi a buscar les ovelles)
+const OX=1400,OT=700,XA=-OX,XB=W+OX,YA=-OX-OT,YB=H+OX,WW=W+2*OX,HH=H+2*OX+OT,EDGE=150,AR=WW*HH/(W*H),BX0=XA+EDGE,BX1=XB-EDGE,BY0=YA+EDGE,BY1=YB-EDGE;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const adiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
@@ -1690,7 +1694,7 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
  if(j.pond)o.pond={x:j.pond.center[0],y:j.pond.center[1],r:j.pond.radius};
  o.noche=!!j.noche;
  o.cliffs=(j.barrancos||[]).map(b=>({points:b.points,lado:b.lado||1}));o.haz=j.peligros||{};
- o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0}));o.paved=j.empedrado||[];o.noPath=!!j.noPath;o.gran=!!j.gran;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
+ o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0}));o.paved=j.empedrado||[];o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
  return o}
 // el índice trae los capítulos; cada nivel se descarga cuando se juega (y el siguiente se adelanta)
 let CAPS=[];
@@ -1782,9 +1786,9 @@ function free(x,y,m){
 /* ---------- static layers ---------- */
 const RS=.5;
 function mk(){const c=document.createElement('canvas');c.width=W*RS;c.height=H*RS;const g=c.getContext('2d');g.scale(RS,RS);return [c,g]}
-function mkW(){const c=document.createElement('canvas');c.width=WW*RS;c.height=HH*RS;const g=c.getContext('2d');g.scale(RS,RS);g.translate(OX,OX);return [c,g]}
+function mkW(){const c=document.createElement('canvas');c.width=WW*RS;c.height=HH*RS;const g=c.getContext('2d');g.scale(RS,RS);g.translate(OX,OX+OT);return [c,g]}
 // la hierba pisada cubre todo donde pueden ir las ovejas (no solo el campo: si no, se veía un corte recto)
-const TM=OX-EDGE,RT=.36;function mkT(){const c=document.createElement('canvas');c.width=Math.round((W+2*TM)*RT);c.height=Math.round((H+2*TM)*RT);const g=c.getContext('2d');g.scale(RT,RT);g.translate(TM,TM);return [c,g]}
+const TM=OX-EDGE,RT=.36;function mkT(){const c=document.createElement('canvas');c.width=Math.round((W+2*TM)*RT);c.height=Math.round((H+2*TM+OT)*RT);const g=c.getContext('2d');g.scale(RT,RT);g.translate(TM,TM+OT);return [c,g]}
 const [ground,gg]=mkW(),[canopy,cg]=mkW(),[trail,tg]=mkT(),[paint,pg]=mk();
 function smooth(g,pts,j){g.beginPath();const p=pts.map(q=>[q[0]+rnd(-j,j),q[1]+rnd(-j,j)]);g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){g.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2)}const l=p[p.length-1];g.lineTo(l[0],l[1])}
 function stoneAt(x,y,r,caps){const v=(150+Math.random()*60)|0;gg.fillStyle=`rgb(${v},${v-4},${v-14})`;gg.beginPath();gg.ellipse(x,y,r,r*.8,rnd(0,3),0,TAU);gg.fill();if(caps){gg.fillStyle='rgba(250,252,255,.92)';gg.beginPath();gg.ellipse(x-r*.15,y-r*.25,r*.75,r*.5,0,0,TAU);gg.fill()}}
@@ -2212,7 +2216,7 @@ function newSheep(){const a=rnd(0,TAU),lamb=Math.random()<.12;let r=Math.sqrt(Ma
  for(let k=0;k<12&&blocked(r);k++)r*=.8;
  return {x:START.x+Math.cos(a)*r,y:START.y+Math.sin(a)*r*.8,vx:0,vy:0,h:rnd(0,TAU),st:0,pst:0,sz:lamb?.66:rnd(.92,1.1),sp:lamb?1.12:rnd(.86,1.14),wx:0,wy:0,ph:rnd(0,TAU),inPen:false,wasPen:false,bolt:0,bx:0,by:0,wet:0,nb:9,wild:false,gone:false,bell:Math.random()<.16?BELLS[(Math.random()*BELLS.length)|0]:0,wool:rnd(.92,1)}}
 const CS=64,GC=Math.ceil(WW/CS),GR=Math.ceil(HH/CS),head=new Int32Array(GC*GR);let nxt=new Int32Array(N);
-function buildGrid(){if(nxt.length<sheep.length)nxt=new Int32Array(sheep.length*2);head.fill(-1);for(let i=0;i<sheep.length;i++){const s=sheep[i],c=clamp(((s.x+OX)/CS)|0,0,GC-1)+clamp(((s.y+OX)/CS)|0,0,GR-1)*GC;nxt[i]=head[c];head[c]=i}}
+function buildGrid(){if(nxt.length<sheep.length)nxt=new Int32Array(sheep.length*2);head.fill(-1);for(let i=0;i<sheep.length;i++){const s=sheep[i],c=clamp(((s.x+OX)/CS)|0,0,GC-1)+clamp(((s.y+OX+OT)/CS)|0,0,GR-1)*GC;nxt[i]=head[c];head[c]=i}}
 // ox,oy: dónde estaba antes de moverse. Así nunca se atraviesa un muro, valla o barranco: si el paso lo cruza
 // o el empuje del rebaño la deja al otro lado de la línea, vuelve a su lado.
 function collide(o,rad,isDog,ox,oy){const old=ox!==undefined;
@@ -2240,7 +2244,7 @@ function updSheep(dt){
  buildGrid();moving.length=0;
  for(let i=0;i<sheep.length;i++){const s=sheep[i];
   let n=0,cx=0,cy=0,avx=0,avy=0,sx=0,sy=0,ss=0;
-  const gx=((s.x+OX)/CS)|0,gy=((s.y+OX)/CS)|0;
+  const gx=((s.x+OX)/CS)|0,gy=((s.y+OX+OT)/CS)|0;
   for(let yy=gy-1;yy<=gy+1;yy++){if(yy<0||yy>=GR)continue;for(let xx=gx-1;xx<=gx+1;xx++){if(xx<0||xx>=GC)continue;
    for(let j=head[xx+yy*GC];j!==-1;j=nxt[j]){if(j===i)continue;const o=sheep[j],dx=s.x-o.x,dy=s.y-o.y,d2=dx*dx+dy*dy;if(d2>4900)continue;
     n++;cx+=o.x;cy+=o.y;avx+=o.vx;avy+=o.vy;ss+=o.st;const sr=15*(s.sz+o.sz)*.5;
@@ -3118,7 +3122,7 @@ function pickHora(){if(L&&(L.casa||L.file==='(concurso)'))return DAYT;const tx=(
  return ['dia','dorada','alba','dia','tarde','dorada','dia','alba'][h%8]}
 window.setHora=h=>{HORA=h;HL=HORAS[h]};
 // pruebas: adelanta la simulación sin dibujar (para ver si los perros en libre resuelven un nivel)
-window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);matUpd(dt);if(L.prac)pracUpd(dt);trenUpd(dt);zonaUpd(dt);if(phase==='play'){calmAcc+=(L.nervios?0:1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}}
+window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);if(L.prac)pracUpd(dt);trenUpd(dt);zonaUpd(dt);if(phase==='play'){calmAcc+=(L.nervios?0:1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}}
  return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
 window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
 window.simScr=p=>scr(p);window.simShep=()=>SH;window.simCar=()=>({L,obs,dogs,phase,HSTORY,ZN,hares,ESCT,TEV,LOOK,river,F,rs:(x,y)=>riverSide(x,y),rd:(x,y)=>riverD(x,y)});window.simTren=()=>TREN;window.simYcam=()=>ycam;window.simMax=()=>({MXS,MXD,MXO});window.simPrac=()=>({PRAC,PB,step:pracStep,dogs});window.simV=()=>({QM,NPCS,vGo,vTap,HIST,MEADOW,EXITW,VZ});window.simCam=()=>cam;window.simOrder=(i,o)=>applyOrder(dogs[i],o);window.simEsc=()=>({LOOK,ESCT,phase,cam:[cam.x|0,cam.y|0,cam.s],F:[F.cx|0,F.cy|0,F.r|0]});window.simDogs=()=>dogs;window.simLoad=i=>{closeHome();loadLevel(i)};window.simCaps=()=>CAPS;window.simConc=()=>({finish,HIST,C:CONC,dogs,sheep,applyOrder,concSkip,phase});window.simBreed=()=>({LI,b:sheepBreed(),caps:CAPS.map(c=>[c.pais,c.from,c.to])});window.simGallery=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.style.cssText='position:fixed;inset:0;z-index:99;background:#6a9a3f';document.body.appendChild(c);const g=c.getContext('2d');let row=0;g.font='16px sans-serif';for(const k of Object.keys(SB)){sheepSprites(k);g.fillStyle='#fff';g.fillText(k,10,40+row*72);for(let i=0;i<10;i++){const V=SPR.var[i%SPR.var.length],x=170+i*100,y=30+row*72;g.save();g.translate(x,y);g.rotate(-.3);g.drawImage(SPR.shadow,-30+9,-24+12,60,48);g.drawImage(V.body,-30,-24,60,48);g.drawImage(V.head,-18+V.off*3,-18,36,36);g.restore()}row++}SPR.body=null};window.simSheep=()=>sheep;
@@ -3359,7 +3363,10 @@ function updWolf(w,dt){
  w.cur+=(want-w.cur)*Math.min(1,dt*3);w.x+=Math.cos(w.h)*w.cur*dt;w.y+=Math.sin(w.h)*w.cur*dt;w.gait+=dt*(4+w.cur*.09);
  if(!out){const vx=w.vx,vy=w.vy;w.vx=Math.cos(w.h)*w.cur;w.vy=Math.sin(w.h)*w.cur;for(const wl of walls){if(wl[4]!=='rock')continue;/* muros y vallas los salta */const [d,qx,qy]=segDist(w.x,w.y,wl[0],wl[1],wl[2],wl[3]),m=10+MARGIN[wl[4]];if(d<m){const nx=d?(w.x-qx)/d:1,ny=d?(w.y-qy)/d:0;w.x=qx+nx*m;w.y=qy+ny*m}}
   for(const wl of walls){if(wl[4]!=='cliff')continue;const [d,qx,qy]=segDist(w.x,w.y,wl[0],wl[1],wl[2],wl[3]);if(d<14){const nx=d?(w.x-qx)/d:1,ny=d?(w.y-qy)/d:0;w.x=qx+nx*14;w.y=qy+ny*14}}}
+ penKeep(w,26);
  if(w.state!=='asoma')w.eye=Math.max(0,w.eye-dt*.6)}
+// el corral és sagrat: llops i serps no hi poden entrar (si hi són, surten pel costat més proper)
+function penKeep(o,m){if(!PEN)return;const x0=PEN.x0-m,x1=PEN.x1+m,y0=PEN.y0-m,y1=PEN.y1+m;if(o.x<=x0||o.x>=x1||o.y<=y0||o.y>=y1)return;const d=[o.x-x0,x1-o.x,o.y-y0,y1-o.y],i=d.indexOf(Math.min(...d));if(i===0)o.x=x0;else if(i===1)o.x=x1;else if(i===2)o.y=y0;else o.y=y1}
 function spook(){const out=sheep.filter(s=>!s.inPen);if(!out.length)return;
  // el susto sale del borde del rebaño, a ser posible de un árbol o arbusto cercano
  const a=rnd(0,TAU),ex=F.cx+Math.cos(a)*(F.r+30),ey=F.cy+Math.sin(a)*(F.r+30);let sx=ex,sy=ey,bd=160;
@@ -3527,7 +3534,7 @@ function desUpd(dt){const D=DES;if(!D||phase!=='play')return;
  for(const k of D.sn){k.t+=dt;let nd=1e9,nx=0,ny=0;for(const d of dogs){const dd=Math.hypot(d.x-k.x,d.y-k.y)-(d.fam==='p'?60+d.pro*90:0);if(dd<nd){nd=dd;nx=d.x;ny=d.y}}
   if(k.st==='repta'&&nd<95){k.st='huye';k.life=k.t+2.2;k.h=Math.atan2(k.y-ny,k.x-nx);if(Math.random()<.6)toast(t('des.snakeGone'),2)}
   const sp=k.st==='huye'?95:26;if(k.st==='repta'){k.h+=adiff(k.h,Math.atan2(F.cy-k.y,F.cx-k.x))*dt*.3+Math.sin(k.t*1.7)*dt*.6}
-  k.x+=Math.cos(k.h)*sp*dt;k.y+=Math.sin(k.h)*sp*dt;if(k.t>k.life)k.dead=true}
+  k.x+=Math.cos(k.h)*sp*dt;k.y+=Math.sin(k.h)*sp*dt;penKeep(k,18);if(k.t>k.life)k.dead=true}
  if(D.sn.some(k=>k.dead))D.sn=D.sn.filter(k=>!k.dead);
  // tormenta de arena: avisa, sopla, no deja ver, y se va
  const A=D.ar;if(A){A.t-=dt;if(!A.on&&A.t<=9&&!A.warn){A.warn=true;toast(t('des.arena0'),3.4)}
@@ -3551,7 +3558,7 @@ function desForce(s,dt,bolt){const D=DES;let ax=0,ay=0;
  // a la ciutat les ovelles no s'hi acostumen: mai no es calmen del tot (soroll, gent, flaixos)
  if(L.nervios&&!s.inPen&&s.st<.62)s.st=Math.min(.62,s.st+dt*.8);
  // carrers que s'obren a banda i banda: les ovelles espantades hi veuen una sortida i hi fugen
- if(L.fugas&&!s.inPen)for(const f of L.fugas){if(s.x<f[0]-25||s.x>f[1]+25)continue;const dy=(s.y-f[2])*f[3];if(dy<-170||dy>260)continue;const k=dy<0?1+dy/170:1-dy/260;if(s.st>.66)ay+=f[3]*k*(s.st-.62)*300}
+ if(L.fugas&&!s.inPen){if(s.por===undefined)s.por=Math.random()<.22;if(s.por)for(const f of L.fugas){if(s.x<f[0]-15||s.x>f[1]+15)continue;const dy=(s.y-f[2])*f[3];if(dy<-90||dy>260)continue;const k=dy<0?1+dy/90:1-dy/260;if(s.st>.7)ay+=f[3]*k*(s.st-.62)*260}}
  for(const p of D.pr){if(p.fl<=0)continue;const dx=s.x-p.x,dy=s.y-p.y,d2=dx*dx+dy*dy;if(d2<32400){const dd=Math.sqrt(d2)||.01,f=1-dd/180;ax+=dx/dd*f*320;ay+=dy/dd*f*320;s.st=Math.min(1,s.st+f*dt*1.6)}}
  return [ax,ay]}
 function desDraw(t){const D=DES;if(!D)return;
@@ -3772,7 +3779,7 @@ function draw(t){
  ctx.drawImage(ground,XA,YA,WW,HH);
  if(sparks.length){ctx.strokeStyle=`rgba(${HL.spark},.5)`;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const s of sparks){const [x,y,tx,ty]=riverAt(s.s),px=x-ty*s.o,py=y+tx*s.o;if(onBridge(px,py,0))continue;const l=4+s.a*6*(.6+.4*Math.sin(t*3+s.o));ctx.moveTo(px-tx*l,py-ty*l);ctx.lineTo(px+tx*l,py+ty*l)}ctx.stroke()}
  drawRipples();
- ctx.drawImage(trail,-TM,-TM,W+2*TM,H+2*TM);
+ ctx.drawImage(trail,-TM,-TM-OT,W+2*TM,H+2*TM+OT);
  drawTufts(t);drawPerch(t);
  // gusts of wind over the grass
  if(!reduce&&L.gust){ctx.save();ctx.rotate(-.5);for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,L.gust);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
@@ -3787,7 +3794,7 @@ function draw(t){
  if(L.casa){drawVillage(t);drawHidden(t);drawYard(t);drawUpFx();drawPuebloStatic(t);if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true)}
  if(CONC)drawFloods(t);
  if(CONC)concGround(t);
- if(ZN)zonaDraw(t);
+ if(ZN)zonaDraw(t);else poliDraw(t);
  if(MAT.length)matDraw(t);
  drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  drawHazards(t);desDraw(t);
@@ -3861,7 +3868,7 @@ function hideHint(){const was=!hint.classList.contains('off');hint.classList.add
  // se recoge hacia el botón «i», que da un pequeño salto para que sepas dónde está
  const b=$('bInfo');if(was&&hint.dataset.msg&&b&&!b.hidden){const r=hint.getBoundingClientRect(),q=b.getBoundingClientRect();hint.style.setProperty('--ix',(q.left+q.width/2-(r.left+r.width/2))+'px');hint.style.setProperty('--iy',(q.top+q.height/2-r.top)+'px');hint.classList.add('toI');b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping')}}
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function chips(){$('chips').innerHTML=dogs.map(d=>`<button type="button" class="chip" data-i="${d.i}" aria-label="${t('aria.ordersFor',{name:d.name})}"><span class="dot" style="background:${d.main};border-color:${d.ring}"></span>${d.fam==='p'?'<i class="shield">'+ic('shield')+'</i>':''}<b>${d.name}</b>${d.lent!==undefined?`<small class="lent">${t('dog.lent')}</small>`:''}<span id="m${d.i}"></span></button>`).join('');$('bDog').disabled=dogs.length>=DOGDEF.length;$('bDogLess').disabled=dogs.length<=1}
+function chips(){$('chips').innerHTML=dogs.map(d=>`<button type="button" class="chip" data-i="${d.i}" aria-label="${t('aria.ordersFor',{name:d.name})}"><span class="dot" style="background:${d.main};border-color:${d.ring}"></span>${d.fam==='p'?'<i class="shield">'+ic('shield')+'</i>':''}<b>${d.name}</b>${d.lent!==undefined?`<small class="lent">${t('dog.lent')}</small>`:''}<span id="m${d.i}"></span></button>`).join('');$('bDog').disabled=false;$('bDogLess').hidden=dogs.length<=1}   // al menú no hi ha botons apagats: si no es pot, no surt
 // el corral crece con el rebaño (el lado de la puerta no se mueve)
 function scalePen(p){const k=Math.sqrt(Math.max(1,N/220));if(k===1)return p;const q={...p},w=(p.x1-p.x0)*k,h=(p.y1-p.y0)*k;
  const fit=(a0,a1,len,lo,hi,fix)=>{let b0,b1;if(fix==='lo'){b0=a0;b1=a0+len}else if(fix==='hi'){b1=a1;b0=a1-len}else{const c=(a0+a1)/2;b0=c-len/2;b1=c+len/2}
@@ -3935,7 +3942,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;if(CONC&&!(ent&&ent.data&&ent.data.file
 }
 function reset(){
  herdReset();if(paused)setPause(false);closeRadial();endAim();sheep=Array.from({length:N},newSheep);{const b=sheep[(Math.random()*sheep.length)|0];b.black=true;b.sz=Math.max(b.sz,1);b.sp=Math.max(.95,Math.min(1.05,b.sp))}   // la oveja negra: siempre hay una
- tg.clearRect(-TM,-TM,W+2*TM,H+2*TM);pg.clearRect(0,0,W,H);
+ tg.clearRect(-TM,-TM-OT,W+2*TM,H+2*TM+OT);pg.clearRect(0,0,W,H);
  phase='play';t0=T;calmAcc=0;calmT=0;endK=0;resetHaz();trenReset();
  flockStats();spawnDogs(dogs.length||2);ptrs.clear();shepReset();if(SH&&!homeOn()){let n=0;try{n=+localStorage.getItem('gos.pastor')||0}catch(e){}if(n<3)setTimeout(()=>{if(phase==='play'&&SH&&!homeOn()){toast(t('shep.intro'),6);try{localStorage.setItem('gos.pastor',n+1)}catch(e){}}},n?4200:6500)}
  setView(false);if(reduce){introT=0;cam.x=F.cx;cam.y=F.cy;cam.s=Math.max(vw,vh)/1180*cam.z}else{introT=3.2;cam.x=W/2;cam.y=H/2;cam.s=Math.min(vw/W,vh/H)*.97}$('end').classList.remove('on');chips();wolfWarn();
@@ -5174,7 +5181,7 @@ function zonaReset(){ZN=null;if(yardOn||CONC||!L||L.casa)return;const c=CAPS[cap
   if(spot)for(let i=0;i<n;i++){const a=rnd(0,TAU),r=rnd(0,70);ZN.an.push({k,cx:spot.x,cy:spot.y,x:spot.x+Math.cos(a)*r,y:spot.y+Math.sin(a)*r,h:rnd(0,TAU),v:0,t:rnd(0,6),g:rnd(0,9),tx:null,ty:null,c:i%3})}}
  if(Z.birds){const big=['condor','eagle','vulture'].includes(Z.birds);for(let i=0;i<(big?1:3);i++)ZN.birds.push({k:Z.birds,big,a:rnd(0,TAU),cx:rnd(W*.3,W*.7),cy:rnd(H*.3,H*.7),r:rnd(220,380),t:rnd(0,30),x:0,y:0,h:0,on:big,wait:rnd(5,25)})}
  if(Z.taxi)ZN.taxi=true}
-function zonaUpd(dt){const Z=ZN;if(!Z)return;
+function zonaUpd(dt){poliUpd(dt);const Z=ZN;if(!Z)return;
  for(const a of Z.an){a.t-=dt;let fx=0,fy=0,fear=0;for(const d of dogs){const dx=a.x-d.x,dy=a.y-d.y,dd=Math.hypot(dx,dy);if(dd<130&&dd>0){fx+=dx/dd;fy+=dy/dd;fear=1}}
   if(fear){a.h+=adiff(a.h,Math.atan2(fy,fx))*Math.min(1,dt*5);a.v+=(70-a.v)*Math.min(1,dt*3);a.tx=null}
   else if(a.tx!==null){const dx=a.tx-a.x,dy=a.ty-a.y,dd=Math.hypot(dx,dy);if(dd<6){a.tx=null;a.t=rnd(4,10)}else{a.h+=adiff(a.h,Math.atan2(dy,dx))*Math.min(1,dt*2);a.v+=(16-a.v)*Math.min(1,dt*2)}}
@@ -5185,9 +5192,41 @@ function zonaUpd(dt){const Z=ZN;if(!Z)return;
   else{if(!b.on){b.wait-=dt;if(b.wait<=0){b.on=true;const fromL=Math.random()<.5;b.x=fromL?-60:W+60;b.y=rnd(100,H-100);b.vx=(fromL?1:-1)*rnd(120,170);b.vy=rnd(-30,30);b.h=Math.atan2(b.vy,b.vx)}}
    else{b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<-120||b.x>W+120){b.on=false;b.wait=rnd(12,30)}}}}
  for(const c of Z.taxis)if(c.beep>0)c.beep-=dt;
- if(Z.taxi&&phase==='play'){Z.taxiT-=dt;if(Z.taxiT<=0){Z.taxiT=rnd(5,11);const top=Math.random()<.5,dir=Math.random()<.5?1:-1;Z.taxis.push({x:dir>0?-80:W+80,y:top?34:H-34,dir,v:rnd(170,240),honk:Math.random()<.6?rnd(.6,2.2):-1,col:Math.random()<.85?'#f2c230':'#2b2b2e',beep:0})}
+ if(Z.taxi&&phase==='play'&&L.trafico){trafUpd(Z,dt)}
+ else if(Z.taxi&&phase==='play'){Z.taxiT-=dt;if(Z.taxiT<=0){Z.taxiT=rnd(5,11);const top=Math.random()<.5,dir=Math.random()<.5?1:-1;Z.taxis.push({x:dir>0?-80:W+80,y:top?34:H-34,dir,v:rnd(170,240),honk:Math.random()<.6?rnd(.6,2.2):-1,col:Math.random()<.85?'#f2c230':'#2b2b2e',beep:0})}
   for(const c of Z.taxis){c.x+=c.dir*c.v*dt;if(c.honk>0){c.honk-=dt;if(c.honk<=0){taxiHonk(c);for(const s of sheep){if(s.inPen)continue;const dd=Math.hypot(s.x-c.x,s.y-c.y);if(dd<220){const b=Math.atan2(s.y-c.y,s.x-c.x)+rnd(-.4,.4);s.st=1;s.bolt=rnd(1,1.8);s.bx=Math.cos(b);s.by=Math.sin(b)}}}}}
   Z.taxis=Z.taxis.filter(c=>c.x>-200&&c.x<W+200)}}
+// empeny ovelles i gossos fora de la carrosseria d'un cotxe (h: cap on mira)
+function carPush(c,o,r){const ca=Math.cos(c.h||0),sa=Math.sin(c.h||0),dx=o.x-c.x,dy=o.y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca,ax=(c.pol?44:32)+r-Math.abs(lx),ay=(c.pol?20:14)+r-Math.abs(ly);if(ax<=0||ay<=0)return false;
+ if(ax<ay){const k=Math.sign(lx)||1;o.x+=ca*ax*k;o.y+=sa*ax*k}else{const k=Math.sign(ly)||1;o.x-=sa*ay*k;o.y+=ca*ay*k}return true}
+// Nova York: taxis i cotxes pels carrers paral·lels. Van a poc a poc, frenen davant d'ovelles i gossos (no atropellen) i piten
+function trafUpd(Z,dt){Z.taxiT-=dt;if(Z.taxiT<=0&&Z.taxis.length<16){Z.taxiT=rnd(1.2,3.2);const ln=L.trafico[(Math.random()*L.trafico.length)|0],dir=ln[3];
+  Z.taxis.push({x:dir>0?ln[1]-60:ln[2]+60,y:ln[0],dir,h:dir>0?0:Math.PI,v:rnd(80,120),vm:rnd(80,125),honk:-1,wait:0,col:Math.random()<.6?'#f2c230':['#2b2b2e','#8a2b2b','#5e6a74','#e8e6e0'][(Math.random()*4)|0],beep:0,ln})}
+ for(const c of Z.taxis){let blk=false;const ahead=o=>{const lx=(o.x-c.x)*c.dir;return lx>20&&lx<105&&Math.abs(o.y-c.y)<30};
+  for(const s of sheep){if(!s.inPen&&ahead(s)){blk=true;break}}if(!blk)for(const d of dogs)if(ahead(d)){blk=true;break}
+  if(!blk)for(const o of Z.taxis)if(o!==c&&o.y===c.y&&(o.x-c.x)*c.dir>0&&(o.x-c.x)*c.dir<90){blk=true;break}
+  c.v+=((blk?0:c.vm)-c.v)*Math.min(1,dt*(blk?6:1.2));c.x+=c.dir*c.v*dt;
+  if(blk&&c.v<20){c.wait+=dt;if(c.wait>1.4){c.wait=-rnd(1.5,3.5);taxiHonk(c);for(const s of sheep){if(s.inPen)continue;const dd=Math.hypot(s.x-c.x,s.y-c.y);if(dd<170){s.st=Math.min(1,s.st+.35*(1-dd/170))}}}}else if(c.wait>0)c.wait=0;else c.wait=Math.min(0,c.wait+dt);
+  for(const s of sheep)if(!s.inPen)carPush(c,s,6*s.sz);for(const d of dogs)carPush(c,d,9)}
+ Z.taxis=Z.taxis.filter(c=>c.x>c.ln[1]-120&&c.x<c.ln[2]+120)}
+// Nova York: la policia escorta el ramat per l'avinguda (un cotxe darrere i un davant) i se'n va pels carrers abans de la plaça
+let POL=null;window.simPol=()=>POL;
+function poliUpd(dt){const E=L&&L.escolta;if(!E||phase!=='play'||!F.n){if(!E)POL=null;return}
+ if(!POL||POL.L!==L)POL={L,t:0,c:[{x:L.start.x-240,y:E.y,h:0,v:0,role:'r',pol:1,st:'go',ex:E.exitR,ey:-1},{x:L.start.x+460,y:E.y,h:0,v:0,role:'f',pol:1,st:'go',ex:E.exitF,ey:1}]};
+ POL.t+=dt;const xs=[];for(const s of sheep){if(s.inPen||s.gone||Math.abs(s.y-E.y)>E.w)continue;xs.push(s.x)}let mn=F.cx,mx=F.cx;if(xs.length){xs.sort((a,b)=>a-b);mn=xs[(xs.length*.1)|0];mx=xs[Math.min(xs.length-1,(xs.length*.97)|0)]}   // les rezagades no aturen l'escorta
+ for(const c of POL.c){if(c.st==='gone')continue;
+  if(c.st==='go'){const tx=c.role==='r'?mn-190:mx+300;let blk=false;if(c.role==='r')for(const s of sheep){const lx=s.x-c.x;if(!s.inPen&&lx>20&&lx<80&&Math.abs(s.y-c.y)<34){blk=true;break}}
+   const want=blk?0:clamp((tx-c.x)*1.1,0,c.role==='f'?150:120);c.v+=(want-c.v)*Math.min(1,dt*2);c.x+=c.v*dt;c.h+=adiff(c.h,0)*Math.min(1,dt*3);c.y+=(E.y-c.y)*Math.min(1,dt);
+   if(c.x>=c.ex){c.st='turn';c.v=Math.max(c.v,60)}}
+  else{const tx=c.ex,ty=c.ey*4000;const hd=Math.atan2(ty-c.y,tx-c.x);c.h+=adiff(c.h,hd)*Math.min(1,dt*2.2);c.v+=(170-c.v)*Math.min(1,dt*.8);c.x+=Math.cos(c.h)*c.v*dt;c.y+=Math.sin(c.h)*c.v*dt;if(Math.abs(c.y-E.y)>1500)c.st='gone'}
+  for(const s of sheep){if(s.inPen)continue;carPush(c,s,6*s.sz);if(c.role==='r'&&c.st==='go'){const dx=s.x-c.x,dy=s.y-c.y;if(dx>0&&dx<170&&Math.abs(dy)<200)s.vx+=40*dt*(1-dx/170)}}
+  for(const d of dogs)carPush(c,d,9)}}
+function poliDraw(t){if(!POL||POL.L!==L)return;for(const c of POL.c){if(c.st==='gone')continue;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.h);ctx.scale(1.3,1.3);
+  ctx.fillStyle='rgba(0,0,0,.3)';rr(-30,-11,64,28,7);ctx.fill();ctx.fillStyle='#f4f4f2';rr(-34,-15,68,30,7);ctx.fill();ctx.fillStyle='#1d2a44';ctx.fillRect(-34,-15,16,30);ctx.fillRect(20,-15,14,30);
+  ctx.fillStyle='rgba(30,40,55,.8)';ctx.fillRect(8,-12,10,24);ctx.fillRect(-18,-12,8,24);
+  const on=Math.floor(t*6)%2;ctx.fillStyle=on?'#ff3b3b':'#5a1c1c';ctx.fillRect(-4,-13,7,12);ctx.fillStyle=on?'#2c4fb0':'#3d8bff';ctx.fillRect(-4,1,7,12);
+  ctx.globalAlpha=.13;ctx.fillStyle=on?'#ff3b3b':'#3d8bff';ctx.beginPath();ctx.arc(0,on?-7:7,26,0,TAU);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle='#fff8d8';ctx.fillRect(32,-12,2.5,5);ctx.fillRect(32,7,2.5,5);ctx.restore()}}
 function taxiHonk(c){c.beep=.35;if(!AC||!soundOn)return;try{const n=AC.currentTime,g=AC.createGain(),pn=AC.createStereoPanner?AC.createStereoPanner():null;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.07,n+.02);g.gain.setValueAtTime(.07,n+.16);g.gain.linearRampToValueAtTime(0,n+.2);g.gain.setValueAtTime(0,n+.26);g.gain.linearRampToValueAtTime(.06,n+.28);g.gain.linearRampToValueAtTime(0,n+.42);
  for(const f of [392,494]){const o=AC.createOscillator();o.type='square';o.frequency.value=f;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;o.connect(lp);lp.connect(g);o.start(n);o.stop(n+.45)}
  if(pn){pn.pan.value=panOf(c.x);g.connect(pn);pn.connect(master)}else g.connect(master)}catch(e){}}
@@ -5224,8 +5263,8 @@ function drawFauna(k,x,y,h,c,g,alpha){const A=FA[k];if(!A)return;const col=A.col
  if(A.tusk){ctx.fillStyle='#f2ead8';for(const s of [-1,1]){ctx.beginPath();ctx.arc(hx+A.head*.9,s*2.4,1.2,0,TAU);ctx.fill()}}
  ctx.fillStyle='#14100c';if(A.head>3){for(const s of [-1,1]){ctx.beginPath();ctx.arc(hx+A.head*.45,s*A.head*.42,.9,0,TAU);ctx.fill()}}
  ctx.restore()}
-function zonaDraw(t){const Z=ZN;if(!Z)return;for(const a of Z.an)drawFauna(a.k,a.x,a.y,a.h,a.c,a.g);
- for(const c of Z.taxis){ctx.save();ctx.translate(c.x,c.y);if(c.dir<0)ctx.rotate(Math.PI);ctx.fillStyle='rgba(0,0,0,.28)';rr(-27,-10,58,26,6);ctx.fill();ctx.fillStyle=c.col;rr(-30,-13,60,26,6);ctx.fill();
+function zonaDraw(t){poliDraw(t);const Z=ZN;if(!Z)return;for(const a of Z.an)drawFauna(a.k,a.x,a.y,a.h,a.c,a.g);
+ for(const c of Z.taxis){if(c.x<XA-100||c.x>XB+100)continue;ctx.save();ctx.translate(c.x,c.y);if(c.dir<0)ctx.rotate(Math.PI);ctx.fillStyle='rgba(0,0,0,.28)';rr(-27,-10,58,26,6);ctx.fill();ctx.fillStyle=c.col;rr(-30,-13,60,26,6);ctx.fill();
   ctx.fillStyle='rgba(30,40,50,.75)';ctx.fillRect(6,-10,10,20);ctx.fillRect(-20,-10,8,20);ctx.fillStyle=c.col==='#2b2b2e'?'#444':'#e2b020';ctx.fillRect(-10,-10,15,20);
   if(c.col!=='#2b2b2e'){ctx.fillStyle='#fff6d0';ctx.fillRect(-6,-4,7,8);ctx.fillStyle='#1d1d1d';for(let q=0;q<6;q++)ctx.fillRect(-28+q*10,(q%2?-13:11),5,2)}
   ctx.fillStyle='#fff8d8';ctx.fillRect(28,-11,2.5,5);ctx.fillRect(28,6,2.5,5);
@@ -5784,11 +5823,11 @@ function frameBody(now){
   let wv=0;if(river){const d=riverD(cam.x,cam.y)[0];wv=clamp(1-d/(700/cam.s*.6),0,1)*.09}waterG.gain.setTargetAtTime(wv,AC.currentTime,.5);
   music(dt);
  }
- fadeT+=dt;if(fadeT>.5){fadeT=0;tg.globalCompositeOperation='destination-out';tg.fillStyle=`rgba(0,0,0,${L.trail[1]})`;tg.fillRect(-TM,-TM,W+2*TM,H+2*TM);tg.globalCompositeOperation='source-over'}
+ fadeT+=dt;if(fadeT>.5){fadeT=0;tg.globalCompositeOperation='destination-out';tg.fillStyle=`rgba(0,0,0,${L.trail[1]})`;tg.fillRect(-TM,-TM-OT,W+2*TM,H+2*TM+OT);tg.globalCompositeOperation='source-over'}
  if(hintTimer>0){hintTimer-=dt;if(hintTimer<=0)hideHint()}
  if(hintOff()&&!hint.classList.contains('off'))hideHint();
  draw(T);
- seeT+=dt;if(seeT>.15){seeT=0;for(const el of document.querySelectorAll('.chip,.btns button,#info')){const r=el.getBoundingClientRect();let hit=false;if(r.width)for(const d of dogs){const p=scr(d);if(p.x>r.left-14&&p.x<r.right+14&&p.y>r.top-14&&p.y<r.bottom+14){hit=true;break}}el.classList.toggle('see',hit)}}
+ seeT+=dt;if(seeT>.15){seeT=0;for(const el of document.querySelectorAll('.chip,.btns button,#info')){const r=el.getBoundingClientRect();let hit=false;if(r.width)for(const d of dogs){const p=scr(d);if(p.x>r.left-14&&p.x<r.right+14&&p.y>r.top-14&&p.y<r.bottom+14){hit=true;break}}el.classList.toggle('see',hit&&!uiOpen)}}
  hudT+=dt;if(hudT>.25){hudT=0;$('sPen').textContent=`${F.inPen}/${N}`;$('sCalm').textContent=Math.round(100*(calmT?calmAcc/calmT:1))+'%';if(!CONC)$('bClosePen').hidden=!(phase==='play'&&F.inPen>=Math.ceil(sheep.length*.9)&&!(L.prac&&!pracCanEnd()));$('sLost').textContent=lost.length;for(const d of dogs){const el=$('m'+d.i);if(el)el.textContent=chipText(d)}}
  requestAnimationFrame(frame);
 }
