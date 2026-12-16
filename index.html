@@ -5282,7 +5282,8 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  // las casas chocan como muros (cuatro paredes); se dibujan aparte, con su tejado
  for(const h of HOUSES){const x0=h.x-h.w/2,x1=h.x+h.w/2,y0=h.y-h.h/2,y1=h.y+h.h/2;walls.push([x0,y0,x1,y0,'house'],[x1,y0,x1,y1,'house'],[x1,y1,x0,y1,'house'],[x0,y1,x0,y0,'house'])}
  // un muro o barranco que llega al borde del campo sigue recto hasta el muro final: por fuera no se puede rodear
- const toEdge=(x,y)=>{const d=[[x,0,BX0,y],[W-x,0,BX1,y],[y,1,x,BY0],[H-y,1,x,BY1]].sort((a,b)=>a[0]-b[0])[0];return d[0]<45?[d[2],d[3]]:null};
+ // (al poble i al prat, només si la punta és a la vora: les de fora del camp, com les tanques de la granja, es queden com són)
+ const VIL=!!(L.casa||L.prac),toEdge=(x,y)=>{const d=[[x,0,BX0,y],[W-x,0,BX1,y],[y,1,x,BY0],[H-y,1,x,BY1]].filter(a=>!VIL||a[0]>-60).sort((a,b)=>a[0]-b[0])[0];return d&&d[0]<45&&(!VIL||(x>-60&&x<W+60&&y>-60&&y<H+60))?[d[2],d[3]]:null};
  for(const w of L.walls){for(const [x,y] of [[w[0],w[1]],[w[2],w[3]]]){const e=toEdge(x,y);if(e)walls.push([x,y,e[0],e[1],w[4]])}}
  CLIFFS=L.cliffs.map(b=>{const p=b.points.slice();if(p.length>1){const e0=toEdge(p[0][0],p[0][1]),e1=toEdge(p[p.length-1][0],p[p.length-1][1]);if(e0)p.unshift(e0);if(e1)p.push(e1)}return Object.assign({},b,{points:p})});
  walls.push([BX0,BY0,BX1,BY0,'stone'],[BX1,BY0,BX1,BY1,'stone'],[BX1,BY1,BX0,BY1,'stone'],[BX0,BY1,BX0,BY0,'stone']);
