@@ -12493,7 +12493,7 @@ const HIPC=[
  {st:[240,440,HN],sl:[240,405],fin:[150,96,HN],F:[[240,320,HN,'v','1'],[240,200,HN,'o','2'],[180,55,HW,'r','3'],[60,170,HS,'o','4'],[60,300,HS,'t','5'],[150,300,HN,'w','6'],[150,215,HN,'v','7A'],[150,140,HN,'o','7B']]},
  {st:[60,440,HN],sl:[60,405],fin:[272,225,HE],F:[[60,320,HN,'v','1'],[60,215,HN,'v','2A'],[60,140,HN,'o','2B'],[150,55,HE,'t','3'],[262,150,HS,'o','4'],[262,290,HS,'w','5'],[185,415,HW,'r','6'],[110,320,HN,'o','7'],[160,225,HE,'v','8A'],[235,225,HE,'o','8B']]},
  {st:[60,440,HN],sl:[60,405],fin:[150,128,HN],F:[[60,320,HN,'o','1'],[60,190,HN,'t','2'],[120,55,HE,'r','3'],[245,180,HS,'w','4'],[245,320,HS,'o','5'],[150,345,HN,'v','6A'],[150,272,HN,'o','6B'],[150,199,HN,'v','6C']]}];
-const HIPD={v:0,w:6,o:16,t:24,r:34},HIPWIN={v:[.12,.88],w:[.12,.88],o:[.2,.8],t:[.25,.78],r:[.28,.75]},HIPCOLS=['#d7352a','#3d7fd0','#efbb5c','#3f8f5f','#f4efe4','#8a4ab0'];
+const HIPD={v:0,w:6,o:16,t:24,r:34},HIPWIN={v:[.12,.88],w:[.12,.88],o:[.2,.8],t:[.25,.78],r:[.22,.8]},HIPCOLS=['#d7352a','#3d7fd0','#efbb5c','#3f8f5f','#f4efe4','#8a4ab0'];
 const HSPD=70,HJT=.5,HTURN=2.7;
 function hipOpt(c){const C=HIPC[c];let L2=0,p=[C.st[0],C.st[1]];for(const f of C.F.concat([C.fin])){L2+=Math.hypot(f[0]-p[0],f[1]-p[1])*1.18;p=[f[0],f[1]]}return L2/HSPD}
 let HP=null;
@@ -12538,7 +12538,7 @@ function hipUpd(dt){const S=HP;if(S.st==='ready'){return}if(S.on)S.t+=dt;
  // els obstacles: el que toca, en el seu sentit; els altres no es poden saltar
  for(let i=0;i<S.F.length;i++){const o=S.F[i];if(o.st)continue;const c=hipCross(o,ox,oy,S.x,S.y,27);if(!c)continue;
   if(i!==S.cur||c<0){S.x=ox;S.y=oy;S.h+=Math.PI;S.jt=-1;S.stop=.45;hipSay('hip.m.wrong');break}
-  if(Math.abs(adiff(S.h,o.a))>.95&&!air){S.x=ox-Math.cos(S.h)*10;S.y=oy-Math.sin(S.h)*10;S.h+=Math.PI;S.stop=.9;S.faults+=4;S.ref++;hipSay('hip.m.ref');buzz(30);hap('bad');try{pClick(120,.12)}catch(e){}if(S.ref>=3){S.el=true;hipFinish();return}break}
+  if(Math.abs(adiff(S.h,o.a))>(o.k==='r'?1.3:.95)&&!air){S.x=ox-Math.cos(S.h)*10;S.y=oy-Math.sin(S.h)*10;S.h+=Math.PI;S.stop=.9;S.faults+=4;S.ref++;hipSay('hip.m.ref');buzz(30);hap('bad');try{pClick(120,.12)}catch(e){}if(S.ref>=3){S.el=true;hipFinish();return}break}
   const ph=air?S.jt/HJT:-1,W=HIPWIN[o.k];if(air&&ph>=W[0]&&ph<=W[1]){const p=Math.abs(ph-.5)<.1;o.st=p?'p':'ok';S.perf+=p?1:0;hipSay(p?'hip.m.perf':'hip.m.ok',.9)}
   else{o.st='x';S.faults+=4;hipSay(o.k==='r'?'hip.m.water':'hip.m.pole');buzz(30);hap('bad');try{pClick(90,.14)}catch(e){}}
   S.cur++;break}
@@ -12671,7 +12671,7 @@ function hipmUpd(dt){const H=HIPM,d=dogs[0];if(!H||!d)return;if(H.on)H.t+=dt;H.g
  if(!H.on&&hipCross({x:H.C.sl[0],y:H.C.sl[1],a:H.C.slA},ox,oy,d.x,d.y,80)===1){H.on=true;hipmSay('hip.m.go',1.4)}
  for(let i=0;i<H.F.length;i++){const o=H.F[i];if(o.st)continue;const c=hipCross(o,ox,oy,d.x,d.y,HMHALF+3);if(!c)continue;
   if(i!==H.cur||c<0){d.x=ox-Math.cos(H.hd||0)*14;d.y=oy-Math.sin(H.hd||0)*14;d.path.length=0;d.vx=d.vy=0;H.jt=-1;H.stop=.5;H.lx=d.x;H.ly=d.y;hipmSay('hip.m.wrong');break}
-  if(!air&&Math.abs(adiff(H.hd||0,o.a))>.9){d.x=ox-Math.cos(H.hd||0)*24;d.y=oy-Math.sin(H.hd||0)*24;d.path.length=0;d.vx=d.vy=0;H.lx=d.x;H.ly=d.y;H.stop=1;H.faults+=4;H.ref++;hipmSay('hip.m.ref');buzz(30);hap('bad');try{pClick(120,.12)}catch(e){}if(H.ref>=3){H.el=true;hipmEnd();return}break}
+  if(!air&&Math.abs(adiff(H.hd||0,o.a))>(o.k==='r'?1.3:.9)){d.x=ox-Math.cos(H.hd||0)*24;d.y=oy-Math.sin(H.hd||0)*24;d.path.length=0;d.vx=d.vy=0;H.lx=d.x;H.ly=d.y;H.stop=1;H.faults+=4;H.ref++;hipmSay('hip.m.ref');buzz(30);hap('bad');try{pClick(120,.12)}catch(e){}if(H.ref>=3){H.el=true;hipmEnd();return}break}
   // ha de saltar a temps (enlairar-se abans i caure després de l'obstacle) i amb el salt que toca
   const F=air?H.jv*H.jT:0,lo=air?(HIPD[o.k]*HMS/2+10)/F:1,ph=air?H.jt/H.jT:-1,need=hmKind(o.k),okK=!need||need===H.jk;
   if(air&&okK&&ph>=lo&&ph<=1-lo){const p=Math.abs(ph-.5)<.12&&H.gait>0;o.st=p?'p':'ok';hipmSay(p?'hip.m.perf':'hip.m.ok',1)}
