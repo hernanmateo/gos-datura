@@ -9725,6 +9725,7 @@ const segOcc=()=>gWd()>=5||SEASON==='estiu';
 function polSolids(){if(!polOn())return [];const P=polLoad(),o=[];if(P.fa!=null){const [x0,y0,x1,y1]=FERZ;o.push([x0,y0,x1,y0+14],[x0,y0,x0+14,y1],[x1-14,y0,x1,y1],[x0,y1-14,(x0+x1)/2-40,y1],[(x0+x1)/2+40,y1-14,x1,y1])}
  if(P.com&&P.com.ph!=='ruina'||P.re.com)o.push([COMZ[0]+30,COMZ[1]+20,COMZ[2]-30,COMZ[3]-70]);
  for(const k of ['escola','bib'])if(P.eqn[k]){const z=EQN[k].z;o.push([z[0]+30,z[1]+20,z[2]-30,z[3]-70])}if(P.eqn.camp)o.push([CMPZ[0]+20,CMPZ[1]+20,CMPZ[0]+110,CMPZ[1]+80]);
+ for(const b of agBushes()){const q=b.r*.7;o.push([b.x-q,b.y-q,b.x+q,b.y+q])}
  // el pedestal de l'estàtua (o la runa) no es trepitja
  {const E=P.est,Re=P.re.est,cx=(VZ.plaza[0]+VZ.plaza[2])/2,cy=(VZ.plaza[1]+VZ.plaza[3])/2-10;if(Re&&Re.ok?Re.k!=='font':(Re||E))o.push(Re&&!Re.ok||E&&E.ph==='ruina'&&!Re?[cx-70,cy-60,cx+70,cy+110]:[cx-74,cy-74,cx+74,cy+74])}return o}
 
@@ -9781,6 +9782,19 @@ function famName(id){const f=famById(id);if(!f)return '';if(/^kid/.test(id)){con
 // ---- dibuix ----
 let DEGPTS=null;function degPts(){if(DEGPTS)return DEGPTS;const r=srnd(VSEED*7+11),xs=VHOUSES.map(v=>v[0]),ys=VHOUSES.map(v=>v[1]),x0=Math.min(...xs)-160,x1=Math.max(...xs)+160,y0=Math.min(...ys)-160,y1=Math.max(...ys)+160,o=[],B=vBuild();
  for(let k=0;k<2400&&o.length<380;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0);if(inHouse(x,y,14)||vFont(x,y,10)||B.some(z=>x>z[0]-6&&x<z[2]+6&&y>z[1]-6&&y<z[3]+6))continue;o.push({x,y,k:r()<.5?0:r()<.65?1:2,th:r(),a:r()*TAU,c:r()})}return DEGPTS=o}
+// els matolls dels rics: amb la comissaria (o la mà dura), les segones residències es planten boixos i bardisses al davant;
+// i la comissaria, dos boixos retallats a la porta. L'agent s'hi amaga darrere
+let AGB={k:'',b:[]};function agBushes(){if(!polOn()||!(L&&L.casa))return [];const P=polLoad(),on=!!(P.com&&P.com.ph==='fet')||P.lv>=2;
+ const k=on+':'+(P.com&&P.com.ph)+':'+VHOUSES.map((v,i)=>on&&polLux(i)?1:0).join('');if(AGB.k===k)return AGB.b;const b=[];
+ if(on)VHOUSES.forEach((v,i)=>{if(!polLux(i))return;const r=srnd(i*53+VSEED),[x,y,w,hh,,an]=v,ca=Math.cos(an||0),sa=Math.sin(an||0),Q=(lx,ly)=>({x:x+lx*ca-ly*sa,y:y+lx*sa+ly*ca});
+  for(const lx of [-w/2+6,w/2-6]){const p=Q(lx,hh/2+34+r()*12);if(!inHouse(p.x,p.y,18))b.push({x:p.x,y:p.y,r:17+r()*5,s:r()})}
+  if(r()<.6){const p=Q(-w/2-28,r()*hh-hh/2);if(!inHouse(p.x,p.y,18))b.push({x:p.x,y:p.y,r:15+r()*4,s:r()})}});
+ if(P.com&&P.com.ph==='fet')for(const dx of [-92,92])b.push({x:(COMZ[0]+COMZ[2])/2+dx,y:COMZ[3]-46,r:15,s:.5,box:1});
+ AGB={k,b};try{vGridDirty()}catch(e){}return b}
+function drawBushes(t){const a=NPCS.find(n=>n.id==='agent'),g=ctx;for(const b of agBushes()){const hid=a&&a.peek&&a.hb===b,sw=Math.sin(t*(hid?9:1.3)+b.s*9)*(hid?1.6:.5);
+ g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(b.x+4,b.y+5,b.r*1.05,b.r*.85,0,0,TAU);g.fill();
+ if(b.box){g.fillStyle='#8a5a3a';g.fillRect(b.x-b.r,b.y+b.r*.5,b.r*2,b.r*.6)}
+ for(const [dx,dy,k,c] of [[-.45,.2,.62,'#2f5a28'],[.45,.25,.6,'#33602b'],[0,-.3,.68,'#3d6e31'],[0,.15,.7,'#376a2e'],[-.2,-.1,.4,'#4f8a3e'],[.25,-.2,.32,'#5b9848']]){g.fillStyle=c;g.beginPath();g.arc(b.x+dx*b.r+sw*k,b.y+dy*b.r,k*b.r,0,TAU);g.fill()}}}
 function drawDeg(t){const D=polDeg();if(D<.04)return;const g=ctx;drawDeg.top=1;
  for(const p of degPts()){if(p.th>D)continue;if(p.k===2&&D<.45)continue;g.save();g.translate(p.x,p.y);g.rotate(p.a);
   if(p.k===0){g.strokeStyle=p.c<.5?'#6f7a3a':'#8d8a48';g.lineWidth=2;g.lineCap='round';for(let j=-2;j<=2;j++){g.beginPath();g.moveTo(j*2.5,4);g.quadraticCurveTo(j*3,-2,j*4.5,-8-(j&1)*3);g.stroke()}}
@@ -9868,7 +9882,7 @@ function polEmptyDraw(t){const night=nightK()>.5;
 function polCams(t){const P=polLoad();if(P.lv<2&&!(P.com&&P.com.ph==='fet'))return;VHOUSES.forEach((v,i)=>{if(srnd(i*7+3)()<.35&&P.lv<3)return;const [x,y,w,h,,a]=v;ctx.save();ctx.translate(x,y);ctx.rotate(a||0);ctx.fillStyle='#222';ctx.fillRect(w/2-10,-h/2-4,9,7);ctx.fillStyle=Math.sin(t*3+i)>.5?'#ff3a2a':'#5a1a14';ctx.fillRect(w/2-7,-h/2-2,3,3);ctx.restore()})}
 function polPosters(t){if(!polCamp())return;const P=VZ.plaza;[['ferran',P[0]+30],['montse',P[0]+110]].forEach(([id,x])=>{const y=P[1]+14;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,64,52);ctx.fillStyle='#f4efe4';ctx.fillRect(x,y,64,50);ctx.drawImage(portraitOf(id),x+10,y+3,44,44);ctx.fillStyle='#5a4a3a';ctx.fillRect(x+30,y+50,4,16)})}
 // tot el poble s'enfosqueix quan l'ànim baixa; i l'agent, quan vigila, obre uns ulls grossos i innocents
-function polShade(){if(!polOn()||!(L&&L.casa))return;try{drawShut()}catch(e){}const P=polLoad(),a=Math.max(clamp((58-P.mood)/58,0,1)*.32,polDeg()*.3);if(a<.01)return;const w=RW/cam.s+400,h=RH/cam.s+400;ctx.fillStyle=`rgba(46,50,62,${a})`;ctx.fillRect(cam.x-w/2,cam.y-h/2,w,h)}
+function polShade(){if(!polOn()||!(L&&L.casa))return;try{drawShut();drawBushes(performance.now()/1000);polPeekDraw()}catch(e){}const P=polLoad(),a=Math.max(clamp((58-P.mood)/58,0,1)*.32,polDeg()*.3);if(a<.01)return;const w=RW/cam.s+400,h=RH/cam.s+400;ctx.fillStyle=`rgba(46,50,62,${a})`;ctx.fillRect(cam.x-w/2,cam.y-h/2,w,h)}
 function polPeekDraw(){const a=NPCS.find(n=>n.id==='agent');if(!a||!a.peek||(a.only&&!a.only()))return;const T0=performance.now()/1000,q=a.tgt||QM||a,lk=Math.atan2(q.y-a.y,q.x-a.x),px=-Math.sin(lk),py=Math.cos(lk);
  // l'agent mira: dos ulls grossos i innocents sobre el cap, que segueixen en Quim (i de tant en tant parpellegen)
  a.h+=adiff(a.h,lk)*.2;const bl=(T0*.7+a.x*.01)%3<.12,cx=a.x+Math.cos(lk)*2,cy=a.y+Math.sin(lk)*2-2;
@@ -9892,8 +9906,10 @@ function polFrame(){if(!polOn())return;const now=performance.now(),dt=Math.min(.
   // sense en Mohamed, l'agent sospita d'en Quim: és l'únic que encara passeja
   const tgt=m||QM;a.tgt=tgt;
   const dd=Math.hypot(tgt.x-a.x,tgt.y-a.y);a.pt=(a.pt||0)-dt;
-  if(a.peek){a.g=0;if(a.pt<=0||dd>260){a.peek=false;a.pt=2+Math.random()*3}}
-  else{if(dd<200&&a.pt<=0&&Math.random()<dt*.6){a.peek=true;a.pt=2.5+Math.random()*2.5}
+  if(a.peek){a.g=0;a.h+=adiff(a.h,Math.atan2(tgt.y-a.y,tgt.x-a.x))*Math.min(1,dt*3);if(a.pt<=0||dd>330){a.peek=false;a.hide=null;a.hb=null;a.pt=3+Math.random()*4}}
+  else if(a.hide){const dx=a.hide.x-a.x,dy=a.hide.y-a.y,d=Math.hypot(dx,dy);if(dd>380){a.hide=null;a.hb=null}else if(d<5){a.peek=true;a.pt=3+Math.random()*4}else{const v=Math.min(d,60*dt);if(d<34){a.x+=dx/d*v;a.y+=dy/d*v}else{const ox=a.x,oy=a.y;agStep(a,dx/d*v,dy/d*v);if(Math.hypot(a.x-ox,a.y-oy)<v*.2){a.stk=(a.stk||0)+dt;if(a.stk>1.5){a.hide=null;a.hb=null;a.stk=0;a.pt=2}}else a.stk=0}a.h+=adiff(a.h,Math.atan2(dy,dx))*Math.min(1,dt*5);a.g+=dt*3}}
+  else{let bb=null;if(dd<300&&a.pt<=0){let best=1e9;for(const b of agBushes()){const db=Math.hypot(b.x-tgt.x,b.y-tgt.y),da=Math.hypot(b.x-a.x,b.y-a.y);if(db>70&&db<290&&da<320&&da<best){best=da;bb=b}}if(!bb)a.pt=2}
+   if(bb){const ux=bb.x-tgt.x,uy=bb.y-tgt.y,ul=Math.hypot(ux,uy)||1;a.hide={x:bb.x+ux/ul*bb.r*.45,y:bb.y+uy/ul*bb.r*.45};a.hb=bb}
    else if(dd>150){const tx=tgt.x-Math.cos(tgt.h||0)*150,ty=tgt.y-Math.sin(tgt.h||0)*150,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;a.h+=adiff(a.h,Math.atan2(dy,dx))*Math.min(1,dt*4);const v=Math.min(d,(dd>320?80:44)*dt);agStep(a,dx/d*v,dy/d*v);a.g+=dt*3}
    else{a.g=0;a.h+=adiff(a.h,Math.atan2(tgt.y-a.y,tgt.x-a.x))*Math.min(1,dt*3)}}}}
  if((polFrame.s=(polFrame.s||0)+dt)>4){polFrame.s=0;npcSched()}
@@ -11470,7 +11486,7 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
  for(const [x,y] of VLAMPS)lampPost(x,y,on,t)}
 function drawPuebloPeople(t,noQuim){const px=1/cam.s,G=vGoal();
  const LBL=[],qx=QM?QM.x:0,qy=QM?QM.y:0;
- for(const n of NPCS){if(n.only&&!n.only())continue;if(n.sc){ctx.save();ctx.translate(n.x,n.y);ctx.scale(n.sc,n.sc);ctx.translate(-n.x,-n.y)}if(n.bye){ctx.save();ctx.globalAlpha=n.bye.a??1;byeBag(n)}drawPerson(n.x,n.y,n.h,AV[n.id],n.g,false);if(n.bye)ctx.restore();if(n.peek&&n.id==='agent')try{polPeekDraw()}catch(e){}if(n.sc)ctx.restore();
+ for(const n of NPCS){if(n.only&&!n.only())continue;if(n.sc){ctx.save();ctx.translate(n.x,n.y);ctx.scale(n.sc,n.sc);ctx.translate(-n.x,-n.y)}if(n.bye){ctx.save();ctx.globalAlpha=n.bye.a??1;byeBag(n)}drawPerson(n.x,n.y,n.h,AV[n.id],n.g,false);if(n.bye)ctx.restore();if(n.sc)ctx.restore();
   // els noms: només quan t'hi apropes o hi ha prou zoom, i mai l'un sobre l'altre
   const nm=npcName(n.id),near=Math.hypot(n.x-qx,n.y-qy)<240;if(nm&&(cam.s>.62||near||vTalk===n)){ctx.font=`600 ${12*px}px Outfit,system-ui,sans-serif`;const lw=ctx.measureText(nm).width/2+3*px,ly=n.y+(n.sc?16:22),lh=15*px;
    if(!LBL.some(b=>Math.abs(b[0]-n.x)<b[1]+lw&&Math.abs(b[2]-ly)<lh)){LBL.push([n.x,lw,ly]);ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=3*px;ctx.strokeStyle='rgba(30,20,12,.7)';ctx.fillStyle='#f5ebd9';ctx.strokeText(nm,n.x,ly);ctx.fillText(nm,n.x,ly)}}
