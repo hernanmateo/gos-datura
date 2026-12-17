@@ -451,7 +451,7 @@ body.hipm #info .count,body.hipm #info .fold,body.hipm #bDog,body.hipm #bDogLess
 #patMenu .gf-btns small,#hipMenu .gf-btns small{display:block;font-size:12px;font-weight:600;opacity:.75}
 #qnCv{display:block;position:relative;inset:auto;width:100%;height:178px;flex:none;z-index:auto}
 .qn-body{flex:1;min-height:0;overflow:auto;padding:12px 14px}.qn-body .k-box{margin:0 0 12px}
-.qn-bar{flex:none;display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}.qn-bar[hidden]{display:none}.qn-bar .qn-call{flex:1;min-height:60px}.qn-bar .qn-fast{flex:none;min-height:60px;padding:0 16px;font-size:14px}
+.qn-bar{flex:none;display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}.qn-bar[hidden]{display:none}.qn-bar .qn-call{flex:1;min-height:60px}.qn-bar .qn-fast{flex:none;min-height:60px;padding:0 18px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.qn-bar .qn-fast small{font-size:11px;opacity:.7;font-weight:600}
 .qn-info{color:#ffe9b8;font-size:14px;margin:0 0 8px}
 .qn-last{display:flex;gap:6px;align-items:center;margin-bottom:4px}.qn-last span{width:34px;height:34px;border-radius:50%;background:#f5ebd9;color:#3a2619;display:flex;align-items:center;justify-content:center;font-weight:800;opacity:.65;flex:none}.qn-last span.cur{width:44px;height:44px;background:#efbb5c;opacity:1;font-size:19px}.qn-last em{margin-left:auto;font-style:normal;font-size:12px;opacity:.7;white-space:nowrap}
 .qn-tip{background:rgba(192,48,58,.3);border-radius:10px;padding:7px 12px;color:#fff3e6;margin:8px 0;font-size:14px}
@@ -5617,7 +5617,11 @@ const I18N_ES=/*ES-INICIO*/{
  "hip.m.low":"Demasiado plano: este pide salto alto. 4 faltas",
  "hip.m.short":"Demasiado corto: este pide salto largo. 4 faltas",
  "nfe.p.15w":"¡Ahora, al casal! Los pequeños nos esperan fuera, al lado del tió.",
- "nfe.p.16w":"Delante del casal, el tió está bien tapado con su manta y lleva barretina. Los de ciclo inicial se ponen a su alrededor."}/*ES-FIN*/;
+ "nfe.p.16w":"Delante del casal, el tió está bien tapado con su manta y lleva barretina. Los de ciclo inicial se ponen a su alrededor.",
+ "qn.spd":"Ritmo",
+ "qn.spd.0":"Tranquilo",
+ "qn.spd.1":"Normal",
+ "qn.spd.2":"Rápido"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -13124,12 +13128,12 @@ function qnSettle(){if(!FEAT.quines)return;const A=afaLoad(),gd=gDay(),h=gHour()
 let QN=null;
 function qnEl(){if($('qnScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='qnScr';
  d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="qnTitle"><div class="k-head"><button id="qnClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="qnTitle"></h2></div><canvas id="qnCv"></canvas><div class="qn-body" id="qnBody"></div><div class="qn-bar" id="qnBar"><button type="button" class="h-sec qn-fast" id="qnFast"></button><button type="button" class="h-play qn-call" id="qnCall"></button></div></div>`;
- document.body.appendChild(d);$('qnClose').onclick=qnClose;$('qnCall').onclick=qnCall;$('qnFast').onclick=()=>{if(!QN)return;QN.fast=!QN.fast;hap('tick');qnBar()};
+ document.body.appendChild(d);$('qnClose').onclick=qnClose;$('qnCall').onclick=qnCall;$('qnFast').onclick=()=>{if(!QN)return;QN.spd=(QN.spd+1)%3;if(KEN){KEN.qnSpd=QN.spd;kenSave()}hap('tick');qnBar()};
  $('qnBody').addEventListener('click',e=>{const b=e.target.closest('[data-qn]');if(b){qnAct(b.dataset.qn,b.dataset.k);return}const c=e.target.closest('[data-qc]');if(c)qnMark(+c.dataset.qc,+c.dataset.qi,+c.dataset.qj)})}
 function qnArrive(){if(!qnOn()){toast(t('qn.closed'),4.5);return}const org=nwOrg(),Y=qnYear();
  if(!HIST.qnMet||HIST.qnMet!==Y){HIST.qnMet=Y;try{histSave()}catch(e){}DLG=null;const L0=nwForAfa()?[[org,'qn.in.afa.0'],['quim','qn.in.1'],[org,'qn.in.afa.2']]:[['montse','qn.in.cas.0'],['quim','qn.in.1'],['montse','qn.in.cas.2']];dialogLines(L0,()=>{vTalk=null;qnOpen()},'pueblo');return}
  qnOpen()}
-function qnOpen(){qnEl();initAudio();const d=gDay();QN={d,ph:'menu',n:1,auto:!!(KEN&&KEN.qnAuto),fast:false,P:qnPrizes(d)};$('qnTitle').textContent=t('qn.title');$('qnScr').classList.add('on');qnMenu();qnLoop()}
+function qnOpen(){qnEl();initAudio();const d=gDay();QN={d,ph:'menu',n:1,auto:!!(KEN&&KEN.qnAuto),spd:KEN&&KEN.qnSpd!=null?KEN.qnSpd:0,P:qnPrizes(d)};$('qnTitle').textContent=t('qn.title');$('qnScr').classList.add('on');qnMenu();qnLoop()}
 function qnClose(){if(QN&&QN.ph==='play'&&!QN.left){QN.left=1;qnEnd(true);return}$('qnScr').classList.remove('on');QN=null}
 const qnDone=()=>{const A=afaLoad();return A.qp&&A.qp[gDay()]};
 function qnMenu(){const S=QN,b=$('qnBody'),done=qnDone(),org=nwOrg();S.ph='menu';
@@ -13176,7 +13180,7 @@ function qnEnd(left){const S=QN;S.ph='end';const A=afaLoad();A.qp=A.qp||{};A.qp[
  // el que es recapta aquest vespre (els teus cartrons i els de tothom)
  if(A.qd[S.d]==null){const n=S.npc.length+S.n;A.qd[S.d]=n*QNP;afaSave();afaCollect(n*QNP,'qn')}
  $('qnBody').innerHTML=`<div class="k-box"><h3>${t(left?'qn.end.left':'qn.end.h')}</h3>${won?`<p>${t('qn.end.won')}</p><ul class="qn-won">${won}</ul>`:`<p>${t('qn.end.none')}</p>`}<p class="k-dim">${t(nwForAfa()?'qn.end.afa':'qn.end.cas',{c:fmtN(A.qd[S.d])})}</p></div><div class="gf-btns"><button type="button" class="h-play" data-qn="end"><b>${t('qn.end.ok')}</b></button></div>`;qnBar()}
-function qnBar(){const S=QN,c=$('qnCall'),f=$('qnFast'),bar=$('qnBar');if(!S||S.ph!=='play'){bar.hidden=true;return}bar.hidden=false;c.innerHTML=`<b>${t(S.stage==='q'?'qn.call.q':'qn.call.p')}</b>`;f.textContent=t(S.fast?'qn.slow':'qn.fast')}
+function qnBar(){const S=QN,c=$('qnCall'),f=$('qnFast'),bar=$('qnBar');if(!S||S.ph!=='play'){bar.hidden=true;return}bar.hidden=false;c.innerHTML=`<b>${t(S.stage==='q'?'qn.call.q':'qn.call.p')}</b>`;f.innerHTML=`<small>${t('qn.spd')}</small><b>${t('qn.spd.'+S.spd)}</b>`}
 function qnRender(){const S=QN;if(!S||S.ph!=='play')return;const b=$('qnBody'),z=S.P[S.round],last=S.called.slice(-6).reverse();
  let h=`<div class="qn-info"><b>${t('qn.r',{n:S.round+1})}/${QNR}</b> · ${t(S.stage==='q'?'qn.now.q':'qn.now.p')}: ${esc_(qnPzTxt(z[S.stage]))}</div>`;
  h+=`<div class="qn-last">${last.map((n,i)=>`<span class="${i?'':'cur'}">${n}</span>`).join('')||`<span class="k-dim">${t('qn.wait')}</span>`}<em>${t('qn.count2',{n:S.called.length,m:QNB})}</em></div>`;
@@ -13195,7 +13199,8 @@ function qnLoop(){if(!QN||!$('qnScr').classList.contains('on'))return;const S=QN
   if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.chk=null;if(S.endR){S.endR=0;S.round++;if(S.round>=QNR){qnEnd(false)}else{qnRound();qnRender()}}else qnRender()}}
   else{if(S.pend){S.pend.t-=dt;if(S.pend.t<=0){if(S.miss)S.missed=1;qnWin(S.pend.c)}}
    if(S.miss)S.miss.t+=dt;
-   if(!S.pend){S.t+=dt;if(S.t>=(S.fast?1.0:2.2)){S.t=0;qnDraw1()}}}}
+   if(!S.pend){S.t+=dt;// el ritme del bombo: tranquil, normal o ràpid (es recorda)
+   if(S.t>=[3.6,2.4,1.2][S.spd||0]){S.t=0;qnDraw1()}}}}
  qnHall(g,W,H,now/1000);requestAnimationFrame(qnLoop)}
 // la sala: la taula de qui canta, el bombo, la pissarra amb el número i la gent asseguda
 function qnHall(g,W,H,tm){const S=QN;g.fillStyle='#3a2a1e';g.fillRect(0,0,W,H);g.fillStyle='#4a3626';for(let x=0;x<W;x+=26)g.fillRect(x,0,1.5,H*.5);
