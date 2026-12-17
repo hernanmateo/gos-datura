@@ -2882,7 +2882,16 @@ const I18N_ES=/*ES-INICIO*/{
  "bt.why.t":"No tienes el palo y ganan ellos: tienes que fallar con {s}",
  "bt.why.t2":"Tienes que pisar: echa {s} más alto",
  "g.bar.t":"Juegos del bar",
- "g.bar.x":"<ul><li><b>Dominó</b>: tú y Dolors contra Pep y Jaume, a 50 puntos. También puedes jugar con un amigo, cada uno desde su móvil.</li><li><b>Solitario</b>: toca una carta y va sola a su sitio, o arrástrala.</li><li><b>Butifarra</b>: baraja española de 48 cartas, 12 por cabeza. Tú y Dolors contra Pep y Jaume, a 101.</li><li><b>Las cartas</b>: manda el 9 (la manilla, 5 puntos), después el as (4), el rey (3), el caballo (2) y la sota (1). Cada baza vale 1 punto más: 72 en total.</li><li><b>El triunfo</b>: quien reparte elige un palo, butifarra (sin triunfo, puntos dobles) o delega en su pareja. Los rivales pueden contrar (×2), la pareja que ha elegido puede recontrar (×4) y los rivales, cantar Sant Vicenç (×8).</li><li><b>Las obligaciones</b>: tienes que asistir al palo; si ganan los rivales, tienes que montar; si no tienes el palo, tienes que fallar con triunfo y pisar si puedes. Si gana tu pareja, echas lo que quieras. Las cartas que puedes echar se ven iluminadas; si tocas otra, te dice por qué no.</li><li><b>Los puntos</b>: solo suma la pareja que pasa de 36, la diferencia por el multiplicador. Si ganáis la partida, 50 monedas.</li></ul>"}/*ES-FIN*/;
+ "g.bar.x":"<ul><li><b>Dominó</b>: tú y Dolors contra Pep y Jaume, a 50 puntos. También puedes jugar con un amigo, cada uno desde su móvil.</li><li><b>Solitario</b>: toca una carta y va sola a su sitio, o arrástrala.</li><li><b>Butifarra</b>: baraja española de 48 cartas, 12 por cabeza. Tú y Dolors contra Pep y Jaume, a 101. También puedes jugarla con un amigo, cada uno desde su móvil: en pareja o uno contra otro.</li><li><b>Las cartas</b>: manda el 9 (la manilla, 5 puntos), después el as (4), el rey (3), el caballo (2) y la sota (1). Cada baza vale 1 punto más: 72 en total.</li><li><b>El triunfo</b>: quien reparte elige un palo, butifarra (sin triunfo, puntos dobles) o delega en su pareja. Los rivales pueden contrar (×2), la pareja que ha elegido puede recontrar (×4) y los rivales, cantar Sant Vicenç (×8).</li><li><b>Las obligaciones</b>: tienes que asistir al palo; si ganan los rivales, tienes que montar; si no tienes el palo, tienes que fallar con triunfo y pisar si puedes. Si gana tu pareja, echas lo que quieras. Las cartas que puedes echar se ven iluminadas; si tocas otra, te dice por qué no.</li><li><b>Los puntos</b>: solo suma la pareja que pasa de 36, la diferencia por el multiplicador. Si ganáis la partida, 50 monedas.</li></ul>",
+ "bt.onTitle":"Butifarra con un amigo",
+ "bt.onSub":"Cada uno desde su móvil: en pareja contra Pep y Jaume, o uno contra otro.",
+ "bt.onIntro":"Crea una mesa y pasa el enlace a quien quieras. En pareja, hacéis equipo contra Pep y Jaume; uno contra otro, tú juegas con Dolors y tu amigo con Jaume. Quien gana la partida se lleva {c} monedas.",
+ "bt.onInvite":"¿Echamos una butifarra en Atura? Código {c}:",
+ "bt.onWaitHost":"Esperando a que se repartan las cartas…",
+ "bt.onWait":"Le toca a {n}…",
+ "bt.onShareC":"Envía el enlace a quien quieras tener de rival.",
+ "bt.onWaitingC":"Esperando a tu rival…",
+ "bt.matchLose":"Esta vez ganan {a} y {b}."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7639,32 +7648,37 @@ addEventListener('pointerup',e=>{const D=SOLDG.on;if(!D||e.pointerId!==D.id)retu
  if(dst){if(D.src.k==='waste')SOL.waste.pop();else if(D.src.k==='fnd')SOL.fnd[D.src.i].pop();else SOL.tab[D.src.i].splice(D.src.j);solMove(D.src.cards,dst);solRender();return}
  hap('bad');for(const el of D.els){el.style.transition='transform .22s ease-out';el.style.transform='translate(0,0)'}setTimeout(()=>{for(const el of D.els){el.style.zIndex='';el.style.pointerEvents='';el.style.transition=''}},240)});
 addEventListener('pointercancel',()=>{const D=SOLDG.on;SOLDG.on=null;if(D)for(const el of D.els){el.style.transform='';el.style.zIndex='';el.style.pointerEvents=''}});
-// ---------- la botifarra del bar: baralla espanyola de 48, tu i la Dolors contra en Pep i en Jaume, a 101 ----------
+// ---------- la botifarra del bar: baralla espanyola de 48, tu i la Dolors contra en Pep i en Jaume, a 101 (o amb un amic, cadascú des del seu mòbil) ----------
 // el 9 (manilla) mana, després l'as, el rei, el cavall i la sota; qui reparteix tria el triomf (o botifarra, o delega); es pot contrar, recontrar i Sant Vicenç
 const BTSV=['<circle cx="12" cy="12" r="8.5" fill="#e2b33a" stroke="#8a6410" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#8a6410" stroke-width="1.3"/>',
  '<path d="M5 3.5h14c0 5.2-3 8.6-5.6 9.2V17h3.1v3H7.5v-3h3.1v-4.3C8 12.1 5 8.7 5 3.5z" fill="#c0392b"/>',
  '<path d="M12 1.5l2 3V15h3.2v2.2h-3.7V22h-3v-4.8H6.8V15H10V4.5z" fill="#2f5fa8"/>',
  '<path d="M9.2 3.2c1.9-1.4 5.2-1.2 6.2.6L14 20.6c-.3 1.6-3.7 1.6-4 0z" fill="#4c8a3f"/><circle cx="12.7" cy="7" r="1.1" fill="#2c5a24"/><circle cx="11.6" cy="12" r="1" fill="#2c5a24"/><circle cx="12.4" cy="16.4" r=".9" fill="#2c5a24"/>'];
 const BTCOL=['#9a6c0c','#c0392b','#2f5fa8','#3f7a33'],BTO=[9,1,12,11,10,8,7,6,5,4,3,2],btStr=r=>12-BTO.indexOf(r),btPts=r=>r===9?5:r===1?4:r===12?3:r===11?2:r===10?1:0,BTGOAL=101,BTCOIN=50;
-let BOT=null;
-const btName=p=>p===0?t('dom.you'):npcName(DSEAT[p]),btSuit=s=>s===4?t('bt.botif'):t(['bt.s0','bt.s1','bt.s2','bt.s3'][s]),btIco=(s,c)=>s===4?'':`<svg class="${c||'bt-i'}" viewBox="0 0 24 24" aria-hidden="true">${BTSV[s]}</svg>`;
+let BOT=null,BOTO=null;
+// la cadira local de l'altra persona (online) i qui mou cada cadira: qui crea la mesa mou en Pep, en Jaume i la Dolors; l'amic només la seva
+const btOn=()=>!!(BOTO&&BOTO.on),btHuman=p=>p===0||btOn()&&p===BOTO.hs,btMine=p=>!btOn()||(BOTO.host?p!==BOTO.hs:p===0);
+const btName=p=>{if(p===0)return t('dom.you');if(btOn()){if(p===BOTO.hs)return BOTO.other||'?';return npcName(DSEAT[BOTO.host?p:(p+BOTO.r)%4])}return npcName(DSEAT[p])};
+const btSuit=s=>s===4?t('bt.botif'):t(['bt.s0','bt.s1','bt.s2','bt.s3'][s]),btIco=(s,c)=>s===4?'':`<svg class="${c||'bt-i'}" viewBox="0 0 24 24" aria-hidden="true">${BTSV[s]}</svg>`;
 function botNew(){BOT={sc:[0,0],dealer:(Math.random()*4)|0,n:0};botDeal()}
 function btSort(B){for(const H of B.h)H.sort((a,b)=>((a.s===B.tr?-1:a.s)-(b.s===B.tr?-1:b.s))||btStr(b.r)-btStr(a.r))}
 function botDeal(){const B=BOT,d=[];for(let s=0;s<4;s++)for(let r=1;r<=12;r++)d.push({s,r});for(let i=d.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[d[i],d[j]]=[d[j],d[i]]}
- if(B.n)B.dealer=(B.dealer+1)%4;B.n++;B.h=[0,1,2,3].map(p=>d.slice(p*12,p*12+12));B.tr=-1;btSort(B);
- Object.assign(B,{chooser:B.dealer,deleg:false,k:0,mult:1,ph:'choose',trick:[],last:null,pts:[0,0],bases:[0,0],gone:new Set(),over:null,turn:(B.dealer+1)%4,msg:B.dealer===0?'':t('bt.deals',{n:btName(B.dealer)})});botStep()}
-function botStep(){const B=BOT;if(!B||B.over)return;clearTimeout(B.tm);
- if(B.ph==='choose'){botRender();if(B.chooser===0)return;B.tm=setTimeout(()=>{if(BOT===B)botChoose(btAIChoose(B.h[B.chooser],!B.deleg))},1200);return}
- if(B.ph==='contra'){const team=btCTeam(B);botRender();if(team===0)return;B.tm=setTimeout(()=>{if(BOT===B)botContra(btAIContra(B,team))},950);return}
- if(B.ph==='play'){botRender();if(B.turn===0)return;B.tm=setTimeout(()=>{if(BOT===B)botPlay(B.turn,btAIPlay(B,B.turn))},650+Math.random()*450)}}
-// qui pot contrar ara: els rivals de qui ha triat (contrar i Sant Vicenç) o la seva parella (recontrar)
+ if(B.n)B.dealer=(B.dealer+1)%4;B.n++;B.h=[0,1,2,3].map(p=>d.slice(p*12,p*12+12));B.tr=-1;btSort(B);B.paid=0;
+ Object.assign(B,{chooser:B.dealer,deleg:false,k:0,mult:1,ph:'choose',trick:[],last:null,pts:[0,0],bases:[0,0],gone:[],over:null,turn:(B.dealer+1)%4,tw:-1,ev:{k:'deals',p:B.dealer},msg:''});botStep()}
+// qui pot contrar ara: els rivals de qui ha triat (contrar i Sant Vicenç) o la seva parella (recontrar); si a l'equip hi ha una persona, decideix ella (qui ha creat la mesa, si hi són totes dues)
 const btCTeam=B=>B.k%2===0?1-B.chooser%2:B.chooser%2;
-function botChoose(c){const B=BOT,p=B.chooser;
- if(c===5){B.msg=p===0?t('bt.delegYou',{m:btName(2)}):t('bt.deleg',{n:btName(p),m:btName((p+2)%4)});B.chooser=(p+2)%4;B.deleg=true;hap('tick');botStep();return}
- B.tr=c;B.mult=c===4?2:1;btSort(B);B.msg=p===0?t('bt.choseYou',{s:btSuit(c)}):t('bt.chose',{n:btName(p),s:btSuit(c)});B.ph='contra';B.k=0;hap('med');botStep()}
-function botContra(yes){const B=BOT,team=btCTeam(B),who=team===0?0:(btAIVal(B,1)>=btAIVal(B,3)?1:3);
- if(yes){B.k++;B.mult*=2;B.msg=t('bt.said',{n:btName(team===0?0:who),w:t(['bt.contra','bt.recontra','bt.sv'][B.k-1])});hap('med');pClick(500,.05);if(B.k<3){botStep();return}}
- else if(B.k===0)B.msg+=' '+t('bt.noContra');
+function btWho(B){if(B.ph==='choose')return B.chooser;if(B.ph==='play')return B.turn;if(B.ph!=='contra')return -1;const T=btCTeam(B),hu=[T,T+2].filter(btHuman);
+ if(!hu.length)return T;const hs=btOn()&&!BOTO.host?BOTO.hs:0;return hu.includes(hs)?hs:hu[0]}
+function botStep(){const B=BOT;if(!B||B.over)return;clearTimeout(B.tm);botRender();
+ if(B.ph==='trick'){if(!btOn()||BOTO.host)B.tm=setTimeout(()=>{if(BOT!==B||B.ph!=='trick')return;B.last=B.trick;B.trick=[];B.turn=B.tw;B.tw=-1;B.ph='play';B.ev=null;if(!B.h[0].length){botEnd();return}botStep()},1400);return}
+ const w=btWho(B);if(w<0||btHuman(w)||!btMine(w))return;
+ B.tm=setTimeout(()=>{if(BOT!==B||btWho(B)!==w)return;if(B.ph==='choose')botChoose(btAIChoose(B.h[w],!B.deleg));else if(B.ph==='contra')botContra(btAIContra(B,btCTeam(B)));else if(B.ph==='play')botPlay(w,btAIPlay(B,w))},B.ph==='choose'?1200:B.ph==='contra'?950:650+Math.random()*450)}
+function botChoose(c){const B=BOT,p=B.chooser;B.msg='';
+ if(c===5){B.ev={k:'deleg',p,m:(p+2)%4};B.chooser=(p+2)%4;B.deleg=true;hap('tick');botStep();return}
+ B.tr=c;B.mult=c===4?2:1;btSort(B);B.ev={k:'chose',p,s:c};B.ph='contra';B.k=0;hap('med');botStep()}
+function botContra(yes){const B=BOT,wh=btWho(B);B.msg='';
+ if(yes){B.k++;B.mult*=2;B.ev={k:'said',p:wh,w:B.k-1};hap('med');pClick(500,.05);if(B.k<3){botStep();return}}
+ else if(B.k===0&&B.ev)B.ev.nc=1;
  B.ph='play';B.turn=(B.dealer+1)%4;botStep()}
 const btWin=(T,tr)=>{let b=T[0];for(const x of T.slice(1)){const c=x.c,d=b.c;if(c.s===d.s?btStr(c.r)>btStr(d.r):(tr<4&&c.s===tr))b=x}return b};
 // les obligacions: assistir, muntar, fallar i trepitjar; si guanya la teva parella, tires el que vulguis del pal
@@ -7674,20 +7688,20 @@ function btLegal(B,p){const H=B.h[p],T=B.trick,all=H.map((_,i)=>i);if(!T.length)
  if(mate||tr<0)return {ok:all};const tt=all.filter(i=>H[i].s===tr);if(!tt.length)return {ok:all};
  if(w.c.s===tr){const up=tt.filter(i=>btStr(H[i].r)>btStr(w.c.r));return up.length?{ok:up,why:'t2'}:{ok:all}}
  return {ok:tt,why:'t'}}
-function botPlay(p,i){const B=BOT,c=B.h[p].splice(i,1)[0];B.trick.push({p,c});B.gone.add(c.s*13+c.r);domTick();B.msg='';
+function botPlay(p,i){const B=BOT,c=B.h[p].splice(i,1)[0];B.trick.push({p,c});B.gone.push(c.s*13+c.r);domTick();B.msg='';B.ev=null;
  if(B.trick.length<4){B.turn=(p+1)%4;botStep();return}
- const w=btWin(B.trick,B.tr).p,tm=w%2;B.pts[tm]+=B.trick.reduce((a,x)=>a+btPts(x.c.r),0)+1;B.bases[tm]++;B.ph='trick';B.tw=w;B.msg=w===0?t('bt.winYou'):t('bt.win',{n:btName(w)});if(tm===0)hap('tick');botRender();
- B.tm=setTimeout(()=>{if(BOT!==B)return;B.last=B.trick;B.trick=[];B.turn=w;B.ph='play';B.msg='';if(!B.h[0].length){botEnd();return}botStep()},1400)}
+ const w=btWin(B.trick,B.tr).p,tm=w%2;B.pts[tm]+=B.trick.reduce((a,x)=>a+btPts(x.c.r),0)+1;B.bases[tm]++;B.ph='trick';B.tw=w;B.ev={k:'win',p:w};if(tm===0)hap('tick');botStep()}
 function botEnd(){const B=BOT,[a,b]=B.pts;let team=-1,n=0;if(a>36){team=0;n=(a-36)*B.mult}else if(b>36){team=1;n=(b-36)*B.mult}
- if(team>=0)B.sc[team]+=n;B.over={team,n,win:team>=0&&B.sc[team]>=BTGOAL};if(B.over.win&&team===0){addCoins(BTCOIN);B.over.coins=BTCOIN;buzz(30)}hap(team===0?'ok':'med');botRender()}
+ if(team>=0)B.sc[team]+=n;B.over={team,n,win:team>=0&&B.sc[team]>=BTGOAL};btPay(B);hap(team===0?'ok':'med');botRender()}
+function btPay(B){if(B.over&&B.over.win&&B.over.team===0&&!B.paid){B.paid=1;addCoins(BTCOIN);buzz(30)}}
 // ---- la gent del bar: juguen net, cadascú amb les seves cartes i el que ja ha sortit
 const btHas=(H,s,r)=>H.some(x=>x.s===s&&x.r===r);
 function btAIChoose(H,canDel){const v=[0,0,0,0];let bf=0;for(let s=0;s<4;s++){const n=H.filter(x=>x.s===s).length,m=btHas(H,s,9),a=btHas(H,s,1);v[s]=n*1.1+(m?2.2:0)+(a?1.6:0)+(btHas(H,s,12)?.7:0)+(btHas(H,s,11)?.4:0);bf+=(m?3:0)+(m&&a?2:0)+(a&&!m?-.5:0)+(n>=5&&m?1:0)}
  let best=0;for(let s=1;s<4;s++)if(v[s]>v[best])best=s;if(bf>=10)return 4;if(canDel&&v[best]<6)return 5;return best}
 function btAIVal(B,p){const H=B.h[p],tr=B.tr;let v=0;for(const c of H){if(tr<4&&c.s===tr)v+=1+(c.r===9?2:c.r===1?1.5:0);else v+=c.r===9?2:c.r===1?(btHas(H,c.s,9)?1.5:.5):0}return v}
-function btAIContra(B,team){return [team,team+2].some(p=>btAIVal(B,p)+Math.random()*1.5>[9,10,12][B.k])}
-function btAIPlay(B,p){const H=B.h[p],L=btLegal(B,p).ok,T=B.trick,tr=B.tr<4?B.tr:-1,isT=c=>c.s===tr;
- const boss=(c,own)=>{for(const r of BTO){if(r===c.r)return true;if(!B.gone.has(c.s*13+r)&&!(own&&btHas(H,c.s,r)))return false}return true};
+function btAIContra(B,team){return [team,team+2].filter(p=>!btHuman(p)).some(p=>btAIVal(B,p)+Math.random()*1.5>[9,10,12][B.k])}
+function btAIPlay(B,p){const H=B.h[p],L=btLegal(B,p).ok,T=B.trick,tr=B.tr<4?B.tr:-1,isT=c=>c.s===tr,G=new Set(B.gone);
+ const boss=(c,own)=>{for(const r of BTO){if(r===c.r)return true;if(!G.has(c.s*13+r)&&!(own&&btHas(H,c.s,r)))return false}return true};
  const pick=(arr,f)=>arr.reduce((a,i)=>f(H[i])<f(H[a])?i:a),cheap=c=>(isT(c)?40:0)+btPts(c.r)*3+btStr(c.r);
  if(!T.length){const bs=L.filter(i=>!isT(H[i])&&boss(H[i],true));if(bs.length)return pick(bs,c=>-btStr(c.r));const nt=L.filter(i=>!isT(H[i]));return pick(nt.length?nt:L,cheap)}
  const w=btWin(T,B.tr),last=T.length===3;
@@ -7696,28 +7710,79 @@ function btAIPlay(B,p){const H=B.h[p],L=btLegal(B,p).ok,T=B.trick,tr=B.tr<4?B.tr
  if(W.length){if(last)return pick(W,cheap);const bw=W.filter(i=>boss(H[i],true));return pick(bw.length?bw:W,cheap)}
  return pick(L,cheap)}
 // ---- la mesa
-function btCard(c,cls,at){return `<span class="bt-c${cls?' '+cls:''}"${at||''}><b style="color:${BTCOL[c.s]}">${c.r}</b>${btIco(c.s)}</span>`}
-function botRender(){const B=BOT,E=$('baBody');if(!B)return;$('baTitle').textContent=t('bt.title');const back=n=>`<span class="dm-back">${'<i></i>'.repeat(n)}</span>`;
- const seat=p=>`<div class="dm-seat dm-s${p}${!B.over&&(B.turn===p&&B.ph==='play'||B.ph==='choose'&&B.chooser===p)?' on':''}"><b>${btName(p)}</b>${B.dealer===p?`<small class="bt-dl">${t('bt.dealer')}</small>`:''}${back(B.h[p].length)}</div>`;
- const tw=B.ph==='trick'?B.tw:-1,slot=p=>{const x=B.trick.find(q=>q.p===p);return `<div class="bt-sl bt-p${p}">${x?btCard(x.c,x.p===tw?'win':''):''}</div>`};
+function btEvText(e){if(!e)return '';const n=btName(e.p);switch(e.k){
+ case 'deals':return e.p===0?'':t('bt.deals',{n});
+ case 'deleg':return e.p===0?t('bt.delegYou',{m:btName(e.m)}):t('bt.deleg',{n,m:btName(e.m)});
+ case 'chose':return (e.p===0?t('bt.choseYou',{s:btSuit(e.s)}):t('bt.chose',{n,s:btSuit(e.s)}))+(e.nc?' '+t('bt.noContra'):'');
+ case 'said':return t('bt.said',{n,w:t(['bt.contra','bt.recontra','bt.sv'][e.w])});
+ case 'win':return e.p===0?t('bt.winYou'):t('bt.win',{n})}return ''}
+function btCard(c,cls){return `<span class="bt-c${cls?' '+cls:''}"><b style="color:${BTCOL[c.s]}">${c.r}</b>${btIco(c.s)}</span>`}
+function botRender(){const B=BOT,E=$('baBody');if(!B)return;$('baTitle').textContent=t(btOn()?'bt.onTitle':'bt.title');const back=n=>`<span class="dm-back">${'<i></i>'.repeat(n)}</span>`,who=B.over?-1:btWho(B);
+ const seat=p=>`<div class="dm-seat dm-s${p}${who===p?' on':''}"><b>${esc(btName(p))}</b>${B.dealer===p?`<small class="bt-dl">${t('bt.dealer')}</small>`:''}${back(B.h[p].length)}</div>`;
+ const slot=p=>{const x=B.trick.find(q=>q.p===p);return `<div class="bt-sl bt-p${p}">${x?btCard(x.c,x.p===B.tw?'win':''):''}</div>`};
  const info=B.tr<0?t('bt.rule'):`${t('bt.trump')} ${btIco(B.tr,'bt-i sm')}<b>${btSuit(B.tr)}</b>${B.mult>1?` <b class="bt-x">×${B.mult}</b>`:''} · ${t('bt.hand',{a:B.pts[0],b:B.pts[1]})}`;
  let act='';
- if(B.over){const o=B.over;act=`<div class="dm-over"><b>${t(o.team===0?'dom.weWin':o.team===1?'dom.theyWin':'bt.tieT')}</b><small>${t('bt.sum',{a:B.pts[0],b:B.pts[1]})}</small><small>${o.team<0?t('bt.tie'):t(o.team===0?'bt.addUs':'bt.addThem',{n:o.n})}</small>${o.win?`<small>${t(o.team===0?'dom.matchWin':'dom.matchLose')}${o.coins?` +${o.coins} ${COIN}`:''}</small><button type="button" class="k-buy" id="btNew">${t('dom.again')}</button>`:`<button type="button" class="k-buy" id="btNext">${t('dom.next')}</button>`}</div>`}
- else if(B.ph==='choose'&&B.chooser===0)act=`<p class="bt-q">${t(B.deleg?'bt.askDel':'bt.ask',{n:btName(B.dealer)})}</p><div class="bt-ch">${[0,1,2,3].map(s=>`<button type="button" class="bt-b" data-bch="${s}">${btIco(s)}${btSuit(s)}</button>`).join('')}<button type="button" class="bt-b" data-bch="4">${t('bt.botif')} ×2</button>${B.deleg?'':`<button type="button" class="bt-b" data-bch="5">${t('bt.delegB')}</button>`}</div>`;
- else if(B.ph==='contra'&&btCTeam(B)===0)act=`<p class="bt-q">${t(['bt.askC','bt.askR','bt.askSV'][B.k])}</p><div class="dm-side"><button type="button" class="k-buy" data-bct="1">${t(['bt.contra','bt.recontra','bt.sv'][B.k])} ×${B.mult*2}</button><button type="button" class="k-buy bt-no" data-bct="0">${t('bt.pass')}</button></div>`;
+ if(B.over){const o=B.over,host=!btOn()||BOTO.host;act=`<div class="dm-over"><b>${t(o.team===0?'dom.weWin':o.team===1?'dom.theyWin':'bt.tieT')}</b><small>${t('bt.sum',{a:B.pts[0],b:B.pts[1]})}</small><small>${o.team<0?t('bt.tie'):t(o.team===0?'bt.addUs':'bt.addThem',{n:o.n})}</small>${o.win?`<small>${o.team===0?t('dom.matchWin'):btOn()?t('bt.matchLose',{a:btName(1),b:btName(3)}):t('dom.matchLose')}${B.paid?` +${BTCOIN} ${COIN}`:''}</small>`:''}${host?`<button type="button" class="k-buy" id="${o.win?'btNew':'btNext'}">${t(o.win?'dom.again':'dom.next')}</button>`:`<small class="dm-hw">${t('bt.onWaitHost')}</small>`}</div>`}
+ else if(B.ph==='choose'&&who===0)act=`<p class="bt-q">${B.deleg?t('bt.askDel',{n:btName(B.dealer)}):t('bt.ask')}</p><div class="bt-ch">${[0,1,2,3].map(s=>`<button type="button" class="bt-b" data-bch="${s}">${btIco(s)}${btSuit(s)}</button>`).join('')}<button type="button" class="bt-b" data-bch="4">${t('bt.botif')} ×2</button>${B.deleg?'':`<button type="button" class="bt-b" data-bch="5">${t('bt.delegB')}</button>`}</div>`;
+ else if(B.ph==='contra'&&who===0)act=`<p class="bt-q">${t(['bt.askC','bt.askR','bt.askSV'][B.k])}</p><div class="dm-side"><button type="button" class="k-buy" data-bct="1">${t(['bt.contra','bt.recontra','bt.sv'][B.k])} ×${B.mult*2}</button><button type="button" class="k-buy bt-no" data-bct="0">${t('bt.pass')}</button></div>`;
  let hand='';if(!B.over){const my=B.ph==='play'&&B.turn===0,ok=my?btLegal(B,0).ok:[];hand=B.h[0].map((c,i)=>`<button type="button" class="bt-c${my?ok.includes(i)?' ok':' no':''}" data-bc="${i}" aria-label="${c.r} ${esc(btSuit(c.s))}"><b style="color:${BTCOL[c.s]}">${c.r}</b>${btIco(c.s)}</button>`).join('')}
- const msg=B.over?'':B.msg||(B.ph==='play'?(B.turn===0?t(B.trick.length?'dom.yourTurn':'bt.youLead'):B.trick.length?'':t('bt.lead',{n:btName(B.turn)})):B.ph==='choose'&&B.chooser!==0?t('bt.thinking',{n:btName(B.chooser)}):'');
+ const wait=who>=0&&who!==0&&btHuman(who)?t('bt.onWait',{n:btName(who)}):'';
+ const msg=B.over?'':B.msg||btEvText(B.ev)||wait||(B.ph==='play'?(B.turn===0?t(B.trick.length?'dom.yourTurn':'bt.youLead'):B.trick.length?'':t('bt.lead',{n:btName(B.turn)})):B.ph==='choose'&&who!==0?t('bt.thinking',{n:btName(who)}):'');
  E.innerHTML=`<div class="dm bt"><div class="dm-score"><span>${t('dom.us')} <b>${B.sc[0]}</b></span><span>${t('dom.goal',{n:BTGOAL})}</span><span>${t('dom.them')} <b>${B.sc[1]}</b></span></div>
   <div class="dm-seats">${seat(3)}${seat(2)}${seat(1)}</div><div class="dm-board bt-tbl">${slot(2)}${slot(3)}${slot(1)}${slot(0)}</div>
   <p class="dm-ends">${info}</p><p class="dm-msg">${esc(msg)}</p>${act}<div class="bt-hand">${hand}</div></div>`;
- const nx=$('btNext');if(nx)nx.onclick=()=>botDeal();const nw=$('btNew');if(nw)nw.onclick=()=>botNew()}
-$('baBody').addEventListener('click',e=>{const B=BOT;if(barView!=='bot'||!B||B.over)return;let b=e.target.closest('[data-bch]');
- if(b&&B.ph==='choose'&&B.chooser===0){botChoose(+b.dataset.bch);return}
- b=e.target.closest('[data-bct]');if(b&&B.ph==='contra'&&btCTeam(B)===0){botContra(b.dataset.bct==='1');return}
+ const nx=$('btNext');if(nx)nx.onclick=()=>botDeal();const nw=$('btNew');if(nw)nw.onclick=()=>{const o=BOT;botNew();if(o&&btOn())BOT.dealer=(o.dealer+1)%4};
+ if(btOn())botoPush()}
+$('baBody').addEventListener('click',e=>{const B=BOT;if((barView!=='bot'&&barView!=='boto')||!B||B.over)return;const who=btWho(B);let b=e.target.closest('[data-bch]');
+ if(b&&B.ph==='choose'&&who===0){botChoose(+b.dataset.bch);return}
+ b=e.target.closest('[data-bct]');if(b&&B.ph==='contra'&&who===0){botContra(b.dataset.bct==='1');return}
  b=e.target.closest('[data-bc]');if(!b||B.ph!=='play'||B.turn!==0)return;const i=+b.dataset.bc,L=btLegal(B,0);
- if(!L.ok.includes(i)){const T=B.trick;{const s=btSuit(L.why==='t'||L.why==='t2'?B.tr:T[0].c.s);B.msg=t('bt.why.'+L.why,{s:LANG==='de'?s:s.toLowerCase()})}hap('bad');botRender();const el=document.querySelector(`[data-bc="${i}"]`);if(el)el.classList.add('shake');return}
+ if(!L.ok.includes(i)){const s=btSuit(L.why==='t'||L.why==='t2'?B.tr:B.trick[0].c.s);B.msg=t('bt.why.'+L.why,{s:LANG==='de'?s:s.toLowerCase()});hap('bad');botRender();const el=document.querySelector(`[data-bc="${i}"]`);if(el)el.classList.add('shake');return}
  botPlay(0,i)});
-window.simBot=()=>BOT;
+// ---- botifarra amb un amic: la mesa es guarda a Firestore (a la col·lecció del dòmino, marcada com a botifarra) des del punt de vista de qui l'ha creat; l'amic la veu girada
+const botoUrl=c=>onlUrl(c).replace('?partida=','?botifarra=');
+const btCN=c=>c.s*13+c.r,btNC=n=>({s:Math.floor(n/13),r:n%13});
+function btRot(o,k){k=((k%4)+4)%4;if(!k)return o;const r=p=>p<0?p:(p-k+4)%4;o.h=[0,1,2,3].map(i=>o.h[(i+k)%4]);for(const f of ['dealer','chooser','turn','tw'])o[f]=r(o[f]);
+ for(const f of ['trick','last'])if(o[f])o[f]=o[f].map(x=>({p:r(x.p),c:x.c}));if(o.ev){o.ev=Object.assign({},o.ev,{p:r(o.ev.p)});if(o.ev.m!=null)o.ev.m=r(o.ev.m)}
+ if(k%2){for(const f of ['sc','pts','bases'])o[f]=[o[f][1],o[f][0]];if(o.over&&o.over.team>=0)o.over=Object.assign({},o.over,{team:o.over.team^1})}return o}
+const BTF=['sc','dealer','n','tr','chooser','deleg','k','mult','ph','pts','bases','gone','over','turn','tw','ev'];
+function botSer(){const B=BOT,o={gm:'bot',md:BOTO.md};for(const f of BTF)o[f]=B[f]===undefined?null:B[f];o.h=B.h.map(H=>H.map(btCN));o.trick=B.trick.map(x=>({p:x.p,c:btCN(x.c)}));o.last=B.last?B.last.map(x=>({p:x.p,c:btCN(x.c)})):null;
+ return JSON.stringify(BOTO.host?o:btRot(JSON.parse(JSON.stringify(o)),4-BOTO.r))}
+function botDes(o){o.h=o.h.map(H=>H.map(btNC));o.trick=o.trick.map(x=>({p:x.p,c:btNC(x.c)}));if(o.last)o.last=o.last.map(x=>({p:x.p,c:btNC(x.c)}));return o}
+async function botoPush(){const O=BOTO;if(!O||!BOT||!O.on)return;if(O.busy){O.again=1;return}const s=botSer();if(s===O.last)return;O.busy=1;O.last=s;O.v++;
+ try{await fsReq('PATCH','/dominos/'+O.code+'?updateMask.fieldPaths=st&updateMask.fieldPaths=v&updateMask.fieldPaths=at',fsF({st:s,v:O.v,at:new Date()}))}catch(e){O.last='';setTimeout(botoPush,1500)}finally{O.busy=0;if(O.again&&BOTO===O){O.again=0;botoPush()}}}
+async function botoPoll(){const O=BOTO;if(!O)return;try{const r=await fsReq('GET','/dominos/'+O.code);if(BOTO!==O)return;if(!r){O.gone=1;botoRender();return}const d=fsO(r.fields);
+  if(O.host&&!O.on&&d.g){O.on=true;O.other=d.gn;O.v=d.v;barView='boto';botNew();hap('ok');return}
+  if(!O.host)O.other=d.hn;
+  if(O.busy||O.again)return;if(O.on&&BOT&&d.v<O.v){O.last='';O.v=d.v;botoPush();return}
+  if(d.v>O.v&&d.st&&d.st!==O.last){const o=JSON.parse(d.st);if(!o.h){O.v=d.v;return}O.v=d.v;O.last=d.st;if(!O.host)btRot(o,O.r);botDes(o);const fresh=!BOT;if(!BOT)BOT={};clearTimeout(BOT.tm);
+   if(!o.over)BOT.paid=0;Object.assign(BOT,o);BOT.msg='';btPay(BOT);O.last=botSer();
+   if(!O.on){O.on=true;barView='boto'}if(BOT.trick.length&&!BOT.over)domTick();if(fresh)hap('ok');if(BOT.over)botRender();else botStep()}}
+ catch(e){}finally{if(BOTO===O)O.tm=setTimeout(botoPoll,BOTO.on?1100:1800)}}
+function botoStop(){if(!BOTO)return;clearTimeout(BOTO.tm);BOTO=null}
+async function botoCreate(md){const code=onlCode(),uid=(await fbToken()).uid;md=md==='c'?'c':'p';BOTO={code,host:true,v:0,on:false,other:'',last:'',md,r:0,hs:md==='c'?1:2};botoRender();
+ try{await fsReq('POST','/dominos?documentId='+code,fsF({h:uid,g:'',hn:domoName(),gn:'',v:0,st:JSON.stringify({gm:'bot',md}),at:new Date(),x:new Date(Date.now()+24*3600e3)}));BOTO.ready=1;botoRender();botoPoll()}catch(e){BOTO.err=1;botoRender()}}
+async function botoJoin(code,d0){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast(t('onl.badCode'),3);return}
+ BOTO={code,host:false,v:0,on:false,other:'',last:'',joining:1};barView='boto';botoRender();
+ try{const r=d0?null:await fsReq('GET','/dominos/'+code);if(!d0&&!r)throw 0;const d=d0||fsO(r.fields),uid=(await fbToken()).uid;let st={};try{st=JSON.parse(d.st)}catch(e){}
+  if(st.gm!=='bot'){BOTO=null;barView='domo';domoJoin(code);return}
+  const md=st.md==='c'?'c':'p';BOTO.md=md;
+  if(d.h===uid){Object.assign(BOTO,{host:true,r:0,hs:md==='c'?1:2,on:!!d.g,ready:1});if(BOTO.on)BOTO.v=-1}
+  else{Object.assign(BOTO,{r:md==='c'?1:2,hs:md==='c'?3:2});if(d.g&&d.g!==uid){BOTO.full=1;botoRender();return}
+   if(!d.g)await fsReq('PATCH','/dominos/'+code+'?updateMask.fieldPaths=g&updateMask.fieldPaths=gn&updateMask.fieldPaths=at',fsF({g:uid,gn:domoName(),at:new Date()}))}
+  BOTO.joining=0;BOTO.other=BOTO.host?d.gn:d.hn;botoRender();botoPoll()}catch(e){if(BOTO){BOTO.gone=1;botoRender()}}}
+function botoRender(){const B=$('baBody'),O=BOTO;$('baTitle').textContent=t('bt.onTitle');if(O&&O.on&&BOT){botRender();return}let h='';
+ if(!O)h=`<div class="k-box"><p>${t('bt.onIntro',{c:BTCOIN})}</p></div><button type="button" class="h-play c-again" data-bto="new" data-md="p"><b>${t('dom.onNewP')}</b></button><button type="button" class="h-sec c-exit dm-vs" data-bto="new" data-md="c">${t('dom.onNewC')}</button>
+  <div class="k-box o-join"><label for="btCode">${t('dom.onHave')}</label><div class="k-ren"><input id="btCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123"><button type="button" data-bto="join">${t('onl.join')}</button></div></div>`;
+ else if(O.gone||O.err)h=`<div class="k-box"><p>${t(O.err?'onl.err':'dom.onGone')}</p></div>`;
+ else if(O.full)h=`<div class="k-box"><p>${t('dom.onFull')}</p></div>`;
+ else if(O.host)h=`<div class="k-box"><p>${t('dom.onWait')}</p><p class="o-code">${O.code}</p><p class="k-dim">${t(O.md==='c'?'bt.onShareC':'dom.onShare')}</p></div>${O.ready?`<button type="button" class="h-play c-again" data-bto="share"><b>${t('onl.share')}</b></button>`:''}<p class="k-dim dm-wait"><i></i>${t(O.md==='c'?'bt.onWaitingC':'dom.onWaiting')}</p>`;
+ else h=`<div class="k-box"><p>${t('dom.onJoined',{n:esc(O.other||'')})}</p></div><p class="k-dim dm-wait"><i></i>${t('bt.onWaitHost')}</p>`;
+ B.innerHTML=`<div class="k-list">${h}</div>`}
+function botoShare(){const u=botoUrl(BOTO.code),txt=t('bt.onInvite',{c:BOTO.code});if(navigator.share)navigator.share({text:txt,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(txt+' '+u);toast(t('onl.copied'),3)}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bto]');if(!b)return;const a=b.dataset.bto;initAudio();
+ if(a==='open'){if(BOT)clearTimeout(BOT.tm);BOT=null;barView='boto';botoRender()}else if(a==='new')botoCreate(b.dataset.md);else if(a==='join')botoJoin(($('btCode')||{}).value);else if(a==='share')botoShare()});
+window.simBot=()=>BOT;window.simBoto=()=>BOTO;
 // ---------- els drons d'en Max: arrossegues el dit, el dron hi vola i les ovelles fugen del brunzit fins al corral ----------
 let DRN=null;
 function openDron(first){initAudio();$('dron').classList.add('on');$('drTitle').textContent=t('dr.title');DRN={ph:'ready',first:!!first};drReset();drUI();if(FEAT.dronRank)drRank();drLoop.on||requestAnimationFrame(drLoop)}
@@ -8361,18 +8426,19 @@ function drawPescaSpot(){const s=pescaSpot();if(!s)return;const a=Math.atan2(s.n
 const BARP=['dolors','jaume','pep','montse','rosa','nuri'];
 let DOM=null,barView='bar';
 function openBar(){barView='bar';$('bar').classList.add('on');barRender()}
-function closeBar(){if(BOT)clearTimeout(BOT.tm);domoStop();if(DOM&&DOM.tm)clearTimeout(DOM.tm);DOM=null;$('bar').classList.remove('on');homeUI&&homeUI()}
+function closeBar(){if(BOT)clearTimeout(BOT.tm);if(BOTO){botoStop();BOT=null}domoStop();if(DOM&&DOM.tm)clearTimeout(DOM.tm);DOM=null;$('bar').classList.remove('on');homeUI&&homeUI()}
 function barRender(){coinsUI();const B=$('baBody');$('baTitle').textContent=t(barView==='dom'?'dom.title':'bar.title');
  if(barView==='domo'||(barView==='dom'&&DOMO)){if(DOMO&&DOMO.on&&DOM){$('baTitle').textContent=t('dom.onTitle');domRender()}else domoRender();return}
  if(barView==='dom'){domRender();return}
  if(barView==='sol'){solRender();return}
  if(barView==='bot'){botRender();return}
+ if(barView==='boto'){botoRender();return}
  const day=gToday(),seed=[...day].reduce((a,c)=>a*31+c.charCodeAt(0),3)>>>0,here=BARP.filter((p,i)=>((seed>>i)&1)||p==='dolors'||p==='jaume'||p==='pep');
  B.innerHTML=`<div class="k-list"><div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(npcLine('ramon')||'v.ramon.0'))}</small></div></div><p class="k-note">${t('bar.note')}</p>`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.title')}</b><small>${t('dom.sub')}</small></div><button type="button" class="k-buy" id="baPlay">${t('dom.play')}</button></div>`+
   (FEAT.domOnline?`<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`:'')+
-  `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" id="baBot">${t('dom.play')}</button></div>`:'')+`</div>`;
- $('baPlay').onclick=()=>{initAudio();domNew();barView='dom';barRender()};$('baSol').onclick=()=>{initAudio();if(!SOL||SOL.won)solNew();barView='sol';barRender()};const bb=$('baBot');if(bb)bb.onclick=()=>{initAudio();if(!BOT||BOT.over&&BOT.over.win)botNew();barView='bot';barRender();botStep()}}
+  `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" id="baBot">${t('dom.play')}</button></div><div class="k-card ba-dom"><div class="k-name"><b>${t('bt.onTitle')}</b><small>${t('bt.onSub')}</small></div><button type="button" class="k-buy" data-bto="open">${t('dom.play')}</button></div>`:'')+`</div>`;
+ $('baPlay').onclick=()=>{initAudio();domNew();barView='dom';barRender()};$('baSol').onclick=()=>{initAudio();if(!SOL||SOL.won)solNew();barView='sol';barRender()};const bb=$('baBot');if(bb)bb.onclick=()=>{initAudio();botoStop();if(!BOT||BOT.over&&BOT.over.win)botNew();barView='bot';barRender();botStep()}}
 // ---- dòmino: 28 fitxes, 4 jugadors, 7 cadascú; tu i la Dolors contra en Pep i en Jaume; a 50 punts
 const DSEAT=['quim','pep','dolors','jaume'],DGOAL=50;
 function domNew(){DOM={sc:[0,0],round:0,starter:-1};domDeal()}
@@ -8430,7 +8496,7 @@ $('baBody').addEventListener('click',e=>{const D=DOM;if(!D||D.over||D.turn!==0)r
  if(b){const i=+b.dataset.dt,x=D.h[0][i];if(!fits(x,D))return;let side='R';if(D.ch.length){const l=x[0]===D.L||x[1]===D.L,r=x[0]===D.R||x[1]===D.R;if(l&&r&&D.L!==D.R){D.pick=i;domRender();return}side=l?'L':'R'}
   D.pick=null;D.msg='';if(domPlay(0,i,side))return;D.turn=1;domNext();return}
  b=e.target.closest('[data-ds]');if(b&&D.pick!==null){const i=D.pick;D.pick=null;D.msg='';if(domPlay(0,i,b.dataset.ds))return;D.turn=1;domNext()}});
-$('baClose').onclick=()=>{if(barView==='sol'){barView='bar';barRender();return}if(barView==='bot'){if(BOT)clearTimeout(BOT.tm);barView='bar';barRender();return}if(barView==='domo'||DOMO){domoStop();if(DOM&&DOM.tm)clearTimeout(DOM.tm);DOM=null;barView='bar';barRender();return}if(barView==='dom'){if(DOM&&DOM.tm)clearTimeout(DOM.tm);DOM=null;barView='bar';barRender()}else closeBar()};
+$('baClose').onclick=()=>{if(barView==='sol'){barView='bar';barRender();return}if(barView==='bot'){if(BOT)clearTimeout(BOT.tm);barView='bar';barRender();return}if(barView==='boto'||BOTO){botoStop();if(BOT)clearTimeout(BOT.tm);BOT=null;barView='bar';barRender();return}if(barView==='domo'||DOMO){domoStop();if(DOM&&DOM.tm)clearTimeout(DOM.tm);DOM=null;barView='bar';barRender();return}if(barView==='dom'){if(DOM&&DOM.tm)clearTimeout(DOM.tm);DOM=null;barView='bar';barRender()}else closeBar()};
 
 window.simDom=()=>DOM;
 // ---- dòmino amb un amic: tu i el teu amic de parella contra en Pep i en Jaume. Qui crea la partida reparteix i mou en Pep i en Jaume; tots dos llegeixen la mesa de Firestore.
@@ -8460,7 +8526,7 @@ async function domoCreate(md){const code=onlCode(),uid=(await fbToken()).uid;md=
  try{await fsReq('POST','/dominos?documentId='+code,fsF({h:uid,g:'',hn:domoName(),gn:'',v:0,st:JSON.stringify({md}),at:new Date(),x:new Date(Date.now()+24*3600e3)}));DOMO.ready=1;domoRender();domPoll()}catch(e){DOMO.err=1;domoRender()}}
 async function domoJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast(t('onl.badCode'),3);return}
  DOMO={code,host:false,v:0,on:false,other:'',last:'',joining:1};barView='domo';domoRender();
- try{const r=await fsReq('GET','/dominos/'+code);if(!r)throw 0;const d=fsO(r.fields),uid=(await fbToken()).uid;
+ try{const r=await fsReq('GET','/dominos/'+code);if(!r)throw 0;const d=fsO(r.fields),uid=(await fbToken()).uid;{let g='';try{g=JSON.parse(d.st).gm}catch(e){}if(g==='bot'){DOMO=null;botoJoin(code,d);return}}
   if(d.h===uid){let md='p';try{md=JSON.parse(d.st).md||'p'}catch(e){}DOMO.host=true;DOMO.md=md;DOMO.gs=md==='c'?1:2;DOMO.on=!!d.g;DOMO.ready=1}else if(d.g&&d.g!==uid){DOMO.full=1;domoRender();return}
   else if(!d.g)await fsReq('PATCH','/dominos/'+code+'?updateMask.fieldPaths=g&updateMask.fieldPaths=gn&updateMask.fieldPaths=at',fsF({g:uid,gn:domoName(),at:new Date()}));
   DOMO.joining=0;DOMO.other=d.hn;domoRender();domPoll()}catch(e){DOMO.gone=1;domoRender()}}
@@ -9362,7 +9428,7 @@ function refreshTexts(){setView(overview);soundUI();setDrone(DRONE);autoUI();nex
  if(homeOn())homeUI();if($('menu').classList.contains('on')){cards();contUI()}if($('kennel').classList.contains('on'))kenRender();
  if(radialDog)openRadial(radialDog);if(paused)pauseHint()}
 showHint(`<p>${t('load.landscapes')}</p>`,0,false,true);
-I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>{}).then(()=>loadLevels()).then(ls=>{LEVELS=ls;let i0=0;try{const u=localStorage.getItem('gos.ultimo');const k=ls.findIndex(e=>e.file===u);if(k>0)i0=k}catch(e){}return fetchLevel(ls[i0]).catch(()=>{i0=0}).then(()=>{loadLevel(i0);requestAnimationFrame(frame);if(!/[?&]probar=1/.test(location.search)){hideHint();bootHome=true;openHome();const pm=location.search.match(/[?&]partida=([A-Za-z0-9]{6})/);if(pm)setTimeout(()=>{initAudio();onlOpen(pm[1].toUpperCase())},900);const dm=location.search.match(/[?&]domino=([A-Za-z0-9]{6})/);if(dm)setTimeout(()=>{initAudio();openBar();domoJoin(dm[1])},900)}
+I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>{}).then(()=>loadLevels()).then(ls=>{LEVELS=ls;let i0=0;try{const u=localStorage.getItem('gos.ultimo');const k=ls.findIndex(e=>e.file===u);if(k>0)i0=k}catch(e){}return fetchLevel(ls[i0]).catch(()=>{i0=0}).then(()=>{loadLevel(i0);requestAnimationFrame(frame);if(!/[?&]probar=1/.test(location.search)){hideHint();bootHome=true;openHome();const pm=location.search.match(/[?&]partida=([A-Za-z0-9]{6})/);if(pm)setTimeout(()=>{initAudio();onlOpen(pm[1].toUpperCase())},900);const dm=location.search.match(/[?&]domino=([A-Za-z0-9]{6})/);if(dm)setTimeout(()=>{initAudio();openBar();domoJoin(dm[1])},900);const bm=location.search.match(/[?&]botifarra=([A-Za-z0-9]{6})/);if(bm)setTimeout(()=>{initAudio();openBar();botoJoin(bm[1])},900)}
   // la splash se queda al menos una vuelta del perro
   setTimeout(hideSplash,Math.max(0,1600-(performance.now()-SPLASH_T0)))})})
  .catch(()=>{hideSplash();showHint(`<h2>${t('load.failTitle')}</h2><p>${t('load.failBody')}</p>`,0,false,true)});
