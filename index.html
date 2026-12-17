@@ -236,7 +236,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 #cgScr .panel,#srdScr .panel{display:flex;flex-direction:column}#cgScr .sk-wrap,#srdScr .sk-wrap{flex:1;min-height:0}
 .cg-tip{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 24px));background:rgba(30,20,14,.78);color:#fff3e6;border-radius:12px;padding:7px 12px;font-size:13px;line-height:1.35;text-align:center;pointer-events:none}.cg-tip:empty{display:none}
 #pqMenu .k-card{text-align:left}#pqMenu .pq-res{background:rgba(239,187,92,.18);border-radius:12px;padding:8px 12px;color:#ffe9b8;font-weight:700}.pq-br p{margin:6px 0}
-.pq-st{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:calc(100% - 24px)}.pq-st[hidden]{display:none}.pq-st button{border:0;border-radius:999px;padding:7px 13px;font:700 13px Outfit,system-ui,sans-serif;background:rgba(40,24,14,.78);color:#fff3e6}.pq-st button.on{background:#efbb5c;color:#3a2619}
+.pq-st{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:calc(100% - 24px)}.pq-st[hidden]{display:none}.pq-st button{border:0;border-radius:999px;padding:7px 13px;font:700 13px Outfit,system-ui,sans-serif;background:rgba(40,24,14,.78);color:#fff3e6}.pq-st button.on{background:#efbb5c;color:#3a2619}
 #pqMenu .pq-rl{display:flex;flex-direction:column;gap:12px;margin:10px 0 14px}#pqMenu .pq-rl .k-card{margin:0}
 #cgCv,#sdCv,#nfeCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.nfe-cap{position:absolute;top:10px;left:10px;right:10px;background:rgba(30,20,14,.86);color:#fff3e6;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.35;min-height:44px}.nfe-cap b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#f2c14e;margin-bottom:2px}.nfe-narr{font-style:italic}.nfe-tap{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(30,20,14,.7);color:#fff3e6;border-radius:999px;padding:4px 12px;font-size:12px;pointer-events:none;white-space:nowrap}
 #pqCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#cgHud,#sdHud,#pqHud{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(30,20,14,.75);color:#fff3e6;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden}#cgHud:empty,#sdHud:empty,#pqHud:empty{display:none}
@@ -11727,6 +11727,7 @@ function pqAI(S){const R=S.ctx.riv,C=pqCoch(S),mine=pqBest(S,1),his=pqBest(S,0),
 function pqStep(S,dt){const G=S.G;let moving=false;
  for(const b of S.balls){if(!b.alive)continue;
   if(b.air){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=PQG*dt;
+   if(b.z<.22){const lim=PQW/2-b.r;if(Math.abs(b.x)>lim){b.x=Math.sign(b.x)*lim;b.vx=-b.vx*.5;pqSnd('thud',.5)}if(b.y>PQL-b.r){b.y=PQL-b.r;b.vy=-Math.abs(b.vy)*.5;pqSnd('thud',.5)}}
    // les boles rodolades van tan baixes que poden tocar les altres abans de caure
    if(b.z<=b.r){b.z=0;b.air=0;
     // si cau més enllà de les fustes, és fora (ha volat per sobre)
@@ -11741,7 +11742,7 @@ function pqStep(S,dt){const G=S.G;let moving=false;
   for(const p of G.peb){const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<p.r+b.r*.6&&b.lp!==p){b.lp=p;const ang=(Math.random()-.5)*(.25+Math.min(.4,v*.08)),c=Math.cos(ang),s=Math.sin(ang),vx=b.vx;b.vx=(vx*c-b.vy*s)*.9;b.vy=(vx*s+b.vy*c)*.9;if(v>.6)pqSnd('peb',.25)}}
   b.rot=(b.rot||0)+v*dt/b.r;
   // les fustes dels costats i del fons: la bola que rodola hi pica i torna, i segueix en joc
-  {const lim=PQW/2-b.r;let hitW=0;if(b.x<-lim){b.x=-lim;b.vx=Math.abs(b.vx)*.35;b.vy*=.85;hitW=1}else if(b.x>lim){b.x=lim;b.vx=-Math.abs(b.vx)*.35;b.vy*=.85;hitW=1}if(b.y>PQL-b.r){b.y=PQL-b.r;b.vy=-Math.abs(b.vy)*.35;b.vx*=.85;hitW=1}if(hitW&&v>.3)pqSnd('thud',Math.min(.6,v*.15))}
+  {const lim=PQW/2-b.r;let hitW=0;if(b.x<-lim){b.x=-lim;b.vx=Math.abs(b.vx)*.6;b.vy*=.9;hitW=1}else if(b.x>lim){b.x=lim;b.vx=-Math.abs(b.vx)*.6;b.vy*=.9;hitW=1}if(b.y>PQL-b.r){b.y=PQL-b.r;b.vy=-Math.abs(b.vy)*.6;b.vx*=.9;hitW=1}if(hitW)pqSpark(S,b.x,b.y,Math.min(1,v*.3));if(hitW&&v>.3)pqSnd('thud',Math.min(.6,v*.15))}
   // fora de la pista (cap al llançador)
   if(b.y<-.6){b.alive=0;b.out=1;b.fade=1;if(b.tm===0)pqSay(S,'pq.out.q');else if(b.tm<0)pqSay(S,'pq.out.c')}}
  // els xocs
@@ -11843,7 +11844,7 @@ function pqLoop(){if(!PQ||!$('pqScr').classList.contains('on'))return;const cv=$
 function pqCam(S,W,H,dt){const C=pqCoch(S),top=60,bot=H-150,ch=bot-top,c=S.cam;let tx=0,ty,ts;
  if(S.ph==='count'&&C){tx=C.x;ty=C.y;ts=Math.min(220,W/2.2)}
  else if((S.ph==='fly'||S.ph==='coch')&&S.fly){const b=S.fly,near=C&&C.alive&&Math.hypot(b.x-C.x,b.y-C.y)<2.5&&!b.air;tx=near?C.x*.6:b.x*.3;ty=near?C.y:Math.max(b.y,3)-1;ts=near?Math.min(150,W/3):Math.min((W-24)/(PQW+.8),ch/9)}
- else{const ymax=Math.max(C?C.y+2:8,7.5);ty=(ymax-.8)/2;ts=Math.min((W-20)/(PQW+.6),ch/(ymax+.8))}
+ else{const ymax=PQL+.3;ty=(ymax-.8)/2;ts=Math.min((W-20)/(PQW+.6),ch/(ymax+.8))}
  const k=1-Math.exp(-dt*3.2);c.cx+=(tx-c.cx)*k;c.cy+=(ty-c.cy)*k;c.s+=(ts-c.s)*k;c.top=top;c.bot=bot;c.W=W}
 const pqX=(S,x)=>S.cam.W/2+(x-S.cam.cx)*S.cam.s,pqY=(S,y)=>(S.cam.top+S.cam.bot)/2-(y-S.cam.cy)*S.cam.s;
 function pqDraw(g,W,H,S,tm){const c=S.cam,s=c.s,G=S.G;
@@ -11884,10 +11885,10 @@ function pqDraw(g,W,H,S,tm){const c=S.cam,s=c.s,G=S.G;
  if(S.ph==='count'&&S.res){const R=S.res,txt=R.w<0?t('pq.m0'):t(R.w===0?'pq.mQ':'pq.mR',{n:R.n,w:S.ctx.riv.nm});g.font='800 20px system-ui';g.textAlign='center';const w=g.measureText(txt).width+28,y=c.top+40;g.fillStyle='rgba(30,20,14,.85)';g.beginPath();g.roundRect(W/2-w/2,y-20,w,38,19);g.fill();g.fillStyle=R.w===0?'#f2d14e':'#fff3e6';g.fillText(txt,W/2,y+7);g.textAlign='left'}
  if(S.big&&S.big.t<1.6){const u=S.big.t/1.6,sc=1+Math.sin(Math.min(1,u*3)*Math.PI/2)*.3;g.save();g.translate(W/2,c.top+90);g.scale(sc,sc);g.globalAlpha=1-u*u;g.font='900 34px system-ui';g.textAlign='center';g.fillStyle='#f2d14e';g.strokeStyle='rgba(40,20,10,.8)';g.lineWidth=5;g.strokeText(t('pq.carreau'),0,0);g.fillText(t('pq.carreau'),0,0);g.restore()}
  // el que diu el rival
- if(S.say&&S.say.t<4.2){const a=Math.min(1,S.say.t*4,(4.2-S.say.t)*2),txt=(S.say.who?S.say.who+': ':'')+S.say.s;g.globalAlpha=a;g.font='600 13px system-ui';const lines=pqWrap(g,txt,Math.min(320,W-40)),lh=17,hh=lines.length*lh+14,y=c.bot-hh-8;g.fillStyle='rgba(255,248,232,.95)';g.beginPath();g.roundRect(W/2-Math.min(340,W-24)/2,y,Math.min(340,W-24),hh,12);g.fill();g.fillStyle='#3a2619';g.textAlign='center';lines.forEach((l,i)=>g.fillText(l,W/2,y+20+i*lh));g.textAlign='left';g.globalAlpha=1}
+ if(S.say&&S.say.t<4.2){const a=Math.min(1,S.say.t*4,(4.2-S.say.t)*2),txt=(S.say.who?S.say.who+': ':'')+S.say.s;g.globalAlpha=a;g.font='600 13px system-ui';const lines=pqWrap(g,txt,Math.min(320,W-40)),lh=17,hh=lines.length*lh+14,y=c.bot+26;g.fillStyle='rgba(255,248,232,.95)';g.beginPath();g.roundRect(W/2-Math.min(340,W-24)/2,y,Math.min(340,W-24),hh,12);g.fill();g.fillStyle='#3a2619';g.textAlign='center';lines.forEach((l,i)=>g.fillText(l,W/2,y+20+i*lh));g.textAlign='left';g.globalAlpha=1}
  // les boles que queden a cadascú
  {const y=c.bot+8;g.font='700 11px system-ui';for(let tm2=0;tm2<2;tm2++){const n=S.left[tm2],x=tm2?W-16:16;for(let i=0;i<3;i++){const X=tm2?x-i*18:x+i*18;g.globalAlpha=i<n?1:.25;pqBall(g,X,y,7,{tm:tm2,rot:0});g.globalAlpha=1}}}
- if(S.ph==='ai'){g.fillStyle='rgba(30,20,14,.7)';g.font='600 13px system-ui';g.textAlign='center';g.fillText(t('pq.thinks',{n:S.ctx.riv.nm})+'.'.repeat(1+Math.floor(S.t*3)%3),W/2,c.bot-14);g.textAlign='left'}}
+ if(S.ph==='ai'&&!(S.say&&S.say.t<4.2)){g.fillStyle='rgba(255,243,230,.85)';g.font='600 13px system-ui';g.textAlign='center';g.fillText(t('pq.thinks',{n:S.ctx.riv.nm})+'.'.repeat(1+Math.floor(S.t*3)%3),W/2,c.bot+48);g.textAlign='left'}}
 function pqWrap(g,txt,w){const ws=txt.split(' '),o=[];let l='';for(const x of ws){const tt=l?l+' '+x:x;if(g.measureText(tt).width>w&&l){o.push(l);l=x}else l=tt}if(l)o.push(l);return o}
 // una bola: acer (les d'en Quim, amb ratlles) o bronze (les del rival); el bolitx, de fusta pintada
 function pqBall(g,x,y,R,b){if(b.tm<0){const rg=g.createRadialGradient(x-R*.35,y-R*.35,R*.1,x,y,R);rg.addColorStop(0,'#ffd07a');rg.addColorStop(1,'#c0501e');g.fillStyle=rg;g.beginPath();g.arc(x,y,Math.max(2.4,R),0,TAU);g.fill();return}
@@ -14881,6 +14882,7 @@ I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>
   // la splash se queda al menos una vuelta del perro
   setTimeout(hideSplash,Math.max(0,1600-(performance.now()-SPLASH_T0)))})})
  .catch(()=>{hideSplash();showHint(`<h2>${t('load.failTitle')}</h2><p>${t('load.failBody')}</p>`,0,false,true)});
+
 
 
 
