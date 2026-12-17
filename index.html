@@ -240,7 +240,9 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 .pq-st{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:calc(100% - 24px)}.pq-st[hidden]{display:none}.pq-st button{border:0;border-radius:999px;padding:7px 13px;font:700 13px Outfit,system-ui,sans-serif;background:rgba(40,24,14,.78);color:#fff3e6}.pq-st button.on{background:#efbb5c;color:#3a2619}
 #pqMenu .pq-lv{display:inline-flex;gap:3px;vertical-align:1px;margin-left:6px}.pq-lv i{width:7px;height:7px;border-radius:50%;background:rgba(255,246,224,.22)}.pq-lv i.on{background:#efbb5c}
 .pq-rl{display:flex;flex-direction:column;gap:12px;margin:10px 0 14px}#pqMenu .pq-rl .k-card{margin:0}
-#cgCv,#sdCv,#nfeCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.nfe-cap{position:absolute;top:10px;left:10px;right:10px;background:rgba(30,20,14,.86);color:#fff3e6;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.35;min-height:44px}.nfe-cap b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#f2c14e;margin-bottom:2px}.nfe-narr{font-style:italic}.nfe-btns{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;gap:10px;pointer-events:none}.nfe-btns button{pointer-events:auto;min-width:120px;padding:10px 18px;border-radius:999px}.nfe-btns button[hidden]{display:none}
+#cgCv,#sdCv,#nfeCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.nfe-cap{position:absolute;top:10px;left:10px;right:10px;background:rgba(30,20,14,.86);color:#fff3e6;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.35;min-height:44px}.nfe-cap b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#f2c14e;margin-bottom:2px}.nfe-narr{font-style:italic}body:has(#nfeW.on) .hint{opacity:0!important;pointer-events:none}
+.nfe-w{display:none;position:fixed;inset:0;z-index:40;pointer-events:none}.nfe-w.on{display:block}.nfe-wcap{position:fixed;top:var(--hintTop,90px);left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));right:auto;pointer-events:auto;cursor:pointer}.nfe-wbtns{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;pointer-events:none}.nfe-wbtns button{pointer-events:auto;min-height:52px}.nfe-wbtns button[hidden]{display:none}.nfe-wout{position:fixed;left:12px;bottom:calc(92px + env(safe-area-inset-bottom));pointer-events:auto;min-height:40px;font-size:13px}
+.nfe-btns{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;gap:10px;pointer-events:none}.nfe-btns button{pointer-events:auto;min-width:120px;padding:10px 18px;border-radius:999px}.nfe-btns button[hidden]{display:none}
 .nfe-tap{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(30,20,14,.7);color:#fff3e6;border-radius:999px;padding:4px 12px;font-size:12px;pointer-events:none;white-space:nowrap}
 #pqCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#cgHud,#sdHud,#pqHud{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(30,20,14,.75);color:#fff3e6;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden}#cgHud:empty,#sdHud:empty,#pqHud:empty{display:none}
 #cgMenu,#sdMenu,#pqMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));text-align:center;background:rgba(40,24,14,.94);max-height:86%;overflow:auto}#cgMenu[hidden],#sdMenu[hidden],#pqMenu[hidden]{display:none}#cgMenu h3,#sdMenu h3{margin:0 0 6px}
@@ -5299,7 +5301,9 @@ const I18N_ES=/*ES-INICIO*/{
  "alm.n.ram":"Ramadán",
  "alm.n.eid":"Fiesta de final del Ramadán",
  "alm.a.ram":"Ramadán: Mohamed ayuna hasta la puesta de sol ({h}).",
- "alm.a.eid":"Hoy es la fiesta de final del Ramadán: Mohamed reparte pastas."}/*ES-FIN*/;
+ "alm.a.eid":"Hoy es la fiesta de final del Ramadán: Mohamed reparte pastas.",
+ "nfe.wGo":"Continuar",
+ "nfe.wOut":"Dejar la comitiva"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -9410,7 +9414,7 @@ function vPath(tx,ty,sx,sy){vGrid();if(sx==null){sx=QM.x;sy=QM.y}const [si,sj]=v
  // els pals prims (fanals) no tallen el pas, però s'esquiven per un pam
  {const posts=vSolids().filter(q=>q.c&&q.c[2]<12);if(posts.length)for(const p of pts)for(const q of posts){const dx=p[0]-q.c[0],dy=p[1]-q.c[1],d=Math.hypot(dx,dy),R=q.c[2]+16;if(d<R){const k=d>.1?R/d:0;p[0]=q.c[0]+(k?dx*k:R);p[1]=q.c[1]+(k?dy*k:0)}}}
  return pts.slice(1).map(p=>({x:p[0],y:p[1]}))}
-function vGo(x,y,goal){QM.path=vPath(x,y);QM.goal=goal||null;QM.follow=true;if(!QM.path.length&&goal)vArrive()}
+function vGo(x,y,goal){if(NFE&&NFE.world)return;QM.path=vPath(x,y);QM.goal=goal||null;QM.follow=true;if(!QM.path.length&&goal)vArrive()}
 // andar: sigue un punto un poco por delante y gira poco a poco (curvas, no esquinas); frena en las curvas cerradas y al llegar
 function vUpd(dt){if(!QM)return;const q=QM;
  if(q.path.length){while(q.path.length>1&&Math.hypot(q.path[0].x-q.x,q.path[0].y-q.y)<30)q.path.shift();
@@ -9900,7 +9904,7 @@ function obClick(b){const a=b.dataset.ob;if(a==='open')openObres();else if(a==='
 // ================= MÒDULS OPCIONALS =================
 // Cada cosa nova té el seu interruptor: posa-la a 0 i desapareix del joc sense tocar res més.
 // cap diàleg ni avís automàtic quan hi ha un menú o un joc obert: s'espera que tornis al poble
-function uiBusy(){return !!document.querySelector('.ov.on')}
+function uiBusy(){return !!document.querySelector('.ov.on')||!!(NFE&&NFE.world)}
 function whenFree(fn,ms){const go=()=>{if(yardFull&&!DLG&&!vTalk&&!uiBusy()){try{fn()}catch(e){}}else setTimeout(go,1200)};setTimeout(go,ms||0)}
 const FEAT={vida:1,casal:true,camp:1,remei:1,turScr:1,veinsL:1,decay:1,politica:1,hpir:1,bolets:1,town:1,brossa:1,pista:1,fin:1,obres:1,veins:1,cases:1,domOnline:1,reptes:1,fil:1,domContra:1,dronRank:1,festa:1,visites:1,xat:1,qbar:1,dogIcons:1,drJoy:1,salaUp:1,banquet:1,santjoan:1,transh:1,botif:1,nit:1,gall:1,cst:1,srd:1,ina:1,mestres:1,galDoor:1,petanca:1,fany:1,nfe:1,pati:1};
 
@@ -12582,7 +12586,7 @@ const nfeKids=()=>{try{return escGroups().reduce((s,g)=>s+g.kids.length,0)}catch
 const nfeDay=d=>{d=d==null?gDay():d;if(!FEAT.nfe)return false;if(d===NFEF)return true;if(gSeaOf(d)!=='hivern'||d%GSEAL>3||!schoolDay(d))return false;for(let x=d+1;gSeaOf(x)==='hivern'&&x%GSEAL<=3;x++)if(schoolDay(x))return false;return nfeKids()>=6};
 const nfeOn=()=>nfeDay()&&gHour()>=16.5&&gHour()<(nfeMode()==='it'?19.75:19);
 // al poble: el cartell a la porta de l'escola i les famílies que hi van
-function nfeWorld(tm){if(!nfeOn())return;const m=nfeMode();if(m==='it'){nfeCrowd(tm);return}
+function nfeWorld(tm){if(NFE&&NFE.world){try{nfeWDraw(tm)}catch(e){if(!window.nfeErr){console.error(e);window.nfeErr=1}}return}if(!nfeOn())return;const m=nfeMode();if(m==='it'){nfeCrowd(tm);return}
  let g={x:ESCGATE.x,y:ESCGATE.y};if(nfeCas()){const G=obLot('casal');g={x:(G[0]+G[2])/2,y:G[3]+10}}drawSign(g.x+10,g.y+34,t(nfeCas()?'nfe.signC':'nfe.sign'));
  for(let k=0;k<(gHour()<17?12:4);k++){const r=srnd(k*5+9),x=g.x-60+r()*140,y=g.y+40+r()*70;drawPerson(x,y,-Math.PI/2+(r()-.5)*.8,FESTAV[(k+2)%FESTAV.length],Math.sin(tm*2+k)>.9?.3:0,false)}
  for(let k=0;k<8;k++){const x=g.x-90+k*24,y=g.y-6;ctx.fillStyle=['#e0533f','#efbb5c','#4f9be8','#3f8f5f'][k%4];ctx.globalAlpha=.6+.4*Math.sin(tm*3+k);ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fill()}ctx.globalAlpha=1}
@@ -12623,6 +12627,46 @@ function nfeCrowd(tm){const p=nfePos(),one=(x,y,a,A,sc,g)=>{ctx.save();ctx.trans
  else{for(let i=0;i<10;i++){const a=-Math.PI/2+(i-4.5)*.22,x=p.x+Math.cos(a)*16+(i%2)*6,y=p.y-6+(i%3)*8;one(x,y,Math.PI/2+Math.sin(tm*2+i)*.2,NFEKA[i%8],.62,Math.abs(Math.sin(tm*5+i))*.3)}
   for(let i=0;i<14;i++){const a=Math.PI*.15+i*Math.PI*.7/13,x=p.x+Math.cos(a)*74,y=p.y-10+Math.sin(a)*54;one(x,y,Math.atan2(p.y-y,p.x-x),FESTAV[(i+2)%FESTAV.length],.92,0)}}
  if(!p.mv&&p.s===0&&gHourS()<17)drawSign(p.x,p.y-44,t('nfe.sign'))}
+
+// ---- l'obra itinerant de veritat: el públic i en Quim caminen pel poble i cada escena es fa al carrer ----
+let NFEWAc=null;const nfeWA=()=>NFEWAc||(NFEWAc=(()=>{const P=(skin,cloth,hair,hairS,hatC)=>({skin,cloth,hair,hairS:hairS||'short',hatC});const o={
+ jun:P('#f2c9a8','#1e1c1c','#a87a4a'),lev:P('#f5d2b4','#c02a2a','#e8c870','bob'),tijan:P('#6e4426','#e0a83a','#1a1210'),kawa:P('#f1d3ae','#3f7a5a','#14100c'),
+ p1:P('#f5d2b4','#8a6a42','#7a4a22','bob','#c0303a'),p2:P('#d9a07a','#8a6a42','#2a1a10','cap','#c0303a'),mestra:FESTAV[3],
+ lluquet:P('#f0c8a6','#b0201a','#2a1a10','cap','#7a0e0e'),rovello:P('#efc4a2','#c0381a','#3a2618','cap','#7a0e0e'),llucifer:P('#d9a07a','#7a0e0e','#140c08','cap','#1a0606'),satanas:P('#c98d66','#3a0a0a','#140c08','cap','#b0201a'),
+ miquel:P('#f5d2b4','#f8f6f0','#e8c870','bob'),gaspar:P('#f2c9a8','#6a2a8a','#d8d0c0','short','#efbb5c'),baltasar:P('#6e4426','#2a6a5a','#1a1210','short','#efbb5c'),melcior:P('#f1d3ae','#a8302a','#f4f0e8','short','#efbb5c')};
+ for(const [k,c] of NFESIN)o[k]=P('#efc4a2',c,'#3a2618','cap',c);for(let i=0;i<6;i++)o['t'+i]=P(['#f0c8a6','#c98d66','#f5d2b4'][i%3],['#8a6a42','#5a7a9a','#a8865a'][i%3],'#3a2618','short','#c0303a');return o})());
+const nfeDev=()=>['lluquet','rovello','llucifer','satanas'].concat(NFESIN.map(s=>s[0]));
+function nfeWCast(sc){const o=[];for(const s of NFE.L)if(s.sc===sc&&s.w!=='narr'&&s.w!=='all'&&s.w!=='quim'&&nfeWA()[s.w]&&!o.includes(s.w))o.push(s.w);if(s0(sc,'jl'))for(const k of ['jun','lev'])if(!o.includes(k))o.push(k);if(/^k/.test(sc))for(const k of nfeDev())if(!o.includes(k)&&(sc==='k2'||nfeDev().indexOf(k)<4))o.push(k);return o}
+const s0=(sc,w)=>NFE.L.some(s=>s.sc===sc&&s.w===w);
+function nfeWPath(i){const P=nfePaths()[i];return P}
+function nfeWAt(P,u){u=clamp(u,0,P.L);let k=1;while(k<P.c.length-1&&P.c[k]<u)k++;const a0=P.pts[k-1],a1=P.pts[k],f=clamp((u-P.c[k-1])/((P.c[k]-P.c[k-1])||1),0,1);return {x:a0[0]+(a1[0]-a0[0])*f,y:a0[1]+(a1[1]-a0[1])*f,h:Math.atan2(a1[1]-a0[1],a1[0]-a0[0])}}
+function nfeWEl(){if($('nfeW'))return;const d=document.createElement('div');d.id='nfeW';d.className='nfe-w';
+ d.innerHTML=`<div id="nfeWCap" class="nfe-cap nfe-wcap"></div><div class="nfe-wbtns"><button type="button" id="nfeWJes" class="h-play" hidden><b></b></button><button type="button" id="nfeWClap" class="h-sec"><b></b></button><button type="button" id="nfeWGo" class="h-play"><b></b></button></div><button type="button" id="nfeWOut" class="h-sec nfe-wout"><b></b></button>`;
+ document.body.appendChild(d);$('nfeWGo').onclick=()=>nfeNext();$('nfeWCap').onclick=()=>nfeNext();$('nfeWJes').onclick=nfeJesus;$('nfeWClap').onclick=nfeClapMe;$('nfeWOut').onclick=()=>nfeWEnd(true)}
+function nfeWStart(i0){nfeWEl();initAudio();const L2=nfeSteps('it');const s=L2[i0]?L2[i0].stop:0,S=nfeStopPts()[s];
+ NFE={world:1,i:i0-1,m:'it',L:L2,st:0,clap:0,song:null,stop:s,walk:null,pos:{x:S[0],y:S[1],h:-Math.PI/2},z0:ycam.z,lt:performance.now()};
+ $('nfeWJes').querySelector('b').textContent=t('nfe.jes');$('nfeWClap').querySelector('b').textContent=t('nfe.clapB');$('nfeWGo').querySelector('b').textContent=t('nfe.wGo');$('nfeWOut').querySelector('b').textContent=t('nfe.wOut');
+ $('nfeW').classList.add('on');if(QM){QM.path=[];QM.goal=null;QM.follow=true;QM.x=S[0]+38;QM.y=S[1]+92}ycam.z=Math.max(1.25,Math.min(1.7,ycam.z));nfeNext()}
+function nfeWEnd(early){if(!NFE||!NFE.world)return;$('nfeW').classList.remove('on');NFE=null;if(QM){QM.v=0;QM.g=0;QM.follow=true}if(!early)try{toast(t('nfe.after'),4)}catch(e){}}
+// cada fotograma, des del dibuix del món
+function nfeWTick(tm){const N=NFE,now=performance.now(),dt=Math.min(.05,(now-N.lt)/1000);N.lt=now;const S=N.L[Math.min(N.i,N.L.length-1)];
+ if(N.walk){const P=N.walk.P;N.walk.u+=dt*58;const a=nfeWAt(P,N.walk.u);N.pos=a;if(N.walk.u>=P.L){N.walk=null;N.pos={x:P.pts[P.pts.length-1][0],y:P.pts[P.pts.length-1][1],h:-Math.PI/2};N.st=now}}
+ if(QM){let q;if(N.walk){const b=nfeWAt(N.walk.P,N.walk.u-150);q={x:b.x,y:b.y,h:b.h,g:1}}else q={x:N.pos.x+38,y:N.pos.y+92,h:-Math.PI/2-.3,g:0};QM.x+=(q.x-QM.x)*Math.min(1,dt*4);QM.y+=(q.y-QM.y)*Math.min(1,dt*4);QM.h+=adiff(QM.h,q.h)*Math.min(1,dt*5);QM.path=[];QM.v=q.g?58:0;if(q.g)QM.g+=dt*3;QM.follow=true}
+ const L0=t(S.k).length;if(!N.walk&&!N.down&&now-N.st>Math.max(4200,L0*65))nfeNext()}
+function nfeWDraw(tm){const N=NFE;nfeWTick(tm);if(!NFE)return;const S=N.L[Math.min(N.i,N.L.length-1)],p=N.pos,now=performance.now(),who=S.w;
+ const one=(x,y,a,A,sc,g)=>{ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-x,-y);drawPerson(x,y,a,A,g,false);ctx.restore()};
+ if(N.walk){const ux=Math.cos(p.h),uy=Math.sin(p.h),px=-uy,py=ux,cast=nfeWCast(N.L[N.i+1]?N.L[N.i+1].sc:S.sc).slice(0,8);
+  // davant, els nens disfressats; darrere, les famílies
+  cast.forEach((k,i)=>{const row=Math.floor(i/2),side=(i%2?1:-1)*11,x=p.x-ux*row*16+px*side,y=p.y-uy*row*16+py*side;one(x,y,p.h,nfeWA()[k],.62,(tm*3+i)%1)});
+  for(let i=0;i<18;i++){const r=srnd(i*7+3),row=Math.floor(i/3)+3,col=i%3-1,back=row*16+20,side=col*15+(r()-.5)*8,x=p.x-ux*back+px*side,y=p.y-uy*back+py*side;one(x,y,p.h,i%3?FESTAV[i%FESTAV.length]:NFEKA[i%8],i%3?.92:.62,(tm*3+i)%1)}
+  return}
+ const cast=nfeWCast(S.sc),n=cast.length,sing=N.song&&now-N.song<6000,clap=N.clap&&now-N.clap<2600,down=N.down||(N.fall&&now-N.fall<1800);
+ // l'escenari és el carrer: els actors en filera, el públic fent rotllana davant
+ for(let i=0;i<14;i++){const a=Math.PI*.12+i*Math.PI*.76/13,x=p.x+Math.cos(a)*86,y=p.y+6+Math.sin(a)*62,b=clap?Math.abs(Math.sin(tm*12+i))*3:0;one(x,y-b,Math.atan2(p.y-y,p.x-x),i%4===1?NFEKA[i%8]:FESTAV[(i+2)%FESTAV.length],i%4===1?.62:.92,0)}
+ cast.forEach((k,i)=>{const x=p.x+(i-(n-1)/2)*Math.min(24,150/Math.max(1,n)),talk=k===who||who==='all'||who==='jl'&&(k==='jun'||k==='lev'),fall=down&&nfeDev().includes(k)&&(S.sc==='kj'||S.k==='nfe.p.45'),y=p.y-14-(talk?Math.abs(Math.sin(tm*7))*2:0);
+  if(fall){ctx.save();ctx.translate(x,y+6);ctx.scale(1,.55);one(0,0,Math.PI/2,nfeWA()[k],.62,0);ctx.restore();return}
+  one(x,y,Math.PI/2,nfeWA()[k],.62,talk?(tm*2)%1*.3:0);if(talk){ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.arc(x,y-17,4.5,0,TAU);ctx.fill();ctx.fillStyle='#2a1a0e';for(let d=-1;d<=1;d++){ctx.beginPath();ctx.arc(x+d*2,y-17,.8,0,TAU);ctx.fill()}}});
+ if(sing)for(let k=0;k<5;k++){const a=(tm*.6+k*.2)%1;ctx.fillStyle=`rgba(255,250,230,${1-a})`;const x=p.x-50+k*25,y=p.y-30-a*40;ctx.beginPath();ctx.ellipse(x,y,3,2.2,-.4,0,TAU);ctx.fill();ctx.fillRect(x+2,y-10,1.2,10)}}
 // ---------- el pati de l'escola: vallat i ple de coses de nens; a l'hora del pati, la canalla hi juga ----------
 const PATIN=[-345,-670,130,-500],PATIE=[-92,-500,130,-345],PATIG=[20,60];
 const escRec=h=>h>=11&&h<11.5||h>=13.3&&h<14.8;
@@ -12696,12 +12740,14 @@ function nfeJesus(){if(!NFE)return;const now=performance.now();NFE.down=now;NFE.
 // aplaudir: si és a temps (s'acaba una cançó o una escena), el públic s'hi afegeix
 function nfeClapOk(){const S=NFE.L[NFE.i],nx=NFE.L[NFE.i+1],now=performance.now();if(!S)return false;if(/clap|song|choir|fum|dance/.test(S.fx||''))return true;if(!nx||nx.sc!==S.sc)return now-NFE.st>1200;return false}
 function nfeClapMe(){if(!NFE)return;const now=performance.now();if(nfeClapOk()){NFE.clap=now;try{clapSnd(2.4,.45)}catch(e){}}else{try{clapSnd(.5,.12)}catch(e){}if(!NFE.solo||now-NFE.solo>8000){NFE.solo=now;try{toast(t('nfe.clapSolo'),2.5)}catch(e){}}}hap('tick')}
-function nfeOpen(i0){nfeEl();initAudio();const m=nfeMode(),L2=nfeSteps(m);if(i0==null){i0=0;if(m==='it'&&nfeOn()&&gHourS()>=17){const s=nfeStopNow();i0=Math.max(0,L2.findIndex(x=>x.stop===s))}}
+function nfeOpen(i0){const m=nfeMode(),L2=nfeSteps(m);if(i0==null){i0=0;if(m==='it'&&nfeOn()&&gHourS()>=17){const s=nfeStopNow();i0=Math.max(0,L2.findIndex(x=>x.stop===s))}}if(m==='it'){nfeWStart(i0);return}nfeEl();initAudio();
  NFE={i:i0-1,m,L:L2,t0:performance.now(),st:0,clap:0,song:null};$('nfeTitle').textContent=t('nfe.title');$('nfeTap').textContent=t('nfe.tap');$('nfeJes').querySelector('b').textContent=t('nfe.jes');$('nfeClapB').querySelector('b').textContent=t('nfe.clapB');$('nfeScr').classList.add('on');nfeNext();nfeLoop()}
 function nfeClose(){$('nfeScr').classList.remove('on');NFE=null}
-function nfeNext(){if(!NFE)return;const now=performance.now();if(NFE.i>=0&&now-NFE.st<450)return;NFE.i++;NFE.st=now;if(NFE.i>=NFE.L.length){nfeClose();try{toast(t('nfe.after'),4)}catch(e){}return}
- NFE.down=0;const S=NFE.L[NFE.i],w=S.w,fx=S.fx;$('nfeJes').hidden=!(S.sc==='kj'||S.k==='nfe.p.45');const nm=w==='narr'?'':w==='quim'?'Quim':/^t\d/.test(w)?t('nfe.n.tau'):t('nfe.n.'+w);
- $('nfeCap').innerHTML=(nm?`<b>${esc(nm)}</b>`:'')+`<span class="${w==='narr'||fx==='whisp'?'nfe-narr':''}">${esc(t(S.k))}</span>`;if(fx==='whisp')NFE.whisp=now;if(fx==='wink')NFE.wink=now;
+function nfeNext(){if(!NFE)return;const now=performance.now();if(NFE.i>=0&&now-NFE.st<450)return;if(NFE.world&&NFE.walk)return;NFE.i++;NFE.st=now;if(NFE.i>=NFE.L.length){if(NFE.world){nfeWEnd();return}nfeClose();try{toast(t('nfe.after'),4)}catch(e){}return}
+ if(NFE.world){const S=NFE.L[NFE.i];if(S.stop!==NFE.stop){const P=S.stop===NFE.stop+1?nfeWPath(NFE.stop):null;if(P&&P.L>5)NFE.walk={P,u:0};else{const q=nfeStopPts()[S.stop];NFE.pos={x:q[0],y:q[1],h:-Math.PI/2}}NFE.stop=S.stop}}
+ const CAP=NFE.world?$('nfeWCap'):$('nfeCap'),JES=NFE.world?$('nfeWJes'):$('nfeJes');
+ NFE.down=0;const S=NFE.L[NFE.i],w=S.w,fx=S.fx;JES.hidden=!(S.sc==='kj'||S.k==='nfe.p.45');const nm=w==='narr'?'':w==='quim'?'Quim':/^t\d/.test(w)?t('nfe.n.tau'):t('nfe.n.'+w);
+ CAP.innerHTML=(nm?`<b>${esc(nm)}</b>`:'')+`<span class="${w==='narr'||fx==='whisp'?'nfe-narr':''}">${esc(t(S.k))}</span>`;if(fx==='whisp')NFE.whisp=now;if(fx==='wink')NFE.wink=now;
  if(fx==='jesus'){NFE.fall=now;try{pClick(160,.12);setTimeout(()=>pClick(110,.12),220)}catch(e){}}if(fx==='clap'||fx==='fum'){NFE.clap=now;try{clapSnd(2.2,.4)}catch(e){}}if(fx==='count'){NFE.count=now}
  if(fx==='dance'){NFE.dance=now;nfeTune('song1')}if(fx==='song0'||fx==='song1'||fx==='choir'||fx==='fum'){NFE.song=now;nfeTune(fx==='fum'?'choir':fx)}hap('tick')}
 function nfeLoop(){if(!NFE)return;const c=$('nfeCv');if(c&&c.isConnected){const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);try{nfeDraw(g,r.width,r.height,performance.now()/1000)}catch(e){if(!window.nfeErr){console.error(e);window.nfeErr=1}}}
