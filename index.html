@@ -5513,7 +5513,7 @@ const I18N_ES=/*ES-INICIO*/{
  "qn.sign":"Quinas",
  "qn.news":"Quinas de Navidad por la tarde (día {n} de 6).",
  "pat.sign":"Patines",
- "pat.closed":"La caseta de los patines abre de diez de la mañana a seis y media.",
+ "pat.closed":"La caseta de los patines abre de diez de la mañana a nueve de la noche, con farolillos sobre el hielo.",
  "pat.in.0":"El lago ya aguanta: hemos medido el hielo en cuatro sitios. Alquilamos patines aquí mismo.",
  "pat.in.1":"Hace treinta años que no patino.",
  "pat.in.2":"El hielo tampoco. Señala con el dedo hacia dónde quieres ir y te dejas llevar. Frenar ya es otra cosa.",
@@ -10511,6 +10511,8 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(ramOn()&&inRect(w,[FZ.barn[0]-20,FZ.barn[1]-50,FZ.sh[2]+20,FZ.sh[3]+40],0))return ['granja',(FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+44];
  if((HIST.dron||(HIST.met&&(HIST.s||0)>=2))&&near({x:VZ.max[0]+180,y:VZ.max[3]+34},90))return ['dron',VZ.max[0]+180,VZ.max[3]+60];{const B=BARZ();if(inRect(w,[B[0]-40,B[1]-20,B[2]+20,B[3]+20],0))return ['bar',B[0]-30,(B[1]+B[3])/2]}
  if(FEAT.bolets&&Math.hypot(w.x-LAKEPIER.x,w.y-LAKEPIER.y)<90)return ['llac',LAKEPIER.x,LAKEPIER.y+30];
+ // tocar l'aigua (o el gel, si la pista és tancada) també és anar a pescar al pantalà
+ if(FEAT.bolets&&inLake(w.x,w.y,0))return ['llac',LAKEPIER.x,LAKEPIER.y+30];
  if(FEAT.politica&&polLoad().eqn.camp&&polLoad().eqn.camp.ok&&inRect(w,[CMPZ[0]-20,CMPZ[1]-20,CMPZ[2]+20,CMPZ[3]+40],0))return ['cmp',(CMPZ[0]+CMPZ[2])/2,CMPZ[3]+30];
  if(FEAT.politica&&(polLoad().eqn.escola||polLoad().eqn.bib)&&(inRect(w,[ESCZ[0]-20,ESCZ[1]-20,ESCZ[2]+20,ESCZ[3]+30],0)||inRect(w,[BIBZ[0]-20,BIBZ[1]-20,BIBZ[2]+20,BIBZ[3]+30],0)))return ['esc',(ESCZ[0]+ESCZ[2])/2,ESCZ[3]+30];
  if(FEAT.politica&&(polGr()||polLoad().eqn.gr1)&&inRect(w,[VZ.camp[0]-140,VZ.camp[1]-140,VZ.camp[2]+150,VZ.camp[3]],0)&&!inRect(w,VZ.camp,0))return ['camp',(VZ.camp[0]+VZ.camp[2])/2,VZ.camp[3]+40];
@@ -13016,7 +13018,7 @@ function pqTick(tm){if(pqTick.k&&tm-pqTick.k<2)return;pqTick.k=tm;const on=petOk
  for(const id of ['dolors','jaume']){const n=NPCS.find(x=>x.id===id);if(!n||!n.wz)continue;if(!n._home)n._home=n.wz;
   const want=id==='jaume'&&h>=8&&h<12.5&&!polClosed()?gz:on&&(id==='dolors'||h>=16)?wz:n._home;if(n.wz!==want){n.wz=want;n.tx=null;n.wt=0;if(Math.hypot(n.x-(want[0]+want[2])/2,n.y-(want[1]+want[3])/2)>1500){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2}}}}
 function pqTap(w,r){if(!petOk()||!yardFull)return false;const Z=PETZ;if(w.x>Z[0]-r&&w.x<Z[2]+r&&w.y>Z[1]-r&&w.y<Z[3]+r){vGo((Z[0]+Z[2])/2,Z[3]+40,{ev:'pq'});buzz(8);return true}return false}
-function pqArrive(){if(polClosed()){showHint(t('pq.closed'),5,true);return}
+function pqArrive(){if(polClosed()){toast(t('pq.closed'),4.5);return}
  if(!pqLoad().met){pqLoad().met=1;pqSave();DLG=null;dialogLines([['dolors','pq.intro.0'],['quim','pq.intro.1'],['dolors','pq.intro.2'],['jaume','pq.intro.3']],()=>{vTalk=null;pqOpen('prac')},'pueblo');return}
  pqOpen('prac')}
 // després del President: les segones residències es posen a la venda (regulació del lloguer de temporada) i els preus cauen
@@ -13107,7 +13109,7 @@ function qnEl(){if($('qnScr'))return;const d=document.createElement('div');d.cla
  d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="qnTitle"><div class="k-head"><button id="qnClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="qnTitle"></h2></div><canvas id="qnCv"></canvas><div class="qn-body" id="qnBody"></div><div class="qn-bar" id="qnBar"><button type="button" class="h-sec qn-fast" id="qnFast"></button><button type="button" class="h-play qn-call" id="qnCall"></button></div></div>`;
  document.body.appendChild(d);$('qnClose').onclick=qnClose;$('qnCall').onclick=qnCall;$('qnFast').onclick=()=>{if(!QN)return;QN.fast=!QN.fast;hap('tick');qnBar()};
  $('qnBody').addEventListener('click',e=>{const b=e.target.closest('[data-qn]');if(b){qnAct(b.dataset.qn,b.dataset.k);return}const c=e.target.closest('[data-qc]');if(c)qnMark(+c.dataset.qc,+c.dataset.qi,+c.dataset.qj)})}
-function qnArrive(){if(!qnOn()){showHint(t('qn.closed'),5,true);return}const org=nwOrg(),Y=qnYear();
+function qnArrive(){if(!qnOn()){toast(t('qn.closed'),4.5);return}const org=nwOrg(),Y=qnYear();
  if(!HIST.qnMet||HIST.qnMet!==Y){HIST.qnMet=Y;try{histSave()}catch(e){}DLG=null;const L0=nwForAfa()?[[org,'qn.in.afa.0'],['quim','qn.in.1'],[org,'qn.in.afa.2']]:[['montse','qn.in.cas.0'],['quim','qn.in.1'],['montse','qn.in.cas.2']];dialogLines(L0,()=>{vTalk=null;qnOpen()},'pueblo');return}
  qnOpen()}
 function qnOpen(){qnEl();initAudio();const d=gDay();QN={d,ph:'menu',n:1,auto:!!(KEN&&KEN.qnAuto),fast:false,P:qnPrizes(d)};$('qnTitle').textContent=t('qn.title');$('qnScr').classList.add('on');qnMenu();qnLoop()}
@@ -13204,9 +13206,11 @@ function qnHall(g,W,H,tm){const S=QN;g.fillStyle='#3a2a1e';g.fillRect(0,0,W,H);g
 // A l'hivern el llac es glaça i s'hi patina. La Carla, del càmping, lloga patins a la caseta. Al minijoc dibuixes amb el dit cap on vols anar i el patinador hi llisca (amb el gel, costa frenar).
 const PATFEE=3;
 const patOn=()=>!!FEAT.patin&&!!FEAT.bolets&&!!(L&&L.casa)&&L.season==='hivern'&&!VIS;
-const patHours=()=>{const h=gHour();return h>=10&&h<18.5};
+const patHours=()=>{const h=gHour();return h>=10&&h<21};
 const PATHUT=()=>({x:LAKE.x-LAKE.rx-56,y:LAKE.y-24,w:50,h:36});
 function patWorld(tm){if(!patOn())return;const g=ctx,H=PATHUT();
+ // al vespre, fanalets al voltant del gel mentre la pista és oberta
+ if(patHours()&&(lampOn()||gHour()>=17))for(let k=0;k<14;k++){const a=k/14*TAU,lx=LAKE.x+Math.cos(a)*(LAKE.rx+14),ly=LAKE.y+Math.sin(a)*(LAKE.ry+12);if(Math.hypot(lx-LAKEPIER.x,ly-LAKEPIER.y)<50)continue;const gr=g.createRadialGradient(lx,ly,0,lx,ly,34);gr.addColorStop(0,'rgba(255,214,140,.45)');gr.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=gr;g.fillRect(lx-34,ly-34,68,68);g.fillStyle='#4a3a2a';g.fillRect(lx-1.5,ly-1.5,3,3);g.fillStyle='#ffe3a6';g.beginPath();g.arc(lx,ly-4,3.2,0,TAU);g.fill()}
  // la caseta de lloguer
  g.fillStyle='rgba(0,0,0,.22)';g.fillRect(H.x+5,H.y+6,H.w,H.h);g.fillStyle='#8a5a32';g.fillRect(H.x,H.y,H.w,H.h);roofRect(g,H.x-4,H.y-6,H.w+8,H.h*.7,'#b5532e',true,5);snowRoof(g,H.x-4,H.y-6,H.w+8,H.h*.7,true);
  g.fillStyle='#f5ebd9';g.fillRect(H.x+H.w-14,H.y+H.h*.45,12,H.h*.5);g.fillStyle='#4a3a2a';for(let k=0;k<3;k++){g.fillRect(H.x+4+k*8,H.y+H.h-6,6,3)}
@@ -13219,9 +13223,9 @@ function patWorld(tm){if(!patOn())return;const g=ctx,H=PATHUT();
 function patTick(){if(!FEAT.patin)return;const n=NPCS.find(x=>x.id==='carla');if(!n)return;const on=patOn()&&patHours(),H=PATHUT();
  if(on&&!n._pat){n._pat={x:n.x,y:n.y,wz:n.wz};n.x=H.x+H.w/2;n.y=H.y+H.h+34;n.wz=[H.x-30,H.y+H.h+20,H.x+H.w+30,H.y+H.h+60];n.tx=null;n.wt=0}
  else if(!on&&n._pat){const o=n._pat;n._pat=null;n.x=o.x;n.y=o.y;n.wz=o.wz;n.tx=null;n.wt=0}}
-function patTap(w,r){if(!patOn()||!yardFull)return false;const H=PATHUT(),hut=w.x>H.x-r&&w.x<H.x+H.w+r&&w.y>H.y-r&&w.y<H.y+H.h+r+20,ice=inLake(w.x,w.y,0)&&Math.hypot(w.x-LAKEPIER.x,w.y-LAKEPIER.y)>110;
+function patTap(w,r){if(!patOn()||!yardFull)return false;const H=PATHUT(),hut=w.x>H.x-r&&w.x<H.x+H.w+r&&w.y>H.y-r&&w.y<H.y+H.h+r+20,ice=patHours()&&inLake(w.x,w.y,0)&&Math.hypot(w.x-LAKEPIER.x,w.y-LAKEPIER.y)>110;
  if(!hut&&!ice)return false;vGo(H.x+H.w/2,H.y+H.h+40,{ev:'pat'});buzz(8);return true}
-function patArrive(){if(!patHours()){showHint(t('pat.closed'),5,true);return}const P=patLoad();
+function patArrive(){if(!patHours()){toast(t('pat.closed'),4.5);return}const P=patLoad();
  if(!P.met){P.met=1;patSave();DLG=null;dialogLines([['carla','pat.in.0'],['quim','pat.in.1'],['carla','pat.in.2']],()=>{vTalk=null;patOpen()},'pueblo');return}patOpen()}
 let PATS=null;function patLoad(){if(PATS)return PATS;try{PATS=JSON.parse(localStorage.getItem('gos.pat')||'null')}catch(e){}if(!PATS)PATS={b:{},n:0};return PATS}
 const patSave=()=>{if(VIS||!PATS)return;try{localStorage.setItem('gos.pat',JSON.stringify(PATS))}catch(e){}};
@@ -13325,7 +13329,7 @@ function sgjCarryAt(x,y,h,k){const g=ctx,px=x+Math.cos(h+1.2)*8,py=y+Math.sin(h+
 // el que porten els veïns que n'han rebut
 function sgjCarry(n){if(!sgjDay())return;const G=sgjGifts().to[n.id];if(G)sgjCarryAt(n.x,n.y,n.h||0,G)}
 function sgjTap(w,r){if(!sgjOn()||!yardFull)return false;for(const s of SGJST()){if(w.x>s.x-r&&w.x<s.x+s.w+r&&w.y>s.y-r&&w.y<s.y+s.h+r+20){vGo(s.x+s.w/2,s.y+s.h+40,{ev:'sgj'});buzz(8);return true}}return false}
-function sgjArrive(){if(!sgjOn()){showHint(t('sgj.closed'),5,true);return}const G=sgjGifts(),org=nwOrg();
+function sgjArrive(){if(!sgjOn()){toast(t('sgj.closed'),4.5);return}const G=sgjGifts(),org=nwOrg();
  if(!G.met){G.met=1;sgjSave();DLG=null;const L0=[[org,nwForAfa()?'sgj.in.afa':'sgj.in.cas'],['quim','sgj.in.1']];let rm=false;try{rm=pqHere('remei')}catch(e){}if(rm)L0.push(['remei','sgj.in.remei'],['quim','sgj.in.2']);dialogLines(L0,()=>{vTalk=null;sgjOpen()},'pueblo');return}
  sgjOpen()}
 let SGJU=null;
