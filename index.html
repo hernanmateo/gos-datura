@@ -5303,7 +5303,9 @@ const I18N_ES=/*ES-INICIO*/{
  "alm.a.ram":"Ramadán: Mohamed ayuna hasta la puesta de sol ({h}).",
  "alm.a.eid":"Hoy es la fiesta de final del Ramadán: Mohamed reparte pastas.",
  "nfe.wGo":"Continuar",
- "nfe.wOut":"Dejar la comitiva"}/*ES-FIN*/;
+ "nfe.wOut":"Dejar la comitiva",
+ "eqnb.escola":"No da dinero, pero trae familias nuevas con niños: el futuro del pueblo.",
+ "eqnb.bib":"No da dinero, pero hace que más familias con niños quieran venir a vivir al pueblo."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10188,7 +10190,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  {const m=MASX();if(inRect(w,[m[0]-(upL('casa')>=4?112:0),m[1],m[2],m[3]],0))return ['casa',MASH.x,m[3]+40]}
  if(inRect(w,[TURZ[0]-20,TURZ[1]-50,TURZ[2]+20,TURZ[3]+70],0))return [ramOn()?'tur':'turR',TURDOOR.x,TURDOOR.y+30];
  if(ramOn()&&inRect(w,[FZ.barn[0]-20,FZ.barn[1]-50,FZ.sh[2]+20,FZ.sh[3]+40],0))return ['granja',(FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+44];
- if((HIST.dron||(HIST.met&&(HIST.s||0)>=2))&&near({x:VZ.max[0]+180,y:VZ.max[3]+34},90))return ['dron',VZ.max[0]+180,VZ.max[3]+60];{const P2=VZ.plaza;if(w.x>P2[0]-190&&w.x<P2[0]+170&&w.y>P2[1]+175&&w.y<P2[3])return ['bar',P2[0]+14,P2[1]+258]}
+ if((HIST.dron||(HIST.met&&(HIST.s||0)>=2))&&near({x:VZ.max[0]+180,y:VZ.max[3]+34},90))return ['dron',VZ.max[0]+180,VZ.max[3]+60];{const B=BARZ();if(inRect(w,[B[0]-20,B[1]-20,B[2]+20,B[3]+40],0))return ['bar',(B[0]+B[2])/2,B[3]+30]}
  if(FEAT.bolets&&Math.hypot(w.x-LAKEPIER.x,w.y-LAKEPIER.y)<90)return ['llac',LAKEPIER.x,LAKEPIER.y+30];
  if(FEAT.politica&&polLoad().eqn.camp&&polLoad().eqn.camp.ok&&inRect(w,[CMPZ[0]-20,CMPZ[1]-20,CMPZ[2]+20,CMPZ[3]+40],0))return ['cmp',(CMPZ[0]+CMPZ[2])/2,CMPZ[3]+30];
  if(FEAT.politica&&(polLoad().eqn.escola||polLoad().eqn.bib)&&(inRect(w,[ESCZ[0]-20,ESCZ[1]-20,ESCZ[2]+20,ESCZ[3]+30],0)||inRect(w,[BIBZ[0]-20,BIBZ[1]-20,BIBZ[2]+20,BIBZ[3]+30],0)))return ['esc',(ESCZ[0]+ESCZ[2])/2,ESCZ[3]+30];
@@ -12616,7 +12618,7 @@ function nfeSteps(m){const o=[];let after=false;for(const s of NFEP){let [sc,w,f
 // ---- pel poble (any itinerant): la colla de nens i famílies va de parada en parada ----
 const NFESCH=[[17,17.4],[17.5,17.75],[17.85,18.2],[18.3,18.75],[18.85,19.15],[19.25,19.6]];
 function nfeStopNow(h){h=h==null?gHourS():h;let s=0;for(let i=0;i<NFESCH.length;i++)if(h>=NFESCH[i][0]-.1)s=i;return s}
-function nfeStopPts(){const P=VZ.plaza,pc=[(P[0]+P[2])/2,(P[1]+P[3])/2];let cc=[ESCGATE.x,ESCGATE.y+70];try{const G=obLot('casal');cc=[(G[0]+G[2])/2,G[3]+40]}catch(e){}return [[ESCGATE.x,ESCGATE.y+70],cc,[pc[0]+40,pc[1]+110],[CONVD.x+75,CONVD.y+60],[pc[0]+90,pc[1]-60],[CHX,ERCH()+14]]}
+function nfeStopPts(){const P=VZ.plaza,pc=[(P[0]+P[2])/2,(P[1]+P[3])/2];let cc=[ESCGATE.x,ESCGATE.y+70];try{const G=obLot('casal');cc=[(G[0]+G[2])/2,G[3]+40]}catch(e){}return [[ESCGATE.x,ESCGATE.y+70],cc,[pc[0]+60,pc[1]+128],[CONVD.x+75,CONVD.y+60],[pc[0]+90,pc[1]-60],[CHX,ERCH()+14]]}
 let NFEPA=null;function nfePaths(){const d=gDay();if(NFEPA&&NFEPA.d===d)return NFEPA.p;const S=nfeStopPts(),p=[];for(let i=0;i<S.length-1;i++){let q=[];try{q=vPath(S[i+1][0],S[i+1][1],S[i][0],S[i][1])}catch(e){}const pts=[S[i]].concat(q.map(o=>[o.x,o.y]));if(pts.length<2)pts.push(S[i+1]);let L2=0;const c=[0];for(let k=1;k<pts.length;k++){L2+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);c.push(L2)}p.push({pts,c,L:L2})}NFEPA={d,p};return p}
 function nfePos(){const h=gHourS(),S=nfeStopPts();if(h<NFESCH[0][1])return {x:S[0][0],y:S[0][1],mv:0,h:-Math.PI/2,s:0};
  for(let i=0;i<NFESCH.length;i++){const [a,b]=NFESCH[i];if(h>=a&&h<b)return {x:S[i][0],y:S[i][1],mv:0,h:-Math.PI/2,s:i};const n=NFESCH[i+1];if(n&&h>=b&&h<n[0]){const P=nfePaths()[i],u=(h-b)/(n[0]-b)*P.L;let k=1;while(k<P.c.length-1&&P.c[k]<u)k++;const a0=P.pts[k-1],a1=P.pts[k],f=clamp((u-P.c[k-1])/((P.c[k]-P.c[k-1])||1),0,1);return {x:a0[0]+(a1[0]-a0[0])*f,y:a0[1]+(a1[1]-a0[1])*f,mv:1,h:Math.atan2(a1[1]-a0[1],a1[0]-a0[0]),s:i+1}}}
@@ -12635,9 +12637,12 @@ function nfeProps(tm){const S=nfeStopPts(),g=ctx,C=(x,y,r)=>{g.beginPath();g.arc
  const bale=(x,y)=>{g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x+3,y+4,30,18);g.fillStyle='#e2c264';g.fillRect(x,y,30,18);g.strokeStyle='rgba(140,100,30,.6)';g.lineWidth=1;for(let k=1;k<3;k++){g.beginPath();g.moveTo(x+k*10,y);g.lineTo(x+k*10,y+18);g.stroke()}};
  // 1. l'escola: bales de palla i un feix de llenya
  {const [x,y]=S[0];bale(x-70,y-40);bale(x+40,y-40);bale(x+46,y-22);g.fillStyle='#7a5432';for(let k=0;k<5;k++)C(x-60+(k%3)*7,y-10-Math.floor(k/3)*6,4)}
- // 2. la plaça: la taverna dels pastors, amb taula, gerres i un tendal
- {const [x,y]=S[2];g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x-36,y-46,76,30);g.fillStyle='#8a6440';g.fillRect(x-40,y-50,76,28);g.fillStyle='#c0303a';for(let k=0;k<6;k++)g.fillRect(x-42+k*13,y-62,7,10);g.fillStyle='#f3ead8';for(let k=0;k<6;k++)g.fillRect(x-35+k*13,y-62,6,10);
-  g.fillStyle='#b5532e';for(const d of [-22,-4,14])C(x+d,y-38,4.5);g.fillStyle='#e8dcc4';C(x+26,y-40,4)}
+ // 2. la plaça: la gran taula de Nadal, parada amb estovalles, plats, gerres i espelmes
+ {const [x,y]=S[2],tx=x-80,ty=y-66,tw=160,th=34;g.fillStyle='rgba(0,0,0,.2)';g.fillRect(tx+5,ty+6,tw,th);g.fillStyle='#7a5432';g.fillRect(tx-4,ty-3,tw+8,th+6);g.fillStyle='#f4efe4';g.fillRect(tx,ty,tw,th);g.fillStyle='#c0303a';g.fillRect(tx,ty+th/2-4,tw,8);
+  for(let k=0;k<7;k++){const px=tx+14+k*22;for(const py of [ty+7,ty+th-7]){g.fillStyle='#fffdf8';C(px,py,5);g.strokeStyle='rgba(120,100,80,.35)';g.lineWidth=.8;g.beginPath();g.arc(px,py,5,0,TAU);g.stroke()}}
+  g.fillStyle='#b5532e';C(tx+40,ty+th/2,4);C(tx+tw-40,ty+th/2,4);g.fillStyle='#e8dcc4';C(tx+tw/2,ty+th/2,5);
+  for(const cx of [tx+64,tx+tw-64]){const fl=.7+Math.sin(tm*9+cx)*.3;g.fillStyle='#f4f0e6';g.fillRect(cx-1.5,ty+th/2-6,3,6);g.fillStyle=`rgba(255,200,90,${fl})`;C(cx,ty+th/2-8,2.6);g.fillStyle=`rgba(255,220,140,${.18*fl})`;C(cx,ty+th/2-8,10)}
+  g.fillStyle='#6b4a2a';for(let k=0;k<6;k++){const px=tx+18+k*25;g.fillRect(px-5,ty-12,10,7);g.fillRect(px-5,ty+th+5,10,7)}}
  // 3. davant del convent: la boca de l'infern, de cartró pintat
  {const [x,y]=S[3],fl=Math.sin(tm*8)*2;g.fillStyle='#3a1a14';g.beginPath();g.ellipse(x,y-44,34,16,0,Math.PI,0);g.fill();g.fillRect(x-34,y-44,68,10);for(let k=0;k<7;k++){const fx=x-30+k*10,hh=12+((k*7)%5)*3+fl*(k%2?1:-1);g.fillStyle=k%2?'#e0533f':'#f2a43a';g.beginPath();g.moveTo(fx-5,y-34);g.lineTo(fx,y-34-hh);g.lineTo(fx+5,y-34);g.fill()}}
  // 4. la plaça, després: el foc dels pastors amb l'olla
@@ -12652,7 +12657,7 @@ let NFEWAc=null;const nfeWA=()=>NFEWAc||(NFEWAc=(()=>{const P=(skin,cloth,hair,h
  miquel:P('#f5d2b4','#f8f6f0','#e8c870','bob'),gaspar:P('#f2c9a8','#6a2a8a','#d8d0c0','short','#efbb5c'),baltasar:P('#6e4426','#2a6a5a','#1a1210','short','#efbb5c'),melcior:P('#f1d3ae','#a8302a','#f4f0e8','short','#efbb5c')};
  for(const [k,c] of NFESIN)o[k]=P('#efc4a2',c,'#3a2618','cap',c);for(let i=0;i<6;i++)o['t'+i]=P(['#f0c8a6','#c98d66','#f5d2b4'][i%3],['#8a6a42','#5a7a9a','#a8865a'][i%3],'#3a2618','short','#c0303a');return o})());
 const nfeDev=()=>['lluquet','rovello','llucifer','satanas'].concat(NFESIN.map(s=>s[0]));
-function nfeWCast(sc){const o=[];for(const s of NFE.L)if(s.sc===sc&&s.w!=='narr'&&s.w!=='all'&&s.w!=='quim'&&nfeWA()[s.w]&&!o.includes(s.w))o.push(s.w);if(s0(sc,'jl'))for(const k of ['jun','lev'])if(!o.includes(k))o.push(k);if(/^k/.test(sc))for(const k of nfeDev())if(!o.includes(k)&&(sc==='k2'||nfeDev().indexOf(k)<4))o.push(k);return o}
+function nfeWCast(sc){const o=[];for(const s of NFE.L)if(s.sc===sc&&s.w!=='narr'&&s.w!=='all'&&s.w!=='quim'&&nfeWA()[s.w]&&!o.includes(s.w))o.push(s.w);if(s0(sc,'jl'))for(const k of ['jun','lev'])if(!o.includes(k))o.push(k);if(/^e/.test(sc)||!o.length)for(const k of ['jun','lev','tijan','kawa','p1','p2'])if(!o.includes(k))o.push(k);if(/^k/.test(sc))for(const k of nfeDev())if(!o.includes(k)&&(sc==='k2'||nfeDev().indexOf(k)<4))o.push(k);return o}
 const s0=(sc,w)=>NFE.L.some(s=>s.sc===sc&&s.w===w);
 function nfeWPath(i){const P=nfePaths()[i];return P}
 function nfeWAt(P,u){u=clamp(u,0,P.L);let k=1;while(k<P.c.length-1&&P.c[k]<u)k++;const a0=P.pts[k-1],a1=P.pts[k],f=clamp((u-P.c[k-1])/((P.c[k]-P.c[k-1])||1),0,1);return {x:a0[0]+(a1[0]-a0[0])*f,y:a0[1]+(a1[1]-a0[1])*f,h:Math.atan2(a1[1]-a0[1],a1[0]-a0[0])}}
@@ -12666,23 +12671,27 @@ function nfeWStart(i0){nfeWEl();initAudio();const L2=nfeSteps('it');const s=L2[i
 function nfeWEnd(early){if(!NFE||!NFE.world)return;$('nfeW').classList.remove('on');if($('nfeScr'))$('nfeScr').classList.remove('on');NFE=null;if(QM){QM.v=0;QM.g=0;QM.follow=true}if(!early)try{toast(t('nfe.after'),4)}catch(e){}}
 // cada fotograma, des del dibuix del món
 function nfeWTick(tm){const N=NFE,now=performance.now(),dt=Math.min(.05,(now-N.lt)/1000);N.lt=now;const S=N.L[Math.min(N.i,N.L.length-1)];
- if(N.walk){const P=N.walk.P;N.walk.u+=dt*58;const a=nfeWAt(P,N.walk.u);N.pos=a;if(N.walk.u>=P.L){N.walk=null;N.pos={x:P.pts[P.pts.length-1][0],y:P.pts[P.pts.length-1][1],h:-Math.PI/2};N.st=now}}
- if(QM){let q;if(N.walk){const b=nfeWAt(N.walk.P,N.walk.u-150);q={x:b.x,y:b.y,h:b.h,g:1}}else q={x:N.pos.x+38,y:N.pos.y+92,h:-Math.PI/2-.3,g:0};QM.x+=(q.x-QM.x)*Math.min(1,dt*4);QM.y+=(q.y-QM.y)*Math.min(1,dt*4);QM.h+=adiff(QM.h,q.h)*Math.min(1,dt*5);QM.path=[];QM.v=q.g?58:0;if(q.g)QM.g+=dt*3;QM.follow=true}
+ if(N.walk){const P=N.walk.P;N.walk.u+=dt*78;const a=nfeWAt(P,N.walk.u);N.pos=a;if(N.walk.u>=P.L){N.walk=null;N.pos={x:P.pts[P.pts.length-1][0],y:P.pts[P.pts.length-1][1],h:-Math.PI/2};N.st=now}}
+ if(QM){let q;if(N.walk){const b=nfeWAt(N.walk.P,N.walk.u-200);q={x:b.x+Math.sin(b.h)*8,y:b.y-Math.cos(b.h)*8}}else q={x:N.pos.x+30,y:N.pos.y+104};const dx=q.x-QM.x,dy=q.y-QM.y,d=Math.hypot(dx,dy),v=d<3?0:Math.min(d*2.2,105);if(v){QM.x+=dx/d*v*dt;QM.y+=dy/d*v*dt;QM.h+=adiff(QM.h,Math.atan2(dy,dx))*Math.min(1,dt*6);QM.g+=dt*4*v/118}else{QM.h+=adiff(QM.h,Math.atan2(N.pos.y-QM.y,N.pos.x-QM.x))*Math.min(1,dt*4)}QM.path=[];QM.v=v;QM.follow=true}
  const L0=t(S.k).length;if(!N.inside&&!N.walk&&!N.down&&now-N.st>Math.max(4200,L0*65))nfeNext()}
-function nfeWDraw(tm){const N=NFE;nfeWTick(tm);if(!NFE)return;const S=N.L[Math.min(N.i,N.L.length-1)],p=N.pos,now=performance.now(),who=S.w;
+function nfeWDraw(tm){const N=NFE;nfeWTick(tm);if(!NFE)return;const S=N.L[Math.min(N.i,N.L.length-1)],p=N.pos,now=performance.now(),who=S.w,dt=Math.min(.05,(now-(N.lt2||now))/1000);N.lt2=now;
  const one=(x,y,a,A,sc,g)=>{ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-x,-y);drawPerson(x,y,a,A,g,false);ctx.restore()};
- if(N.walk){const ux=Math.cos(p.h),uy=Math.sin(p.h),px=-uy,py=ux,cast=nfeWCast(N.L[N.i+1]?N.L[N.i+1].sc:S.sc).slice(0,8);
-  // davant, els nens disfressats; darrere, les famílies
-  cast.forEach((k,i)=>{const row=Math.floor(i/2),side=(i%2?1:-1)*11,x=p.x-ux*row*16+px*side,y=p.y-uy*row*16+py*side;one(x,y,p.h,nfeWA()[k],.62,(tm*3+i)%1)});
-  for(let i=0;i<18;i++){const r=srnd(i*7+3),row=Math.floor(i/3)+3,col=i%3-1,back=row*16+20,side=col*15+(r()-.5)*8,x=p.x-ux*back+px*side,y=p.y-uy*back+py*side;one(x,y,p.h,i%3?FESTAV[i%FESTAV.length]:NFEKA[i%8],i%3?.92:.62,(tm*3+i)%1)}
-  return}
- const cast=nfeWCast(S.sc),n=cast.length,sing=N.song&&now-N.song<6000,clap=N.clap&&now-N.clap<2600,down=N.down||(N.fall&&now-N.fall<1800);
- // l'escenari és el carrer: els actors en filera, el públic fent rotllana davant
- for(let i=0;i<14;i++){const a=Math.PI*.12+i*Math.PI*.76/13,x=p.x+Math.cos(a)*86,y=p.y+6+Math.sin(a)*62,b=clap?Math.abs(Math.sin(tm*12+i))*3:0;one(x,y-b,Math.atan2(p.y-y,p.x-x),i%4===1?NFEKA[i%8]:FESTAV[(i+2)%FESTAV.length],i%4===1?.62:.92,0)}
- cast.forEach((k,i)=>{const x=p.x+(i-(n-1)/2)*Math.min(24,150/Math.max(1,n)),talk=k===who||who==='all'||who==='jl'&&(k==='jun'||k==='lev'),fall=down&&nfeDev().includes(k)&&(S.sc==='kj'||S.k==='nfe.p.45'),y=p.y-14-(talk?Math.abs(Math.sin(tm*7))*2:0);
-  if(fall){ctx.save();ctx.translate(x,y+6);ctx.scale(1,.55);one(0,0,Math.PI/2,nfeWA()[k],.62,0);ctx.restore();return}
-  one(x,y,Math.PI/2,nfeWA()[k],.62,talk?(tm*2)%1*.3:0);if(talk){ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.arc(x,y-17,4.5,0,TAU);ctx.fill();ctx.fillStyle='#2a1a0e';for(let d=-1;d<=1;d++){ctx.beginPath();ctx.arc(x+d*2,y-17,.8,0,TAU);ctx.fill()}}});
- if(sing)for(let k=0;k<5;k++){const a=(tm*.6+k*.2)%1;ctx.fillStyle=`rgba(255,250,230,${1-a})`;const x=p.x-50+k*25,y=p.y-30-a*40;ctx.beginPath();ctx.ellipse(x,y,3,2.2,-.4,0,TAU);ctx.fill();ctx.fillRect(x+2,y-10,1.2,10)}}
+ const NA=26,NK=10;if(!N.ag){N.ag=[];for(let i=0;i<NA;i++){const r=srnd(i*11+5);N.ag.push({x:p.x+(r()-.5)*120,y:p.y+(r()-.5)*90,h:-Math.PI/2,g:0,sp:68+r()*14,ph:r()*6,jit:r()})}}
+ const dance=!N.walk&&N.dance&&now-N.dance<7000,sc0=N.walk?(N.L[N.i+1]?N.L[N.i+1].sc:S.sc):S.sc,cast=nfeWCast(sc0).slice(0,NK),n=cast.length,clap=N.clap&&now-N.clap<2600,down=N.down||(N.fall&&now-N.fall<1800),sing=N.song&&now-N.song<6000;
+ // on ha d'anar cadascú: caminant, cadascú pel seu tros de carrer (la fila es doblega a les cantonades); aturats, els actors en filera i el públic en rotllana
+ N.ag.forEach((a,i)=>{let tx,ty,face=null;const kid=i<NK;
+  if(N.walk){const row=kid?Math.floor(i/2):Math.floor((i-NK)/3),back=kid?row*17:NK/2*17+24+row*17,side=kid?(i%2?1:-1)*10:((i-NK)%3-1)*14,q=nfeWAt(N.walk.P,N.walk.u-back-a.jit*6),sw=Math.sin(tm*1.3+a.ph)*3;tx=q.x-Math.sin(q.h)*(side+sw);ty=q.y+Math.cos(q.h)*(side+sw)}
+  else if(kid&&i<n){tx=p.x+(i-(n-1)/2)*Math.min(24,150/Math.max(1,n));ty=p.y-14;face=Math.PI/2;if(dance||sing){tx+=Math.sin(tm*4+i)*5}}
+  else if(kid&&dance){const m=NK-n,j=i-n;tx=p.x+(j-(m-1)/2)*22+Math.sin(tm*4+i)*6;ty=p.y-40;face=Math.PI/2}
+  else{const k=kid?i-n:i-NK+Math.max(0,NK-n),tot=NA-n,an=Math.PI*.1+k*Math.PI*.8/Math.max(1,tot-1),rr=(kid||k%2?74:92);tx=p.x+Math.cos(an)*rr;ty=p.y+6+Math.sin(an)*rr*.72;face=Math.atan2(p.y-ty,p.x-tx)}
+  const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),v=d<2?0:Math.min(d*2.2,a.sp*(N.walk?1.25:1));if(v>0){a.x+=dx/d*v*dt;a.y+=dy/d*v*dt}
+  const wantH=v>8?Math.atan2(dy,dx):face!=null?face:a.h;a.h+=adiff(a.h,wantH)*Math.min(1,dt*6);a.g=v>8?a.g+dt*v/26:a.g*.9;a.v=v;a.kid=kid;a.A=kid?(i<n?nfeWA()[cast[i]]:NFEKA[i%8]):FESTAV[i%FESTAV.length];a.k=kid&&i<n?cast[i]:null});
+ // el públic, de darrere cap endavant
+ for(const a of N.ag.slice().sort((u,v)=>u.y-v.y)){const k=a.k,talk=!N.walk&&k&&(k===who||who==='all'||who==='jl'&&(k==='jun'||k==='lev')),fall=!N.walk&&down&&k&&nfeDev().includes(k)&&(S.sc==='kj'||S.k==='nfe.p.45'),b=!N.walk&&!k&&clap?Math.abs(Math.sin(tm*12+a.ph))*3:a.kid&&(dance||sing&&k)?Math.abs(Math.sin(tm*6+a.ph))*4:talk?Math.abs(Math.sin(tm*7))*2:0;
+  if(fall){ctx.save();ctx.translate(a.x,a.y+6);ctx.scale(1,.55);one(0,0,Math.PI/2,a.A,.62,0);ctx.restore();continue}
+  one(a.x,a.y-b,a.h,a.A,a.kid?.62:.92,a.v>8?a.g%1:0);
+  if(talk){ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.arc(a.x,a.y-17,4.5,0,TAU);ctx.fill();ctx.fillStyle='#2a1a0e';for(let d=-1;d<=1;d++){ctx.beginPath();ctx.arc(a.x+d*2,a.y-17,.8,0,TAU);ctx.fill()}}}
+ if(sing&&!N.walk)for(let k=0;k<5;k++){const a=(tm*.6+k*.2)%1;ctx.fillStyle=`rgba(255,250,230,${1-a})`;const x=p.x-50+k*25,y=p.y-30-a*40;ctx.beginPath();ctx.ellipse(x,y,3,2.2,-.4,0,TAU);ctx.fill();ctx.fillRect(x+2,y-10,1.2,10)}}
 // ---------- el pati de l'escola: vallat i ple de coses de nens; a l'hora del pati, la canalla hi juga ----------
 const PATIN=[-345,-670,130,-500],PATIE=[-92,-500,130,-345],PATIG=[20,60];
 const escRec=h=>h>=11&&h<11.5||h>=13.3&&h<14.8;
@@ -13044,7 +13053,7 @@ const kidAge=(f,k)=>k.a0+Math.floor(Math.max(0,gDay()-Math.max(0,f.arr))/112);
 function famHere(f){const L0=famLoad().l.slice().sort((a,b)=>b.arr-a.arr),i=L0.indexOf(f);return i>=polGone(L0.length,-.1)}
 function famFree(){const F=famLoad(),used=new Set(F.l.map(f=>f.h));return [8,13,4,6,7,9,14,17].filter(i=>!used.has(i))}
 function famDay(dd){if(!polOn())return;const P=polLoad(),fr=famFree();if(!fr.length||P.may!=='montse'||P.pop<.9)return;const esc=eqnOk('escola'),r=srnd(dd*13+VSEED);
- if(r()<(esc?.22:.05)){const F=famLoad(),f=famMake(r,fr[0],dd,esc);F.last=f.id;famSave();polNews('fam');try{const ex=FEAT.camp&&cpFamEx(f);if(ex)setTimeout(()=>toast(t('cp.exArr',{n:f.ad[0].n,d:t({dom:'vn.sk.dom',bot:'vn.sk.bot',ski:'vn.sk.ski',golf:'vn.sk.golf'}[ex])}),6),2500)}catch(e){}}}
+ if(r()<(esc?.22:.05)+(eqnOk('bib')?.06:0)){const F=famLoad(),f=famMake(r,fr[0],dd,esc);F.last=f.id;famSave();polNews('fam');try{const ex=FEAT.camp&&cpFamEx(f);if(ex)setTimeout(()=>toast(t('cp.exArr',{n:f.ad[0].n,d:t({dom:'vn.sk.dom',bot:'vn.sk.bot',ski:'vn.sk.ski',golf:'vn.sk.golf'}[ex])}),6),2500)}catch(e){}}}
 function famLook(f,who,j){if(who===0&&j===0&&f.def&&FAMDEF[f.def]&&FAMDEF[f.def].ad[0][2])return Object.assign({},FAMDEF[f.def].ad[0][2]);const r=srnd(f.ks+who*17+j*5),S=SKINS[f.sk],pk=a=>a[Math.floor(r()*a.length)],g=who===0?f.ad[j].g:f.k[j].g,old=f.old;
  const hs=g==='f'?pk(['bob','bun','long','pony']):pk(['quiff','bald','cap','quiff','beret']);
  const A={bg:'#e3dccd',skin:pk(S),cloth:pk(CLOTHC),hairS:old&&g==='m'&&r()<.5?'bald':hs,hair:old?pk(['#cfc8bc','#e0dcd4','#9a948a']):pk(HAIRC),hatC:pk(['#2a2a2e','#3a4a6a','#6a2a2a'])};if(g==='m'&&who===0&&r()<.35)A.beard=A.hair;if(old)A.old=.5;return A}
@@ -13365,7 +13374,7 @@ function anuncisHTML(){const P=polLoad(),d=gDay(),a=[];
 // equipaments nous
 function eqnHTML(){if(!polOn())return '';const P=polLoad();if(P.lv>=2)return '';let h=`<h3 class="k-sec">${t('eqn.sec')}</h3><p class="k-dim">${t('eqn.note')}</p>`;
  for(const k in EQN){const E=EQN[k],e=P.eqn[k];if(E.need&&!eqnOk(E.need))continue;if(e&&e.ok&&k.startsWith('gr')&&EQN['gr'+(+k[2]+1)]&&eqnOk('gr'+(+k[2]+1)))continue;
-  h+=`<div class="k-card ob-c"><span class="k-info"><b>${t('eqn.'+k)}</b><span class="k-dim">${t('eqnd.'+k)}</span><span class="k-dim">${t('eqn.fx',{m:E.m,c:E.mt,d:E.d})}</span></span>`+(e?`<span class="k-dim">${e.ok?t('eqn.done'):t('pol.buildD',{n:Math.max(1,Math.ceil(e.d0+E.d-gDay()-gHour()/24))})}</span>`:`<button type="button" class="k-buy" data-pol="eqn" data-k="${k}">${fmtNum(E.c)}</button>`)+`</div>`}
+  h+=`<div class="k-card ob-c"><span class="k-info"><b>${t('eqn.'+k)}</b><span class="k-dim">${t('eqnd.'+k)}</span><span class="k-dim">${t('eqn.fx',{m:E.m,c:E.mt,d:E.d})}</span>${hasT('eqnb.'+k)?`<span class="k-dim eq-ben">${t('eqnb.'+k)}</span>`:''}</span>`+(e?`<span class="k-dim">${e.ok?t('eqn.done'):t('pol.buildD',{n:Math.max(1,Math.ceil(e.d0+E.d-gDay()-gHour()/24))})}</span>`:`<button type="button" class="k-buy" data-pol="eqn" data-k="${k}">${fmtNum(E.c)}</button>`)+`</div>`}
  return h}
 function polAct(b){const P=polLoad(),a=b.dataset.pol,n=+b.dataset.n||0,d=gDay()+gHour()/24;if(a==='vote'){const dd=gDay();if(polElDay(dd)!==dd||(P.vote&&P.vote.d===dd))return;P.vote={d:dd,w:b.dataset.k};polSave();buzz(25);hap('good');const v=b.closest('.pol-vote');if(v){v.innerHTML=`<div class="pv-urn" aria-hidden="true"><i class="pv-env"></i></div><p>${t('pol.voted')}</p>`}return}const pay=c=>{if(!KEN||KEN.coins<c){needCoins(c);return false}addCoins(-c);coinChing(c>=500?5:3);return true},cash=c=>{if(FEAT.town){if(twLoad().cash<c){toast(t('tw.short',{n:fmtNum(Math.ceil(c-twLoad().cash))}),3.4);return false}twAdd('equip',-c);return true}return pay(c)};
  if(a==='party'){if(!pay(POL_COST.party))return;P.party=1;polNews('party')}
