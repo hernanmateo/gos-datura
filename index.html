@@ -202,6 +202,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 .tw-don{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13.5px}.tw-don span{flex:1;min-width:140px}.tw-ok{font-weight:700;color:#9ccc5a;padding:0 6px}
 .br-tn{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.br-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:rgba(245,235,217,.09);font-size:13px}.br-chip i,.br-week i{width:12px;height:12px;border-radius:3px;background:var(--bc);display:inline-block}
 .bo-bk{display:flex;flex-wrap:wrap;gap:8px}.bo-it{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(245,235,217,.08)}.bo-it img{width:34px;height:34px}.bo-grid{display:grid;gap:8px}.bo-c{align-items:center}.bo-c img{width:56px;height:56px;flex:none}.bo-c.unk img{opacity:.55}.bo-tags{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.bo-tags i{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(245,235,217,.1)}.bo-tags .r3{background:#5a4a7a}.bo-tags .r4{background:#8a5a1a;color:#fff3dc}.bo-tags .ok{background:#3c6a3a}.bo-tags .tox{background:#9a5a1a}.bo-tags .mort{background:#9a2a22;color:#fff}.bo-warn{margin-top:12px;font-style:italic}
+.tw-cash b{display:inline-block;transition:transform .25s,color .25s}.tw-cash b.up{transform:scale(1.12);color:#ffd77a}
 .br-bin{align-items:center}.br-can{width:26px;height:32px;border-radius:5px 5px 3px 3px;background:var(--bc);flex:none;box-shadow:inset 0 5px 0 rgba(0,0,0,.18)}.br-bar{display:block;height:8px;border-radius:999px;background:rgba(245,235,217,.12);overflow:hidden;margin:5px 0 3px}.br-bar i{display:block;height:100%;border-radius:999px}
 .br-over{border-color:rgba(224,90,58,.6)}.br-over p{margin:0 0 10px}
 .br-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.br-week div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:10px}.br-week div.on{background:rgba(239,187,92,.18)}.br-week b{font-size:12px;text-transform:capitalize}
@@ -8456,7 +8457,13 @@ const twSt=()=>FEAT.town?twLoad().st:0;
 function twStart(k){const T=twLoad(),e=TWEQ[k];if(T.pj)return;if((k==='recic'&&T.st!==0)||(k==='pista'&&T.st!==2))return;
  if(T.cash<e.c){toast(t('tw.short',{n:fmtNum(Math.ceil(e.c-T.cash))}),3.4);return}twAdd('equip',-e.c);T.pj={k,d0:gDay()+gHour()/24};T.st=k==='recic'?1:3;twSave();buzz(30);toast(t('tw.started',{p:t('tw.eq.'+k)}),4);openObres()}
 function twDonate(n){const T=twLoad(),s=twSea(),g=T.don[s]||0,m=Math.min(n,TWDON-g,KEN.coins);if(m<=0){if(g>=TWDON)toast(t('tw.donMax'),3);else needCoins(n);return}
- addCoins(-m);brSkip();T.don={[s]:g+m};twAdd('don',m);hap('ok');toast(t('tw.donOk',{n:m}),2.6);openObres()}
+ const c0=Math.floor(T.cash),L0=$('cList'),sc=L0?L0.scrollTop:0;addCoins(-m);brSkip();T.don={[s]:g+m};twAdd('don',m);hap('ok');coinChing(m>=100?5:3);toast(t('tw.donOk',{n:m}),2.6);openObres();
+ // la llista es queda on era i la caixa puja de mica en mica
+ if(L0)L0.scrollTop=sc;const el=document.querySelector('#cList .tw-cash b');if(el){const c1=Math.floor(T.cash),t0=performance.now(),D=900;el.textContent=fmtNum(c0);el.classList.add('up');
+  const st=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmtNum(Math.round(c0+(c1-c0)*e));if(k<1)requestAnimationFrame(st);else setTimeout(()=>el.classList.remove('up'),250)};requestAnimationFrame(st)}}
+// xing-xing: unes quantes monedes que cauen a la caixa
+function coinChing(n){try{if(!AC)return;const t0=AC.currentTime;for(let i=0;i<n;i++){const at=t0+i*.075+Math.random()*.02,f0=[2637,3136,2794,3520][i%4]*(1+Math.random()*.03);
+ for(const [m,v] of [[1,.07],[2.76,.025],[5.4,.012]]){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f0*m;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.004);g.gain.exponentialRampToValueAtTime(.0005,at+.32/m+.05);o.connect(g);g.connect(master);o.start(at);o.stop(at+.45)}}}catch(e){}}
 // el bloc de l'Ajuntament: caixa, desglossament i equipaments
 function twHTML(){if(!FEAT.town)return '';const T=twLoad(),S=T.sea[twSea()]||{},s=twSea(),g=T.don[s]||0;
  const row=k=>S[k]?`<li><span>${t('tw.c.'+k)}</span><b class="${S[k]<0?'neg':''}">${S[k]>0?'+':''}${fmtNum(Math.round(S[k]))}</b></li>`:'';
