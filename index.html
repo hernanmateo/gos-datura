@@ -5402,7 +5402,7 @@ const I18N_ES=/*ES-INICIO*/{
  "hip.elim.x":"Tres veces plantado: el jurado toca la campana. Le pasa a todo el mundo alguna vez.",
  "hip.elim.cc":"Este torneo no ha ido bien. Hay uno cada estación.",
  "hip.ta":"Tiempo concedido: {s} s. Cada 4 segundos de más, 1 falta.",
- "hip.m.draw":"Dibuja el camino desde el caballo. En recta galopa; en las curvas frena solo: el trazo se pinta blanco (galope), amarillo (trote) o naranja (paso). Tócalo: salto alto; mantenlo: salto largo.",
+ "hip.m.draw":"Dibuja el camino desde el caballo. En recta galopa; en las curvas frena solo: el trazo se pinta blanco (galope), amarillo (trote) o naranja (paso). Para saltar: los botones de abajo, o toca el caballo (alto) y mantenlo (largo).",
  "hip.train":"Entrenamiento",
  "hip.out":"Salir de la pista",
  "hip.small":"Pista pequeña: juego rápido",
@@ -7178,7 +7178,7 @@ cv.addEventListener('pointermove',e=>{if(yardFull){yardMove(e);return}
  if(HIPM&&P.hold)return;
  if(P.hold&&!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>18){const w=toWorld(e.clientX,e.clientY);P.moved=true;P.steer=true;d.holdT=0;d.ptr=e.pointerId;applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w));d.steerPt=w;tev('camina');return}
  if(P.hold&&!P.moved)return;   // agafat amb l'anell: només pot caminar o bordar, mai fer trajecte
- if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10){P.moved=true;d.ptr=e.pointerId;d.drawing=true;P.prev={path:d.path.slice(),order:d.order};d.path=[{x:d.x,y:d.y}];P.out=false;d.lying=false;d.react=(1-d.obed)*1.4;if(!HIPM)whistle(d.i,'go');buzz(10)}
+ if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>(HIPM?18:10)){P.moved=true;d.ptr=e.pointerId;d.drawing=true;P.prev={path:d.path.slice(),order:d.order};d.path=[{x:d.x,y:d.y}];P.out=false;d.lying=false;d.react=(1-d.obed)*1.4;if(!HIPM)whistle(d.i,'go');buzz(10)}
  if(!P.moved)return;
  const w=toWorld(e.clientX,e.clientY);
  // el tros de traç que encara és dins la rodona del gos no compta: si l'has començat per la cua, no fa la volteta; tira endavant cap al primer punt de fora
@@ -12653,9 +12653,10 @@ function hipmSetup(){const H=HIPM,d=dogs[0];if(!d)return;dogs=[d];d.x=H.C.st[0];
  if(SH){SH.x=HARN[0]+90;SH.y=HARN[3]+70;SH.path.length=0;SH.h=-Math.PI/2}H.lx=d.x;H.ly=d.y;
  CAMO={x:(HARN[0]+HARN[2])/2,y:(HARN[1]+HARN[3])/2,w:1250,h:1100}}
 function hipmStop(){if(!HIPM)return;HIPM=null;CAMO=null;document.body.classList.remove('hipm');if($('hipmUI'))$('hipmUI').classList.remove('on');if(hipmBack){N=hipmBack.N;MODE=hipmBack.MODE;hipmBack=null}}
-function hipmEl(){if(!$('hipmUI')){const d=document.createElement('div');d.id='hipmUI';d.className='hipm-ui';d.innerHTML=`<div id="hipmCap" class="nfe-cap nfe-wcap"></div><button type="button" id="hipmOut" class="h-sec nfe-wout"><b></b></button>`;document.body.appendChild(d);
+function hipmEl(){if(!$('hipmUI')){const d=document.createElement('div');d.id='hipmUI';d.className='hipm-ui';d.innerHTML=`<div id="hipmCap" class="nfe-cap nfe-wcap"></div><div class="nfe-wbtns"><button type="button" id="hipmJH" class="h-sec"><b></b></button><button type="button" id="hipmJL" class="h-play"><b></b></button></div><button type="button" id="hipmOut" class="h-sec nfe-wout"><b></b></button>`;document.body.appendChild(d);
+  for(const [id,k] of [['hipmJH','h'],['hipmJL','l']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hipmJump(k)});
 $('hipmOut').onclick=()=>{hipmStop();backToVillage(()=>hipOpen())}}
- $('hipmOut').querySelector('b').textContent=t('hip.out');$('hipmUI').classList.add('on');hipmCap()}
+ $('hipmOut').querySelector('b').textContent=t('hip.out');$('hipmJH').querySelector('b').textContent=t('hip.k.h');$('hipmJL').querySelector('b').textContent=t('hip.k.l');$('hipmUI').classList.add('on');hipmCap()}
 const hipmSay=(k,dur)=>{if(HIPM)HIPM.msg={k,t:HIPM.t+(HIPM.on?0:0),w:performance.now(),d:(dur||1.6)*1000};hipmCap()};
 function hipmCap(){const H=HIPM;if(!H||!$('hipmCap'))return;const f=H.faults+hipTF(H),m=H.msg&&performance.now()-H.msg.w<H.msg.d?H.msg.k:null;
  $('hipmCap').innerHTML=`<b>${esc(t(H.mode==='cc'?'hip.t.'+H.tor:H.mode==='rep'?'hip.rep':'hip.train'))}</b><span>${t('hip.hud',{n:Math.min(H.cur+1,H.F.length),m:H.F.length,f,s:H.t.toFixed(1)})} · ${t('hip.g.'+Math.max(0,H.gait||0))}${m?' · '+esc(t(m)):''}</span>`}
