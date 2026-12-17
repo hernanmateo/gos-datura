@@ -5597,7 +5597,7 @@ const I18N_ES=/*ES-INICIO*/{
  "tw.c.qn":"Quinas de Navidad",
  "tw.c.sgj":"Puestos de Sant Jordi",
  "g.quines.t":"Quinas de Navidad",
- "g.quines.x":"<ul><li><b>Cuándo</b>: seis tardes de invierno después de Navidad, de cinco y media a diez, en el casal (o en el Ayuntamiento si aún no hay).</li><li><b>Cómo</b>: compras de 1 a 3 cartones para toda la tarde. Toca los números que salen para marcarlos. Con una fila entera, toca «¡Quina!»; con todo el cartón, «¡Cartón lleno!». Si alguien canta antes, se lleva el premio.</li><li><b>Premios</b>: monedas, vales (esquí, golf, torneo de la hípica), juguetes para los perros y ropa para Quim. La última ronda de cada tarde tiene el premio gordo.</li><li><b>Para quién</b>: con escuela, lo organiza el AFA y lo recaudado compra cosas para el patio. Sin escuela, lo hace el casal y va a la caja del pueblo.</li></ul>",
+ "g.quines.x":"<ul><li><b>Cuándo</b>: seis tardes de invierno después de Navidad, de cinco y media a diez, en el casal (o en el Ayuntamiento si aún no hay).</li><li><b>Cómo</b>: compras de 1 a 3 cartones para toda la tarde. Toca los números que salen para marcarlos. Con una fila entera, toca «¡Quina!»; con todo el cartón, «¡Cartón lleno!». Si alguien canta antes, se lleva el premio.</li><li><b>Premios</b>: monedas, vales (esquí, golf, torneo de la hípica), juguetes para los perros y ropa para Quim. La última ronda de cada tarde tiene el premio gordo.</li><li><b>Para quién</b>: con escuela, lo organiza el AFA y lo recaudado compra cosas para el patio. Sin escuela, lo hace el casal y va a la caja del pueblo.</li><li><b>Si te vas</b>: te guardan el sitio y los cartones una hora. Vuelve a la sala y sigues la partida donde estaba.</li></ul>",
  "g.patinatge.t":"Patinaje en el lago",
  "g.patinatge.x":"<ul><li><b>Cuándo</b>: en invierno, con el lago helado, de diez de la mañana a nueve de la noche (por la noche, con farolillos). Carla alquila patines en la caseta. Toca el hielo o la caseta para ir.</li><li><b>Cómo</b>: mantén el dedo donde quieres ir y te deslizas; si lo levantas, te paras solo.</li><li><b>Figuras</b>: el ocho, la serpiente y la estrella. Pasa por los farolillos en orden (el que toca es el amarillo grande) y mejora tu tiempo. También puedes patinar libre.</li><li><b>Gente</b>: los demás patinadores te esquivan.</li></ul>",
  "g.sgj.t":"Sant Jordi",
@@ -5622,7 +5622,9 @@ const I18N_ES=/*ES-INICIO*/{
  "qn.spd":"Ritmo",
  "qn.spd.0":"Tranquilo",
  "qn.spd.1":"Normal",
- "qn.spd.2":"Rápido"}/*ES-FIN*/;
+ "qn.spd.2":"Rápido",
+ "qn.park":"Te han guardado el sitio y los cartones. Tienes una hora para volver a la sala y acabar la partida.",
+ "qn.back":"Ya has vuelto. Seguimos donde estábamos."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -13151,8 +13153,14 @@ function qnEl(){if($('qnScr'))return;const d=document.createElement('div');d.cla
 function qnArrive(){if(!qnOn()){toast(t('qn.closed'),4.5);return}const org=nwOrg(),Y=qnYear();
  if(!HIST.qnMet||HIST.qnMet!==Y){HIST.qnMet=Y;try{histSave()}catch(e){}DLG=null;const L0=nwForAfa()?[[org,'qn.in.afa.0'],['quim','qn.in.1'],[org,'qn.in.afa.2']]:[['montse','qn.in.cas.0'],['quim','qn.in.1'],['montse','qn.in.cas.2']];dialogLines(L0,()=>{vTalk=null;qnOpen()},'pueblo');return}
  qnOpen()}
-function qnOpen(){qnEl();initAudio();const d=gDay();QN={d,ph:'menu',n:1,auto:!!(KEN&&KEN.qnAuto),spd:KEN&&KEN.qnSpd!=null?KEN.qnSpd:0,P:qnPrizes(d)};$('qnTitle').textContent=t('qn.title');$('qnScr').classList.add('on');qnMenu();qnLoop()}
-function qnClose(){if(QN&&QN.ph==='play'&&!QN.left){QN.left=1;qnEnd(true);return}$('qnScr').classList.remove('on');QN=null}
+// si marxes a mitja partida, et guarden el cartró una hora (del joc) per tornar a acabar-la
+let QNPARK=null;const qnNowH=()=>gDay()*24+gHour();
+function qnOpen(){qnEl();initAudio();const d=gDay();
+ if(QNPARK){const P=QNPARK;QNPARK=null;QN=P.S;$('qnTitle').textContent=t('qn.title');$('qnScr').classList.add('on');
+  if(P.S.d===d&&qnNowH()-P.h<=1){QN.lt=0;qnSay(t('qn.back'));qnRender();qnBar();qnLoop();return}
+  QN.left=1;qnEnd(true);qnLoop();return}
+QN={d,ph:'menu',n:1,auto:!!(KEN&&KEN.qnAuto),spd:KEN&&KEN.qnSpd!=null?KEN.qnSpd:0,P:qnPrizes(d)};$('qnTitle').textContent=t('qn.title');$('qnScr').classList.add('on');qnMenu();qnLoop()}
+function qnClose(){if(QN&&QN.ph==='play'&&!QN.left){QNPARK={S:QN,h:qnNowH()};$('qnScr').classList.remove('on');QN=null;$('qnBar').hidden=true;toast(t('qn.park'),4);return}$('qnScr').classList.remove('on');QN=null}
 const qnDone=()=>{const A=afaLoad();return A.qp&&A.qp[gDay()]};
 function qnMenu(){const S=QN,b=$('qnBody'),done=qnDone(),org=nwOrg();S.ph='menu';
  let h=`<div class="k-box"><p>${t('qn.how')}</p><p class="k-dim">${t(nwForAfa()?'qn.for.afa':'qn.for.cas',{n:esc_(npcName(org))})}</p></div>`;
