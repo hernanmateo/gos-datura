@@ -3921,7 +3921,36 @@ const I18N_ES=/*ES-INICIO*/{
  "pn.el.dec":"Ha ido por un solo voto. Nadie sabrá nunca de quién era. Tú sí.",
  "pn.el.qv0":"Yo voté. No se lo diré a nadie, pero lo hice.",
  "pn.el.qv1":"Un voto entre ochenta. Poca cosa. Pero es el mío.",
- "pn.el.qv2":"Mi abuelo decía que votar es como esquilar: si no vas, lo hace otro por ti."}/*ES-FIN*/;
+ "pn.el.qv2":"Mi abuelo decía que votar es como esquilar: si no vas, lo hace otro por ti.",
+ "bye.mohamed.0":"Ya lo tengo todo en las maletas, Quim. Once años en dos maletas. Parece poco, pero pesan.",
+ "bye.mohamed.1":"Me sabe mal dejar las fuentes sin limpiar. Alguien se dará cuenta cuando empiecen a oler. Entonces quizá me echen de menos.",
+ "bye.mohamed.2":"En el valle hay trabajo en un almacén. Horario fijo, sin nieve ni hojas. No me gusta nada, pero paga el alquiler.",
+ "bye.vera.0":"Me voy, Quim. No por el alcalde: por los que lo votaron y ahora no me saludan.",
+ "bye.vera.1":"Cuídame a los perros de la comarca. Tú ya sabes cuáles están bien y cuáles fingen estarlo.",
+ "bye.vera.2":"La consulta la cierro con llave, pero la llave te la dejo a ti. Por si vuelven tiempos mejores.",
+ "bye.res.0":"Nos vamos, Quim. El alquiler se ha doblado y el sueldo no. Las matemáticas no tienen ideología.",
+ "bye.res.1":"Sin tienda, sin médico y sin bar, el pueblo es muy bonito para hacer fotos. Para vivir, ya no.",
+ "bye.res.2":"Nací en esta casa. No pensaba irme nunca. Por eso lo hago poco a poco: una maleta cada día.",
+ "bye.res.3":"Me voy a casa de mi hermana, en la ciudad. Dice que allí hay de todo. Yo le he dicho que aquí también lo había.",
+ "bye.res.4":"La casa la he vendido a unos de fuera que vendrán dos fines de semana al año. Al menos alguien encenderá la luz.",
+ "bye.res.5":"No os olvidéis de regar el geranio de la ventana. No me lo puedo llevar: no cabe en el autobús.",
+ "bye.fam.0":"Vinimos buscando un sitio tranquilo. Ahora es tan tranquilo que da miedo.",
+ "bye.fam.1":"Han cerrado la clase de los pequeños. Los niños no entienden por qué. Nosotros sí, y es peor.",
+ "bye.fam.2":"Nos vamos antes de que nos hagan sentir que sobramos. Aún no nos lo han dicho. Pero ya lo miran.",
+ "bye.fam.3":"Los niños querían decirte adiós a ti y a los perros. Sobre todo a los perros, no te ofendas.",
+ "bye.fam.4":"Hemos encontrado trabajo en otro valle. Dicen que allí la alcaldesa saluda a todo el mundo. Lo comprobaremos.",
+ "bye.fam.5":"Nos llevamos la manta de lana que nos vendiste. Cada invierno nos recordará este pueblo. El bueno, el de antes.",
+ "bye.q.0":"Aquí siempre tendréis la puerta abierta. Si hace falta, la de mi casa.",
+ "bye.q.1":"No te diré que lo entiendo. Te diré que lo siento, que es verdad.",
+ "bye.q.2":"El pueblo no es el alcalde. El pueblo es quien vive en él. Y tú eras parte.",
+ "bye.q.3":"Déjame que te ayude con las maletas hasta la parada. Los perros también quieren venir.",
+ "bye.q.4":"Cuando las cosas cambien, y cambiarán, te escribiré. Prometo hacerlo con buena letra.",
+ "bye.q.5":"No sé qué decir. Mi abuelo decía que, cuando no sabes qué decir, abraces. Ven.",
+ "bye.end.0":"Adiós, Quim. Saluda a las ovejas de mi parte.",
+ "bye.end.1":"Adiós. Si el pueblo vuelve a ser lo que era, vuelvo. Es una promesa y una amenaza.",
+ "bye.end.2":"Gracias por venir a despedirte. Eres el único que lo ha hecho.",
+ "bye.end.3":"Adiós, Quim. No mires atrás cuando me vaya, que lloraremos los dos.",
+ "bye.end.4":"Hasta pronto. Digámoslo así, que suena mejor que adiós."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -5598,7 +5627,9 @@ const GSEAS=['primavera','estiu','tardor','hivern'],GDAYM=1440,GSEAL=28;
 let GCK=(()=>{try{const o=JSON.parse(localStorage.getItem('gos.reloj'));if(o&&o.m>=0)return o}catch(e){}return {m:7*60}})();
 const gSave=()=>{try{localStorage.setItem('gos.reloj',JSON.stringify(GCK))}catch(e){}};
 const GT=()=>GCK.m*6e4,gDay=()=>Math.floor(GCK.m/GDAYM),gToday=()=>'g'+gDay(),gSeaOf=d=>GSEAS[Math.floor(d/GSEAL)%4],gHour=()=>(GCK.m%GDAYM)/60;
-setInterval(()=>{if(document.hidden||(typeof paused!=='undefined'&&paused))return;GCK.m+=2;if(GCK.m%60===0)gSave();
+// l'hora llisa, entre tic i tic: per a les coses que es mouen amb el rellotge (el camió)
+let GTK=0;const gHourS=()=>{const run=!document.hidden&&!(typeof paused!=='undefined'&&paused);return gHour()+(run&&GTK?Math.min(1,(performance.now()-GTK)/1000)*2/60:0)};
+setInterval(()=>{if(document.hidden||(typeof paused!=='undefined'&&paused))return;GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
  if(GCK.m%GDAYM===0||GCK.m%(GDAYM/4)===0){const se=realSeason();if(se!==SEASON){SEASON=se;YARD=null}}},1000);
 addEventListener('pagehide',gSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)gSave()});
 function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;return gSeaOf(gDay())}
@@ -7851,7 +7882,7 @@ let QM=null,NPCS=[],VGRID=null,VGRID_L=null,vTalk=null;
 function vInit(){QM={x:1180,y:900,h:-Math.PI/2,g:0,v:0,path:[],goal:null,follow:true};vGrid();
  NPCS=[{id:'max',x:2860,y:520,only:()=>HIST.s>=1},{id:'montse',x:-390,y:680},{id:'rosa',x:105,y:1120},{id:'pep',x:-775,y:1150},{id:'nuri',x:-345,y:1220},
   {id:'dolors',x:-520,y:900,wz:[-580,720,-220,1000]},{id:'jaume',x:-300,y:960,wz:[-580,720,-220,1000]},{id:'vera',...veraSpot(),only:()=>veraHere()&&polHere('vera')}];
- NPCS.push(...evPeople(),...(FEAT.veins?nvPeople():[]),...polPeople());for(const n of NPCS)if(POL_RES.includes(n.id)){const o=n.only;n.only=()=>(!o||o())&&polHere(n.id)}try{polAdjust(NPCS)}catch(e){}for(const n of NPCS){n.h=n.h??rnd(0,TAU);n.g=0;n.tx=null;n.wt=rnd(2,6);if(FEAT.nit&&NITW.test(n.id)){const o=n.only;n.only=()=>(!o||o())&&!npcAsleep(n)}}}
+ NPCS.push(...evPeople(),...(FEAT.veins?nvPeople():[]),...polPeople());for(const n of NPCS)byeWrap(n);try{polAdjust(NPCS)}catch(e){}for(const n of NPCS){n.h=n.h??rnd(0,TAU);n.g=0;n.tx=null;n.wt=rnd(2,6);if(FEAT.nit&&NITW.test(n.id)){const o=n.only;n.only=()=>(!o||o())&&!npcAsleep(n)}}}
 // ---------- de nit, cadascú a casa seva: cada persona se'n va a dormir i es lleva a la seva hora; alguna nit, algú s'ha desvetllat i passeja ----------
 const NITW=/^(montse|rosa|pep|nuri|dolors|jaume|ramon|txell|max|vera|ferran|mohamed|octavi|nv.*|fam.*|kid.*|jmk.*|seg.*)$/;
 const npcHash=id=>[...id].reduce((a,c)=>(a*33+c.charCodeAt(0))>>>0,7);
@@ -7940,8 +7971,8 @@ function vUpd(dt){if(!QM)return;const q=QM;
   if(last)q.lt=(q.lt||0)+dt;else q.lt=0;if(!isFinite(q.x)||!isFinite(q.y)){q.x=1180;q.y=900;q.path=[];q.v=0}
   if(last&&(d<9||q.lt>3.5)){q.path.length=0;q.v=0;q.g=0;q.lt=0;vArrive()}
   else if(q.goal&&q.goal.npc){const n=q.goal.npc;if(Math.hypot(n.x-q.x,n.y-q.y)<62){q.path=[];q.v=0;q.g=0;vArrive()}}}
- for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;npcOut(n);if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}
-  if(n.wz){if(n.tx){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);if(d<4){n.tx=null;n.g=0;n.wt=rnd(3,8)}else{n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*3);n.x+=Math.cos(n.h)*40*dt;n.y+=Math.sin(n.h)*40*dt;n.g+=dt*3}}
+ for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;npcOut(n);if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}if(n.bye){byeMove(n,dt);continue}
+  if(n.wz){if(n.tx){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);if(d<4){n.tx=null;n.g=0;n.wt=rnd(3,8)}else{n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*3);const nx=n.x+Math.cos(n.h)*40*dt,ny=n.y+Math.sin(n.h)*40*dt;if(inHouse(nx,ny,6)&&!inHouse(n.x,n.y,6)){n.tx=null;n.g=0;n.wt=.4}else{n.x=nx;n.y=ny;n.g+=dt*3}}}
    else if((n.wt-=dt)<=0){for(let k=0;k<16;k++){n.tx=rnd(n.wz[0],n.wz[2]);n.ty=rnd(n.wz[1],n.wz[3]);let ok=true;for(let u=0;u<=1;u+=.04){const x=n.x+(n.tx-n.x)*u,y=n.y+(n.ty-n.y)*u;if(Math.hypot(x-n.x,y-n.y)<20)continue;if(npcBad(x,y)){ok=false;break}}if(ok)break;if(k===15){n.tx=null;n.wt=1}}}}
   else if((n.wt-=dt)<=0){n.wt=rnd(3,7);n.h+=rnd(-1,1)}}}
 // la gent del poble no camina per sobre del 4x4 de la Vera, dels edificis ni dels bancs i fanals
@@ -7997,6 +8028,7 @@ function vTalkTo(n){vTalk=n;QM.h=Math.atan2(n.y-QM.y,n.x-QM.x);const b=npcBeat(n
  if(n.id==='max'&&HIST.dron&&Math.random()<.35){dialogLines([['max','dr.l4']],()=>{vTalk=null;openDron()});return}
  if(n.id==='max'&&MXO&&MXO.on&&MXO.mode==='drones'){DLG=null;dialogLines([['max','v.max.op']],()=>{vTalk=null});return}
  if(n.id==='max'&&MXO&&(MXO.at==='meadow'||MXO.on&&MXO.mode==='max')&&HIST.s>=2&&Math.random()<.7){DLG=null;dialogLines([['max',MXO.on&&MXO.mode==='max'?'v.max.walk':'v.max.rest']],()=>{vTalk=null});return}
+ if(byeTalk(n))return;
  if(polTalk(n))return;
  if(obVoteTalk(n))return;
  npcTalk(n)}
@@ -8383,7 +8415,7 @@ const banqOn=()=>FEAT.banquet&&!!BANQ&&!!(L&&L.casa)&&!VIS;
 const BQWHO=['montse','dolors','jaume','pep','rosa','nuri','ramon','vera','txell','arnau','nvaina','nvserra','nvmarti'];
 function banqSeats(){const o=[],n=Math.floor((BQX1-BQX0-40)/40);for(let i=0;i<n;i++){const x=BQX0+30+i*40;o.push([x,BQROW-36,Math.PI/2],[x,BQROW+36,-Math.PI/2])}return o}
 function banqStart(){if(BANQ)return;BANQ={t0:T,seat:{}};const S=banqSeats();let k=0;
- for(const n of NPCS){if(!BQWHO.includes(n.id)||(n.only&&!n.only()))continue;const s=S[2+k*3%S.length]||S[k];k++;n._bq=[n.x,n.y,n.h];n.x=s[0];n.y=s[1];n.h=s[2];BANQ.seat[n.id]=1}
+ for(const n of NPCS){if(!BQWHO.includes(n.id)||(n.only&&!n.only())||n.bye)continue;const s=S[2+k*3%S.length]||S[k];k++;n._bq=[n.x,n.y,n.h];n.x=s[0];n.y=s[1];n.h=s[2];BANQ.seat[n.id]=1}
  // en Quim a la presidència
  if(QM){QM.x=BQX1+34;QM.y=BQROW;QM.h=Math.PI;QM.path=[];QM.goal=null}
  if(gHour()<20.5||gHour()>23)GCK.m=gDay()*GDAYM+20.5*60;VSOL=null}
@@ -9214,7 +9246,7 @@ const brSmell=()=>FEAT.brossa&&brFull();
 // el camió: surt de la deixalleria a les onze, fa la volta del poble i torna (quan hi ha punt de reciclatge, va pintat de verd)
 const BRROUTE=[[-900,2480],[-840,2360],[-770,2200],[-610,1900],[-525,1620],[-525,1450],[-560,1170],[-390,1130],[-390,1040],[-160,850],[100,858],[400,862],[610,860],[760,900],[830,1050],[1100,1062],[1400,1052],[1100,1062],[830,1050],[760,900],[610,860],[400,862],[100,858],[-160,850],[-620,850],[-800,858],[-1100,866],[-800,858],[-620,850],[-390,1040],[-390,1130],[-560,1170],[-525,1450],[-525,1620],[-610,1900],[-770,2200],[-840,2360],[-900,2480]];
 const BRLEN=(()=>{let s=0;for(let i=1;i<BRROUTE.length;i++)s+=Math.hypot(BRROUTE[i][0]-BRROUTE[i-1][0],BRROUTE[i][1]-BRROUTE[i-1][1]);return s})();
-function brTruck(){if(!FEAT.brossa)return null;const h=gHour(),x=(h-23+24)%24;if(x>1.6)return null;let d=x/1.6*BRLEN;
+function brTruck(){if(!FEAT.brossa)return null;const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;let d=x/1.6*BRLEN;
  for(let i=1;i<BRROUTE.length;i++){const a=BRROUTE[i-1],b=BRROUTE[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const f=d/l;return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}d-=l}return null}
 // cada casa del poble treu els seus cubells al vespre; quan el camió hi passa, ja no hi són
 let BRGOT={d:-1,s:new Set()};const brNid=()=>gHour()<12?gDay()-1:gDay();
@@ -9612,6 +9644,34 @@ function polHere(id){if(!polOn())return true;const P=polLoad();
  if(id==='mohamed')return P.mh!=null&&P.mg==null;if(id==='ferran')return polFerHere();if(id==='octavi')return polOctHere()&&(P.party&&P.may==='ferran'||polCamp()||gWd()>=5||SEASON==='estiu');
  if(id==='agent')return !!(P.com&&P.com.ph==='fet')||!!P.ag;
  if(id==='vera')return P.vg==null;const i=POL_RES.indexOf(id);if(i<0)return true;return i>=polGone(POL_RES.length,0)}
+// ---------- marxar del poble: qui se'n va t'espera davant de casa amb les maletes; hi parles, us acomiadeu i se'n va caminant ----------
+// (si en tres dies no hi has passat, marxa igualment)
+function byeSt(){const P=polLoad();P.bye=P.bye||{};P.pz=P.pz||{};return P}
+function byeW(id,raw){const P=byeSt(),B=P.bye;
+ if(raw){if(B[id]&&!B[id].ok){delete B[id];polSave()}if(!P.pz[id]){P.pz[id]=1;polSave()}return true}
+ if(P.pz[id]){delete P.pz[id];B[id]={d:gDay()};polSave()}
+ const b=B[id];if(!b)return false;if(b.gone||(!b.ok&&gDay()>b.d+3)){delete B[id];polSave();return false}return true}
+function byeHome(n){const id=n.id;let v=null;if(NAMEDH[id]!=null)v=VHOUSES[NAMEDH[id]];else if(id==='vera')v=VHOUSES[VERAH];else if(id==='mohamed')v=VHOUSES[MOHH];else if(/^fam\d/.test(id)){const f=famById(id);if(f)v=VHOUSES[f.h]}
+ return v?{x:v[0]+(/^kid/.test(id)?0:-18),y:v[1]+v[3]/2+34}:{x:n.hx??n.x,y:n.hy??n.y}}
+function byeWrap(n){n.hx=n.x;n.hy=n.y;const id=n.id,o=n.only;let pr=null,key=id;
+ if(id==='mohamed'){pr=()=>polHere('mohamed');n.only=()=>{const r=byeW(id,pr());n.bye=polLoad().bye[id]||null;return r}}
+ else if(id==='vera'){n.only=()=>{const r=byeW(id,polHere('vera'));n.bye=polLoad().bye[id]||null;return n.bye?true:r&&veraHere()}}
+ else if(POL_RES.includes(id)){n.only=()=>{const r=byeW(id,polHere(id));n.bye=polLoad().bye[id]||null;return n.bye?true:r&&(!o||o())}}
+ else if(/^fam\d/.test(id)){const f=famById(id);if(!f)return;n.only=()=>{const r=byeW(id,famHere(f));n.bye=polLoad().bye[id]||null;return r}}
+ else if(/^kid\d/.test(id)){const f=famById(id);if(!f)return;const fid=famNpcId(f);n.only=()=>{const b=polOn()&&byeSt().bye[fid];n.bye=b?{kid:1,get ok(){return byeSt().bye[fid]&&byeSt().bye[fid].ok},get a(){const q=byeSt().bye[fid];return q&&q.a}}:null;return b?true:(!o||o())}}}
+function byeMove(n,dt){const b=n.bye,H=byeHome(n);let tx=H.x,ty=H.y,sp=40;
+ if(b.ok){if(n.ex==null){n.ex=n.x;n.ey=n.y}tx=n.ex+(n.ex<300?-260:260);ty=n.ey+420;sp=46;const real=!b.kid&&byeSt().bye[n.id];if(real){real.a=Math.max(0,(real.a??1)-dt/5);if(real.a<=0){real.gone=1;polSave();n.ex=null}}}
+ const dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);if(d<5){n.g=0;n.h+=adiff(n.h,Math.PI/2)*Math.min(1,dt*2);return}
+ n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*3);const nx=n.x+Math.cos(n.h)*sp*dt,ny=n.y+Math.sin(n.h)*sp*dt;
+ if(inHouse(nx,ny,4)&&!inHouse(n.x,n.y,4)){n.x+=Math.cos(n.h+1.2)*sp*dt;n.y+=Math.sin(n.h+1.2)*sp*dt}else{n.x=nx;n.y=ny}n.g+=dt*3}
+function byeBag(n){const g=ctx,s=n.bye.kid?.7:1,side=n.bye.ok?1:-1,x=n.x+Math.cos(n.h+side*1.4)*14*s,y=n.y+Math.sin(n.h+side*1.4)*14*s;
+ g.save();g.translate(x,y);g.rotate(n.bye.ok?n.h:0);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(-9*s+2,-6*s+3,18*s,12*s);g.fillStyle=n.bye.kid?'#4f7fa8':'#7a4a2c';g.fillRect(-9*s,-6*s,18*s,12*s);
+ g.strokeStyle='#2c1a0e';g.lineWidth=1.4;g.strokeRect(-9*s,-6*s,18*s,12*s);g.beginPath();g.moveTo(-3*s,-6*s);g.lineTo(-3*s,-9*s);g.lineTo(3*s,-9*s);g.lineTo(3*s,-6*s);g.stroke();
+ g.fillStyle='#c9a46a';g.fillRect(-1*s,-6*s,2*s,12*s);g.restore()}
+function byeTalk(n){if(!n.bye||n.bye.ok||n.bye.kid)return false;const P=byeSt(),b=P.bye[n.id];if(!b)return false;
+ const r=srnd(n.id.length*97+b.d*7+VSEED),pk=p=>p+Math.floor(r()*NK(p)),who=n.id==='mohamed'||n.id==='vera'?n.id:/^fam/.test(n.id)?'fam':'res';
+ const ls=[[n.id,pk('bye.'+who+'.')],['quim',pk('bye.q.')],[n.id,pk('bye.end.')]];DLG=null;
+ dialogLines(ls,()=>{vTalk=null;const q=byeSt().bye[n.id];if(q){q.ok=1;polSave()}buzz(20)},'pueblo');return true}
 // quants marxen d'una llista quan el poble es buida
 const polGone=(n,off)=>Math.round(clamp((1-polLoad().pop)*1.15-(off||0),0,1)*n);
 // les cases: qui hi viu. Els veïns de sempre, en Mohamed, la Vera, en Josep Maria i les famílies
@@ -9627,7 +9687,9 @@ const segOcc=()=>gWd()>=5||SEASON==='estiu';
 // el que no es pot travessar
 function polSolids(){if(!polOn())return [];const P=polLoad(),o=[];if(P.fa!=null){const [x0,y0,x1,y1]=FERZ;o.push([x0,y0,x1,y0+14],[x0,y0,x0+14,y1],[x1-14,y0,x1,y1],[x0,y1-14,(x0+x1)/2-40,y1],[(x0+x1)/2+40,y1-14,x1,y1])}
  if(P.com&&P.com.ph!=='ruina'||P.re.com)o.push([COMZ[0]+30,COMZ[1]+20,COMZ[2]-30,COMZ[3]-70]);
- for(const k of ['escola','bib'])if(P.eqn[k]){const z=EQN[k].z;o.push([z[0]+30,z[1]+20,z[2]-30,z[3]-70])}if(P.eqn.camp)o.push([CMPZ[0]+20,CMPZ[1]+20,CMPZ[0]+110,CMPZ[1]+80]);return o}
+ for(const k of ['escola','bib'])if(P.eqn[k]){const z=EQN[k].z;o.push([z[0]+30,z[1]+20,z[2]-30,z[3]-70])}if(P.eqn.camp)o.push([CMPZ[0]+20,CMPZ[1]+20,CMPZ[0]+110,CMPZ[1]+80]);
+ // el pedestal de l'estàtua (o la runa) no es trepitja
+ {const E=P.est,Re=P.re.est,cx=(VZ.plaza[0]+VZ.plaza[2])/2,cy=(VZ.plaza[1]+VZ.plaza[3])/2-10;if(Re&&Re.ok?Re.k!=='font':(Re||E))o.push(Re&&!Re.ok||E&&E.ph==='ruina'&&!Re?[cx-70,cy-60,cx+70,cy+110]:[cx-74,cy-74,cx+74,cy+74])}return o}
 
 // ---------- les famílies: gent de tot arreu, amb fills o sense ----------
 const ORG={cat:[['Jordi','Marc','Pau','Arnau','Oriol','Joan','Gerard'],['Laia','Marta','Núria','Clara','Anna','Mireia','Berta'],['Puig','Soler','Vidal','Roca','Ferrer','Casals'],0],
@@ -9709,7 +9771,7 @@ const polProg=(d0,n)=>clamp((gDay()+gHour()/24-d0)/n,0,1);
 function drawComZ(t){const P=polLoad(),C=P.com,R=P.re.com;
  if(R){const lab=polT('pol.eq.'+R.k),roof={bib:'#7a4a2e',escola:'#a4502e',dia:'#b5532e'}[R.k];const dr=()=>polBld(COMZ,roof,lab,t);if(!R.ok)obBuilding(COMZ,polProg(R.d0,POL_WD),dr,t);else dr();return}
  if(!C)return;if(C.ph==='ruina'){polRubble(COMZ);return}
- const dr=()=>polBld(COMZ,'#4f5a68',polT('pol.com.s'),t,(bx,by,bw,bh)=>{const x=bx+bw-70,y=by+bh+8;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+3,y+4,52,26);ctx.fillStyle='#f2f2f0';ctx.fillRect(x,y,52,24);ctx.fillStyle='#2e5fb3';ctx.fillRect(x,y+9,52,6);ctx.fillStyle=Math.sin(t*8)>0?'#3a7aff':'#ff3a3a';ctx.fillRect(x+22,y+2,8,4)});
+ const dr=()=>polBld(COMZ,'#4f5a68',polT('pol.com.s'),t,(bx,by,bw,bh)=>{/* el símbol: vuit quadrats, vermell i blanc alternats */const q=9,x=bx+bw-14-8*q,y=by+bh+8;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+3,y+4,8*q,q+2);for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#f4f1ea':'#c8302c';ctx.fillRect(x+i*q,y,q,q)}ctx.strokeStyle='#2c1a0e';ctx.lineWidth=1.2;ctx.strokeRect(x,y,8*q,q)});
  if(C.ph==='obra')obBuilding(COMZ,polProg(C.d0,POL_WD),dr,t);else dr()}
 // l'escola i la biblioteca
 function drawEqn(t){const P=polLoad();for(const k of ['escola','bib']){const e=P.eqn[k];if(!e)continue;const Z=EQN[k].z;
@@ -9723,9 +9785,22 @@ function drawPolPlaza(t){if(!polOn()||!(L&&L.casa))return;const P=polLoad(),E=P.
   else{ctx.fillStyle='#8a6a3a';ctx.beginPath();ctx.ellipse(cx,cy,22,10,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(cx+20,cy-4,9,7,0,0,TAU);ctx.fill();ctx.fillStyle='#a8854a';ctx.beginPath();ctx.ellipse(cx-4,cy-3,12,4,0,0,TAU);ctx.fill()}return}
  if(R&&!R.ok){polRubble([cx-70,cy-60,cx+70,cy+110]);return}
  if(!E)return;if(E.ph==='ruina'){polRubble([cx-70,cy-60,cx+70,cy+110]);return}
- if(E.ph==='obra'){ctx.strokeStyle='#efbb5c';ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.strokeRect(cx-66,cy-66,132,132);ctx.setLineDash([]);ped('#8f897e');const p=polProg(E.d0,POL_WD);ctx.save();ctx.globalAlpha=p;ctx.translate(cx,cy);ctx.scale(2.4*p,2.4*p);ctx.translate(-cx,-cy);drawPerson(cx,cy,Math.PI/2,AV.estatua,0,false);ctx.restore();return}
- ped('#7f786c');ctx.save();ctx.translate(cx,cy);ctx.scale(2.4,2.4);ctx.translate(-cx,-cy);drawPerson(cx,cy,Math.PI/2,AV.estatua,0,false);ctx.restore();
- ctx.strokeStyle='#8a6a2a';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx+10,cy+6);ctx.lineTo(cx+34,cy-26);ctx.stroke()}
+ if(E.ph==='obra'){ctx.strokeStyle='#efbb5c';ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.strokeRect(cx-66,cy-66,132,132);ctx.setLineDash([]);ped('#8f897e');const p=polProg(E.d0,POL_WD);polStatue(cx,cy,t,.25+.75*p);return}
+ ped('#7f786c');polStatue(cx,cy,t,1)}
+// l'estàtua d'en Josep Maria: bronze amb pàtina, el braç estirat assenyalant el futur, un rotlle de plànols a l'altra mà; i un colom al cap
+function polStatue(cx,cy,t,al){const g=ctx;g.save();g.globalAlpha=al;
+ g.fillStyle='#5b5246';g.fillRect(cx-42,cy-42,84,84);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(cx-42,cy-42,84,4);
+ g.fillStyle='#3a2c1c';g.fillRect(cx-18,cy+56,36,10);g.fillStyle='#c9a46a';g.fillRect(cx-14,cy+59,28,1.6);g.fillRect(cx-10,cy+62,20,1.4);
+ g.save();g.translate(cx,cy);g.scale(1.35,1.35);g.translate(-cx,-cy);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(cx+8,cy+10,34,26,.3,0,TAU);g.fill();
+ const br='#6a5536',bl='#86704a',pt='rgba(108,160,138,.45)';
+ g.fillStyle=br;g.beginPath();g.ellipse(cx,cy+4,30,20,0,0,TAU);g.fill();g.fillStyle=bl;g.beginPath();g.ellipse(cx-3,cy,24,15,0,0,TAU);g.fill();
+ g.strokeStyle=br;g.lineCap='round';g.lineWidth=10;g.beginPath();g.moveTo(cx+18,cy+4);g.lineTo(cx+30,cy+34);g.stroke();g.strokeStyle=bl;g.lineWidth=5;g.beginPath();g.moveTo(cx+19,cy+6);g.lineTo(cx+29,cy+31);g.stroke();
+ g.fillStyle=br;g.beginPath();g.arc(cx+31,cy+37,6,0,TAU);g.fill();g.fillStyle='#4e3f28';g.beginPath();g.arc(cx+33,cy+41,2.2,0,TAU);g.fill();
+ g.save();g.translate(cx-24,cy+10);g.rotate(.5);g.fillStyle=br;g.fillRect(-4,-14,8,26);g.fillStyle=bl;g.fillRect(-2,-14,3,26);g.restore();
+ g.fillStyle=br;g.beginPath();g.arc(cx,cy-2,12,0,TAU);g.fill();g.fillStyle=bl;g.beginPath();g.arc(cx-3,cy-5,8,0,TAU);g.fill();
+ g.fillStyle=pt;for(const [dx,dy,r] of [[-14,8,5],[12,-6,4],[-4,14,3],[24,22,3],[4,-10,3]]){g.beginPath();g.arc(cx+dx,cy+dy,r,0,TAU);g.fill()}
+ const bob=Math.sin(t*2.3)*.8;g.fillStyle='#d9d6cf';g.beginPath();g.ellipse(cx+2,cy-4+bob*.3,5,3.6,-.4,0,TAU);g.fill();g.fillStyle='#9aa0a8';g.beginPath();g.arc(cx+6,cy-7+bob*.3,2.4,0,TAU);g.fill();g.fillStyle='#e0a040';g.fillRect(cx+7.6,cy-7.8+bob*.3,2,1.2);
+ g.restore();g.restore()}
 function polEmptyDraw(t){const night=nightK()>.5;
  VHOUSES.forEach((v,i)=>{if(!polEmptyH(i))return;const [x,y,w,h,,a]=v,lux=polLux(i),occ=lux&&segOcc();ctx.save();ctx.translate(x,y);ctx.rotate(a||0);
   if(!occ){ctx.fillStyle='rgba(30,34,44,.2)';ctx.fillRect(-w/2,-h/2,w,h)}
@@ -9736,14 +9811,14 @@ function polEmptyDraw(t){const night=nightK()>.5;
   ctx.restore()})}
 function polCams(t){const P=polLoad();if(P.lv<2&&!(P.com&&P.com.ph==='fet'))return;VHOUSES.forEach((v,i)=>{if(srnd(i*7+3)()<.35&&P.lv<3)return;const [x,y,w,h,,a]=v;ctx.save();ctx.translate(x,y);ctx.rotate(a||0);ctx.fillStyle='#222';ctx.fillRect(w/2-10,-h/2-4,9,7);ctx.fillStyle=Math.sin(t*3+i)>.5?'#ff3a2a':'#5a1a14';ctx.fillRect(w/2-7,-h/2-2,3,3);ctx.restore()})}
 function polPosters(t){if(!polCamp())return;const P=VZ.plaza;[['ferran',P[0]+30],['montse',P[0]+110]].forEach(([id,x])=>{const y=P[1]+14;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,64,52);ctx.fillStyle='#f4efe4';ctx.fillRect(x,y,64,50);ctx.drawImage(portraitOf(id),x+10,y+3,44,44);ctx.fillStyle='#5a4a3a';ctx.fillRect(x+30,y+50,4,16)})}
-// tot el poble s'enfosqueix quan l'ànim baixa; i l'agent, quan s'amaga, treu els ulls per sobre del matoll
-function polShade(){if(!polOn()||!(L&&L.casa))return;polPeekDraw();const P=polLoad(),a=clamp((58-P.mood)/58,0,1)*.32;if(a<.01)return;const w=RW/cam.s+400,h=RH/cam.s+400;ctx.fillStyle=`rgba(46,50,62,${a})`;ctx.fillRect(cam.x-w/2,cam.y-h/2,w,h)}
-function polPeekDraw(){const a=NPCS.find(n=>n.id==='agent');if(!a||!a.peek||(a.only&&!a.only()))return;const T0=performance.now()/1000,x=a.x,y=a.y;
- ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+5,y+7,26,20,0,0,TAU);ctx.fill();
- for(const [dx,dy,r,c] of [[-10,4,16,'#3f6a2e'],[10,5,15,'#3a6229'],[0,-6,18,'#4a7a34'],[0,8,14,'#355a26']]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x+dx,y+dy,r,0,TAU);ctx.fill()}
- const tg=a.tgt||{x:x+1,y},la=Math.atan2(tg.y-y,tg.x-x),bl=(T0*1.3)%2.6,open=!(bl<.12||(bl>.24&&bl<.36));
- for(const s of [-1,1]){const ex=x+s*7,ey=y-20;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,5.5,open?6:1,0,0,TAU);ctx.fill();if(open){ctx.fillStyle='#1d1d22';ctx.beginPath();ctx.arc(ex+Math.cos(la)*2.4,ey+Math.sin(la)*2.4,2.4,0,TAU);ctx.fill()}}
- if((T0%7)<1.4){ctx.fillStyle='#f5ebd9';ctx.font='800 18px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('?',x+22,y-30)}}
+// tot el poble s'enfosqueix quan l'ànim baixa; i l'agent, quan vigila, obre uns ulls grossos i innocents
+function polShade(){if(!polOn()||!(L&&L.casa))return;const P=polLoad(),a=clamp((58-P.mood)/58,0,1)*.32;if(a<.01)return;const w=RW/cam.s+400,h=RH/cam.s+400;ctx.fillStyle=`rgba(46,50,62,${a})`;ctx.fillRect(cam.x-w/2,cam.y-h/2,w,h)}
+function polPeekDraw(){const a=NPCS.find(n=>n.id==='agent');if(!a||!a.peek||(a.only&&!a.only()))return;const T0=performance.now()/1000,q=a.tgt||QM||a,lk=Math.atan2(q.y-a.y,q.x-a.x),px=-Math.sin(lk),py=Math.cos(lk);
+ // l'agent mira: dos ulls grossos i innocents sobre el cap, que segueixen en Quim (i de tant en tant parpellegen)
+ a.h+=adiff(a.h,lk)*.2;const bl=(T0*.7+a.x*.01)%3<.12,cx=a.x+Math.cos(lk)*2,cy=a.y+Math.sin(lk)*2-2;
+ for(const s of [-1,1]){const ex=cx+px*6.5*s,ey=cy+py*6.5*s;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(ex+1,ey+1.5,6,bl?1.2:6.6,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,6,bl?1:6.6,0,0,TAU);ctx.fill();ctx.strokeStyle='#2c1a0e';ctx.lineWidth=1.2;ctx.stroke();
+  if(!bl){const ox=ex+Math.cos(lk)*2.6,oy=ey+Math.sin(lk)*2.6;ctx.fillStyle='#1f1a17';ctx.beginPath();ctx.arc(ox,oy,3.2,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox-1,oy-1.2,1.1,0,TAU);ctx.fill()}}}
 // en Mohamed, l'agutzil: fa la volta al poble (escombrar, papereres, fanals); l'agent el segueix de lluny i s'amaga quan el mira
 let POLT=0,MROUTE=null;
 function mohRoute(){if(MROUTE)return MROUTE;let best=null,bl=0;for(const p of VPATHS){let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(l>bl&&p.every(q=>q[0]<480&&q[0]>-1150&&q[1]>-200&&q[1]<1700)){bl=l;best=p}}
@@ -9754,7 +9829,7 @@ function agStep(a,dx,dy){if(!agHit(a.x+dx,a.y+dy)){a.x+=dx;a.y+=dy}else if(!agHi
 function polFrame(){if(!polOn())return;const now=performance.now(),dt=Math.min(.1,(now-(POLT||now))/1000);POLT=now;
  const m=NPCS.find(n=>n.id==='mohamed'&&(!n.only||n.only())),h=gHour();
  if(m&&!m.wz2){m.wz2=m.wz}
- if(m&&vTalk!==m){const work=h>8&&h<17.5&&gWd()<6&&!polLoad().mcut;if(work){m.wz=null;const R=mohRoute();m.ri=m.ri==null?0:m.ri;m.rd=m.rd||1;if((m.st=(m.st||0)-dt)>0){m.g=0;m.h+=dt*1.5*Math.sin(now/300)}else{const p=R[m.ri],dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);if(d<8){m.ri+=m.rd;if(m.ri>=R.length||m.ri<0){m.rd*=-1;m.ri+=2*m.rd}m.ri=clamp(m.ri,0,R.length-1);if(Math.random()<.35)m.st=3+Math.random()*3}else{m.h+=adiff(m.h,Math.atan2(dy,dx))*Math.min(1,dt*4);const v=Math.min(d,46*dt);m.x+=dx/d*v;m.y+=dy/d*v;m.g+=dt*3}}}else m.wz=m.wz2}
+ if(m&&vTalk!==m&&!m.bye){const work=h>8&&h<17.5&&gWd()<6&&!polLoad().mcut;if(work){m.wz=null;const R=mohRoute();m.ri=m.ri==null?0:m.ri;m.rd=m.rd||1;if((m.st=(m.st||0)-dt)>0){m.g=0;m.h+=dt*1.5*Math.sin(now/300)}else{const p=R[m.ri],dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);if(d<8){m.ri+=m.rd;if(m.ri>=R.length||m.ri<0){m.rd*=-1;m.ri+=2*m.rd}m.ri=clamp(m.ri,0,R.length-1);if(Math.random()<.35)m.st=3+Math.random()*3}else{m.h+=adiff(m.h,Math.atan2(dy,dx))*Math.min(1,dt*4);const v=Math.min(d,46*dt);m.x+=dx/d*v;m.y+=dy/d*v;m.g+=dt*3}}}else m.wz=m.wz2}
  const a=NPCS.find(n=>n.id==='agent');if(a&&(!a.only||a.only())&&vTalk!==a){
   // de nit, cap a casa: la de la Vera si ella ha marxat (ell s'hi ha quedat), si no, la comissaria
   const P0=polLoad(),night=h<7.5||h>21.5;if(night){const v=P0.vg!=null?VHOUSES[VERAH]:null,hx=v?v[0]:(COMZ[0]+COMZ[2])/2,hy=v?v[1]+v[3]/2+26:COMZ[3]+20;a.peek=false;const dx=hx-a.x,dy=hy-a.y,d=Math.hypot(dx,dy);if(d>400){a.x=hx;a.y=hy}else if(d>6){agStep(a,dx/d*Math.min(d,50*dt),dy/d*Math.min(d,50*dt));a.h+=adiff(a.h,Math.atan2(dy,dx))*Math.min(1,dt*4);a.g+=dt*3}else a.g=0}else{
@@ -9772,7 +9847,7 @@ function npcSched(){const h=gHour(),pz=festaOn()||(h>11.5&&h<13.5)||(h>18.5&&h<2
  for(const id in NAMEDH){const n=NPCS.find(x=>x.id===id);if(!n||vTalk===n)continue;if(!n.wzP)n.wzP=n.wz||null;const v=VHOUSES[NAMEDH[id]],cx=v[0],cy=v[1]+v[3]/2+30,own=[cx-90,cy-4,cx+90,cy+50];
   const r=srnd(id.length*31+Math.floor(gDay()))(),here=pz&&r<.6;const want=here?(n.wzP||[Pz[0]+40,Pz[1]+60,Pz[2]-40,Pz[3]-40]):own;
   if(id==='montse'&&h>9&&h<14&&gWd()<5)continue;if(id==='ramon'||id==='rosa'||id==='pep'||id==='txell')continue;
-  if(n.wz!==want){n.wz=want;if(!inRect(n,[want[0]-200,want[1]-200,want[2]+200,want[3]+200],0)){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2}n.tx=null;n.wt=.5}}}
+  if(n.wz!==want){n.wz=want;if(!inRect(n,[want[0]-200,want[1]-200,want[2]+200,want[3]+200],0)){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2;for(let k=0;k<30&&npcBad(n.x,n.y);k++){n.x=rnd(want[0],want[2]);n.y=rnd(want[1],want[3])}}n.tx=null;n.wt=.5}}}
 // parlar amb ells: cadascú diu el que toca segons com està el poble
 // quantes frases hi ha de cada mena: es compten soles al diccionari, així se'n poden afegir sense tocar el codi
 const NKC={};function NK(p){if(NKC[p]!=null)return NKC[p];let n=0;while(I18N_ES[p+n]!==undefined)n++;return NKC[p]=n}
@@ -11335,7 +11410,7 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
  for(const [x,y] of VLAMPS)lampPost(x,y,on,t)}
 function drawPuebloPeople(t,noQuim){const px=1/cam.s,G=vGoal();
  const LBL=[],qx=QM?QM.x:0,qy=QM?QM.y:0;
- for(const n of NPCS){if(n.only&&!n.only())continue;if(n.peek)continue;if(n.sc){ctx.save();ctx.translate(n.x,n.y);ctx.scale(n.sc,n.sc);ctx.translate(-n.x,-n.y)}drawPerson(n.x,n.y,n.h,AV[n.id],n.g,false);if(n.sc)ctx.restore();
+ for(const n of NPCS){if(n.only&&!n.only())continue;if(n.sc){ctx.save();ctx.translate(n.x,n.y);ctx.scale(n.sc,n.sc);ctx.translate(-n.x,-n.y)}if(n.bye){ctx.save();ctx.globalAlpha=n.bye.a??1;byeBag(n)}drawPerson(n.x,n.y,n.h,AV[n.id],n.g,false);if(n.bye)ctx.restore();if(n.peek&&n.id==='agent')try{polPeekDraw()}catch(e){}if(n.sc)ctx.restore();
   // els noms: només quan t'hi apropes o hi ha prou zoom, i mai l'un sobre l'altre
   const nm=npcName(n.id),near=Math.hypot(n.x-qx,n.y-qy)<240;if(nm&&(cam.s>.62||near||vTalk===n)){ctx.font=`600 ${12*px}px Outfit,system-ui,sans-serif`;const lw=ctx.measureText(nm).width/2+3*px,ly=n.y+(n.sc?16:22),lh=15*px;
    if(!LBL.some(b=>Math.abs(b[0]-n.x)<b[1]+lw&&Math.abs(b[2]-ly)<lh)){LBL.push([n.x,lw,ly]);ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=3*px;ctx.strokeStyle='rgba(30,20,12,.7)';ctx.fillStyle='#f5ebd9';ctx.strokeText(nm,n.x,ly);ctx.fillText(nm,n.x,ly)}}
