@@ -257,6 +257,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 #skiScr .panel{display:flex;flex-direction:column}.sk-wrap{position:relative;flex:1;min-height:60vh;overflow:hidden;touch-action:none}#skCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sk-cunya{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-width:160px;min-height:54px;border-radius:999px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}.sk-cunya[hidden]{display:none}.sk-cunya.on{background:#efbb5c;color:#2a1a0e}
 #skHud{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(30,20,14,.75);color:#fff3e6;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}#skHud:empty{display:none}
+.hip-jumps{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:12px;padding:0 14px}.hip-jumps[hidden]{display:none}.hip-jumps button{min-height:56px;padding:0 22px}
 #hipMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 40px));max-height:calc(100% - 40px);overflow:auto;text-align:center;background:rgba(40,24,14,.9);padding:18px 16px 14px;border-radius:20px}#hipMenu[hidden]{display:none}#hipMenu h3{margin:0 0 6px}#hipMenu .gf-btns>button{width:100%;margin:0;min-height:52px;justify-content:center;text-align:center}#hipCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.hip-hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px!important;background:rgba(30,20,14,.75);color:#fff3e6;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}.hip-hud:empty{display:none}.hip-jump{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-width:200px;min-height:64px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}.hip-jump b{font-size:22px}.hip-h{margin:8px 0 4px;font-weight:800}#hipMenu .hip-how{font-size:13px;line-height:1.35}#hipMenu .gf-btns>button b{font-size:16px}#hipMenu .gf-btns>button{min-height:46px}.hip-tor{padding:5px 10px!important}.hip-tors{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.hip-tor{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px}.hip-tor b{font-size:14px}.hip-tor span{grid-column:1;font-size:12px;opacity:.75}.hip-tor i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:800;color:#efbb5c;font-size:13px}.hip-tor.on{outline:2px solid #efbb5c}.hip-jump[hidden]{display:none}
 #skMenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 40px));text-align:center;background:rgba(40,24,14,.9)}#skMenu[hidden]{display:none}#skMenu h3{margin:0 0 6px}
 .al-year{background:rgba(40,24,14,.55);border:1px solid rgba(245,235,217,.1);border-radius:18px;padding:14px 14px 12px}
@@ -12502,14 +12503,16 @@ const HSPD=70,HJT=.5,HTURN=2.7;
 function hipOpt(c){const C=HIPC[c];let L2=0,p=[C.st[0],C.st[1]];for(const f of C.F.concat([C.fin])){L2+=Math.hypot(f[0]-p[0],f[1]-p[1])*1.18;p=[f[0],f[1]]}return L2/HSPD}
 let HP=null;
 function hipEl(){if($('hipScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='hipScr';
- d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="hipTitle"><div class="k-head"><button id="hipClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="hipTitle"></h2></div><div class="sk-wrap"><canvas id="hipCv"></canvas><div id="hipHud" class="hip-hud"></div><button type="button" id="hipJump" class="h-play hip-jump" hidden><b></b></button><div id="hipMenu" class="k-box"></div></div></div>`;
- document.body.appendChild(d);$('hipClose').onclick=hipClose;$('hipJump').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hipJump()});
+ d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="hipTitle"><div class="k-head"><button id="hipClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="hipTitle"></h2></div><div class="sk-wrap"><canvas id="hipCv"></canvas><div id="hipHud" class="hip-hud"></div><div id="hipJumps" class="hip-jumps" hidden><button type="button" id="hipJump" class="h-sec"><b></b></button><button type="button" id="hipJumpL" class="h-play"><b></b></button></div><div id="hipMenu" class="k-box"></div></div></div>`;
+ document.body.appendChild(d);$('hipClose').onclick=hipClose;for(const [id,k] of [['hipJump','h'],['hipJumpL','l']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hipJump(k)});
  const cv=$('hipCv');let P0=null;const pt=e=>{const r=cv.getBoundingClientRect(),A=HP&&HP.A;if(!A)return null;return {x:(e.clientX-r.left-A.ox)/A.s,y:(e.clientY-r.top-A.oy)/A.s}};
- cv.addEventListener('pointerdown',e=>{if(!HP||HP.ph!=='run')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}P0={t:performance.now(),x:e.clientX,y:e.clientY,drag:false}});
- cv.addEventListener('pointermove',e=>{if(!HP||HP.ph!=='run'||!P0)return;const mv=Math.hypot(e.clientX-P0.x,e.clientY-P0.y);if(!P0.drag&&(mv>8||performance.now()-P0.t>140))P0.drag=true;if(P0.drag){HP.tg=pt(e);if(HP.st==='ready')hipGo()}});
- const up=e=>{if(!P0)return;const q=P0;P0=null;if(!HP||HP.ph!=='run')return;if(!q.drag&&performance.now()-q.t<260){if(HP.st==='ready'){HP.tg=pt(e);hipGo()}else hipJump()}HP.tg=null};
- cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{P0=null;if(HP)HP.tg=null});
- addEventListener('keydown',e=>{if(!HP||HP.ph!=='run')return;if(e.key===' '){e.preventDefault();if(HP.st==='ready')hipGo();else hipJump()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(HP.st==='ready')hipGo();HP.key=e.key==='ArrowLeft'?-1:1}});
+ // com a la hípica gran: arrossega per dibuixar el camí (des d'on vulguis, el cavall hi va); toc curt, salt alt; mantenir, salt llarg
+ cv.addEventListener('pointerdown',e=>{if(!HP||HP.ph!=='run')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const q=P0={t:performance.now(),x:e.clientX,y:e.clientY,drag:false};q.lp=setTimeout(()=>{if(P0===q&&!q.drag&&HP&&HP.st==='go'){q.long=1;hipJump('l')}},280)});
+ cv.addEventListener('pointermove',e=>{if(!HP||HP.ph!=='run'||!P0)return;const mv=Math.hypot(e.clientX-P0.x,e.clientY-P0.y);if(!P0.drag&&mv>12&&!P0.long){P0.drag=true;clearTimeout(P0.lp);HP.path=[];HP.drawing=true;if(HP.st==='ready')hipGo()}
+  if(P0.drag){const w=pt(e);if(!w)return;const p=HP.path,l=p[p.length-1];if(!l){p.push(w);return}const sw={x:l.x+(w.x-l.x)*.55,y:l.y+(w.y-l.y)*.55};if(Math.hypot(sw.x-l.x,sw.y-l.y)>5)p.push(sw)}});
+ const up=e=>{if(!P0)return;const q=P0;P0=null;clearTimeout(q.lp);if(HP)HP.drawing=false;if(!HP||HP.ph!=='run')return;if(!q.drag&&!q.long&&performance.now()-q.t<280){if(HP.st==='ready'){const w=pt(e);HP.path=w?[w]:[];hipGo()}else hipJump('h')}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{if(P0)clearTimeout(P0.lp);P0=null;if(HP)HP.drawing=false});
+ addEventListener('keydown',e=>{if(!HP||HP.ph!=='run')return;if(e.key===' '||e.key==='Shift'){e.preventDefault();if(HP.st==='ready')hipGo();else hipJump(e.key==='Shift'?'l':'h')}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(HP.st==='ready')hipGo();HP.key=e.key==='ArrowLeft'?-1:1}});
  addEventListener('keyup',e=>{if(HP&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))HP.key=0});
  $('hipMenu').addEventListener('click',e=>{const b=e.target.closest('[data-hp]');if(!b)return;const k=b.dataset.hp;
   const eng=HP&&HP.eng,again=eng?{mode:HP.mode,c:HP.c,tor:HP.tor,code:HP.code}:null;
@@ -12517,40 +12520,54 @@ function hipEl(){if($('hipScr'))return;const d=document.createElement('div');d.c
 function hipClose(){if($('hipScr'))$('hipScr').classList.remove('on');const eng=HP&&HP.eng&&HIPM;HP=null;if(eng){hipmStop();backToVillage(()=>hipOpen())}}
 function hipOpen(){hipEl();initAudio();HP={ph:'menu',c:hipTor().c};$('hipTitle').textContent=t('hip.title');$('hipScr').classList.add('on');hipMenu();hipLoop()}
 const hipRes=(f,ms)=>t('hip.res',{f,s:(ms/1000).toFixed(1)});
-function hipMenu(){const O=hipLoad(),y=Math.floor(gDay()/(GSEAL*4)),T=FEAT.town?twLoad():null,inc=T&&T.sea[twSea()]?Math.round(T.sea[twSea()].hipI||0):0,tor=hipTor(),today=hipCCDay(),done=O.cc[y+':'+tor.k];HP.ph='menu';HP.c=tor.c;$('hipJump').hidden=true;$('hipHud').textContent='';
+function hipMenu(){const O=hipLoad(),y=Math.floor(gDay()/(GSEAL*4)),T=FEAT.town?twLoad():null,inc=T&&T.sea[twSea()]?Math.round(T.sea[twSea()].hipI||0):0,tor=hipTor(),today=hipCCDay(),done=O.cc[y+':'+tor.k];HP.ph='menu';HP.c=tor.c;$('hipJumps').hidden=true;$('hipHud').textContent='';
  const rows=HIPTOR.map(x=>{const r=O.cc[y+':'+x.k],now=x.k===tor.k&&today;return `<div class="hip-tor${now?' on':''}"><b>${t('hip.t.'+x.k)}</b><span>${t('hip.t.line',{s:t('season.'+x.sea),n:x.pr[0]})}</span><i>${r?(r.el?t('hip.elim'):t('hip.t.pos',{n:r.pos})):now?t('hip.t.today'):''}</i></div>`}).join('');
  const b=O.best[tor.c];
  $('hipMenu').hidden=false;$('hipMenu').innerHTML=`<h3>${t('hip.title')}</h3><p class="k-dim hip-how">${t('hip.how')}</p>${FEAT.town?`<p class="k-dim">${t('hip.caixa',{n:fmtNum(inc)})}</p>`:''}
  <p class="hip-h">${t('hip.tours')}</p><div class="hip-tors">${rows}</div>${b?`<p class="k-dim">${t('hip.best',{r:hipRes(b.f,b.ms)})}</p>`:''}
  <div class="gf-btns">${(today||PRUEBAS)&&!done?`<button type="button" class="h-play" data-hp="cc"><b>${t('hip.t.go',{t:t('hip.t.'+tor.k)})}</b><small>${KEN&&KEN.vals&&KEN.vals.hip>0?t('val.have'):t('hip.fee',{c:HIPFEE})}</small></button>`:''}<button type="button" class="${(today||PRUEBAS)&&!done?'h-sec':'h-play'}" data-hp="go"><b>${t('hip.go')}</b></button><button type="button" class="h-sec" data-hp="small"><b>${t('hip.small')}</b></button>${FEAT.reptes?`<button type="button" class="h-sec" data-hp="rep"><b>${t('hip.rep')}</b></button>`:''}</div>`}
-function hipStart(o){const C=HIPC[o.c];HP={ph:'run',st:'ready',mode:o.mode,code:o.code,c:o.c,tor:o.tor,x:C.st[0],y:C.st[1],h:C.st[2],v:0,t:0,on:false,jt:-1,cur:0,faults:0,ref:0,perf:0,stop:0,F:C.F.map(f=>({x:f[0],y:f[1],a:f[2],k:f[3],n:f[4],st:null})),tg:null,key:0,lt:0,msg:{k:'hip.m.start',t:0},TA:Math.ceil(hipOpt(o.c)*1.15),A:HP&&HP.A,trail:[]};
- $('hipMenu').hidden=true;$('hipJump').hidden=false;$('hipJump').querySelector('b').textContent=t('hip.jump')}
-function hipGo(){const S=HP;if(S.st!=='ready')return;S.st='go';S.v=HSPD*.6}
-function hipJump(){const S=HP;if(!S||S.ph!=='run'||S.st!=='go'||S.jt>=0||S.stop>0)return;S.jt=0;try{pClick(330,.08)}catch(e){}hap('tick')}
+function hipStart(o){const C=HIPC[o.c];HP={ph:'run',st:'ready',mode:o.mode,code:o.code,c:o.c,tor:o.tor,x:C.st[0],y:C.st[1],h:C.st[2],v:0,t:0,on:false,jt:-1,cur:0,faults:0,ref:0,perf:0,stop:0,F:C.F.map(f=>({x:f[0],y:f[1],a:f[2],k:f[3],n:f[4],st:null})),tg:null,path:[],drawing:false,w:0,gait:0,key:0,lt:0,msg:{k:'hip.m.start',t:0},TA:Math.ceil(hipOpt(o.c)*1.15),A:HP&&HP.A,trail:[]};
+ $('hipMenu').hidden=true;$('hipJumps').hidden=false;$('hipJump').querySelector('b').textContent=t('hip.k.h');$('hipJumpL').querySelector('b').textContent=t('hip.k.l')}
+function hipGo(){const S=HP;if(S.st!=='ready')return;S.st='go';S.v=HSPD*.4}
+function hipJump(k){const S=HP;if(!S||S.ph!=='run'||S.st!=='go'||S.jt>=0||S.stop>0)return;k=k==='l'?'l':'h';S.jk=k;S.jt=0;S.jT=HMJ[k].T;S.jv=Math.max((k==='l'?95:75)*HSC,(S.v||0)*(k==='l'?1.12:.95)+18*HSC);try{pClick(k==='l'?260:330,.08)}catch(e){}hap('tick')}
 const hipSay=(k,dur)=>{HP.msg={k,t:HP.t,d:dur||1.2}};
 // creua la línia d'un obstacle entre dos punts? retorna el costat (1 bé, -1 al revés) o 0
 function hipCross(o,ax,ay,bx,by,half){const dx=Math.cos(o.a),dy=Math.sin(o.a),s0=(ax-o.x)*dx+(ay-o.y)*dy,s1=(bx-o.x)*dx+(by-o.y)*dy;if(s0<0===s1<0)return 0;const f=s0/(s0-s1),px=ax+(bx-ax)*f,py=ay+(by-ay)*f,lat=Math.abs((px-o.x)*-dy+(py-o.y)*dx);if(lat>half)return 0;return s1>s0?1:-1}
 function hipUpd(dt){const S=HP;if(S.st==='ready'){return}if(S.on)S.t+=dt;
  if(S.stop>0){S.stop-=dt;S.v=0;if(S.stop<=0){S.v=HSPD*.5}hipHud();return}
- const air=S.jt>=0;if(air){S.jt+=dt;if(S.jt>=HJT){S.jt=-1;try{pClick(140,.1)}catch(e){}}}
- else{let want=null;if(S.tg){const dx=S.tg.x-S.x,dy=S.tg.y-S.y;if(Math.hypot(dx,dy)>6)want=Math.atan2(dy,dx)}const da=want!=null?adiff(S.h,want):S.key*1;S.h+=clamp(da,-HTURN*dt,HTURN*dt);const vt=Math.abs(da)>1?HSPD*.72:HSPD;S.v+=(vt-S.v)*Math.min(1,dt*2.2)}
- // les tanques de la pista: el cavall gira cap endins
- const m=12;if(S.x<m||S.x>300-m||S.y<m||S.y>460-m){S.x=clamp(S.x,m,300-m);S.y=clamp(S.y,m,460-m);if(!air)S.h+=adiff(S.h,Math.atan2(230-S.y,150-S.x))*Math.min(1,dt*3)}
- const ox=S.x,oy=S.y;S.x+=Math.cos(S.h)*S.v*dt;S.y+=Math.sin(S.h)*S.v*dt;
+ const air=S.jt>=0;if(air){S.jt+=dt;hipEat(S,true);if(S.jt>=S.jT){S.jt=-1;S.land=.4;try{pClick(140,.1)}catch(e){}}}
+ else hipSteer(S,dt);
+ // les tanques de la pista
+ const m=12;if(S.x<m||S.x>300-m||S.y<m||S.y>460-m){S.x=clamp(S.x,m,300-m);S.y=clamp(S.y,m,460-m)}
+ const ox=S.x,oy=S.y,vv=air?S.jv:S.v;S.x+=Math.cos(S.h)*vv*dt;S.y+=Math.sin(S.h)*vv*dt;
  S.hoof=(S.hoof||0)+dt*S.v/34;if(!air&&S.hoof>1){S.hoof=0;try{pClick(210+Math.random()*40,.03)}catch(e){}}
  const C=HIPC[S.c];if(!S.on&&hipCross({x:C.sl[0],y:C.sl[1],a:C.st[2]},ox,oy,S.x,S.y,34)===1){S.on=true;hipSay('hip.m.go',1)}
  // els obstacles: el que toca, en el seu sentit; els altres no es poden saltar
  for(let i=0;i<S.F.length;i++){const o=S.F[i];if(o.st)continue;const c=hipCross(o,ox,oy,S.x,S.y,27);if(!c)continue;
   if(i!==S.cur||c<0){S.x=ox;S.y=oy;S.h+=Math.PI;S.jt=-1;S.stop=.45;hipSay('hip.m.wrong');break}
   if(Math.abs(adiff(S.h,o.a))>(o.k==='r'?1.3:.95)&&!air){S.x=ox-Math.cos(S.h)*10;S.y=oy-Math.sin(S.h)*10;S.h+=Math.PI;S.stop=.9;S.faults+=4;S.ref++;hipSay('hip.m.ref');buzz(30);hap('bad');try{pClick(120,.12)}catch(e){}if(S.ref>=3){S.el=true;hipFinish();return}break}
-  const ph=air?S.jt/HJT:-1,W=HIPWIN[o.k];if(air&&ph>=W[0]&&ph<=W[1]){const p=Math.abs(ph-.5)<.1;o.st=p?'p':'ok';S.perf+=p?1:0;hipSay(p?'hip.m.perf':'hip.m.ok',.9)}
-  else{o.st='x';S.faults+=4;hipSay(o.k==='r'?'hip.m.water':'hip.m.pole');buzz(30);hap('bad');try{pClick(90,.14)}catch(e){}}
+  const F=air?S.jv*S.jT:0,lo=air?(HIPD[o.k]/2+10*HSC)/F:1,ph=air?S.jt/S.jT:-1,need=hmKind(o.k),okK=!need||need===S.jk;
+  if(air&&okK&&ph>=lo&&ph<=1-lo){const p=Math.abs(ph-.5)<.12&&S.gait>0;o.st=p?'p':'ok';S.perf+=p?1:0;hipSay(p?'hip.m.perf':'hip.m.ok',.9)}
+  else{o.st='x';S.faults+=4;hipSay(air&&!okK?(need==='l'?'hip.m.short':'hip.m.low'):o.k==='r'?'hip.m.water':'hip.m.pole');buzz(30);hap('bad');try{pClick(90,.14)}catch(e){}}
   S.cur++;break}
  if(S.cur>=S.F.length&&hipCross({x:C.fin[0],y:C.fin[1],a:C.fin[2]},ox,oy,S.x,S.y,40)===1){hipFinish();return}
  hipHud()}
-function hipHud(){const S=HP;$('hipHud').textContent=t('hip.hud',{n:Math.min(S.cur+1,S.F.length),m:S.F.length,f:S.faults+hipTF(S),s:S.t.toFixed(1)})}
+// el mateix cavall que a la hípica gran, a escala de la pista petita
+const HSC=1/1.8;
+function hipEat(S,air){const p=S.path;if(!p||!p.length)return;let bi=0,bd=1e9;for(let k=0;k<Math.min(p.length,24);k++){const dd=Math.hypot(p[k].x-S.x,p[k].y-S.y);if(dd<bd){bd=dd;bi=k}}if(bi>0)p.splice(0,bi);
+ const c=Math.cos(S.h),s=Math.sin(S.h);while(p.length&&(Math.hypot(p[0].x-S.x,p[0].y-S.y)<12||(air||S.land>0)&&(p[0].x-S.x)*c+(p[0].y-S.y)*s<6&&Math.hypot(p[0].x-S.x,p[0].y-S.y)<120))p.shift();if(S.land>0)S.land-=1/60}
+function hipSteer(S,dt){const p=S.path||[];hipEat(S,false);let vt=S.v,wt=0;S.w=S.w||0;
+ if(p.length){S.free=0;const LA=(34+S.v/HSC*.3)*HSC;let acc=0,px=S.x,py=S.y,q=p[p.length-1];for(let k=0;k<p.length;k++){acc+=Math.hypot(p[k].x-px,p[k].y-py);px=p[k].x;py=p[k].y;if(acc>=LA){q=p[k];break}}
+  const al=adiff(S.h,Math.atan2(q.y-S.y,q.x-S.x)),Ld=Math.max(11,Math.hypot(q.x-S.x,q.y-S.y));wt=2*Math.max(S.v,22)*Math.sin(al)/Ld;
+  const tr=Math.max(hmTurn(S,p,0,(90+S.v/HSC*.6)*HSC),Math.abs(al)*.8);vt=hmVT(tr)*HSC;
+  let rest=0;px=S.x;py=S.y;for(const o of p){rest+=Math.hypot(o.x-px,o.y-py);px=o.x;py=o.y}if(!S.drawing&&rest<66)vt=Math.min(vt,HMGV[1]*HSC)}
+ else{S.free=(S.free||0)+dt;vt=S.free<1?S.v:S.free<2.5?Math.min(S.v,HMGV[1]*HSC):HMGV[0]*HSC;if(S.key){wt=S.key*2;vt=HMGV[1]*HSC}}
+ const m=40;if(!p.length&&!S.key&&(S.x<m&&Math.cos(S.h)<0||S.x>300-m&&Math.cos(S.h)>0||S.y<m&&Math.sin(S.h)<0||S.y>460-m&&Math.sin(S.h)>0)){wt=clamp(adiff(S.h,Math.atan2(230-S.y,150-S.x))*3,-2.5,2.5);vt=Math.min(vt,HMGV[0]*HSC)}
+ const r=clamp((S.v/HSC-HMGV[0])/(HMGV[2]-HMGV[0]),0,1),wmax=3.1-1.7*r;wt=clamp(wt,-wmax,wmax);S.w+=(wt-S.w)*Math.min(1,dt*7);S.h+=S.w*dt;
+ S.v+=clamp(vt-S.v,-170*HSC*dt,75*HSC*dt);S.gait=hmGait(S.v/HSC)}
+function hipHud(){const S=HP;$('hipHud').textContent=t('hip.hud',{n:Math.min(S.cur+1,S.F.length),m:S.F.length,f:S.faults+hipTF(S),s:S.t.toFixed(1)})+' · '+t('hip.g.'+(S.gait||0))}
 const hipTF=S=>S.t>S.TA?Math.ceil((S.t-S.TA)/4):0;
-function hipFinish(){const S=HP;S.ph='end';$('hipJump').hidden=true;const ms=Math.round(S.t*1000),f=S.faults+hipTF(S),O=hipLoad();O.n++;
+function hipFinish(){const S=HP;S.ph='end';$('hipJumps').hidden=true;const ms=Math.round(S.t*1000),f=S.faults+hipTF(S),O=hipLoad();O.n++;
  if(!S.el&&S.mode!=='rep'){const b=O.best[S.c];if(!b||f<b.f||f===b.f&&ms<b.ms)O.best[S.c]={f,ms}}
  if(!f&&!S.el)clapSnd(2,.35);let h=`<h3>${t(S.el?'hip.elim':f?'hip.end':'hip.clean')}</h3>${S.el?`<p>${t('hip.elim.x')}</p>`:`<p>${hipRes(f,ms)}</p>`}${hipTF(S)&&!S.el?`<p class="k-dim">${t('hip.ta',{s:S.TA})}</p>`:''}`;
  if(S.mode==='cc'){const y=Math.floor(gDay()/(GSEAL*4)),T=HIPTOR.find(x=>x.k===S.tor)||HIPTOR[0],lv=HIPTOR.indexOf(T),r=srnd(y*41+7+lv*13),opt=(S.opt||hipOpt(S.c))*1000,FD=[[0,0,4,4,8,12],[0,0,4,4,4,8],[0,0,0,4,4,8],[0,0,0,0,4,4]][lv];
@@ -12560,7 +12577,7 @@ function hipFinish(){const S=HP;S.ph='end';$('hipJump').hidden=true;const ms=Mat
  hipSave(O);
  if(S.mode==='rep'){h+=`<div id="hipSend"></div><div class="gf-btns"><button type="button" class="h-sec" data-hp="repEnd"><b>${t('onl.seeRank')}</b></button></div>`;$('hipMenu').innerHTML=h;$('hipMenu').hidden=false;if(!S.el)chPost(S.code,-(f*100000+ms),ms,'','hipSend');return}
  h+=`<div class="gf-btns"><button type="button" class="h-play" data-hp="${S.eng?'go':'again'}"><b>${t('hip.again')}</b></button><button type="button" class="h-sec" data-hp="menu"><b>${t('btn.viewBack')}</b></button></div>`;$('hipMenu').innerHTML=h;$('hipMenu').hidden=false}
-function hipChStart(code){hipEl();initAudio();HP={ph:'menu',code,c:pqHash(code)%HIPC.length};$('hipTitle').textContent=t('hip.rep');$('hipScr').classList.add('on');$('hipJump').hidden=true;$('hipHud').textContent='';$('hipMenu').hidden=false;
+function hipChStart(code){hipEl();initAudio();HP={ph:'menu',code,c:pqHash(code)%HIPC.length};$('hipTitle').textContent=t('hip.rep');$('hipScr').classList.add('on');$('hipJumps').hidden=true;$('hipHud').textContent='';$('hipMenu').hidden=false;
  $('hipMenu').innerHTML=`<h3>${t('hip.rep')}</h3><p>${t('hip.rep.how')}</p><p class="k-dim">${t('hip.how')}</p><div class="gf-btns"><button type="button" class="h-play" data-hp="chgo"><b>${t('onl.race')}</b></button></div>`;hipLoop()}
 function hipLoop(){if(!HP)return;const c=$('hipCv');if(c&&c.isConnected){const r=c.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dp)){c.width=Math.round(r.width*dp);c.height=Math.round(r.height*dp)}const now=performance.now(),dt=Math.min(.05,(now-(HP.lt||now))/1000);HP.lt=now;if(HP.ph==='run')hipUpd(dt);const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);try{hipDraw(g,r.width,r.height,now/1000)}catch(e){if(!window.hipErr){console.error(e);window.hipErr=1}}}requestAnimationFrame(hipLoop)}
 // la pista vista de dalt
@@ -12592,9 +12609,10 @@ function hipDraw(g,W,H,tm){const S=HP;g.fillStyle='#6f9a4e';g.fillRect(0,0,W,H);
  // les petjades a la sorra
  if(S&&S.trail){if(S.ph==='run'&&S.st==='go'&&S.jt<0&&(!S.tl||Math.hypot(S.x-S.tl[0],S.y-S.tl[1])>9)){S.tl=[S.x,S.y];S.trail.push([S.x,S.y]);if(S.trail.length>80)S.trail.shift()}g.fillStyle='rgba(120,85,40,.18)';for(const [x,y] of S.trail){g.beginPath();g.arc(x,y,1.6,0,TAU);g.fill()}}
  F.forEach((o,i)=>hipObs(g,o,s,S&&S.ph==='run'&&i===S.cur,tm));
- if(S&&S.ph==='run'&&S.tg){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.4;g.beginPath();g.arc(S.tg.x,S.tg.y,7,0,TAU);g.stroke()}
+ if(S&&S.ph==='run'&&S.F&&S.F[S.cur]){const o=S.F[S.cur],k=hmKind(o.k)||'h',s2=t('hip.k.'+k);g.font='800 10px Outfit,system-ui,sans-serif';const w=g.measureText(s2).width+12,x=o.x,y=o.y-36;g.fillStyle=k==='l'?'rgba(61,127,208,.92)':'rgba(192,48,58,.92)';g.beginPath();g.roundRect(x-w/2,y-8,w,16,8);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(s2,x,y+.5)}
+ if(S&&S.ph==='run'&&S.path&&S.path.length){const p=S.path;g.save();g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(S.x,S.y);for(const o of p)g.lineTo(o.x,o.y);g.strokeStyle='rgba(60,36,20,.35)';g.lineWidth=5;g.stroke();g.lineWidth=2.6;g.setLineDash([8,6]);g.lineDashOffset=-tm*34;let px=S.x,py=S.y;for(let k=0;k<p.length;k+=6){const e=Math.min(p.length-1,k+6),q0=k>0?p[k-1]:S,q1=p[Math.min(p.length-1,k+1)],tr=hmTurn({x:px,y:py,h:Math.atan2(q1.y-q0.y,q1.x-q0.x)},p.slice(k),0,110*HSC);g.strokeStyle=HMGC[hmGait(hmVT(tr))];g.beginPath();g.moveTo(px,py);for(let j=k;j<=e;j++)g.lineTo(p[j].x,p[j].y);g.stroke();px=p[e].x;py=p[e].y}g.setLineDash([]);const l=p[p.length-1];g.fillStyle='#fff8ea';g.beginPath();g.arc(l.x,l.y,4,0,TAU);g.fill();g.restore()}
  // el cavall i el genet
- if(S&&S.x!=null){const air=S.jt>=0?Math.sin(S.jt/HJT*Math.PI):0,sc=.56*(1+air*.32);g.fillStyle=`rgba(0,0,0,${.18-air*.08})`;g.beginPath();g.ellipse(S.x+air*10,S.y+air*12,13,7,S.h,0,TAU);g.fill();g.save();g.translate(S.x,S.y);g.scale(sc,sc);drawHorse(g,0,0,S.h,HIPCOL[0],S.stop>0?0:(S.hoof||0)*.5+tm*(S.v>1?2.4:0),false,{c:'#2f4a3a'});g.restore()}
+ if(S&&S.x!=null){const air=S.jt>=0?Math.sin(S.jt/(S.jT||HJT)*Math.PI):0,sc=.56*(1+air*(S.jk?HMJ[S.jk].up:.32));g.fillStyle=`rgba(0,0,0,${.18-air*.08})`;g.beginPath();g.ellipse(S.x+air*10,S.y+air*12,13,7,S.h,0,TAU);g.fill();g.save();g.translate(S.x,S.y);g.scale(sc,sc);drawHorse(g,0,0,S.h,HIPCOL[0],S.stop>0?0:(S.hoof||0)*(.35+.15*(S.gait||0)),false,{c:'#2f4a3a'});g.restore()}
  g.restore();
  if(S&&S.msg&&S.t-S.msg.t<(S.msg.d||1.2)||S&&S.st==='ready'){const k=S.st==='ready'?'hip.m.start':S.msg.k;g.globalAlpha=S.st==='ready'?1:Math.min(1,((S.msg.d||1.2)-(S.t-S.msg.t))*2);g.font='800 15px Outfit,system-ui,sans-serif';g.textAlign='center';const tw=g.measureText(t(k)).width+24;g.fillStyle='rgba(40,24,14,.82)';g.beginPath();g.roundRect(W/2-tw/2,H*.42-16,tw,30,15);g.fill();g.fillStyle='#fff3e6';g.fillText(t(k),W/2,H*.42+5);g.globalAlpha=1}}
 // ================= LA HÍPICA AMB EL MOTOR DEL JOC: una pista de concurs de veritat; el cavall segueix el traç que dibuixes (com els gossos) i saltes amb un toc =================
