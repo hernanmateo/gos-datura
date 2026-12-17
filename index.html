@@ -5042,7 +5042,13 @@ const I18N_ES=/*ES-INICIO*/{
  "h.esc.3":"Quim, soy Jaume. Tengo una fiebre que no me tengo en pie, y viene una tormenta de las gordas. Mis ovejas están en el prado de arriba.",
  "h.esc.4":"¿Cuántas tienes ahora?",
  "h.esc.5":"Doscientas veinte. Todas saben volver a casa menos una, que es la que manda. Los perros ya te conocen.",
- "h.esc.6":"Hazte un caldo, Jaume. Te las bajo."}/*ES-FIN*/;
+ "h.esc.6":"Hazte un caldo, Jaume. Te las bajo.",
+ "h.thx.0":"Las doscientas veinte ovejas de Jaume, en el corral. Justo cuando caen las primeras gotas.",
+ "h.thx.1":"Quim… Las he visto bajar desde la ventana, todas en fila. Hasta la que manda. Muchísimas gracias.",
+ "h.thx.2":"Ha sido fácil. Los perros han hecho el trabajo; yo solo iba detrás.",
+ "h.thx.3":"Eso dicen todos los buenos pastores. Toma, coge esto. No es ningún pago: es un gracias que se puede gastar.",
+ "h.thx.4":"Misión cumplida: el rebaño de Jaume está a cubierto.",
+ "h.thx.rew":"Regalo de Jaume, como agradecimiento: +{n} {coin}"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7640,7 +7646,7 @@ function reset(){
 function wolfWarn(){if(yardOn||!wolvesOn()||!hazCfg().lobos)return;const p=wolfPool();const lent=dogs.find(d=>d.own===-2);if(lent){const g=alfaLent();if(g&&!(HIST.lseen||'').split(',').includes(g.id))setTimeout(()=>{if(phase==='play'&&!DLG)lentIntro(null,g)},1300);else setTimeout(()=>toast(t('wolf.alfaLent'),5),3500)}
  else if(p.includes('alfa')&&!dogs.some(d=>d.fam==='p'))setTimeout(()=>toast(t('wolf.alfaWarn'),5),3500);else if(p.includes('astuto'))setTimeout(()=>toast(t('wolf.sneakWarn'),4),3500)}
 function finish(){if(L&&L.esc){escFinish();return}if(L&&L.prac){pracFinish();return}phase='done';hideHint();dogs.slice(0,2).forEach((d,k)=>setTimeout(()=>bark(d,2+k,.9,true),500+k*650));endTime=T-t0;const f0=LEVELS[LI]&&LEVELS[LI].file,first=!!f0&&f0!=='(editor)'&&!PROG[f0];const rec=markDone(endTime);
- {const r=rewardLevel(first,calmAcc/Math.max(calmT,.001)),e=$('eRew');e.innerHTML=`+${fmtNum(r.c)} ${COIN}`+(first?t('end.firstTime'):'')+(r.tb>0?' · '+t('end.timeBonus',{n:r.tb,coin:COIN}):'')+(r.ups.length?' · '+r.ups.join(' · '):'')+r.news.map(t=>`<br><span class="news">${t}.</span>`).join('');e.hidden=false}$('eTime').textContent=fmt(endTime);
+ {const r=rewardLevel(first,calmAcc/Math.max(calmT,.001)),e=$('eRew'),jx=HPLAY&&HIST.s===0&&LI===0;e.innerHTML=jx?t('h.thx.rew',{n:fmtNum(r.c),coin:COIN}):`+${fmtNum(r.c)} ${COIN}`+(first?t('end.firstTime'):'')+(r.tb>0?' · '+t('end.timeBonus',{n:r.tb,coin:COIN}):'')+(r.ups.length?' · '+r.ups.join(' · '):'')+r.news.map(t=>`<br><span class="news">${t}.</span>`).join('');e.hidden=false}$('eTime').textContent=fmt(endTime);
  {const e=$('eRec'),p=progOf(LEVELS[LI]&&LEVELS[LI].file);if(p&&p.t){e.textContent=t(rec==='record'?'end.newRecord':'end.record',{time:fmt(p.t),dogs:t('dogs.n',{n:p.p})});e.hidden=false;e.classList.toggle('rec',rec==='record')}else e.hidden=true}$('eCalm').textContent=Math.round(100*calmAcc/Math.max(calmT,.001))+'%';$('ePen').textContent=`${F.inPen}/${N}`;
  {const e=$('eLost');if((MON||L.noche)&&lost.length){const c={};for(const w of lost)c[w]=(c[w]||0)+1;e.textContent=t('end.lost',{n:lost.length,list:tList(Object.entries(c).map(([k,v])=>t('lost.'+k,{n:v})))});e.hidden=false}else if(MON||L.noche){e.textContent=t('end.noneLost');e.hidden=false}else e.hidden=true}
  {const c=capAt(LI);let all=!!c&&!!c.pais;if(all)for(let i=c.from;i<c.to;i++)if(!PROG[LEVELS[i].file]){all=false;break}
@@ -7652,7 +7658,7 @@ function finish(){if(L&&L.esc){escFinish();return}if(L&&L.prac){pracFinish();ret
  nextUI();
  setTimeout(()=>{if(phase==='done'&&!VSH)$('end').classList.add('on')},1800);
  if(HSTORY&&HIST.s===4)storyAdvance();
- if(HPLAY&&HIST.s===0&&LI===0){HIST.s=1;histSave();endNext(()=>{$('end').classList.remove('on');backToVillage()})}   // historia: tras la tormenta, de vuelta al pueblo (y ha llegado en Max)
+ if(HPLAY&&HIST.s===0&&LI===0){HIST.s=1;histSave();endNext(()=>{$('end').classList.remove('on');dialogLines([['narr','h.thx.0'],['jaume','h.thx.1'],['quim','h.thx.2'],['jaume','h.thx.3'],['narr','h.thx.4']],()=>backToVillage(),'campo')})}   // historia: tras la tormenta, de vuelta al pueblo (y ha llegado en Max)
  if(AC&&soundOn){const t=AC.currentTime;[0,2,4,5,7].forEach((k,j)=>pluck(L.music.sc[Math.min(k,L.music.sc.length-1)],t+j*.22,.04))}buzz(60)}
 function nextUI(){STNEXT=null;$('bAgain').hidden=false;$('bNext').textContent=t(LI<LEVELS.length-1?'end.next':'end.toFirst')}
 // en la historia el botón principal de la pantalla final sigue la historia (cuando tú quieras)
@@ -14641,6 +14647,7 @@ I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>
   // la splash se queda al menos una vuelta del perro
   setTimeout(hideSplash,Math.max(0,1600-(performance.now()-SPLASH_T0)))})})
  .catch(()=>{hideSplash();showHint(`<h2>${t('load.failTitle')}</h2><p>${t('load.failBody')}</p>`,0,false,true)});
+
 
 
 }
