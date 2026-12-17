@@ -5106,7 +5106,11 @@ const I18N_ES=/*ES-INICIO*/{
  "nfe.x.1":"(bajito, desde abajo) «…basta con una butifarra.»",
  "nfe.x.2":"Rovelló le guiña el ojo a su madre, que está en la tercera fila. Ella también le guiña.",
  "nfe.x.3":"Una niña se queda en blanco. La maestra le hace la letra con los labios, sin voz, y ella vuelve a entrar toda contenta.",
- "v.tur.8":"Es exactamente lo que busco cuando huyo de la ciudad: ni tiendas, ni ruido, ni apenas gente. Solo echo en falta más pastores, más ovejas y algún lugareño auténtico, de esos que quedan tan bien de lejos. Para decorar, ya me entiendes."}/*ES-FIN*/;
+ "v.tur.8":"Es exactamente lo que busco cuando huyo de la ciudad: ni tiendas, ni ruido, ni apenas gente. Solo echo en falta más pastores, más ovejas y algún lugareño auténtico, de esos que quedan tan bien de lejos. Para decorar, ya me entiendes.",
+ "nfe.n.both":"Lluquet y Rovelló",
+ "nfe.j.0":"Rovelló, ¿no ves que llevan cuernos y cola? ¡Son demonios! Di conmigo el nombre que no pueden oír…",
+ "nfe.j.1":"¡JESÚS!",
+ "nfe.j.2":"Solo con oír el nombre, Satanás y Lucifer caen al suelo revolcándose y gritando «¡Ay, ay, ay, que quemaaa!». Las familias se ríen."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -12126,6 +12130,8 @@ const NFES=[['mc','mc'],['mc','mc'],['pet','mestra','count'],['pet','narr','song
  ['p5','narr','choir'],['p5','rovello'],['p5','lluquet'],['fin','mc','clap'],['fin','narr','clap'],['fin','quim']];
 // cada pas porta el seu text; i alguns moments petits: qui s'oblida del paper (i la mestra que l'hi diu fluixet), qui fa l'ullet
 NFES.forEach((s,i)=>{s[3]='nfe.l.'+i});NFES.splice(22,0,['p3','llucifer',null,'nfe.x.0'],['p3','mestra','whisp','nfe.x.1']);NFES.splice(18,0,['p1','narr','wink','nfe.x.2']);NFES.splice(5,0,['pet','narr','whisp','nfe.x.3']);
+// el nom que fa caure els dimonis
+{const ji=NFES.findIndex(s=>s[3]==='nfe.l.23')+1;NFES.splice(ji,0,['p3','lluquet',null,'nfe.j.0'],['p3j','both','jesus','nfe.j.1'],['p3j','narr','clap','nfe.j.2'])}
 let NFE=null;
 function nfeEl(){if($('nfeScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='nfeScr';
  d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="nfeTitle"><div class="k-head"><button id="nfeClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="nfeTitle"></h2></div><div class="sk-wrap gf-wrap"><canvas id="nfeCv"></canvas><div id="nfeCap" class="nfe-cap"></div><div id="nfeTap" class="nfe-tap"></div></div></div>`;
@@ -12134,9 +12140,9 @@ function nfeOpen(){nfeEl();initAudio();let mc='';try{const G=escGroups();for(con
  NFE={i:-1,t0:performance.now(),st:0,mc:mc||'Laia',clap:0,song:null};$('nfeTitle').textContent=t('nfe.title');$('nfeTap').textContent=t('nfe.tap');$('nfeScr').classList.add('on');nfeNext();nfeLoop()}
 function nfeClose(){$('nfeScr').classList.remove('on');NFE=null}
 function nfeNext(){if(!NFE)return;const now=performance.now();if(NFE.i>=0&&now-NFE.st<450)return;NFE.i++;NFE.st=now;if(NFE.i>=NFES.length){nfeClose();try{toast(t('nfe.after'),4)}catch(e){}return}
- const [sc,w,fx]=NFES[NFE.i],nm=w==='narr'?'':w==='mc'?t('nfe.n.mc',{n:NFE.mc}):/^t\d/.test(w)?t('nfe.n.tau'):w==='quim'?'Quim':t('nfe.n.'+w);
+ const [sc,w,fx]=NFES[NFE.i],nm=w==='narr'?'':w==='both'?t('nfe.n.both'):w==='mc'?t('nfe.n.mc',{n:NFE.mc}):/^t\d/.test(w)?t('nfe.n.tau'):w==='quim'?'Quim':t('nfe.n.'+w);
  $('nfeCap').innerHTML=(nm?`<b>${esc(nm)}</b>`:'')+`<span class="${w==='narr'||fx==='whisp'?'nfe-narr':''}">${esc(t(NFES[NFE.i][3]))}</span>`;if(fx==='whisp')NFE.whisp=now;if(fx==='wink')NFE.wink=now;
- if(fx==='clap'){NFE.clap=now;try{clapSnd(2.2,.4)}catch(e){}}if(fx==='count'){NFE.count=now}if(fx==='song0'||fx==='song1'||fx==='choir'){NFE.song=now;nfeTune(fx)}hap('tick')}
+ if(fx==='jesus'){try{pClick(160,.12);setTimeout(()=>pClick(110,.12),220)}catch(e){}}if(fx==='clap'){NFE.clap=now;try{clapSnd(2.2,.4)}catch(e){}}if(fx==='count'){NFE.count=now}if(fx==='song0'||fx==='song1'||fx==='choir'){NFE.song=now;nfeTune(fx)}hap('tick')}
 function nfeLoop(){if(!NFE)return;const c=$('nfeCv');if(c&&c.isConnected){const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);try{nfeDraw(g,r.width,r.height,performance.now()/1000)}catch(e){}}
  const L0=t(NFES[Math.min(NFE.i,NFES.length-1)][3]).length;if(performance.now()-NFE.st>Math.max(3800,L0*62))nfeNext();
  requestAnimationFrame(nfeLoop)}
@@ -12189,7 +12195,7 @@ function nfeDraw(g,W,H,tm){if(!NFE)return;const i=Math.min(NFE.i,NFES.length-1),
  g.fillStyle='#9a1e24';g.fillRect(0,st[1]-12,W,18);for(const [a,b] of [[0,st[0]+16],[st[2]-16,W]]){g.fillStyle='#b0262c';g.fillRect(a,st[1],b-a,floor-st[1]);g.fillStyle='rgba(0,0,0,.18)';for(let x=a+6;x<b;x+=10)g.fillRect(x,st[1],3,floor-st[1])}
  g.fillStyle='#6a4a2a';g.fillRect(0,floor-4,W,8);
  // els actors
- const T=w=>w===who,K=(x,o,w,sz)=>nfeKid(g,W*x,floor-6,(sz||1)*s,o,tm,w===true||T(w));
+ const T=w=>w===who||who==='both'&&(w==='lluquet'||w==='rovello'),K=(x,o,w,sz)=>nfeKid(g,W*x,floor-6,(sz||1)*s,o,tm,w===true||T(w));
  if(sc==='mc'||sc==='fin'){if(sc==='fin'){for(let k=0;k<9;k++)K(.14+k*.09,{...nfeSk(k),c:['#3a6ab0','#d8402c','#f4f1ea','#3f8f5f','#b0201a','#efbb5c','#7a5a9a','#f4f1ea','#2e5e8e'][k],up:Math.sin(tm*2)>0,wool:k===2||k===7,ears:k===2||k===7,horn:k===4,tail:k===4},'',.8)}
   const mcT=who==='mc',alt=NFE.i%2;const ms=.8*s;nfeKid(g,W*.4,floor-6,ms,{sk:'#f2c9a8',hr:'#a87a4a',c:'#1e1c1c',sherp:1,jk:1,leg:'#c4a47a',shoe:'#f8f8f4',hs:1,wave:sc==='fin'},tm,mcT&&!alt);nfeKid(g,W*.6,floor-6,ms,{sk:'#f5d2b4',hr:'#e8c870',long:1,c:'#c02a2a',knit:1,jk:1,leg:'#c4a47a',shoe:'#1a1a1a',hs:1,wave:sc==='fin'},tm,mcT&&alt)}
  if(sc==='pet'){const sing=NFE.song&&performance.now()-NFE.song<6000;for(let k=0;k<8;k++){const o=k===3?{sk:'#f0c8a6',hr:'#7a4a22',curl:1,c:'#8cc8ee',check:'rgba(255,255,255,.85)',jk:1,leg:'#c4a47a',shoe:'#6a4022',b:sing,ph:k}:{...nfeSk(k+2),c:['#d8402c','#3f8f5f','#efbb5c','#4f9be8'][k%4],ant:k%3===0,hat:k%3===1?'#d8402c':null,b:sing,ph:k,wave:k===1&&i===4};K(.16+k*.097,o,!!sing,.72)}
@@ -12197,10 +12203,11 @@ function nfeDraw(g,W,H,tm){if(!NFE)return;const i=Math.min(NFE.i,NFES.length-1),
  if(sc==='tau'){const n=+((who||'').slice(1))||0;  for(let k=0;k<6;k++){const up=/^t\d$/.test(who)&&k===n;const x=W*(.2+k*.12);if(up){g.fillStyle='#8a6a42';g.fillRect(x-14*s,floor-40*s,28*s,6*s);nfeKid(g,x,floor-40*s,.85*s,{...nfeSk(k+4),c:['#7a5a9a','#2e5e8e','#3f8f5f','#d8402c','#efbb5c','#4f9be8'][k],up:1},tm,true)}else nfeKid(g,x,floor-14*s,.8*s,{...nfeSk(k+4),c:['#7a5a9a','#2e5e8e','#3f8f5f','#d8402c','#efbb5c','#4f9be8'][k]},tm,false)}
   g.fillStyle='#f4f1ea';g.fillRect(W*.12,floor-30*s,W*.76,12*s);g.fillStyle='#c0303a';for(let x=W*.12;x<W*.88;x+=14)g.fillRect(x,floor-30*s,7,12*s);g.fillStyle='#8a6a42';g.fillRect(W*.14,floor-18*s,6,18*s);g.fillRect(W*.84,floor-18*s,6,18*s);
   g.fillStyle='#f2c14e';for(let k=0;k<5;k++){g.beginPath();g.arc(W*(.24+k*.13),floor-32*s,4*s,0,TAU);g.fill()}}
- if(/^p[1-5]$/.test(sc)){const p4=sc==='p4',p5=sc==='p5',fl=p4?Math.min(1,(performance.now()-NFE.st)/2500):0;
-  for(const x of (sc==='p3'?[.1,.18]:p4?[]:[.12,.86,.92]))K(x,{sk:'#f0c8a6',hr:'#c89a4a',c:'#f4f1ea',wool:1,ears:1},'',.62);
+ if(/^p[1-5]/.test(sc)){const p4=sc==='p4',p5=sc==='p5',fl=p4?Math.min(1,(performance.now()-NFE.st)/2500):0;
+  for(const x of (sc==='p3'||sc==='p3j'?[.1,.18]:p4?[]:[.12,.86,.92]))K(x,{sk:'#f0c8a6',hr:'#c89a4a',c:'#f4f1ea',wool:1,ears:1},'',.62);
   K(p5?.28:.36,{...nfeSk(0),c:'#8a6a42',belt:'#5a3a22',hat:'#c0303a',staff:1},'lluquet');K(p5?.72:.6,{...nfeSk(3),c:'#a8865a',belt:'#5a3a22',hat:'#c0303a',up:who==='rovello',wink:NFE.wink&&performance.now()-NFE.wink<2500&&Math.sin(tm*5)>0},'rovello');
   if(sc==='p2'||p5)K(p5?.5:.5,{...nfeSk(2),c:'#f8f6f0',wing:1,halo:1,long:1,up:sc==='p2'},'angel',p5?.7:1.05);
+  if(sc==='p3j'){const t0=(performance.now()-NFE.st)/1000;for(const [x,o,dir] of [[.76,{...nfeSk(5),c:'#b0201a',horn:1,tail:1},1],[.88,{...nfeSk(1),c:'#5a1a1a',horn:1,tail:1},-1]]){const a=Math.min(1,t0*3)*1.45*dir,wob=Math.sin(tm*9+x*10)*.12*Math.min(1,t0);g.save();g.translate(W*x,floor-6-14*s*Math.min(1,t0*3));g.rotate(a+wob);nfeKid(g,0,0,s*.95,{...o,up:Math.sin(tm*8+x)>0},tm,true);g.restore()}}
   if(sc==='p3'||p4){const dx=fl*.5;K(.76+dx,{...nfeSk(5),c:'#b0201a',horn:1,tail:1,tailOff:p4&&fl>.5},'satanas');K(.88+dx,{...nfeSk(1),c:'#5a1a1a',horn:1,tail:1},'llucifer');if(p4&&fl>.5){g.strokeStyle='#b0201a';g.lineWidth=3*s;g.beginPath();g.moveTo(W*.8,floor-4);g.quadraticCurveTo(W*.84,floor-14,W*.86,floor-4);g.stroke()}}
   if(p4)K(.2,{...nfeSk(4),c:'#d8dce6',wing:1,helm:1,sword:1,belt:'#c8a040'},'miquel',1.08);
   if(p5){K(.42,{...nfeSk(1),c:'#4f7fc0',veil:'#2e5e9e'},'maria',.9);K(.58,{...nfeSk(3),c:'#8a5a2a',beard:'#6a4a2a',staff:1},'josep',.95);g.fillStyle='#c8a050';g.fillRect(W*.5-16*s,floor-16*s,32*s,12*s);g.fillStyle='#f5e6c8';g.beginPath();g.ellipse(W*.5,floor-18*s,10*s,5*s,0,0,TAU);g.fill();g.fillStyle='#f0c8a6';g.beginPath();g.arc(W*.5-6*s,floor-19*s,4*s,0,TAU);g.fill()}}
