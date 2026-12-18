@@ -8283,7 +8283,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
   const cr=rnd(34,54)+Math.min(14,out*.03);deco.push({x:jx,y:jy,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)})}}
  if(L.tren)deco=deco.filter(o=>Math.abs(o.x-L.tren.x)>o.cr+60);
   // el jardí del casal, sense arbres a sobre
-  if(L.casa)try{const G=cstGarden();if(G)for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.kind==='tree'&&o.x>G[0]-o.cr&&o.x<G[2]+o.cr&&o.y>G[1]-o.cr&&o.y<G[3]+o.cr)obs.splice(i,1)}}catch(e){}
+  if(L.casa)try{const G=cstGarden();if(G)for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.kind==='tree'&&o.x>G[0]-o.cr-70&&o.x<G[2]+o.cr+70&&o.y>G[1]-o.cr-60&&o.y<G[3]+o.cr+60)obs.splice(i,1)}}catch(e){}
  drawGround();drawCanopy();drawCanopy(cg,deco);
  levelHUD();
  if(AC){windLvl.gain.setTargetAtTime(L.wind/.22,AC.currentTime,1.5);mChord=0;mNext=AC.currentTime+.5}
@@ -10071,7 +10071,7 @@ function evTap(w,r){if(!yardFull)return false;if(cstEvTap(w,r))return true;try{i
 function evArrive(k){if(nwArrive(k))return;if(cstEvArrive(k))return;if(k==='pq'){pqArrive();return}if(k==='hip'){hipOpen();return}if(k==='preg'){fmArrive();return}if(k==='nfe'){nfeOpen();return}if(k==='srdg'){srdOpen({ev:'glor'});return}if(k==='ovella'){evSheepFind();return}if(k==='gat'){evCat()}}
 // ---------- obres del poble: proposes una obra al ple, convences els veïns, s'aixeca a poc a poc; i de tant en tant arriben veïns nous i es fan casa ----------
 // Els solars són fixos i nets d'arbres; quina obra va a cada solar, què en pensa cada veí i l'ordre dels veïns nous canvien per a cada jugador (gos.vseed).
-function obLotsAll(){return [[180,-80,400,100],[-100,0,120,180],[-1080,-80,-860,100],[-800,-40,-580,140],[1950,690,2170,870],[2230,970,2450,1150],[760,-190,980,-10]]}
+function obLotsAll(){return [[180,-80,400,100],[-100,0,120,180],[-1090,-250,-870,-70],[-800,-40,-580,140],[1950,690,2170,870],[2230,970,2450,1150],[760,-190,980,-10]]}
 const LOTC=obLotsAll().slice(0,4),LOTH=obLotsAll().slice(4);
 const OBK=['parc','casal','monument','glorieta'],OBC={parc:600,casal:1200,monument:900,glorieta:700},OBD={parc:6,casal:9,monument:7,glorieta:6};
 const VOTERS=['montse','dolors','jaume','pep','rosa','nuri','ramon'],OBNEED=4,NVK=['aina','serra','marti'],NVD=4;
@@ -12414,7 +12414,7 @@ function srdDraw(g,W,H,dp,dt){g.setTransform(dp,0,0,dp,0,0);const ev=SD.ctx.ev,n
 const srdClk=()=>performance.now()/1000;
 // ---------- el jardí del casal: on la colla assaja (dimarts i divendres al vespre) i on es ballen sardanes (diumenge al matí) ----------
 // el jardí, just davant del casal (on hi ha la terrassa); on el camí hi passa per davant, al darrere
-function cstGardens(){const L0=LOTC;return [[L0[0][0]+20,L0[0][1]-176,L0[0][2],L0[0][1]-6],[L0[1][0]-10,L0[1][3]+10,L0[1][0]+130,L0[1][3]+125],[L0[2][0],L0[2][3]+10,L0[2][2],L0[2][3]+136],[L0[3][0],L0[3][3]+10,L0[3][2],L0[3][3]+166]]}
+function cstGardens(){const L0=LOTC;return [[L0[0][0]+20,L0[0][1]-176,L0[0][2],L0[0][1]-6],[L0[1][0]-10,L0[1][3]+10,L0[1][0]+130,L0[1][3]+125],[L0[2][0]-20,L0[2][3]+14,L0[2][2]+40,L0[2][3]+250],[L0[3][0],L0[3][3]+10,L0[3][2],L0[3][3]+166]]}
 function cstGarden(){if(!FEAT.cst)return null;let O;try{O=obLoad()}catch(e){return null}if(O.done.casal==null)return null;const i=LOTC.indexOf(obLot('casal'));return i>=0?cstGardens()[i]:null}
 // un castell vist de dalt: la pinya en anelles, el tronc al mig i cada pis una mica més amunt (i més gran) que l'anterior
 function drawCastellTop(x,y,c,lv,col,tm,sc,pinya){sc=sc||1;const w=c.P?1:c.w,nL=c.P?c.pis:c.pis;lv=Math.min(lv,nL);
@@ -12424,6 +12424,10 @@ function drawCastellTop(x,y,c,lv,col,tm,sc,pinya){sc=sc||1;const w=c.P?1:c.w,nL=
   for(let j=0;j<k;j++){const a=j*TAU/k+i*.5,px=x+Math.cos(a)*rr-lift*.35,py=y+Math.sin(a)*rr-lift;ctx.save();ctx.translate(px,py);ctx.scale(s*.8,s*.8);ctx.translate(-px,-py);drawPerson(px,py,a+Math.PI,{cloth:i>=nL-3&&!c.P?shadeHex(col,.2):col,skin:CGSK[(i+j)%7],hairS:'bob',hair:'#3a2a1a'},0,false);ctx.restore()}}
  if(lv>=nL){const px=x-(nL-1)*4.2*sc*.35,py=y-(nL-1)*4.2*sc-14*sc+Math.sin(tm*6)*2;ctx.strokeStyle='#efc4a2';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(px,py+6);ctx.lineTo(px+6,py-6);ctx.stroke()}}
 function drawCasalGarden(tm){const G=cstGarden();if(!G)return;const [x0,y0,x1,y1]=G,cx=(x0+x1)/2,cy=(y0+y1)/2,se=L.season||'';
+ // la glorieta de ball, si és a la vora: un passeig de grava les uneix (són dues coses, però d'un mateix racó)
+ try{const O=obLoad();if(O.done.glorieta!=null){const Q=obLot('glorieta'),qx=(Q[0]+Q[2])/2,qy=(Q[1]+Q[3])/2,d=Math.hypot(qx-cx,qy-cy);if(d<520){const ax=qx<cx?x0:x1,ay=clamp(qy,y0+30,y1-30),bx=qx<cx?Q[2]-20:Q[0]+20,by=qy;
+  ctx.strokeStyle=se==='hivern'?'rgba(214,216,222,.9)':'rgba(205,190,150,.9)';ctx.lineWidth=34;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+bx)/2,(ay+by)/2+30,bx,by);ctx.stroke();
+  ctx.fillStyle=se==='hivern'?'#9a8f80':'#6f9a4a';for(let k=1;k<6;k++){const u=k/6,px=ax+(bx-ax)*u,py=ay+(by-ay)*u+Math.sin(u*Math.PI)*15;for(const s of [-1,1]){ctx.beginPath();ctx.arc(px,py+s*26,7,0,TAU);ctx.fill()}}}}}catch(e){}
  ctx.fillStyle=se==='hivern'?'rgba(220,228,232,.55)':'rgba(110,160,80,.55)';ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.fillStyle='rgba(200,180,140,.7)';ctx.beginPath();ctx.ellipse(cx,cy,(x1-x0)*.34,(y1-y0)*.34,0,0,TAU);ctx.fill();
  // la tanca baixa de pedra, els bancs, un plàtan i les bombetes
  ctx.strokeStyle='#9a8f80';ctx.lineWidth=5;ctx.strokeRect(x0+2,y0+2,x1-x0-4,y1-y0-4);ctx.fillStyle='#8a6a42';for(const [bx,by] of [[x0+18,y0+30],[x0+18,y1-50],[x1-28,y0+30],[x1-28,y1-50]])ctx.fillRect(bx,by,10,22);
@@ -12432,7 +12436,7 @@ function drawCasalGarden(tm){const G=cstGarden();if(!G)return;const [x0,y0,x1,y1
  // l'assaig: la pinya i un castellet; o una rotllana de sardanes
  if(cstOn()&&cstAssaig()&&!festaPres()){const S=cstLoad(),b=cstBest(),c=b?cstDef(b.k):CST[1],ph=(tm*.12)%1,lv=Math.floor(clamp(ph*1.4,0,1)*(c.P?c.pis:c.pis));drawCastellTop(cx,cy+6,c,lv,cstCol(),tm,.75,Math.min(24,8+Math.floor(S.M/6)))}
  else if(srdAssaig()&&!festaPres()&&!srdGlor()){srdRotll(cx,cy,9,44,.72,tm)}
- drawSign(cx,y1-12,t('cst.gard'),!!(yardFull&&FEAT.srd&&srdAssaig()&&!festaPres()&&srdGlor()))}
+ drawSign(cx,y1-12,t('cst.gard'),yardFull)}
 // ---------- la diada castellera de la festa major: a les dotze, a la plaça, davant de l'Ajuntament, amb l'alcalde al balcó ----------
 const cstDiadaOn=()=>cstOn()&&FEAT.festa&&festaOn()&&!festaPres()&&fmDay()===1&&gHour()>=17&&gHour()<19.5;
 const cstDiadaPos=()=>{const P=VZ.plaza;return {x:(P[0]+P[2])/2,y:P[1]+70}};
