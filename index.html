@@ -5689,7 +5689,16 @@ const I18N_ES=/*ES-INICIO*/{
  "v.jaumeg.4":"La rodilla dice que lloverá. Los perros también lo saben: hace una hora que se han metido en la caseta. Ellos no fallan nunca; la rodilla, a veces.",
  "v.jaumeg.5":"Un buen perro vale lo que vale. Un mal perro te cuesta el doble: lo que pagas y las ovejas que pierdes.",
  "jar.open":"Puerta abierta: los perros pueden venir al jardín cuando quieran.",
- "jar.shut":"Puerta cerrada: los perros se quedan en su cercado."}/*ES-FIN*/;
+ "jar.shut":"Puerta cerrada: los perros se quedan en su cercado.",
+ "vn.age":"{n} años",
+ "vn.pa":"Pareja: {n}",
+ "vn.pa0":"Sin pareja",
+ "vn.pav.m":"Viudo",
+ "vn.pav.f":"Viuda",
+ "vn.k0":"Sin hijos",
+ "vn.kl":"Hijos: {l}",
+ "vn.kfora":"Hijos fuera del pueblo: {n}",
+ "vn.par":"Padres: {n}"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -14104,11 +14113,29 @@ function openVilla(){const P=polLoad(),sale=!!P.oct;const h=`<div class="k-box c
  OBSCR=true;ONL.scr=false;$('cTitle').textContent=t('pol.villa');$('cList').innerHTML=h;$('concScr').classList.add('on');$('cList').scrollTop=0}
 // ---------- els veïns: qui hi ha al poble, qui fa les maletes i qui ha marxat; «On és?» hi porta en Quim ----------
 let VKS=null;const vkLoad=()=>VKS||(VKS=HIST.vk||(HIST.vk={}));
+// edat, parella i fills de cada veí (fixos; les famílies que arriben, de les seves dades)
+// p: nom de la parella · 0 sense parella · 'v' vidu/vídua ; k: noms dels fills al poble · n fills fora · 0 sense fills ; par: pares (criatures)
+const VFAM={pep:{p:0,k:0},rosa:{p:'v',k:2},nuri:{p:'v',k:1},jaume:{p:0,k:0},dolors:{p:'v',k:2},ramon:{p:'v',k:1},montse:{p:0,k:2},txell:{p:0,k:0},edu:{p:0,k:0},carla:{p:0,k:0},gemma:{p:0,k:0},
+ mohamed:{p:'Fàtima',k:['mhk0','mhk2','mhk1','mhk3']},arnau:{p:0,k:2},ferran:{p:'Remei',k:['jmk0','jmk1']},remei:{p:'Josep Maria',k:['jmk0','jmk1']},octavi:{p:0,k:0},max:{p:0,k:0},vera:{p:0,k:0},
+ nvaina:{p:0,k:0},nvserra:{p:'Jan',k:['Ot (8)','Nora (5)']},nvmarti:{p:0,k:0},mestre:{p:0,k:0},bibli:{p:'v',k:1},
+ jmk0:{par:'Josep Maria · Remei'},jmk1:{par:'Josep Maria · Remei'},mhk0:{par:'Mohamed · Fàtima'},mhk1:{par:'Mohamed · Fàtima'},mhk2:{par:'Mohamed · Fàtima'},mhk3:{par:'Mohamed · Fàtima'}};
+const VFEM=new Set(['rosa','nuri','dolors','montse','txell','carla','gemma','remei','vera','nvaina','nvserra','bibli','mhk1','mhk3','jmk1']);
+Object.assign(AGE,{gemma:42,mestre:45,bibli:58,nil:31});
+function vnFam(id){const kn=a=>a.map(x=>typeof x==='string'&&AGE[x]!=null?`${npcName(x)} (${AGE[x]})`:x).join(', '),out=[];
+ const f=famById(id);
+ if(f){const kid=/^kid/.test(id),r=srnd([...f.id].reduce((a,c)=>a*31+c.charCodeAt(0),7)),old=f.old,a0=old?72+Math.floor(r()*14):33+Math.floor(r()*9);
+  if(kid){const k=f.k[+id.split('_')[1]];if(k)out.push(t('vn.age',{n:kidAge(f,k)}));out.push(t('vn.par',{n:f.ad.map(a=>a.n).join(' · ')}));return out.join(' · ')}
+  out.push(t('vn.age',{n:a0}));out.push(f.ad[1]?t('vn.pa',{n:f.ad[1].n}):t('vn.pa0'));
+  out.push(f.k.length?t('vn.kl',{l:f.k.map(k=>`${k.n} (${kidAge(f,k)})`).join(', ')}):old?t('vn.kfora',{n:1+Math.floor(r()*3)}):t('vn.k0'));return out.join(' · ')}
+ const D=VFAM[id];if(AGE[id]!=null)out.push(t('vn.age',{n:AGE[id]}));if(!D)return out.join(' · ');
+ if(D.par){out.push(t('vn.par',{n:D.par}));return out.join(' · ')}
+ out.push(D.p==='v'?t(VFEM.has(id)?'vn.pav.f':'vn.pav.m'):D.p?t('vn.pa',{n:D.p}):t('vn.pa0'));
+ out.push(Array.isArray(D.k)?t('vn.kl',{l:kn(D.k)}):D.k?t('vn.kfora',{n:D.k}):t('vn.k0'));return out.join(' · ')}
 const vnSkip=id=>/^(tur|seg|exc)/.test(id)||id==='fira'||id==='toni'||id==='agent'||id==='quim';
 function vnMark(){const S=vkLoad();let ch=0;for(const n of NPCS){if(vnSkip(n.id)||S[n.id])continue;if(!n.only||n.only()){S[n.id]=1;ch=1}}if(ch)histSave()}
 function openVeins(){vnMark();const S=vkLoad(),G={here:[],bye:[],gone:[]},seen=new Set();
  for(const n of NPCS){if(vnSkip(n.id)||seen.has(n.id)||!S[n.id])continue;seen.add(n.id);const here=!n.only||n.only();G[n.bye&&!n.bye.gone?'bye':here?'here':'gone'].push(n)}
- const row=(n,k)=>`<div class="k-card vn-c${k==='gone'?' vn-gone':''}"><img src="${portraitOf(n.id)}" alt=""><span class="k-info"><b>${esc(npcName(n.id))}</b><span class="k-dim">${t('vn.st.'+k)}</span>${hasT('vn.role.'+n.id)?`<span class="k-dim vn-role">${t('vn.role.'+n.id)}</span>`:''}${FEAT.camp&&!/^(kid|jmk|mhk)/.test(n.id)?`<span class="vn-sk">${['dom','bot','ski','golf'].map(d=>`<i class="${cpSk(n.id,d)>=.85?'ex':''}">${t('vn.sk.'+d)} ${Math.max(1,Math.round(cpSk(n.id,d)*10))}</i>`).join('')}</span>`:''}</span>${k!=='gone'?`<button type="button" class="k-buy" data-vgo="${n.id}">${t('vn.go')}</button>`:''}</div>`;
+ const row=(n,k)=>`<div class="k-card vn-c${k==='gone'?' vn-gone':''}"><img src="${portraitOf(n.id)}" alt=""><span class="k-info"><b>${esc(npcName(n.id))}</b><span class="k-dim">${t('vn.st.'+k)}</span>${vnFam(n.id)?`<span class="k-dim vn-fam">${vnFam(n.id)}</span>`:''}${hasT('vn.role.'+n.id)?`<span class="k-dim vn-role">${t('vn.role.'+n.id)}</span>`:''}${FEAT.camp&&!/^(kid|jmk|mhk)/.test(n.id)?`<span class="vn-sk">${['dom','bot','ski','golf'].map(d=>`<i class="${cpSk(n.id,d)>=.85?'ex':''}">${t('vn.sk.'+d)} ${Math.max(1,Math.round(cpSk(n.id,d)*10))}</i>`).join('')}</span>`:''}</span>${k!=='gone'?`<button type="button" class="k-buy" data-vgo="${n.id}">${t('vn.go')}</button>`:''}</div>`;
  let h=`<div class="k-box"><p>${t('vn.intro',{n:G.here.length+G.bye.length})}</p></div>`;
  for(const k of ['bye','here','gone'])if(G[k].length)h+=`<h3 class="k-sec">${t('vn.h.'+k)} · ${G[k].length}</h3>`+G[k].sort((a,b)=>npcName(a.id).localeCompare(npcName(b.id))).map(n=>row(n,k)).join('');
  OBSCR=true;ONL.scr=false;$('cTitle').textContent=t('vn.title');$('cList').innerHTML=h;$('concScr').classList.add('on');$('cList').scrollTop=0}
