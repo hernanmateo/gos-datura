@@ -5868,7 +5868,7 @@ const VRIVER=[[700,-1500],[650,-800],[560,-300],[600,150],[660,500],[610,860],[5
 const CHX=-752;const VHOUSES=[[250,545,150,96,'#b5532e',.06],[-985,655,124,100,'#c0643a',-.09],[405,520,136,92,'#b85a36',.12],[-1060,365,120,110,'#a8492a',-.05],[-1120,525,90,80,'#9e4a2c',.2],
  [-1150,960,130,92,'#a8492a',-.07],[-990,1080,120,90,'#c0643a',.1],[-1080,1250,140,100,'#9e4a2c',-.12],[-960,1430,110,90,'#b5532e',.08],
  [-640,1560,150,100,'#b85a36',.1],[-430,1600,100,84,'#c0643a',-.14],[-250,1540,140,96,'#a8492a',.05],[40,1590,130,100,'#c0643a',-.08],[230,1470,100,86,'#b5532e',.16],
- [75,705,120,90,'#9e4a2c',-.06],[250,760,110,90,'#b5532e',.09],[70,990,130,90,'#c0643a',.07],[300,1020,110,90,'#a8492a',-.1],[-190,290,100,80,'#b85a36',.18],[-380,260,120,90,'#a8492a',-.1]];
+ [75,705,120,90,'#9e4a2c',-.06],[250,760,110,90,'#b5532e',.09],[70,990,130,90,'#c0643a',.07],[300,1020,110,90,'#a8492a',-.1],[-250,90,110,84,'#b85a36',.12],[-380,260,120,90,'#a8492a',-.1]];
 function villageData(o){o.river={ctrl:VRIVER,w:96,bridge:{x0:500,y0:830,x1:720,y1:892}};o.xbr=[{x0:470,y0:120,x1:730,y1:182}];
  o.houses=o.houses.concat(VHOUSES.map(([x,y,w,h,roof,a])=>({x,y,w,h,a,kind:'casa',roof,plaza:0})),[{x:CHX,y:545,w:140,h:190,kind:'esglesia',roof:'#9a4a2e',plaza:1}]);
  o.paved=(o.paved||[]).concat([[-840,640,-620,702],[-655,640,-620,1118],[-620,640,-160,1040],[-160,640,-32,800],[-940,1118,260,1180],[-470,1170,-220,1255]]);return seasonize(o)}
@@ -5881,7 +5881,7 @@ function free(x,y,m){
  if(CFREE&&!CFREE(x,y,m))return false;
  if(L&&L.tren&&Math.abs(x-L.tren.x)<m+70)return false;   // la vía, despejada
  if(L&&L.casa&&typeof VPATHS!=='undefined')for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<m+40)return false;
- if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.cem,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max,VZ.hort,VZ.hortMax,VZ.granja,VZ.granjaW,VZ.gal,VZ.tur,VZ.pesca,VZ.bar,VZ.hip,CONVR,VZ.deix,BOSC0,VZ.fer,[215,-430,515,-220],VZ.esc,VZ.bib,VZ.cmp,[-360,-780,-90,-540],...(typeof standR==='function'?[standR(1),standR(2),standR(3)]:[]),...obLotsAll()].filter(Boolean))if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
+ if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.cem,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max,VZ.hort,VZ.hortMax,VZ.granja,VZ.granjaW,VZ.gal,VZ.tur,VZ.pesca,VZ.bar,VZ.hip,CONVR,VZ.deix,BOSC0,VZ.fer,[190,-470,400,-170],VZ.esc,VZ.bib,VZ.cmp,[-360,-780,-90,-540],...(typeof standR==='function'?[standR(1),standR(2),standR(3)]:[]),...obLotsAll()].filter(Boolean))if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+m+10&&Math.abs(y-h.y)<h.h/2+m+10)return false;
  for(const r of (L.paved||[]))if(x>r[0]-m&&x<r[2]+m&&y>r[1]-m&&y<r[3]+m)return false;   // nada de árboles en las calles
  if(Math.hypot(x-START.x,y-START.y)<270)return false;
@@ -12871,7 +12871,7 @@ VZ.hip=HIPZ;
 // El joc: es mira des de dalt. Apuntes (l'agulla va i ve), tries on caurà la bola (el punt va i ve) i, segons el tir,
 // la bola roda molt (rodar), una mica (mitja volada), gairebé gens (volada) o va directa a fer fora una bola (tir).
 // Física de veritat: vol amb alçada, impacte a la sorra, rodolar amb fregament, pendents i pedretes del terra, xocs entre boles.
-const PETZ=[215,-430,515,-220];
+const PETZ=[190,-470,400,-170];   // dreta, paral·lela al camí
 EQN.petanca={z:PETZ,c:800,d:5,m:4,mt:1};
 const petOk=()=>FEAT.petanca&&eqnOk('petanca');
 const petOpen=()=>{const h=gHour();return h>=9&&h<13.5||h>=16.5&&h<20.5};
@@ -13165,7 +13165,9 @@ function pqAfterGame(win){if(!PQ)return;const m=PQ.mode;if(m==='ina'){PQ.done=1;
  if(m==='tor'){pqTorAfter(win);return}pqMenu(t(win?'pq.res.w':'pq.res.l',{a:PQ.S.sc[0],b:PQ.S.sc[1],n:PQ.S.ctx.riv.nm}))}
 // ---------- al poble: la pista, els plàtans, els bancs i els avis jugant ----------
 function drawPet(tm){if(!FEAT.petanca)return;const P=polLoad(),e=P.eqn.petanca;if(!e)return;const Z=PETZ,dr=()=>pqWorld(Z,tm);if(!e.ok)obBuilding(Z,polProg(e.d0,EQN.petanca.d),dr,tm);else dr()}
-function pqWorld(Z,tm){const [x0,y0,x1,y1]=Z,cx=(x0+x1)/2,cy=(y0+y1)/2,px0=x0+40,px1=x1-40,py0=cy-38,py1=cy+38;
+// la pista és la mateixa de sempre; si el solar és més alt que ample, es dibuixa girada 90 graus (el cartell, dret)
+function pqWorld(Z,tm){if(Z[3]-Z[1]>Z[2]-Z[0]){const cx=(Z[0]+Z[2])/2,cy=(Z[1]+Z[3])/2,w=Z[3]-Z[1],hh=Z[2]-Z[0];ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/2);ctx.translate(-cx,-cy);pqWorld0([cx-w/2,cy-hh/2,cx+w/2,cy+hh/2],tm,1);ctx.restore();drawSign(cx,Z[3]+6,t('pq.sign'),petOk()&&yardFull);return}pqWorld0(Z,tm)}
+function pqWorld0(Z,tm,noSign){const [x0,y0,x1,y1]=Z,cx=(x0+x1)/2,cy=(y0+y1)/2,px0=x0+40,px1=x1-40,py0=cy-38,py1=cy+38;
  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(px0+5,py0+6,px1-px0,py1-py0);ctx.fillStyle='#8a5a32';ctx.fillRect(px0-5,py0-5,px1-px0+10,py1-py0+10);ctx.fillStyle='#d6c094';ctx.fillRect(px0,py0,px1-px0,py1-py0);
  const r=srnd(77);for(let i=0;i<70;i++){ctx.fillStyle=i%2?'rgba(120,96,60,.25)':'rgba(255,245,220,.3)';ctx.fillRect(px0+r()*(px1-px0),py0+r()*(py1-py0),2,1.5)}
  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx,py0+3);ctx.lineTo(cx,py1-3);ctx.stroke();
@@ -13179,7 +13181,7 @@ function pqWorld(Z,tm){const [x0,y0,x1,y1]=Z,cx=(x0+x1)/2,cy=(y0+y1)/2,px0=x0+40
   if(ph*6%1<.5&&n<5){const u=(ph*6%1)*2,b=bl[n],x=jx+(b[0]-jx)*u,y=jy+(b[1]-jy)*u-Math.sin(u*Math.PI)*30;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(jx+(b[0]-jx)*u,jy+(b[1]-jy)*u,3.5,0,TAU);ctx.fill();ctx.fillStyle='#c8ced6';ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fill()}}
  // els plàtans fan ombra
  for(const [tx,ty] of [[x0+18,y0+20],[x1-18,y0+24],[x0+22,y1-14],[x1-20,y1-18]]){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(tx+10,ty+12,34,26,0,0,TAU);ctx.fill();const sea=L.season;ctx.fillStyle=sea==='tardor'?'#c08a3a':sea==='hivern'?'rgba(150,140,120,.6)':'#6a9a42';ctx.beginPath();ctx.arc(tx,ty,30,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(tx-8,ty-8,14,0,TAU);ctx.fill()}
- drawSign(cx,y1+6,t('pq.sign'),petOk()&&yardFull)}
+ if(!noSign)drawSign(cx,y1+6,t('pq.sign'),petOk()&&yardFull)}
 // la Dolors (i en Jaume a la tarda) se'n van a la pista a les hores de jugar
 function pqTick(tm){if(pqTick.k&&tm-pqTick.k<2)return;pqTick.k=tm;const on=petOk()&&petOpen()&&!polClosed()&&!(FEAT.festa&&festaDay(gDay())),h=gHour(),wz=[-410,-20,-150,150];
  {const n=NPCS.find(x=>x.id==='toni');if(n&&memOk()&&!n._mem){n._mem=1;const Z=COMZ;n.x=(Z[0]+Z[2])/2;n.y=Z[3]+20;n.wz=[Z[0]+30,Z[1]+40,Z[2]-30,Z[3]+30];n.tx=null;n.wt=0}}
