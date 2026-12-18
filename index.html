@@ -7507,7 +7507,13 @@ function updDog(d,dt){
  else if(d.order==='quieto'){mode='quieto';lie=true;
   // la oveja que se escapa (la que corre desbocada o la más rezagada) se lleva su mirada
   let es=null,ed=700;for(const s of sheep){if(!(s.bolt>0))continue;const dd=Math.hypot(s.x-d.x,s.y-d.y);if(dd<ed){ed=dd;es=s}}
-  if(!es&&F.strag&&Math.hypot(F.strag.x-d.x,F.strag.y-d.y)<900)es=F.strag;look=es}
+  if(!es&&F.strag&&Math.hypot(F.strag.x-d.x,F.strag.y-d.y)<900)es=F.strag;look=es
+  // sense ordres i lluny del ramat: al cap d'una estona s'hi va acostant per la reraguarda (com en Quim), sense creuar-li el davant
+  {const nw=performance.now();if(!(nw-(d.qN||0)<600))d.qT=0;d.qN=nw;const fd=Math.hypot(d.x-F.cx,d.y-F.cy);if(fd>F.r+380&&!es&&!CONC&&!L.casa)d.qT=(d.qT||0)+dt;else if(fd<F.r+200)d.qT=0;
+   if(d.qT>9){const G=(route&&route.length)?{x:route[0][0],y:route[0][1]}:PENC,ul=Math.hypot(G.x-F.cx,G.y-F.cy)||1,ux=(G.x-F.cx)/ul,uy=(G.y-F.cy)/ul,ord=dogs.filter(o=>o.order==='quieto'&&o.qT>9).indexOf(d),side=(ord%2?1:-1)*(.35+.3*(ord>>1)),R=F.r+170;
+    const ba=Math.atan2(-uy,-ux)+side;let gx=F.cx+Math.cos(ba)*R,gy=F.cy+Math.sin(ba)*R;const pr=(d.x-F.cx)*ux+(d.y-F.cy)*uy;
+    if(pr>-F.r*.3){const s=((d.x-F.cx)*-uy+(d.y-F.cy)*ux)>=0?1:-1;gx=F.cx-uy*s*(F.r+220);gy=F.cy+ux*s*(F.r+220)}
+    const dd=Math.hypot(gx-d.x,gy-d.y);if(dd>30){tx=gx;ty=gy;lie=false;want=Math.min(120*d.spd,dd*1.2)}}}}
  else if(d.order==='camina'&&!lostWalk(d)){mode='camina';tx=d.x+Math.cos(d.wa)*100;ty=d.y+Math.sin(d.wa)*100;const gapD=F.r>330?Math.sqrt(nd)-(44+d.calm*25):Math.min(Math.sqrt(nd)-(44+d.calm*25),Math.hypot(d.x-F.cx,d.y-F.cy)-(F.r*.95+30));const slow=5+d.ws*69,far=clamp((gapD-160)/220,0,1);want=clamp(gapD*1.6,0,slow+far*(Math.max(slow,140*d.spd)-slow));if(want<6&&F.n)d.h+=adiff(d.h,Math.atan2(F.cy-d.y,F.cx-d.x))*Math.min(1,dt*2)}
  else if(d.order==='rodea'){mode='rodea';const ac=Math.atan2(d.y-F.cy,d.x-F.cx),a=ac+d.dir*.5,rr=rayWall(F.cx,F.cy,a,F.r+150);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=150*d.spd}
  else if(d.fam==='p'&&d.order==='libre'&&hasF){d.lying=false;
