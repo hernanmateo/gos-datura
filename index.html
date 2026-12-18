@@ -12222,7 +12222,8 @@ function obLoad(){if(OB){obOffR();return OB}try{OB=JSON.parse(localStorage.getIt
  obOffR();
  return OB}
 const obSave=()=>{if(VIS)return;try{localStorage.setItem('gos.obres',JSON.stringify(OB))}catch(e){}};
-function obLot(k){const r=srnd(VSEED),ord=LOTC.map((l,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);return LOTC[ord[OBK.indexOf(k)]]}
+// el casal sempre al mateix solar (davant del riu, amb el jardí al nord), encara que comencis de nou; la resta es reparteix
+function obLot(k){if(k==='casal')return LOTC[0];const r=srnd(VSEED),rest=[1,2,3].map(i=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),ks=OBK.filter(x=>x!=='casal'),j=ks.indexOf(k);return j>=0?LOTC[rest[j%3]]:LOTC[rest[0]]}
 function nvOrder(){const r=srnd(VSEED*3+1);return NVK.map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
 const obName=k=>/^eqn:/.test(k)?t('eqn.'+k.slice(4)):t('ob.k.'+k),obDesc=k=>/^eqn:/.test(k)?t('eqnd.'+k.slice(4)):t('ob.d.'+k),obCost=k=>/^eqn:/.test(k)?EQN[k.slice(4)].c:OBC[k],obCap=k=>{const n=obName(k);return n.charAt(0).toUpperCase()+n.slice(1)};
 // què en pensa cada veí d'una obra: a favor, s'ho ha de pensar, o en contra (sempre n'hi ha prou per aprovar-la si els convences)
