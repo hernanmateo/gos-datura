@@ -10376,6 +10376,7 @@ function varrStart(){const R=veraCarR(),cx=(R[0]+R[2])/2,cy=(R[1]+R[3])/2,P=VZ.p
  VARR={pts,len,d:0,x:pts[0][0],y:pts[0][1],a:0,wait:0};camLook(VARR.x,VARR.y);storyCap(t('h.varr'),6)}
 function varrUpd(dt){const V=VARR;if(!V)return;if(V.d<V.len){const k=Math.min(1,(V.len-V.d)/260);V.d=Math.min(V.len,V.d+dt*(70+190*k));let d=V.d;for(let i=1;i<V.pts.length;i++){const [ax,ay]=V.pts[i-1],[bx,by]=V.pts[i],l=Math.hypot(bx-ax,by-ay);if(d<=l||i===V.pts.length-1){const u=Math.min(1,d/l);V.x=ax+(bx-ax)*u;V.y=ay+(by-ay)*u;V.a+=adiff(V.a,Math.atan2(by-ay,bx-ax))*Math.min(1,dt*5);break}d-=l}}
  else{V.a+=adiff(V.a,Math.PI)*Math.min(1,dt*4);V.wait+=dt;if(V.wait>1.1&&!V.said){V.said=1;HIST.varr=1;histSave();VARR=null;vGoalUI();DLG=null;dialogLines([['narr','h.varr2']],()=>{});return}}
+ {const R=80;for(const d of (QM?[QM]:[]).concat(NPCS||[],dogs||[])){if(!d||d.x==null)continue;const dx=d.x-V.x,dy=d.y-V.y,l=Math.hypot(dx,dy);if(l<R){const nx=l>1?dx/l:0,ny=l>1?dy/l:1,k=Math.min(R-l,(R-l)*.5+240*dt);d.x+=nx*k;d.y+=ny*k;if(d.path)d.path=[]}}}
  if(CAMLOOK){CAMLOOK.x=V.x;CAMLOOK.y=V.y;CAMLOOK.a=0;CAMLOOK.f=Math.min(4,(CAMLOOK.f||1.4)+dt)}else camLook(V.x,V.y)}
 function car4x4(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-49,-20,110,56);ctx.fillStyle='#f4f4f2';rr(-55,-28,110,56,12);ctx.fill();ctx.fillStyle='#4aa86a';ctx.fillRect(-25,-24,50,48);ctx.fillStyle='#6a7b88';ctx.fillRect(29,-20,14,40);ctx.restore()}
 function vBuild(){const a=VZ.ajunt,m=VZ.max,P=VZ.plaza,o=[[a[0]+10,a[1],a[2]-10,a[3]-10],[m[0]+20,m[1]+10,m[0]+270,m[1]+180],[m[0]+290,m[1]+20,m[0]+370,m[1]+100]];
@@ -17076,6 +17077,8 @@ function shootUpd(dt){const S=VSH;if(!S)return;S.t+=dt;const tm=S.t,px=-S.uy,py=
   if(Math.random()<dt*14)S.mud.push({x:S.x+rnd(-14,14),y:S.y+rnd(-14,14),z:0,vz:rnd(60,110),tx:S.x+rnd(-8,8),ty:S.y+rnd(-9,9),a:1})}
  else{if(S.said<3){S.said=3;showHint(t('shoot.2'),2.8,true,true)}S.h+=adiff(S.h,Math.atan2(S.uy,S.ux))*Math.min(1,dt*4);
   if(tm>7.6&&!S.snap){S.snap=1;S.photo=igSnap({x:S.x-S.ux*60,y:S.y-S.uy*60});S.flash=1;camClick();buzz(25)}if(tm>8.1&&S.snap===1){S.snap=2;camClick()}}
+ // ningú sota les rodes: els gossos i en Quim s'aparten del 4x4 quan s'acosta
+ {const R=92,cx=S.cx,cy=S.cy;for(const d of dogs.concat(SH?[SH]:[])){const dx=d.x-cx,dy=d.y-cy,l=Math.hypot(dx,dy);if(l<R){const nx=l>1?dx/l:-S.uy,ny=l>1?dy/l:S.ux,k=Math.min(R-l,(R-l)*.5+260*dt);d.x+=nx*k;d.y+=ny*k;if(d.path)d.path=[];if(d.vx!=null){d.vx=nx*60;d.vy=ny*60}}}}
  for(const m of S.mud){m.z+=m.vz*dt;m.vz-=320*dt;m.x+=(m.tx-m.x)*dt*4;m.y+=(m.ty-m.y)*dt*4;if(m.z<0&&m.vz<0)m.a-=dt*3}S.mud=S.mud.filter(m=>m.a>0);
  S.flash=Math.max(0,S.flash-dt*2.2);{const f=$('flashFx');if(f)f.style.opacity=S.flash.toFixed(2)}
  if(tm>9.6){const th=S.then,ph=S.photo;VSH=null;CAMO=null;hideHint();const f=$('flashFx');if(f)f.style.opacity=0;if(th)th(ph)}}
