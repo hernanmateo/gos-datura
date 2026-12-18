@@ -6097,7 +6097,10 @@ const I18N_ES=/*ES-INICIO*/{
  "h.varr2":"Aparca en la plaza. Desde las ventanas, medio pueblo ya ha decidido de quién es.",
  "conc.j.stray":"Una oveja se ha separado del rebaño: −1",
  "h.preSleep":"Quim se va a dormir temprano. Mañana a las seis empieza el viaje.",
- "h.preWake":"Las seis de la mañana. Aún es de noche, y el rebaño ya lo sabe."}/*ES-FIN*/;
+ "h.preWake":"Las seis de la mañana. Aún es de noche, y el rebaño ya lo sabe.",
+ "h.pbcn.4":"Antes de empezar, alguien de la organización se lleva a Quim hacia la tribuna. Las autoridades quieren al pastor en la foto, junto a la cinta.",
+ "h.pbcn.5":"Asustadas y, encima, sin mí detrás. Las ovejas siguen a quien conocen, no a quien corta la cinta.",
+ "h.pbcn.6":"No me fío mucho. Perros: hoy el pastor sois vosotros. Yo haré de decorado, que por lo visto es lo que se lleva."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -6190,7 +6193,7 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
  if(j.pond)o.pond={x:j.pond.center[0],y:j.pond.center[1],r:j.pond.radius};
  o.noche=!!j.noche;
  o.cliffs=(j.barrancos||[]).map(b=>({points:b.points,lado:b.lado||1}));o.haz=j.peligros||{};if(typeof HSTORY!=='undefined'&&HSTORY&&FEAT.hpir&&o.haz.lobos)o.haz={...o.haz,lobos:{...o.haz.lobos,max:1,primero:Math.max(o.haz.lobos.primero||0,55),cada:Math.max(o.haz.lobos.cada||0,80)}};
- o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0,dir:h.dir||1}));o.paved=j.empedrado||[];o.mercat=!!j.mercat;o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
+ o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0,dir:h.dir||1}));o.paved=j.empedrado||[];o.mercat=!!j.mercat;o.noShep=!!j.noShep;o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
  return o}
 // el índice trae los capítulos; cada nivel se descarga cuando se juega (y el siguiente se adelanta)
 let CAPS=[];
@@ -6903,7 +6906,7 @@ function updSheep(dt){
   // desbandada: una oveja aterrada sale corriendo por su cuenta
   if((MON||wolves.length||L.nervios)&&!bolt&&!s.inPen&&s.st>.55&&boltCD<=0&&phase==='play'&&Math.random()<dt*.6*Math.pow((s.st-.55)/.45,2)){// com més nerviosa, més probable que s'escapi
    let tx=F.cx,ty=F.cy,bd=1e9;for(const o of [...dogs,...wolves]){const dd=Math.hypot(o.x-s.x,o.y-s.y);if(dd<bd){bd=dd;tx=o.x;ty=o.y}}
-   const a=Math.atan2(s.y-ty,s.x-tx)+rnd(-.6,.6);s.bolt=rnd(1.8,3);s.bx=Math.cos(a);s.by=Math.sin(a);boltCD=rnd(2.5,4);if(Math.random()<.5)bleat(panOf(s.x),s.sz<.8?1.5:1,.05*volOf(s.x,s.y))}
+   const a=Math.atan2(s.y-ty,s.x-tx)+rnd(-.6,.6);s.bolt=rnd(1.8,3);s.bx=Math.cos(a);s.by=Math.sin(a);boltCD=L.nervios?rnd(.7,1.5):rnd(2.5,4);if(Math.random()<.5)bleat(panOf(s.x),s.sz<.8?1.5:1,.05*volOf(s.x,s.y))}
   for(const b of obs){const dx=s.x-b.x,dy=s.y-b.y,m=b.r+22;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);if(d<m&&d>0){const f=1-d/m;ax+=dx/d*f*260;ay+=dy/d*f*260}}
   s.wild=MON&&s.st>.6;
   for(const w of wallsNear(s.x,s.y)){const lim=(MARGIN[w[4]]||5)+(w[4]==='cliff'?46:15),[d,qx,qy]=segDist(s.x,s.y,w[0],w[1],w[2],w[3]);if(d<lim&&d>0){const f=(1-d/lim)*(w[4]==='cliff'&&s.wild?(1-s.st)*.6:1);ax+=(s.x-qx)/d*f*(w[4]==='cliff'?420:220);ay+=(s.y-qy)/d*f*(w[4]==='cliff'?420:220)}}
@@ -8396,9 +8399,9 @@ function desForce(s,dt,bolt){const D=DES;let ax=0,ay=0;
  for(const k of D.sn){const dx=s.x-k.x,dy=s.y-k.y,d2=dx*dx+dy*dy,Rr=125;if(d2<Rr*Rr){const dd=Math.sqrt(d2)||.01,f=1-dd/Rr;ax+=dx/dd*f*f*1100;ay+=dy/dd*f*f*1100;s.st=Math.min(1,s.st+f*dt*2.8)}}
  if(D.ar&&D.ar.k>0){const a=D.ar.a+Math.sin(T*.7+s.x*.002)*.3;ax+=Math.cos(a)*42*D.ar.k;ay+=Math.sin(a)*42*D.ar.k;s.st=Math.min(1,s.st+dt*.05*D.ar.k)}
  // a la ciutat les ovelles no s'hi acostumen: mai no es calmen del tot (soroll, gent, flaixos)
- if(L.nervios&&!s.inPen&&s.st<.7)s.st=Math.min(.7,s.st+dt*.8);
+ if(L.nervios&&!s.inPen&&s.st<1)s.st=Math.min(1,s.st+dt*1.5);   // a Barcelona, calma zero
  // i es nota: sobresalts (un bot de cop cap a un costat, el cap amunt i un bel), més sovint com més esverades
- if(L.nervios&&!s.inPen&&!bolt&&Math.random()<dt*(.08+s.st*.35)){const a=rnd(0,TAU),k=rnd(160,300);ax+=Math.cos(a)*k*4;ay+=Math.sin(a)*k*4;s.vx=(s.vx||0)+Math.cos(a)*k*.5;s.vy=(s.vy||0)+Math.sin(a)*k*.5;s.st=Math.min(1,s.st+.12);if(Math.random()<.35)bleat(panOf(s.x),s.sz<.8?1.6:1.15,.05*volOf(s.x,s.y))}
+ if(L.nervios&&!s.inPen&&!bolt&&Math.random()<dt*(.06+s.st*.22)){const a=rnd(0,TAU),k=rnd(160,300);ax+=Math.cos(a)*k*4;ay+=Math.sin(a)*k*4;s.vx=(s.vx||0)+Math.cos(a)*k*.5;s.vy=(s.vy||0)+Math.sin(a)*k*.5;s.st=Math.min(1,s.st+.12);if(Math.random()<.35)bleat(panOf(s.x),s.sz<.8?1.6:1.15,.05*volOf(s.x,s.y))}
  // carrers que s'obren a banda i banda: les ovelles espantades hi veuen una sortida i hi fugen
  if(L.fugas&&!s.inPen){if(s.por===undefined)s.por=Math.random()<.22;if(s.por)for(const f of L.fugas){if(s.x<f[0]-15||s.x>f[1]+15)continue;const dy=(s.y-f[2])*f[3];if(dy<-90||dy>260)continue;const k=dy<0?1+dy/90:1-dy/260;if(s.st>.7)ay+=f[3]*k*(s.st-.62)*260}}
  for(const p of D.pr){if(p.fl<=0)continue;const dx=s.x-p.x,dy=s.y-p.y,d2=dx*dx+dy*dy;if(d2<32400){const dd=Math.sqrt(d2)||.01,f=1-dd/180;ax+=dx/dd*f*320;ay+=dy/dd*f*320;s.st=Math.min(1,s.st+f*dt*1.6)}}
@@ -9569,7 +9572,8 @@ function yardMove(e){const P=yPtrs.get(e.pointerId);if(!P)return;P.t=performance
 function yardUp(e){const P=yPtrs.get(e.pointerId);yPtrs.delete(e.pointerId);if(yPtrs.size<2)yPinch=null;if(P&&!P.moved&&e.type==='pointerup'&&yPtrs.size===0)yardTap(e.clientX,e.clientY)}
 // ---------- el pastor: siempre está, va despacio, las ovejas no le temen y, si las llama, le siguen ----------
 let SH=null,shP=null;const SH_SPD=20,SH_CALL=380,SH_DUR=8;
-function shepReset(){SH=null;shP=null;if(yardOn||!F.n)return;const a=Math.atan2(PENC.y-F.cy,PENC.x-F.cx),r=F.r+70;
+function shepReset(){SH=null;shP=null;if(yardOn||!F.n||L.noShep)return;   // L.noShep: etapa sense en Quim (Barcelona: és a la tribuna)
+ const a=Math.atan2(PENC.y-F.cy,PENC.x-F.cx),r=F.r+70;
  SH={x:F.cx-Math.cos(a)*r*.2+Math.cos(a+1.6)*r,y:F.cy-Math.sin(a)*r*.2+Math.sin(a+1.6)*r,vx:0,vy:0,h:a,path:[],call:false,callT:0,gait:0,cur:0,drawing:false,ring:'#f5ebd9',said:0};collide(SH,9,true)}
 // si ningú no li diu res, en Quim no es queda plantat: a poc a poc segueix el ramat per darrere (darrere les ovelles i els gossos), cap al corral
 function shepAuto(s,dt){if(s.path.length||s.drawing||s.call||CONC||L.prac||L.esc||L.casa||phase!=='play'||!F.n||localStorage.getItem('gos.qauto')==='0'){s.idle=0;s.auto=null;return null}
@@ -17057,7 +17061,7 @@ const PIR=[
 const PIR_FL=[40,60,85,110,140,175,215,260,300];
 for(const p of PIR){GEO[p.id]=p.geo;if(p.sh)SHEP_OF[p.id]=p.sh;if(p.lend)LEND[p.id]=p.lend;RSCN[p.id]='p'+p.id}
 Object.assign(SCN,{paran:['narr','vera','quim','max'],pbonaigua:['narr','vera','quim','max'],ppallars:['narr','max','quim'],purgell:['narr','vera','quim'],pcerdanya:['narr','max','quim'],
- ptoses:['narr','vera','quim','max'],posona:['narr','max','vera','quim'],pbcn:['narr','vera','max','quim'],fin2:['narr','quim','vera','quim'],mon:['quim','max','quim','vera','narr']});
+ ptoses:['narr','vera','quim','max'],posona:['narr','max','vera','quim'],pbcn:['narr','vera','max','quim','narr','quim','quim'],fin2:['narr','quim','vera','quim'],mon:['quim','max','quim','vera','narr']});
 // cada etapa es comporta com un capítol d'un sol paisatge
 let PIRC=null;function pirStages(){if(PIRC&&PIRC.n===LEVELS.length)return PIRC.R;const R=[];
  for(const p of PIR){const i=LEVELS.findIndex(e=>e.file===p.f);if(i<0)continue;R.push({pais:p.id,key:'pir.'+p.id,pk:'pirp.'+p.id,from:i,to:i+1,zona:'casa',pir:1})}
