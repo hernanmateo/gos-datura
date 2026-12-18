@@ -10054,8 +10054,9 @@ function updYardSheep(dt){const P=penR();if(!P)return;for(const s of sheep){s.ph
 // letrero: marrón si solo indica; dorado y con flecha si se puede entrar (lleva a una tienda, a un concurso, a jugar...)
 // mai més ample que la pantalla: si de prop no hi cap, es fa més petit
 let OBSQ=null;   // mentre es dibuixa una obra retallada, els cartells s'esperen i surten sencers després
-function drawSign(x,y,txt,tap){if(OBSQ){OBSQ.push([x,y,txt,tap]);return}let px=clamp(1/cam.s*.9,1,2.1);ctx.font=`700 ${Math.round(17*px)}px Outfit,system-ui,sans-serif`;{const w0=(ctx.measureText(txt).width+(tap?40:22)*px)*cam.s,mx=vw-32;if(w0>mx){px*=mx/w0;ctx.font=`700 ${Math.max(6,17*px)}px Outfit,system-ui,sans-serif`}}const tw=ctx.measureText(txt).width,w=tw+(tap?40:22)*px,h=28*px;
+function drawSign(x,y,txt,tap,off){if(OBSQ){OBSQ.push([x,y,txt,tap,off]);return}let px=clamp(1/cam.s*.9,1,2.1);ctx.font=`700 ${Math.round(17*px)}px Outfit,system-ui,sans-serif`;{const w0=(ctx.measureText(txt).width+(tap?40:22)*px)*cam.s,mx=vw-32;if(w0>mx){px*=mx/w0;ctx.font=`700 ${Math.max(6,17*px)}px Outfit,system-ui,sans-serif`}}const tw=ctx.measureText(txt).width,w=tw+(tap?40:22)*px,h=28*px;
  ctx.fillStyle='rgba(0,0,0,.22)';if(tap){rr(x-w/2+2*px,y-h/2+3*px,w,h,h/2);ctx.fill()}else ctx.fillRect(x-w/2+3*px,y-h/2+4*px,w,h);
+ if(tap&&off){rr(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle='#a8a39a';ctx.fill();ctx.strokeStyle='#dedad2';ctx.lineWidth=2*px;ctx.stroke();ctx.fillStyle='#45413b';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x-7*px,y+1*px);const cx=x+tw/2+4*px;ctx.strokeStyle='#45413b';ctx.lineWidth=2.4*px;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,y-5*px);ctx.lineTo(cx+5*px,y);ctx.lineTo(cx,y+5*px);ctx.stroke();return}
  if(tap){rr(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle='#efbb5c';ctx.fill();ctx.strokeStyle='#fff6dc';ctx.lineWidth=2*px;ctx.stroke();const pu=(T*.8)%1;ctx.strokeStyle=`rgba(239,187,92,${.6*(1-pu)})`;ctx.lineWidth=2*px;rr(x-w/2-pu*8*px,y-h/2-pu*8*px,w+pu*16*px,h+pu*16*px,h/2+pu*8*px);ctx.stroke();
   ctx.fillStyle='#3a2619';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x-7*px,y+1*px);const cx=x+tw/2+4*px;ctx.strokeStyle='#3a2619';ctx.lineWidth=2.4*px;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,y-5*px);ctx.lineTo(cx+5*px,y);ctx.lineTo(cx,y+5*px);ctx.stroke();return}
  ctx.fillStyle='#7a5434';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.strokeStyle='#5a3a22';ctx.lineWidth=2*px;ctx.strokeRect(x-w/2,y-h/2,w,h);
@@ -10084,7 +10085,7 @@ function drawVillage(t){const zp=VZ.pup,zf=VZ.fair;
  for(let r=0;r<2;r++){const y0=zf[1]+90+r*110,x0=zf[0]+10,x1=zf[2]-10,sag=18;ctx.strokeStyle='rgba(60,40,24,.7)';ctx.lineWidth=1.5;ctx.beginPath();
   for(let i=0;i<=20;i++){const u=i/20,x=x0+(x1-x0)*u,y=y0+Math.sin(u*Math.PI)*sag;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
   for(let i=1;i<20;i++){const u=i/20,x=x0+(x1-x0)*u,y=y0+Math.sin(u*Math.PI)*sag,sw=Math.sin(t*2.2+i*.7+r)*3;ctx.fillStyle=flags[(i+r)%5];ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+7,y);ctx.lineTo(x+sw,y+14);ctx.closePath();ctx.fill()}}
- drawSign((zp[0]+zp[2])/2,zp[1]-24,t2('ken.tab.pup'),1);drawSign((zf[0]+zf[2])/2,zf[3]+30,t2('ken.tab.fair'),1);
+ drawSign((zp[0]+zp[2])/2,zp[1]-24,t2('ken.tab.pup'),1,signOff('pup'));drawSign((zf[0]+zf[2])/2,zf[3]+30,t2('ken.tab.fair'),1);
  const P=penR();if(P)drawSign((P[0]+P[2])/2,P[3]+30,t2('yard.sheep'),yardFull)}
 const penR=()=>L.pen?(L.pen.rect||[L.pen.x0,L.pen.y0,L.pen.x1,L.pen.y1]):null;
 const t2=k=>t(k),tr=(k,o)=>t(k,o);
@@ -10768,7 +10769,7 @@ function drawCon(tm){if(!FEAT.metge||!conVis())return;const Z=CONZ,w=Z[2]-Z[0],h
  ctx.fillStyle='#7d8a92';ctx.fillRect(Z[0]-4,Z[1]-4,w+8,hh*.55);ctx.fillStyle='#93a0a8';ctx.fillRect(Z[0]-4,Z[1]-4,w+8,6);
  ctx.fillStyle='#3f8f5f';const cx=Z[0]+w/2,cy=Z[1]+hh*.27;ctx.fillRect(cx-4,cy-12,8,24);ctx.fillRect(cx-12,cy-4,24,8);
  ctx.fillStyle='#5a7a8a';ctx.fillRect(Z[2]-8,Z[1]+hh*.5,10,26);ctx.fillStyle='#cfc8b8';ctx.fillRect(Z[2]+2,Z[1]+hh*.5-3,8,32);ctx.fillStyle='#bcd4e0';for(const u of [.3,.75])ctx.fillRect(Z[0]+w*u-9,Z[1]+hh*.62,18,14);
- drawSign(cx,Z[3]+16,t('con.sign'),!!(yardOn&&yardFull))}
+ drawSign(cx,Z[3]+16,t('con.sign'),!!(yardOn&&yardFull),signOff('con'))}
 function conEl(){if($('conScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='conScr';
  d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="conTitle"><div class="k-head"><button id="conClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="conTitle"></h2><span class="k-coins">${COIN} <b class="coins">0</b></span></div><div class="k-list" id="conList"></div></div>`;
  document.body.appendChild(d);$('conClose').onclick=()=>$('conScr').classList.remove('on');
@@ -10927,6 +10928,8 @@ const veraCarR=()=>{const P=VZ.plaza;if(!FEAT.politica||festaOn()||!veraHouse())
 function npcOut(n){if(!veraCarOn())return;for(const z of [veraCarR()]){const m=14;if(n.x>z[0]-m&&n.x<z[2]+m&&n.y>z[1]-m&&n.y<z[3]+m){const d=[n.x-(z[0]-m),(z[2]+m)-n.x,n.y-(z[1]-m),(z[3]+m)-n.y],i=d.indexOf(Math.min(...d));if(i===0)n.x=z[0]-m-1;else if(i===1)n.x=z[2]+m+1;else if(i===2)n.y=z[1]-m-1;else n.y=z[3]+m+1;n.tx=null;n.wt=.5}}}
 // les botigues obren de les 8 del matí a les 8 del vespre; de nit, llums apagats i portes tancades
 const SHOPOWN={shop:'pep',vet:'rosa',toys:'nuri',roba:'nuri',pup:'jaume'};
+// cartell gris quan el lloc és tancat (botigues fora d'hora o sense botiguer, bar tancat pel règim, consultori fora d'hora)
+function signOff(k){try{if(SHOPK.includes(k))return !shopOpenK(k);if(k==='bar')return typeof polClosed==='function'&&polClosed();if(k==='con')return !conOpen()}catch(e){}return false}
 // mentre el poble torna, cada botiga obre quan hi torna qui la porta
 const shopOpenK=k=>{if(!shopOpen())return false;try{if(polOn()&&polLoad().rec!=null&&SHOPOWN[k]&&!polHere(SHOPOWN[k]))return false}catch(e){}return true};
 const SHOPK=['shop','vet','roba','toys','pup'],shopOpen=()=>{if(typeof polClosed==='function'&&polClosed())return false;if(!FEAT.nit)return true;const x=gHour();return x>=8&&x<20};
@@ -17295,7 +17298,7 @@ function drawBarTerr(t){drawBarBld(t);const TB=barTables(),CL=['#c84a3a','#3a7a8
  for(const [x,y,c] of TB.map((p,k)=>[p[0],p[1],CL[k]])){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(x+4,y+5,24,0,TAU);ctx.fill();
   ctx.fillStyle='#6b4a2a';for(let k=0;k<4;k++){const a=k*1.57+.4;ctx.fillRect(x+Math.cos(a)*22-4,y+Math.sin(a)*22-4,8,8)}
   ctx.fillStyle=c;ctx.beginPath();for(let k=0;k<8;k++){const a=k*TAU/8;ctx.lineTo(x+Math.cos(a)*20,y+Math.sin(a)*20)}ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.4;for(let k=0;k<8;k+=2){const a=k*TAU/8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*20,y+Math.sin(a)*20);ctx.stroke()}ctx.fillStyle='#f4f0e6';ctx.beginPath();ctx.arc(x,y,2.4,0,TAU);ctx.fill()}
- drawSign((BARZ()[0]+BARZ()[2])/2,BARZ()[3]-18,t2('bar.title'),1)}
+ drawSign((BARZ()[0]+BARZ()[2])/2,BARZ()[3]-18,t2('bar.title'),1,signOff('bar'))}
 // ---------- cuatro cosas escondidas por el pueblo: quien mira con calma, encuentra ----------
 const HID=[{k:'bell',x:2380,y:150},{k:'drone',x:2900,y:300},{k:'photo',x:-640,y:760},{k:'crook',x:160,y:1450}];
 let HIDP=null;
@@ -17665,7 +17668,7 @@ function shopBld(z,roof,awn,sign,kind,t){const [x0,y0,x1,y1]=z,bx=x0+10,by=y0+56
   ctx.strokeStyle='#c77dba';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x1-110,y0+14);ctx.bezierCurveTo(x1-90,y0-6,x1-70,y0+30,x1-50,y0+8);ctx.stroke()}
  if(kind==='roba')robaFront(x0,y0,x1,t);
  if(kind==='vet'){ctx.fillStyle='#7a5434';ctx.fillRect(x0+30,y0+4,50,12);ctx.fillStyle='#5a3a24';ctx.fillRect(x0+30,y0+16,4,8);ctx.fillRect(x0+76,y0+16,4,8)}
- drawSign((x0+x1)/2,y1+24,sign,1)}
+ drawSign((x0+x1)/2,y1+24,sign,1,signOff({feed:'shop'}[kind]||kind))}
 // farolas, focos del campo de concurso y las luces de la granja de en Max
 const VLAMPS=[[-640,630],[-140,630],[-640,1050],[-140,1050],[-940,1150],[-560,1160],[-250,1160],[-60,1120],[475,815],[745,905],[460,100],[745,200],[-1000,830],[-300,830],[160,830],[1030,630],[1585,680],[1585,985],[1880,1065],[2300,850],[-700,330],[1260,150]];
 // cap fanal al mig d'un camí (ni dels camins del poble ni del camí gran): si en toca cap, s'aparta a la vora, de costat
