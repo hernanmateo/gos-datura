@@ -10636,7 +10636,7 @@ function vSolids(){if(!L||!L.casa)return [];const k=(conVis()?'c':'')+['cama','h
  {const [x0,y0,x1,y1]=VZ.camp,cx=(x0+x1)/2;o.push({s:[x0,y0,x1,y0]},{s:[x0,y0,x0,y1]},{s:[x1,y0,x1,y1]},{s:[x0,y1,cx-56,y1]},{s:[cx+56,y1,x1,y1]},{r:[x1-170,y0+60,x1-50,y0+180]});for(const [mx,my] of CAMPM())o.push({c:[mx,my,10]})}
  {const m=VZ.max;o.push({r:[m[0]+296,m[1]+166,m[0]+364,m[1]+208]})}
  for(const r of obRects())o.push({r});
- for(const [lx,ly] of VLAMPS)o.push({c:[lx,ly,7]});for(const f of farmFences())o.push({s:f});
+ try{vLampFix()}catch(e){}for(const [lx,ly] of VLAMPS)o.push({c:[lx,ly,7]});for(const f of farmFences())o.push({s:f});
  return VSOL=o}
 let VGB=0;function vSolid(x,y,m){for(const q of vSolids()){if(q.c){if(VGB&&q.c[2]<12)continue;if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+(q.c[2]<12?Math.min(m,5):m))return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m)return true}
  for(const o of obs){const r=o.kind==='tree'?10:(o.r||o.cr*.4);if(Math.hypot(x-o.x,y-o.y)<r+m)return true}return false}
@@ -17657,8 +17657,11 @@ function shopBld(z,roof,awn,sign,kind,t){const [x0,y0,x1,y1]=z,bx=x0+10,by=y0+56
  drawSign((x0+x1)/2,y1+24,sign,1)}
 // farolas, focos del campo de concurso y las luces de la granja de en Max
 const VLAMPS=[[-640,630],[-140,630],[-640,1050],[-140,1050],[-940,1150],[-560,1160],[-250,1160],[-60,1120],[475,815],[745,905],[460,100],[745,200],[-1000,830],[-300,830],[160,830],[1030,630],[1585,680],[1585,985],[1880,1065],[2300,850],[-700,330],[1260,150]];
-// cap fanal al mig d'un camí: si n'hi ha cap a tocar, s'aparta a la vora
-(function(){const near=(x,y)=>{let best=null;for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++){const r=segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1]);if(!best||r[0]<best[0])best=r}return best};for(const L0 of VLAMPS)for(let k=0;k<4;k++){const b=near(L0[0],L0[1]);if(!b||b[0]>=56)break;let dx=L0[0]-b[1],dy=L0[1]-b[2],l=Math.hypot(dx,dy);if(l<1){dx=0;dy=1;l=1}L0[0]=b[1]+dx/l*60;L0[1]=b[2]+dy/l*60}})();
+// cap fanal al mig d'un camí (ni dels camins del poble ni del camí gran): si en toca cap, s'aparta a la vora, de costat
+const VLAMPS0=VLAMPS.map(l=>l.slice());let VLFX=null;
+function vLampFix(){if(VLFX===route)return;VLFX=route;const P=[...VPATHS.map(vp=>[vp,58]),...(route&&route.length>1?[[route,66]]:[])];
+ const near=(x,y)=>{let best=null;for(const [vp,m] of P)for(let i=0;i<vp.length-1;i++){const r=segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1]);if(r[0]<m&&(!best||r[0]-m<best[0]-best[3]))best=[...r,m]}return best};
+ VLAMPS0.forEach((o,k)=>{const L0=VLAMPS[k];L0[0]=o[0];L0[1]=o[1];for(let n=0;n<6;n++){const b=near(L0[0],L0[1]);if(!b)break;let dx=L0[0]-b[1],dy=L0[1]-b[2],l=Math.hypot(dx,dy);if(l<1){dx=0;dy=1;l=1}L0[0]=b[1]+dx/l*(b[3]+4);L0[1]=b[2]+dy/l*(b[3]+4)}});VSOL=null}
 const CAMPM=()=>{const z=VZ.camp;return [[z[0]-30,z[1]-30],[z[2]+30,z[1]-30],[z[0]-30,z[3]+30],[z[2]+30,z[3]+30]]};
 const MAXL=()=>{const z=VZ.max;return [[z[0]+10,z[1]-10],[z[2]+10,z[1]-10],[z[0]+10,z[3]+10],[z[2]+10,z[3]+10],[z[0]+300,z[1]+200]]};
 const lampOn=()=>{if(CONC&&CONC.night)return true;if(typeof hAuto==='function'&&hAuto()){const h=gHour();return h>=19.9||h<6.9}return DAYT==='noche'||DAYT==='tarde'};
@@ -17725,7 +17728,7 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
  drawSign(EXITW.x+20,EXITW.y-60,t2('v.place.exit'),HIST.s>=3);drawSign(MEADOW.x+90,MEADOW.y-150,t2('v.place.meadow'),!!HIST.esc);
  // el 4x4 blanco de la Vera, aparcado en la plaza
  if(VARR)car4x4(VARR.x,VARR.y,VARR.a);else if(veraCarOn()){const VR=veraCarR();car4x4(VR[0]+61,VR[1]+34,Math.PI)}
- VLAMPS.forEach(([x,y],i)=>lampPost(x,y,on&&lampLv(i,t)>.5,t))}
+ vLampFix();VLAMPS.forEach(([x,y],i)=>lampPost(x,y,on&&lampLv(i,t)>.5,t))}
 function drawPuebloPeople(t,noQuim){const px=1/cam.s,G=vGoal();
  const LBL=[],qx=QM?QM.x:0,qy=QM?QM.y:0;
  for(const n of NPCS){if(n.only&&!n.only()||n._eh)continue;if(n.sc){ctx.save();ctx.translate(n.x,n.y);ctx.scale(n.sc,n.sc);ctx.translate(-n.x,-n.y)}if(n.bye){ctx.save();ctx.globalAlpha=n.bye.a??1;byeBag(n)}drawPerson(n.x,n.y,n.h,AV[n.id],n.g,false,bigot(n.id));if(FEAT.sgj)sgjCarry(n);if(n.bag||n.chat)erDraw(n);if(n.bye)ctx.restore();if(n.sc)ctx.restore();
