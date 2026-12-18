@@ -7518,7 +7518,10 @@ function updDog(d,dt){
   else{mode='guarda';let a=null,bd=1e9,nw=null;for(const w of wolves){const dd=Math.hypot(w.x-F.cx,w.y-F.cy);if(dd<bd){bd=dd;nw=w;a=Math.atan2(w.y-F.cy,w.x-F.cx)}}
    if(a===null){// sense perill: a la reraguarda, darrere del ramat respecte d'on va (com el pastor), sense posar-se davant
     const G=(typeof route!=='undefined'&&route&&route.length)?{x:route[0][0],y:route[0][1]}:PENC,ga=Math.atan2(F.cy-G.y,F.cx-G.x),ord=dogs.filter(o=>o.fam==='p').indexOf(d);const ta=ga+(ord%2?1:-1)*Math.ceil(ord/2)*.5;d.pa=d.pa===undefined?ta:d.pa+adiff(d.pa,ta)*Math.min(1,dt*1.2);a=d.pa}else d.pa=a;
-   tx=F.cx+Math.cos(a)*(F.r+45);ty=F.cy+Math.sin(a)*(F.r+45);const dist=Math.hypot(tx-d.x,ty-d.y);want=dist>40?Math.min(140*d.spd,dist*1.1):0;if(dist<=40&&F.st<.4)lie=true;
+   tx=F.cx+Math.cos(a)*(F.r+45);ty=F.cy+Math.sin(a)*(F.r+45);
+   // si en Quim camina sol darrere el ramat, el guardià va al seu costat
+   if(bd>=1e9&&SH&&SH.auto){const ord=dogs.filter(o=>o.fam==='p').indexOf(d),sa=Math.atan2(F.cy-SH.y,F.cx-SH.x)+Math.PI/2,sd=(ord%2?-1:1)*(28+Math.floor(ord/2)*24);tx=SH.x+Math.cos(sa)*sd;ty=SH.y+Math.sin(sa)*sd}
+   const dist=Math.hypot(tx-d.x,ty-d.y);want=dist>40?Math.min(140*d.spd,dist*1.1):0;if(dist<=40&&F.st<.4)lie=true;
    look=bd<900?nw:null}}
  else if(wolvesOn()&&(wv=huntWolf(d))){mode='lobo';d.lying=false;tx=wv.x;ty=wv.y;want=250*d.spd;look=wv}
  else{
@@ -9552,7 +9555,7 @@ function shepReset(){SH=null;shP=null;if(yardOn||!F.n)return;const a=Math.atan2(
 function shepAuto(s,dt){if(s.path.length||s.drawing||s.call||CONC||L.prac||L.esc||L.casa||phase!=='play'||!F.n||localStorage.getItem('gos.qauto')==='0'){s.idle=0;s.auto=null;return null}
  s.idle=(s.idle||0)+dt;if(s.idle<6)return null;s.autoT=(s.autoT||0)-dt;
  if(!s.auto||s.autoT<=0){s.autoT=1.5;const ux0=PENC.x-F.cx,uy0=PENC.y-F.cy,ul=Math.hypot(ux0,uy0)||1,ux=ux0/ul,uy=uy0/ul;
-  let back=F.r+150;for(const d of dogs){const p=(d.x-F.cx)*ux+(d.y-F.cy)*uy;back=Math.max(back,-p+90)}back=Math.min(back,F.r+420);
+  let back=F.r+150;for(const d of dogs){if(d.fam==='p')continue;const p=(d.x-F.cx)*ux+(d.y-F.cy)*uy;back=Math.max(back,-p+90)}back=Math.min(back,F.r+420);
   const sp=(s.x-F.cx)*ux+(s.y-F.cy)*uy,px=-uy,py=ux,side=((s.x-F.cx)*px+(s.y-F.cy)*py)>=0?1:-1;
   // si encara és davant o al costat del ramat, primer el vora per fora (no hi passa pel mig)
   if(sp>-F.r*.4&&Math.hypot(s.x-F.cx,s.y-F.cy)<F.r+260)s.auto={x:F.cx+px*side*(F.r+170)-ux*F.r*.4,y:F.cy+py*side*(F.r+170)-uy*F.r*.4};
