@@ -4879,7 +4879,7 @@ const I18N_ES=/*ES-INICIO*/{
  "alm.n.ina":"Inauguración",
  "alm.n.dc":"Diada castellera",
  "gal.door":"La puerta del gallinero",
- "gal.doorO":"Abierta: las gallinas salen al patio de día. De noche, el zorro ronda.",
+ "gal.doorO":"Abierta: de día las gallinas salen a pastar al prado y al anochecer vuelven solas. De noche, el zorro ronda.",
  "gal.doorC":"Cerrada: las gallinas están dentro, seguras, pero ponen menos.",
  "gal.close":"Cerrar",
  "gal.open":"Abrir",
@@ -4887,7 +4887,7 @@ const I18N_ES=/*ES-INICIO*/{
  "gal.closed":"Puerta cerrada. El zorro tendrá que cenar en otra parte.",
  "gal.closeH":"Anochece y la puerta del gallinero está abierta. Si no la cierras, puede venir el zorro.",
  "gal.openH":"Las gallinas siguen encerradas. Ábreles la puerta, que en el patio hay grano.",
- "gal.foxN":"Esta noche el zorro ha bajado del prado y se ha llevado una gallina. La puerta estaba abierta.",
+ "gal.foxN":{"one": "Esta noche el zorro ha bajado del prado y se ha llevado una gallina. La puerta estaba abierta.", "other": "Esta noche el zorro ha bajado del prado y se ha llevado {n} gallinas. La puerta estaba abierta."},
  "v.mestre.0":"Cada mañana subo del valle en coche. Treinta y dos curvas: los niños se las saben de memoria porque se las pongo de problema de mates.",
  "v.mestre.1":"En la escuela tenemos seis niveles y una sola aula. Los mayores explican a los pequeños, y yo hago ver que no me he quedado sin trabajo.",
  "v.mestre.2":"Colecciono piedras de la montaña. Los niños me traen cada lunes. Ya tengo la montaña entera, pero desordenada.",
@@ -11840,7 +11840,13 @@ function drawGal(t){if(!GAL)galLoad();if(!drawGal.k||t-drawGal.k>4){drawGal.k=t;
  // les gallines: picotegen, caminen a trossets, s'espolsen
  const dt=Math.min(.05,Math.max(0,t-(drawGal.t||t)));drawGal.t=t;
  const out=!FEAT.galDoor||galOut(),dusk=FEAT.galDoor&&gHour()>=20.25&&gHour()<20.75;
- for(const h of (out?galHens():[])){h.w-=dt;if(dusk){h.tx=x0+64+rnd(-4,4);h.ty=y1-110;h.w=1}if(h.w<=0){if(Math.random()<.45){h.tx=clamp(h.x+rnd(-50,50),x0+14,x1-14);h.ty=clamp(h.y+rnd(-40,40),y0+14,y1-114);h.w=rnd(.6,1.6)}else{h.tx=null;h.pk=rnd(.6,1.8);h.w=h.pk}}
+ const gx=(x0+x1)/2,opn=FEAT.galDoor&&GAL.dr;
+ // amb la porta oberta surten a pasturar al prat (passant per la porta del reixat) i al vespre tornen a dormir
+ for(const h of (out?galHens():[])){h.w-=dt;const outS=h.y<y0;
+  if(dusk){if(outS&&!h.via){h.via=1;h.tx=gx+rnd(-6,6);h.ty=y0+12}else if(!outS){h.via=0;h.tx=x0+64+rnd(-4,4);h.ty=y1-110}h.w=1}
+  else if(h.via&&h.tx!=null&&Math.hypot(h.tx-h.x,h.ty-h.y)<4){h.via=0;h.tx=h.nx;h.ty=h.ny;h.w=rnd(1,2)}
+  if(h.w<=0&&!h.via){if(Math.random()<.45){const wantOut=opn&&(outS?Math.random()<.85:Math.random()<.35);let nx,ny;if(wantOut){nx=clamp((outS?h.x:gx)+rnd(-90,90),x0-170,x1+170);ny=clamp((outS?h.y:y0-40)+rnd(-60,60),y0-280,y0-24)}else{nx=clamp((outS?gx:h.x)+rnd(-50,50),x0+14,x1-14);ny=clamp((outS?y0+30:h.y)+rnd(-40,40),y0+14,y1-114)}
+    if(wantOut!==outS){h.via=1;h.nx=nx;h.ny=ny;h.tx=gx+rnd(-6,6);h.ty=outS?y0-8:y0+12}else{h.tx=nx;h.ty=ny}h.w=rnd(.8,2)}else{h.tx=null;h.pk=rnd(.6,1.8);h.w=h.pk}}
   if(h.tx!=null){const dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy);if(d>2){h.h=Math.atan2(dy,dx);h.x+=dx/d*Math.min(d,38*dt);h.y+=dy/d*Math.min(d,38*dt)}}
   if(h.pk>0)h.pk-=dt;const peck=h.pk>0?Math.max(0,Math.sin(t*16+h.c))*3:0,C=HENC[h.c];
   ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.h);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(2,3,8,6,0,0,TAU);ctx.fill();
@@ -13797,9 +13803,9 @@ const galNight=()=>{const h=gHour();return h>=20.75||h<7};
 const galOut=()=>!!(GAL&&GAL.lv&&GAL.dr&&!galNight());
 function galFox(){if(!FEAT.galDoor||!GAL||!GAL.lv)return;const gd=gDay(),h=gHour();if(GAL.fx==null){GAL.fx=gd-1;galSave();return}
  let n=null;if(h>=23)n=gd;else if(h<7)n=gd-1;else if(GAL.fx<gd-1)n=gd-1;
- if(n!=null&&GAL.fx<n){GAL.fx=n;if(GAL.dr&&GAL.n>0&&srnd(n*71+VSEED)()<.6){GAL.n--;GAL.fl=n;if(h>=23||h<7)FOXA={t0:T};}galSave()}
+ if(n!=null&&GAL.fx<n){GAL.fx=n;if(GAL.dr&&GAL.n>0&&srnd(n*71+VSEED)()<.6){const rr=srnd(n*13+VSEED)(),k=Math.min(GAL.n,rr<.55?1:rr<.85?2:3);GAL.n-=k;GAL.fk=k;GAL.fl=n;if(h>=23||h<7)FOXA={t0:T};}galSave()}
  // els avisos: al vespre, que la tanquis; al matí, que l'obris; i si la guineu hi ha entrat
- if(L&&L.casa&&yardFull){if(GAL.fl!=null&&GAL.fl===gd-1&&h>=7&&GAL.flS!==gd){GAL.flS=gd;galSave();showHint(t('gal.foxN'),9,true)}
+ if(L&&L.casa&&yardFull){if(GAL.fl!=null&&GAL.fl===gd-1&&h>=7&&GAL.flS!==gd){GAL.flS=gd;galSave();showHint(t('gal.foxN',{n:GAL.fk||1}),9,true)}
   else if(GAL.dr&&GAL.n>0&&h>=20.4&&h<23&&GAL.hn!==gd){GAL.hn=gd;galSave();showHint(t('gal.closeH'),8,true)}
   else if(!GAL.dr&&h>=7.5&&h<11&&GAL.ho!==gd){GAL.ho=gd;galSave();showHint(t('gal.openH'),8,true)}}}
 // la guineu: baixa del prat, entra per la porta del pati i se'n torna amb una gallina a la boca
