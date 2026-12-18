@@ -6471,7 +6471,22 @@ const I18N_ES=/*ES-INICIO*/{
  "br.miss":"Anoche tocaba {k} y el cubo estaba dentro: ahora hay una bolsa fuera de casa. Si no las llevas al punto de reciclaje, se van amontonando y huelen.",
  "act.wait":"{who} y el pueblo te esperan. No empezarán sin ti.",
  "act.go":"Ir",
- "act.goal":"Te esperan en un acto del pueblo: toca «Ir» en el aviso de arriba o ve tú."}/*ES-FIN*/;
+ "act.goal":"Te esperan en un acto del pueblo: toca «Ir» en el aviso de arriba o ve tú.",
+ "son.t":"Quim tiene sueño",
+ "son.h":"Ya es tarde: Quim camina cada vez más despacio. A las cuatro, a dormir. Un café en el bar da unas horas más.",
+ "son.h2":"El café ya no hace tanto efecto: Quim empieza a ir despacio. A las siete, como mucho, a dormir.",
+ "son.z":"Quim no puede más: se va a dormir.",
+ "bar.dr.0":"Un cortado",
+ "bar.dr.1":"Café de especialidad de origen único",
+ "bar.dr.2":"Flat white de avena con canela de Ceilán",
+ "bar.dr.3":"Batido de matcha ceremonial, leche de almendra de primera presión y un velo de oro comestible",
+ "bar.drSub":"Una consumición al día. Si se hace tarde, da unas horas más de cuerda.",
+ "bar.drLate":"La última de la noche. Quim aguantará unas horas más.",
+ "bar.drDone":"Hoy ya has tomado lo tuyo. Mañana, más.",
+ "bar.drOk.0":"Ramon te pone un cortado. Ahora aguantarás hasta tarde.",
+ "bar.drOk.1":"Ramon te explica de dónde viene el grano mientras el café se enfría. Aguantarás hasta tarde.",
+ "bar.drOk.2":"Ramon te dibuja un corazón en la espuma. Antes hacía cortados. Aguantarás hasta tarde.",
+ "bar.drOk.3":"Ramon te lo sirve con una cucharilla de nácar y sin mirarte a los ojos. Aguantarás hasta tarde. La cartera, no tanto."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10899,7 +10914,7 @@ function vGo(x,y,goal){if(NFE&&NFE.world)return;QM.path=vPath(x,y);QM.goal=goal|
 function vUpd(dt){if(!QM)return;const q=QM;
  if(q.path.length){while(q.path.length>1&&Math.hypot(q.path[0].x-q.x,q.path[0].y-q.y)<30)q.path.shift();
   const p=q.path[0],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy),da=adiff(q.h,Math.atan2(dy,dx));q.h+=clamp(da,-dt*4.2,dt*4.2);
-  const last=q.path.length===1,tv=salSpd()*118*(1+Math.min(1.5,q.path.length/220))*(1-Math.min(.65,Math.abs(da)/2))*(last?Math.min(1,.35+d/70):1)*(1+.06*Math.sin(T*.9));q.v+=(tv-q.v)*Math.min(1,dt*3);
+  const last=q.path.length===1,tv=salSpd()*qmSpd()*118*(1+Math.min(1.5,q.path.length/220))*(1-Math.min(.65,Math.abs(da)/2))*(last?Math.min(1,.35+d/70):1)*(1+.06*Math.sin(T*.9));q.v+=(tv-q.v)*Math.min(1,dt*3);
   {const ox=q.x,oy=q.y;q.x+=Math.cos(q.h)*q.v*dt;q.y+=Math.sin(q.h)*q.v*dt;if(vHard(q.x,q.y)&&!vHard(ox,oy)){if(!vHard(q.x,oy))q.y=oy;else if(!vHard(ox,q.y))q.x=ox;else{q.x=ox;q.y=oy;q.v*=.5}}}q.g+=dt*4*q.v/118;
   if(last)q.lt=(q.lt||0)+dt;else q.lt=0;if(!isFinite(q.x)||!isFinite(q.y)){q.x=1180;q.y=900;q.path=[];q.v=0}
   // si en un segon i mig gairebé no avança (un objecte, una cantonada), salta el punt o torna a buscar camí; si tot i així no surt, es desencalla una mica cap endavant
@@ -10934,6 +10949,18 @@ const salAwake=()=>Math.max(0,(GCK.m-salLoad().wk)/60);
 // 0 bé, 1 cansat, 2 refredat, 3 malalt
 const salLv=()=>{if(!FEAT.metge)return 0;const S=salLoad();return S.ill===2?3:S.ill===1?2:salAwake()>=20?1:0};
 const salSpd=()=>[1,.85,.7,.55][salLv()];
+// ---------- la son d'en Quim: a partir de les onze de la nit camina cada cop més a poc a poc; a les quatre, a dormir. Un cafè al bar dona unes hores més ----------
+const nightKey=()=>gHour()<7?gDay()-1:gDay();
+function qmTired(){try{if(!FEAT.nit||VIS||!yardFull||!HIST.fin)return 0;const h=gHour();if(h>=7&&h<23)return 0;const x=h>=23?h-23:h+1,off=HIST.cafe===nightKey()?3:0;return clamp((x-off)/5,0,1)}catch(e){return 0}}
+const qmSpd=()=>1-.45*qmTired();
+setInterval(()=>{try{const f=qmTired();if(f<=0)return;const nk=nightKey();
+ if(HIST.sonH!==nk&&f>.05&&yardFull&&!DLG&&!uiBusy()){HIST.sonH=nk;histSave();showHint(`<p class="story-k">${t('son.t')}</p><p>${t(HIST.cafe===nk?'son.h2':'son.h')}</p>`,9,true)}
+ if(f>=1&&HIST.sonZ!==nk&&yardFull&&!DLG&&!uiBusy()&&!FIN&&!FNL){HIST.sonZ=nk;histSave();toast(t('son.z'),3.5);setTimeout(()=>{try{sleepNow()}catch(e){}},1800)}}catch(e){}},2000);
+// la consumició del bar: una al dia. El que es pren depèn de com està el poble: com més segones residències, més car i més «gourmet»
+function barDrink(){let lv=0;try{const P=polLoad();lv=polOn()&&P.may==='ferran'?Math.min(3,1+(P.lv||0)):0}catch(e){}return {lv,c:[3,7,16,42][lv]}}
+function barDrinkHTML(){if(!FEAT.nit)return '';const D=barDrink(),done=HIST.barD===gDay(),late=gHour()>=21||gHour()<7;
+ return `<div class="k-card ba-dr"><div class="k-name"><b>${t('bar.dr.'+D.lv)}</b><small>${t(done?'bar.drDone':late?'bar.drLate':'bar.drSub')}</small></div><button type="button" class="k-buy" data-bardr="1"${done?' disabled':''}>${fmtNum(D.c)}</button></div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-bardr]'))return;if(HIST.barD===gDay())return;const D=barDrink();if(!KEN||KEN.coins<D.c){needCoins(D.c);return}ecoTag('compra');addCoins(-D.c);HIST.barD=gDay();HIST.cafe=nightKey();histSave();try{coinChing(2)}catch(e){}buzz(15);toast(t('bar.drOk.'+D.lv),4);barRender()});
 const conVis=()=>{try{return !FEAT.fil||!!HIST.fin}catch(e){return true}};const ecoVis=conVis;
 const conLv=()=>{try{const P=polLoad();return P.may==='ferran'?clamp(P.lv,1,3):0}catch(e){return 0}};
 const conIns=()=>salLoad().ins===Math.floor(gDay()/GSEAL);
@@ -17521,7 +17548,7 @@ function barRender(){coinsUI();const B=$('baBody');$('baTitle').textContent=t(ba
  if(barView==='bot'){botRender();return}
  if(barView==='boto'){botoRender();return}
  const day=gToday(),seed=[...day].reduce((a,c)=>a*31+c.charCodeAt(0),3)>>>0,hr=gHour(),late=FEAT.nit&&hr<7,ram=!late||hr<.5,here=late?[]:BARP.filter((p,i)=>((seed>>i)&1)||p==='dolors'||p==='jaume'||p==='pep');
- B.innerHTML=`<div class="k-list">${ram?`<div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(FEAT.nit&&(hr>=23.5||hr<.5)?'bar.closing':npcLine('ramon')||'v.ramon.0'))}</small></div></div>`:''}<p class="k-note">${t(late?'bar.night':'bar.note')}</p>`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
+ B.innerHTML=`<div class="k-list">${ram?`<div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(FEAT.nit&&(hr>=23.5||hr<.5)?'bar.closing':npcLine('ramon')||'v.ramon.0'))}</small></div></div>`:''}<p class="k-note">${t(late?'bar.night':'bar.note')}</p>${ram?barDrinkHTML():''}`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.title')}</b><small>${t(late?'bar.noOne':'dom.sub')}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baPlay"'}>${t('dom.play')}</button></div>`+
   (FEAT.domOnline?`<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`:'')+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${late?t('bar.noOne'):t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baBot"'}>${t('dom.play')}</button></div><div class="k-card ba-dom"><div class="k-name"><b>${t('bt.onTitle')}</b><small>${t('bt.onSub')}</small></div><button type="button" class="k-buy" data-bto="open">${t('dom.play')}</button></div>`:'')+`</div>`;
