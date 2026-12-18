@@ -6310,7 +6310,14 @@ const I18N_ES=/*ES-INICIO*/{
  "dh.less":"Con el zumbido de los drones, las ovejas rinden menos: un 30 % menos de leche y de lana. Las cuentas cuadran; ellas, no tanto.",
  "grp.dogLearn":"A nivel {n} aprenderá a llevar un grupo a ordeñar o a esquilar cuando se lo pidas.",
  "grp.dogSmall":"Con un rebaño tan pequeño aún no hace falta: llévalas tú.",
- "grp.dogAsk":"Ya sabe. Dile adónde y lleva un grupo mientras estás en el pueblo."}/*ES-FIN*/;
+ "grp.dogAsk":"Ya sabe. Dile adónde y lleva un grupo mientras estás en el pueblo.",
+ "ina.wait":"Ya está acabado, pero se inaugura {d} a las doce. Hasta entonces, cerrado.",
+ "ina.remT":"Inauguración",
+ "ina.rem":"Hoy a las doce, {who} inaugura {p}. Hasta que no se corte la cinta, no se abre.",
+ "ina.rc.0":"Y desde hoy, la basura va puerta a puerta y separada: cinco cubos en cada casa.",
+ "ina.rc.1":"Orgánico, envases, papel, vidrio y resto. Cada noche el camión recoge uno o dos, según el calendario: se saca a la calle lo que toca y por la mañana el cubo vuelve a estar en casa.",
+ "ina.rc.2":"Lo que se separa bien se vende y la caja del pueblo lo nota. El resto, en cambio, nos cuesta: cuanto menos hacemos, menos pagamos.",
+ "ina.rc.3":"El calendario está en la pantalla de la basura de casa. Lo miraré cada tarde."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10954,6 +10961,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
  if(g.brPick){brPick();return}
  if(g.brCarry){brThrow();return}
  if(g.place){const k=g.place;if(VIS&&k!=='meadow'){toast(t('vis.notHere'),3);return}
+  {const ip=inaPend(k);if(ip&&!(inaLive()===ip)){toast(t('ina.wait',{p:ip.nm,d:ip.d===gDay()?t('ina.today'):t('ina.tomorrow')}),4.5);return}if(ip&&inaLive()===ip){QM.goal=null;inaStart(ip);return}}
   if(SHOPK.includes(k)&&!shopOpenK(k)){toast(t(festiu()?'shop.closedF':shopOpen()?'shop.closedR':'shop.closed',{n:npcName(SHOPOWN[k]||'pep')}),3.4);return}
   {const uk={llac:'pesca',pesca:'pesca',cmp:'mgolf',gal:'gal',hort:'hort',bar:'bar',pista:twSt()>=4?'pista':null}[k];if(uk&&!unPass(uk,()=>{QM.goal={place:k};vArrive()}))return}
   if(k==='shop'&&HIST.gift===1&&upL('cama')<UPMAX){dialog('gp',()=>{openKennel('home');kUpF=['cama'];kenRender()});return}
@@ -11643,7 +11651,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  {const ps=pescaSpot();if(ps&&near(ps,110))return ['pesca',ps.x,ps.y]}
  if(FEAT.brossa&&(near(BIN_H,55)||near(BIN_S,45)))return ['bins',BIN_H.x+36,BIN_H.y+6];
  if(FEAT.bolets&&near(BOSCSIGN,80))return ['bosc',BOSCSIGN.x,BOSCSIGN.y+30];
- if(FEAT.brossa&&twSt()>=3&&inRect(w,[PISZ[0]-120,PISZ[1]-40,PISZ[2]+60,PISZ[3]+60],0)){const A=pisLift().a;return ['pista',A.x-60,A.y+80]}
+ if(FEAT.brossa&&twStR()>=3&&inRect(w,[PISZ[0]-120,PISZ[1]-40,PISZ[2]+60,PISZ[3]+60],0)){const A=pisLift().a;return ['pista',A.x-60,A.y+80]}
  if(FEAT.brossa&&inRect(w,[DUMP[0]-30,DUMP[1]-90,DUMP[2]+30,DUMP[3]+30],0))return ['deix',BRDOOR.x,BRDOOR.y+30];
  if(finOwn('gal')&&inRect(w,[FZ.coop[0]-20,FZ.coop[1]-50,FZ.coop[2]+20,FZ.coop[3]+20],0))return ['gal',(FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-40];
  {const m=MASX();if(inRect(w,[m[0]-(upL('casa')>=4?112:0),m[1],m[2],m[3]],0))return ['casa',MASH.x,m[3]+40]}
@@ -12530,10 +12538,10 @@ function twTick(){try{polTick()}catch(e){}if(!FEAT.town||VIS)return;const T=twLo
  while(T.t<d&&n<60){T.t++;n++;const dd=T.t;twAdd('tax',Math.round(twTaxBase()*polTax()*(polOn()?(.3+.7*polLoad().pop)*polEduK():1)));
   if(typeof ramOn==='function'&&ramOn())twAdd('tur',Math.round(turN(dd)*4*turPriceK(dd)));
   if(typeof ramOn==='function'&&ramOn()){const r=srnd(dd*17+3)(),se=gSeaOf(dd),k=se==='primavera'?1.4:se==='hivern'?.5:1;twAdd('ram',Math.round((3+r*4)*k)+([1,4].includes(gWd(dd))?Math.round((4+r*5)*k):0))}
-  if(FEAT.brossa){const K=dxKg(dd),R=K.org+K.pla+K.pap+K.vid+K.reb;if(T.st>=2){twAdd('abo',-Math.round(K.reb*.05));twAdd('recic',Math.round(K.pla*.09+K.pap*.07+K.vid*.05+K.org*.03))}else twAdd('abo',-Math.round(R*.06))}
+  if(FEAT.brossa){const K=dxKg(dd),R=K.org+K.pla+K.pap+K.vid+K.reb;if(twSt()>=2){twAdd('abo',-Math.round(K.reb*.05));twAdd('recic',Math.round(K.pla*.09+K.pap*.07+K.vid*.05+K.org*.03))}else twAdd('abo',-Math.round(R*.06))}
   if(FEAT.metge)twAdd('mCon',-Math.round(10*polBudget()));
   if(polOn()&&gWd(dd)>=5)twAdd('torn',[8,30,70,140][polGr()]||8);
-  if(T.st>=4){const w=gSeaOf(dd)==='hivern',r=srnd(dd*31+7)();twAdd('ski',Math.round(w?(gWd(dd)>=5?70:35)+r*25:(gWd(dd)>=5?18:6)+r*8))}
+  if(twSt()>=4){const w=gSeaOf(dd)==='hivern',r=srnd(dd*31+7)();twAdd('ski',Math.round(w?(gWd(dd)>=5?70:35)+r*25:(gWd(dd)>=5?18:6)+r*8))}
   if(KEN&&Math.floor(dd/7)!==T.wk){T.wk=Math.floor(dd/7);const p=Math.min(KEN.coins,Math.round(24*polTax()));if(p>0){const pi=Math.round(6*p/10);ecoTag('ibi');addCoins(-pi);ecoTag('brossa');addCoins(-(p-pi));brSkip();twAdd('mine',6*p/10,1);twAdd('res',4*p/10,1)}
    // la quota d'autònom: cada setmana, mani qui mani (és de l'Estat, no del poble)
    if(HIST.fin){const q=Math.min(KEN.coins,AUTOQ);if(q>0){ecoSync();ecoTag('auto');addCoins(-q);ecoSync();brSkip()}}
@@ -12542,7 +12550,9 @@ function twTick(){try{polTick()}catch(e){}if(!FEAT.town||VIS)return;const T=twLo
  if(T.pj&&gDay()+gHour()/24-T.pj.d0>=TWEQ[T.pj.k].d){const k=T.pj.k;T.st=k==='recic'?2:4;T.pj=null;vGridDirty();try{const p=k==='recic'?{x:BRDOOR.x,y:BRDOOR.y+70}:{x:(PISZ[0]+PISZ[2])/2,y:PISZ[3]+40};inaPush('tw:'+k,t('tw.eq.'+k),p.x,p.y)}catch(e){}if(k==='recic'){brTick()}setTimeout(()=>toast(t(k==='recic'?'tw.fin.recic':'tw.fin.pista'),6),1200)}
  twSave()}
 const twProg=()=>{const T=twLoad();return T.pj?clamp((gDay()+gHour()/24-T.pj.d0)/TWEQ[T.pj.k].d,0,1):0};
-const twSt=()=>FEAT.town?twLoad().st:0;
+// el que es veu (l'obra feta) i el que funciona: fins que no s'inaugura, el servei no arrenca
+const twStR=()=>FEAT.town?twLoad().st:0;
+const twSt=()=>{const s=twStR();if(s===2&&inaPend('tw:recic'))return 1;if(s===4&&inaPend('tw:pista'))return 3;return s};
 function twStart(k){const T=twLoad(),e=TWEQ[k];if(T.pj)return;if((k==='recic'&&T.st!==0)||(k==='pista'&&T.st!==2))return;
  if(T.cash<twc(e.c)){toast(t('tw.short',{n:fmtNum(Math.ceil(twc(e.c)-T.cash))}),3.4);return}twAdd('equip',-e.c);T.pj={k,d0:gDay()+gHour()/24};T.st=k==='recic'?1:3;twSave();buzz(30);toast(t('tw.started',{p:t('tw.eq.'+k)}),4);openObres()}
 function twDonate(n){const T=twLoad(),s=twSea(),g=T.don[s]||0,m=Math.min(n,TWDON-g,KEN.coins);if(m<=0){if(g>=TWDON)toast(t('tw.donMax'),3);else needCoins(n);return}
@@ -12628,7 +12638,7 @@ function drawMyBins(tm){if(!FEAT.brossa||VIS)return;const B=brLoad(),ts=brTypes(
 function brFlies(x,y,n,tm,r){ctx.fillStyle='#151515';for(let i=0;i<n;i++){const a=tm*(2.4+i*.37)+i*2.1,rr=r*(.4+.6*Math.abs(Math.sin(tm*.7+i)));ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a*1.3)*rr*.6,1.6,0,TAU);ctx.fill()}}
 function brStink(x,y,tm){ctx.strokeStyle='rgba(150,170,60,.55)';ctx.lineWidth=2.2;for(let i=0;i<3;i++){const ph=(tm*.6+i/3)%1,xx=x-14+i*14,yy=y-ph*50;ctx.globalAlpha=1-ph;ctx.beginPath();for(let k=0;k<=8;k++){const py=yy-k*3;ctx.lineTo(xx+Math.sin(k*.9+tm*3+i)*4,py)}ctx.stroke()}ctx.globalAlpha=1}
 // la deixalleria vella: munts de brossa, bosses, pneumàtics, una nevera… i les mosques
-function drawDeix(tm){if(!FEAT.brossa)return;const st=twSt(),r=srnd(77);
+function drawDeix(tm){if(!FEAT.brossa)return;const st=twStR(),r=srnd(77);
  if(st<=1){const D=st===1?DUMP:DUMP;ctx.fillStyle='rgba(120,100,70,.45)';ctx.beginPath();ctx.ellipse((D[0]+D[2])/2,(D[1]+D[3])/2,(D[2]-D[0])/2,(D[3]-D[1])/2,0,0,TAU);ctx.fill();
   for(let i=0;i<46;i++){const x=D[0]+60+r()*(D[2]-D[0]-120),y=D[1]+50+r()*(D[3]-D[1]-100),s=10+r()*26;ctx.fillStyle=['#5b5348','#4a4640','#6a5f4c','#3e3a35'][i%4];ctx.beginPath();ctx.ellipse(x,y,s*1.3,s,r()*3,0,TAU);ctx.fill();
    for(let k=0;k<4;k++){ctx.fillStyle=['#d8d0c0','#c23b2e','#3d7fd0','#f2c230','#e9e9e9'][(i+k)%5];ctx.fillRect(x+(r()-.5)*s*1.8,y+(r()-.5)*s*1.2,3+r()*5,2+r()*4)}}
@@ -13708,11 +13718,15 @@ function vRing(cx,cy,R,L0,rot,tm){const n=L0.length,P=L0.map((A,i)=>{const a=rot
 // ---------- les inauguracions: tot el que es fa al poble s'inaugura, l'endemà a les dotze, amb l'alcalde, la cinta i (si n'hi ha) castells o sardanes ----------
 function inaPos(k){const c=z=>({x:(z[0]+z[2])/2,y:z[3]+40});if(k==='bib')return c(BIBZ);if(k==='escola')return c(ESCZ);if(k==='camp')return c(CMPZ);if(k==='petanca')return c(PETZ);if(k==='hipica')return {x:HIPG.x,y:HIPG.y+40};if(/^gr/.test(k))return c(VZ.camp);const P=VZ.plaza;return {x:(P[0]+P[2])/2,y:P[3]-70}}
 function inaList(){return HIST.ina||(HIST.ina=[])}
+// una obra acabada però encara per inaugurar: tancada fins que l'alcalde talla la cinta
+function inaPend(k){if(!FEAT.ina||typeof HIST==='undefined'||!HIST||!HIST.ina)return null;return HIST.ina.find(q=>q.st<3&&(q.k===k||q.k.slice(q.k.indexOf(':')+1)===k))||null}
+// el matí del dia, si ets al poble: avís a dalt, una sola vegada
+function inaRemind(){if(!FEAT.ina||!yardFull||DLG||VIS||uiBusy())return;const d=gDay(),h=gHour();if(h<8||h>=12)return;const q=inaList().find(q=>q.d===d&&q.st===0&&!q.rem);if(!q)return;q.rem=1;histSave();showHint(`<p class="story-k">${t('ina.remT')}</p><p>${t('ina.rem',{p:q.nm,who:npcName(mayorId())})}</p>`,9)}
 function inaPush(k,nm,x,y){if(!FEAT.ina||VIS)return;const L0=inaList();if(L0.some(q=>q.k===k&&q.st<3))return;const d=gDay()+(gHour()<9?0:1);L0.push({k,nm,x,y,d,st:0});histSave();
  whenFree(()=>{try{showHint(t('ina.ann',{p:nm,who:npcName(mayorId()),d:d===gDay()?t('ina.today'):t('ina.tomorrow')}),9,true)}catch(e){}},2600)}
 const inaLive=()=>{if(!FEAT.ina)return null;const d=gDay(),h=gHour();return inaList().find(q=>q.d===d&&q.st<3&&h>=11.5&&h<14)||null};
 function inaTick(){if(!FEAT.ina)return;const d=gDay(),h=gHour();let ch=0;for(const q of inaList()){if(q.st<3&&(q.d<d||(q.d===d&&h>=14))){q.st=3;q.sk=1;ch=1}}if(ch){HIST.ina=inaList().filter(q=>q.d>=d-2);histSave()}}
-function drawIna(tm){if(!drawIna.k||tm-drawIna.k>1.5){drawIna.k=tm;try{inaTick();cstWeek();cstNear()}catch(e){}}if(!FEAT.ina)return;const d=gDay(),h=gHour();for(const q of inaList()){if(q.d!==d||h<11||h>=19)continue;const {x,y}=q;
+function drawIna(tm){if(!drawIna.k||tm-drawIna.k>1.5){drawIna.k=tm;try{inaTick();cstWeek();cstNear();inaRemind()}catch(e){}}if(!FEAT.ina)return;const d=gDay(),h=gHour();for(const q of inaList()){if(q.d!==d||h<11||h>=19)continue;const {x,y}=q;
  // la cinta, les banderetes i el faristol
  bunting(x-90,y-40,x+90,y-40,tm);if(q.st<3){ctx.fillStyle='#6b4a2a';ctx.fillRect(x-62,y-6,5,30);ctx.fillRect(x+57,y-6,5,30);ctx.strokeStyle='#d8402c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-58,y);ctx.quadraticCurveTo(x,y+8,x+58,y);ctx.stroke();ctx.fillStyle='#d8402c';ctx.beginPath();ctx.arc(x,y+4,7,0,TAU);ctx.fill()}
  if(h>=11.5&&h<14&&q.st<3){const n=12;for(let i=0;i<n;i++){const a=Math.PI*.15+i/(n-1)*Math.PI*.7,R=80+(i%2)*18;drawPerson(x+Math.cos(a)*R,y+20+Math.sin(a)*R*.7,a+Math.PI+Math.sin(tm*2+i)*.05,FESTAV[i%FESTAV.length],0,false)}
@@ -13722,7 +13736,7 @@ function drawIna(tm){if(!drawIna.k||tm-drawIna.k>1.5){drawIna.k=tm;try{inaTick()
 function cstHideNpc(n){if(n.id!==mayorId())return false;return !!(inaLive()||cstDiadaOn())}
 function inaStart(q){if(!q||q.st)return;q.st=1;histSave();const may=mayorId(),k=q.k,ob=k.startsWith('ob:')?k.slice(3):null,sp=ob&&hasT('ob.in.'+ob)?'ob.in.'+ob:'ina.sp.'+(k.split(':')[1]in{recic:1,pista:1,camp:1,escola:1,bib:1,petanca:1,hipica:1}?k.split(':')[1]:/^eqn:gr/.test(k)?'gr':k.startsWith('re:')?'re':'gen');
  const pres=festaPres();DLG=null;dialogLines([[may,[sp,{p:q.nm}]],['narr',['ina.cut',{p:q.nm}]],...(pres?[['narr','ina.pres']]:[])],()=>{vTalk=null;
-  const fin=ap=>{q.st=3;histSave();clapSnd(2.5,.35+ap*.3);try{const P=polLoad();P.mood=Math.min(100,(P.mood||70)+2);polSave()}catch(e){}DLG=null;dialogLines([['narr',t(ap>.6?'ina.end2':'ina.end1',{p:q.nm})]],()=>{vTalk=null})};
+  const fin=ap=>{q.st=3;histSave();clapSnd(2.5,.35+ap*.3);try{const P=polLoad();P.mood=Math.min(100,(P.mood||70)+2);polSave()}catch(e){}DLG=null;dialogLines([['narr',t(ap>.6?'ina.end2':'ina.end1',{p:q.nm})],...(k==='tw:recic'?[[may,'ina.rc.0'],['narr','ina.rc.1'],[may,'ina.rc.2'],['quim','ina.rc.3']]:[])],()=>{vTalk=null})};
   if(pres){fin(.2);return}
   if(k==='eqn:petanca'&&FEAT.petanca){DLG=null;dialogLines([['dolors','ina.pq']],()=>{vTalk=null;pqOpen('ina',{onEnd:s=>fin(s.ap)})});return}
   if(cstOn()){DLG=null;dialogLines([['quim','ina.cst']],()=>{vTalk=null;cgOpen({ev:'ina',rondes:1,onEnd:s=>fin(s.ap)})});return}
