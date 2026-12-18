@@ -683,6 +683,7 @@ body.homing:has(#golfScr.on) .toast.on{opacity:1!important;transform:translate(-
 body:has(#golfScr.on) .toast{z-index:400;top:calc(max(16px,env(safe-area-inset-top)) + 104px)}
 /* les notícies del poble no tapen cap pantalla oberta */
 body:has(.ov.on) #toast.vil,body:has(.menu.on) #toast.vil{opacity:0!important;pointer-events:none!important}
+body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opacity:0!important;pointer-events:none!important;transition:opacity 2s}
 </style>
 </head>
 <body>
@@ -8471,7 +8472,7 @@ function zoomAt(mx,my,fn){const w0=toWorld(mx,my);fn();cam.s=yardOn&&yardFull?ya
 function updCam(dt){let fx,fy,ts;if(introT>0)introT-=dt;
  // en casa: el patio, en la franja clara del centro de la pantalla de inicio
  if(CAMO){fx=CAMO.x;fy=CAMO.y;ts=Math.min(RW/(CAMO.w||1100),RH/(CAMO.h||950))}
- else if(yardOn&&yardFull){const c=YC();ts=yardTS();if(CAMLOOK){CAMLOOK.a+=dt;if(CAMLOOK.a>1.2&&!DLG){CAMLOOK=null;if(QM)QM.follow=true}}if(!yardSel&&CAMLOOK){const k=Math.min(1,dt*(CAMLOOK.f||1.4));ycam.x+=(CAMLOOK.x-c.x-ycam.x)*k;ycam.y+=(CAMLOOK.y-c.y-ycam.y)*k}else if(!yardSel&&QM&&QM.follow){const k=Math.min(1,dt*(CAMBACK>0?1.2:2.5));CAMBACK=Math.max(0,CAMBACK-dt);ycam.x+=(QM.x-c.x-ycam.x)*k;ycam.y+=(QM.y-c.y-ycam.y)*k}if(yardSel){ycam.x+=(yardSel.x-c.x-ycam.x)*Math.min(1,dt*3);ycam.y+=(yardSel.y-c.y-ycam.y)*Math.min(1,dt*3)}fx=c.x+ycam.x;fy=c.y+ycam.y+(yardSel?(RH*.22)/ts:0)}
+ else if(yardOn&&yardFull){const c=YC();ts=yardTS();if(CAMLOOK){if(!FNL)CAMLOOK.a+=dt;if(CAMLOOK.a>1.2&&!DLG){CAMLOOK=null;if(QM)QM.follow=true}}if(!yardSel&&CAMLOOK){const k=Math.min(1,dt*(CAMLOOK.f||1.4));ycam.x+=(CAMLOOK.x-c.x-ycam.x)*k;ycam.y+=(CAMLOOK.y-c.y-ycam.y)*k}else if(!yardSel&&QM&&QM.follow){const k=Math.min(1,dt*(CAMBACK>0?1.2:2.5));CAMBACK=Math.max(0,CAMBACK-dt);ycam.x+=(QM.x-c.x-ycam.x)*k;ycam.y+=(QM.y-c.y-ycam.y)*k}if(yardSel){ycam.x+=(yardSel.x-c.x-ycam.x)*Math.min(1,dt*3);ycam.y+=(yardSel.y-c.y-ycam.y)*Math.min(1,dt*3)}fx=c.x+ycam.x;fy=c.y+ycam.y+(yardSel?(RH*.22)/ts:0)}
  else if(yardOn){const c=YC();ts=yardScale();fx=c.x;fy=c.y-(RH*(RW<RH?.455:.47)-RCY)/ts}
  else if(LOOK&&phase==='play'){const p=LOOK.pts[LOOK.i];fx=p[0];fy=p[1];ts=Math.max(.32,gameTS()*.75);LOOK.t-=dt;if(LOOK.t<=0){LOOK.i++;if(LOOK.i>=LOOK.pts.length){LOOK=null;CAMS=3}else LOOK.t=LOOK.pts[LOOK.i][2]}}
  else if(phase==='done'||overview||introT>0){ts=Math.min(RW/W,RH/H)*.97;fx=W/2;fy=H/2-(RH/2-RCY)/ts;
@@ -11118,7 +11119,9 @@ if(FEAT.jardi){VZ.kd=[890,1095,1575,1445];VZ.pup=[1020,1480,1340,1700];VZ.cem=[-
 const festaDay=d=>{d=d==null?gDay():d;const s=x=>{const k=x%GSEAL;return gSeaOf(x)==='estiu'&&k>=14&&k<=20&&gWd(x)===5};return s(d)||s(d-1)};
 const festaOn=()=>FEAT.festa&&!!(L&&L.casa)&&festaDay()&&!VIS;
 const festaNit=()=>festaOn()&&gHour()>=19;
-let FWK=[],FWT=0;
+let FWK=[],FWT=0,FWI=0,FWV=1;   // FWI: intensitat dels focs (0-1, el final els fa créixer); FWV: volum (s'apaga en començar el final)
+// el tro d'un coet gros: soroll greu que s'esvaeix
+function fwBoom(v){try{if(!AC||!soundOn||v<.01)return;const n=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise();f.type='lowpass';f.frequency.setValueAtTime(420,n);f.frequency.exponentialRampToValueAtTime(90,n+1.2);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+1.6);s.connect(f).connect(g).connect(master);if(revIn)g.connect(revIn);s.start(n);s.stop(n+1.7)}catch(e){}}
 // la rotllana: veïns i forasters agafats de les mans al voltant de la font
 function festaRing(){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2-10,ids=FESTAV.slice();return {cx,cy,r:86,ids}}
 // la gent de la rotllana: veïns de tota la vida i de la rodalia (no són els que pots anar a saludar)
@@ -11155,8 +11158,12 @@ function drawFesta(t){if(!festaOn())return;const P=VZ.plaza,nit=festaNit();festa
  }
 // per sobre de la foscor de la nit: les bombetes i els focs
 function drawFestaTop(t){if(!festaNit()||fyDark())return;festaGarland(t,true);if(gHour()>=22&&fmDay()===2)drawFW(t)}
-function drawFW(t,P){P=P||VZ.plaza;const now=performance.now()/1000;if(now>FWT){FWT=now+rnd(.6,1.6);const x=rnd(P[0]-200,P[2]+200),y=rnd(P[1]-260,P[1]+100),c=pick(['#ffd36b','#ff6b6b','#7fd1ff','#b6ff8a','#ff9be8','#ffffff']);const ps=[];for(let k=0;k<46;k++){const a=k/46*TAU,v=rnd(70,150);ps.push({a,v})}FWK.push({x,y,c,t0:now,ps});try{pClick(rnd(160,260),.07)}catch(e){}}
- FWK=FWK.filter(f=>now-f.t0<2.2);ctx.save();ctx.globalCompositeOperation='lighter';for(const f of FWK){const e=now-f.t0,k=1-e/2.2;for(const p of f.ps){const d=p.v*(1-Math.exp(-e*2.2)),x=f.x+Math.cos(p.a)*d,y=f.y+Math.sin(p.a)*d+e*e*14;ctx.fillStyle=f.c;ctx.globalAlpha=Math.max(0,k);ctx.beginPath();ctx.arc(x,y,2.6*k+.6,0,TAU);ctx.fill()}}ctx.restore();ctx.globalAlpha=1}
+function drawFW(t,P){P=P||VZ.plaza;const now=performance.now()/1000;if(now>FWT){const I=FWI;FWT=now+rnd(.6,1.6)*(1-I*.85);const nb=1+(I>.5&&Math.random()<I?1:0)+(I>.85&&Math.random()<.5?1:0);
+  for(let b=0;b<nb;b++){const x=rnd(P[0]-200-I*200,P[2]+200+I*200),y=rnd(P[1]-260-I*160,P[1]+100),c=pick(['#ffd36b','#ff6b6b','#7fd1ff','#b6ff8a','#ff9be8','#ffffff']),c2=pick(['#ffd36b','#ffffff','#ff9be8','#7fd1ff']),np=Math.round(46+I*90),big=1+I*1.1,ps=[];
+   for(let k=0;k<np;k++){const a=k/np*TAU,v=rnd(70,150)*big;ps.push({a,v,c:I>.4&&k%2?c2:c})}
+   if(I>.3)for(let k=0;k<Math.round(I*40);k++)ps.push({a:rnd(0,TAU),v:rnd(20,60)*big,c:'#fff6d8'});   // corona de purpurina
+   FWK.push({x,y,c,t0:now,ps,s:1+I*.8});try{pClick(rnd(160,260),.07*FWV*(1+I));if(I>.25)fwBoom(.18*I*FWV)}catch(e){}}}
+ FWK=FWK.filter(f=>now-f.t0<2.2);ctx.save();ctx.globalCompositeOperation='lighter';for(const f of FWK){const e=now-f.t0,k=1-e/2.2;for(const p of f.ps){const d=p.v*(1-Math.exp(-e*2.2)),x=f.x+Math.cos(p.a)*d,y=f.y+Math.sin(p.a)*d+e*e*14;ctx.fillStyle=p.c||f.c;ctx.globalAlpha=Math.max(0,k)*(p.c==='#fff6d8'?(.5+.5*Math.sin(now*40+p.a*9)):1);ctx.beginPath();ctx.arc(x,y,(2.6*k+.6)*(f.s||1),0,TAU);ctx.fill()}}ctx.restore();ctx.globalAlpha=1}
 // l'avís del matí i les frases dels veïns el dia de la festa
 function festaNews(){return festaOn()?[t(festaNit()?'fm.newsNit':'fm.news')]:[]}
 
@@ -11289,7 +11296,7 @@ function banqEnd(){if(!BANQ)return;for(const n of NPCS)if(n._bq){[n.x,n.y,n.h]=n
 // el primer cop que entres al poble amb la història acabada
 function banqCheck(){if(!FEAT.banquet||VIS||DLG||!yardFull||(HIST.s||0)<5||HIST.banq||BANQ)return false;banqStart();
  whenFree(()=>{DLG=null;const fl=fmtNum(typeof storyN==='function'?storyN():0);
-  dialogLines([['montse','bq.0'],['max','bq.1'],['dolors','bq.2'],['ramon','bq.3'],['vera','bq.4'],['jaume','bq.5'],['quim','bq.6'],['narr',['bq.7',{n:fl}]],['narr',['bq.8',{c:200,coin:COINW()}]]],()=>{vTalk=null;HIST.banq=1;histSave();addCoins(200);if(!BANQ)return;BANQ.fw=T;toast(t('bq.fw'),6);setTimeout(()=>{if(BANQ)BANQ.done=1},90000)},'pueblo')},900);return true}
+  dialogLines([['montse','bq.0'],['max','bq.1'],['dolors','bq.2'],['ramon','bq.3'],['vera','bq.4'],['jaume','bq.5'],['quim','bq.6'],['narr',['bq.7',{n:fl}]],['narr',['bq.8',{c:200,coin:COINW()}]]],()=>{vTalk=null;HIST.banq=1;histSave();addCoins(200);if(!BANQ)return;BANQ.fw=T;toast(t('bq.fw'),6);if(FEAT.fin&&!HIST.fin)fnlGo();else setTimeout(()=>{if(BANQ)BANQ.done=1},90000)},'pueblo')},900);return true}
 function drawBanq(t){if(!banqOn())return;const y=BQROW,x0=BQX0,x1=BQX1;
  // taula llarga amb estovalles blanques
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x0+5,y-17,x1-x0,40);ctx.fillStyle='#6b4a2c';ctx.fillRect(x0-2,y-21,x1-x0+4,42);ctx.fillStyle='#f6f1e6';ctx.fillRect(x0,y-20,x1-x0,40);ctx.fillStyle='rgba(185,60,52,.5)';for(let x=x0;x<x1;x+=24)for(let yy=y-20;yy<y+20;yy+=8)if(((x-x0)/24+(yy-y+20)/8)%2<1)ctx.fillRect(x,yy,12,8);ctx.fillStyle='#f6f1e6';ctx.fillRect(x0+6,y-13,x1-x0-12,26);
@@ -11305,7 +11312,7 @@ function drawBanq(t){if(!banqOn())return;const y=BQROW,x0=BQX0,x1=BQX1;
  ctx.strokeStyle='rgba(60,40,25,.55)';ctx.lineWidth=1;for(const gy of BQG(y))for(let k=0;k<4;k++){const xa=x0+k*(x1-x0)/4,xb=xa+(x1-x0)/4;ctx.beginPath();ctx.moveTo(xa,gy);ctx.quadraticCurveTo((xa+xb)/2,gy+12,xb,gy);ctx.stroke()}
  for(const gy of BQG(y))for(let k=0;k<=4;k++){const xp=x0+k*(x1-x0)/4;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(xp+2,gy+2,3.5,0,TAU);ctx.fill();ctx.fillStyle='#5a3e24';ctx.beginPath();ctx.arc(xp,gy,3.2,0,TAU);ctx.fill()}}
 const BQG=y=>[y-62,y+52];
-function drawBanqTop(t){if(!banqOn())return;const y=BQROW,x0=BQX0,x1=BQX1;ctx.save();ctx.globalCompositeOperation='lighter';
+function drawBanqTop(t){if(!banqOn())return;if(BANQ.fw0)FWI=clamp((performance.now()/1000-BANQ.fw0)/30,0,1);const y=BQROW,x0=BQX0,x1=BQX1;ctx.save();ctx.globalCompositeOperation='lighter';
  for(const gy of BQG(y))for(let k=0;k<4;k++){const xa=x0+k*(x1-x0)/4,xb=xa+(x1-x0)/4;for(let j=1;j<9;j++){const u=j/9,x=xa+(xb-xa)*u,yy=gy+2*u*(1-u)*12,on=(Math.sin(t*2.4+j+k*3+gy)+1)/2;ctx.fillStyle='#ffd58a';ctx.globalAlpha=.5+on*.4;ctx.beginPath();ctx.arc(x,yy,2.2,0,TAU);ctx.fill();ctx.globalAlpha=.07+on*.06;ctx.beginPath();ctx.arc(x,yy,9,0,TAU);ctx.fill()}}
  ctx.restore();ctx.globalAlpha=1;if(BANQ.fw&&!BANQ.done)drawFW(t,[x0+150,y-60,x1-150,y])}
 function banqHoles(hole,glow){if(!banqOn())return;for(let x=BQX0+60;x<BQX1;x+=150){hole(x,BQROW,210,.9);glow.push([x,BQROW,150,.3])}}
@@ -11348,7 +11355,7 @@ function drawTH(t){const s0=thHead();if(s0==null)return;const N=90;
 function bigNews(){const o=[];if(FEAT.santjoan&&!VIS&&sjDay())o.push(t('sj.news'));if(FEAT.transh&&!VIS&&thDay())o.push(t('th.news'));return o}
 
 // avís quan arribes al poble (una vegada al dia)
-function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
+function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN&&!FNL){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
  whenFree(()=>{toast(ks.map(k=>t('ev.news.'+k)).concat(ob).join(' '),7,true)},1800)}
 function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
  if(evOn('mercat')){const P=VZ.plaza,cols=[['#c0392b','#f5ebd9'],['#2e6da4','#f5ebd9'],['#3f8f5f','#f5ebd9'],['#d9a441','#5a3a2a']];
@@ -16155,7 +16162,7 @@ function finPlate(i){const W=1400,H=900,c=document.createElement('canvas');c.wid
  return c.toDataURL('image/jpeg',.82)}
 // la música: una progressió lenta que creix fins al final i s'apaga
 function finMusic(dur){if(!AC||!soundOn)return ()=>{};const t0=AC.currentTime+.1,bus=AC.createGain();bus.gain.value=0;bus.connect(master);const wet=AC.createGain();wet.gain.value=.55;bus.connect(wet).connect(revIn);
- bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(.22,t0+6);bus.gain.linearRampToValueAtTime(.42,t0+dur*.62);bus.gain.linearRampToValueAtTime(.6,t0+dur*.86);bus.gain.linearRampToValueAtTime(0,t0+dur+6);
+ bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(.16,t0+8);bus.gain.linearRampToValueAtTime(.38,t0+dur*.5);bus.gain.linearRampToValueAtTime(.62,t0+dur*.8);bus.gain.linearRampToValueAtTime(.9,t0+dur-8);bus.gain.setValueAtTime(.9,t0+dur-2);bus.gain.linearRampToValueAtTime(0,t0+dur+7);
  const prog=[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61],[50,57,62,66],[42,49,54,57],[43,50,55,62],[45,52,57,64]],bar=4.8,lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(700,t0);lp.frequency.linearRampToValueAtTime(2600,t0+dur*.86);lp.connect(bus);
  const nb=Math.ceil((dur+4)/bar);
  for(let b=0;b<nb;b++){const ch=prog[b%prog.length],ts=t0+b*bar,lvl=Math.min(1,.45+b/nb);
@@ -16163,8 +16170,24 @@ function finMusic(dur){if(!AC||!soundOn)return ()=>{};const t0=AC.currentTime+.1
   // a partir de la meitat, una melodia de piano senzilla
   if(b>=2){const mel=[ch[3]+12,ch[2]+12,ch[3]+12,ch[1]+24];mel.forEach((m,k)=>{if(b<4&&k%2)return;const ts2=ts+k*bar/4,o=AC.createOscillator(),o2=AC.createOscillator(),gg=AC.createGain();o.type='triangle';o2.type='sine';o.frequency.value=mtof(m);o2.frequency.value=mtof(m)*2;gg.gain.setValueAtTime(0,ts2);gg.gain.linearRampToValueAtTime(.07*lvl,ts2+.02);gg.gain.exponentialRampToValueAtTime(.001,ts2+2.6);o.connect(gg);o2.connect(gg);gg.connect(bus);o.start(ts2);o2.start(ts2);o.stop(ts2+2.7);o2.stop(ts2+2.7)})}
   // el baix, a la segona meitat
-  if(b>=nb/2){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(ch[0]-12);gg.gain.setValueAtTime(0,ts);gg.gain.linearRampToValueAtTime(.12,ts+.8);gg.gain.linearRampToValueAtTime(0,ts+bar);o.connect(gg).connect(bus);o.start(ts);o.stop(ts+bar+.1)}}
+  if(b>=nb/2){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(ch[0]-12);gg.gain.setValueAtTime(0,ts);gg.gain.linearRampToValueAtTime(.12,ts+.8);gg.gain.linearRampToValueAtTime(0,ts+bar);o.connect(gg).connect(bus);o.start(ts);o.stop(ts+bar+.1)}
+  // l'últim terç: cordes una octava amunt i la melodia doblada, cada cop més plena
+  if(b>=nb*.62&&ts<t0+dur-9){for(const m of ch.slice(1)){const o=AC.createOscillator(),gg=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m+12);o.detune.value=(Math.random()-.5)*14;gg.gain.setValueAtTime(0,ts);gg.gain.linearRampToValueAtTime(.016*lvl,ts+1.8);gg.gain.linearRampToValueAtTime(0,ts+bar+1);o.connect(gg).connect(lp);o.start(ts);o.stop(ts+bar+1.1)}
+   const mel=[ch[3]+24,ch[2]+24,ch[3]+24,ch[1]+36];mel.forEach((m,k)=>{const ts2=ts+k*bar/4,o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(m);gg.gain.setValueAtTime(0,ts2);gg.gain.linearRampToValueAtTime(.035*lvl,ts2+.05);gg.gain.exponentialRampToValueAtTime(.001,ts2+2.4);o.connect(gg).connect(bus);o.start(ts2);o.stop(ts2+2.5)})}}
+ // el gran acord final, quan surt «Atura»: tota la orquestra en re major, un redoblament que puja i un silenci que s'allarga
+ {const tc=t0+dur-9.6,A=[26,38,45,50,54,57,62,66,69,74,78,81];for(const m of A)for(const det of [-7,0,7]){const o=AC.createOscillator(),gg=AC.createGain();o.type=m>70?'triangle':'sawtooth';o.frequency.value=mtof(m);o.detune.value=det;const v=(m<40?.05:m>76?.02:.022);gg.gain.setValueAtTime(0,tc-.3);gg.gain.linearRampToValueAtTime(v,tc+1.6);gg.gain.setValueAtTime(v,tc+6);gg.gain.exponentialRampToValueAtTime(.0005,tc+15);o.connect(gg).connect(m>60?bus:lp);o.start(tc-.3);o.stop(tc+15.2)}
+  try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise();s.loop=true;f.type='lowpass';f.frequency.value=160;g.gain.setValueAtTime(0,tc-5);g.gain.linearRampToValueAtTime(.35,tc);g.gain.exponentialRampToValueAtTime(.001,tc+4);s.connect(f).connect(g).connect(bus);s.start(tc-5);s.stop(tc+4.2)}catch(e){}}
  return ()=>{try{bus.gain.cancelScheduledValues(AC.currentTime);bus.gain.setTargetAtTime(0,AC.currentTime,.4);setTimeout(()=>bus.disconnect(),2500)}catch(e){}}}
+// el final de la història: els focs creixen, el poble es torna blanc i negre i es fon amb les làmines
+let FNL=null;
+function fnlGo(){if(FNL||!BANQ)return;FNL=1;CAMLOOK={x:(BQX0+BQX1)/2,y:BQROW-140,a:0,f:.8};   // la càmera, a la taula i als focs
+ BANQ.fw0=performance.now()/1000;FWI=0;FWV=1;document.body.classList.add('fnlUI');
+ setTimeout(()=>{cv.style.transition='filter 11s ease-in';cv.style.filter='grayscale(1) sepia(.32) contrast(1.08) brightness(.92)'},22000);
+ setTimeout(()=>{HIST.fin=1;histSave();const el=$('finale');el.style.transition='opacity 3s ease';el.style.opacity='0';
+  finStart(()=>{cv.style.transition='';cv.style.filter='';CAMLOOK=null;if(QM)QM.follow=true;document.body.classList.remove('fnlUI');FWI=0;FWV=1;FNL=null;if(BANQ)BANQ.done=1});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='1'}));setTimeout(()=>{el.style.transition=''},3200);
+  // els petards se senten cada cop més lluny
+  const fv=setInterval(()=>{FWV*=.9;if(FWV<.03){FWV=0;clearInterval(fv);if(BANQ)BANQ.done=1}},400)},34000)}
 function finStart(then){if(FIN)return;initAudio();closeRadial();const el=$('finale'),st=el.querySelector('.fn-st'),tx=el.querySelector('.fn-tx'),N=8,SL=10,dur=N*SL+12;
  const mv=musBus?musBus.gain.value:0;if(musBus)musBus.gain.setTargetAtTime(0,AC.currentTime,.8);
  FIN={tm:[],stop:finMusic(dur)};st.innerHTML='';tx.className='fn-tx';tx.innerHTML='';el.classList.remove('sk');el.classList.add('on');
