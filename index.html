@@ -12502,12 +12502,14 @@ function polLoad(){if(PLT)return PLT;try{PLT=JSON.parse(localStorage.getItem('go
  if(!PLT)PLT={mh:null,fa:null,party:0,may:'montse',lv:0,f:{f:0,m:0},com:null,est:null,re:{},mant:82,mood:76,pop:1,vg:null,mg:null,res:[],t:gDay(),news:[],seen:{},eqn:{},ag:0,fs:0};
  const P=PLT;P.news=P.news||[];P.seen=P.seen||{};P.re=P.re||{};P.res=P.res||[];P.eqn=P.eqn||{};P.fs=P.fs||0;return P}
 const polSave=()=>{if(VIS||!PLT)return;try{localStorage.setItem('gos.pol',JSON.stringify(PLT))}catch(e){}};
-const polOn=()=>!!FEAT.politica&&!VIS;
+// la vida política del poble (arribades, eleccions, obres) no comença fins que tornes del viatge: abans hi ha la història
+const polStory=()=>(HIST.s||0)<5&&!HIST.fin;
+const polOn=()=>!!FEAT.politica&&!VIS&&!polStory();
 const polTax=()=>polOn()?[1,.7,.45,.25][polLoad().lv]:1;
 const polBudget=()=>[1,.82,.45,.2][polLoad().lv];
 const polElDay=d=>{const s0=Math.floor(d/GSEAL)*GSEAL;return d<=s0+21?s0+21:s0+GSEAL+21};
 const polCamp=()=>{const P=polLoad();if(!P.party||P.lv>=3)return false;const d=gDay();return polElDay(d)-d<=7};
-const polFerHere=()=>polOn()&&(HIST.s||0)>=3;
+const polFerHere=()=>!!FEAT.politica&&!VIS&&(HIST.s||0)>=3;
 const polOctHere=()=>{const P=polLoad();return P.fa!=null&&gDay()>=P.fa+VILLA_D&&!P.oct};
 const polEqN=()=>{const P=polLoad();return Object.keys(P.re).filter(k=>P.re[k]&&P.re[k].ok).length};
 const eqnOk=k=>{const e=polLoad().eqn[k];return !!(e&&e.ok)};
@@ -12540,7 +12542,7 @@ function polTick(){if(!polOn())return;const P=polLoad(),d=gDay();if(P.t==null)P.
 function polDay(dd){const P=polLoad();try{polDonDay(dd)}catch(e){}
  if(FEAT.town&&P.mh!=null&&P.mg==null&&!P.mcut)twAdd('sou',-POL_SOU);try{if(P.eqn.camp&&P.eqn.camp.ok&&FEAT.town)twAdd('cmpI',Math.round((SEASON==='estiu'?70:gWd()>=5?35:12)*(.4+.6*P.pop)*(1-polDecay()*.75)))}catch(e){}
  try{if(P.eqn.hipica&&P.eqn.hipica.ok&&FEAT.town&&FEAT.hip&&!polClosed())twAdd('hipI',Math.round((gWd(dd)>=5?46:18)*(SEASON==='estiu'?1.3:SEASON==='hivern'?.6:1)*(.4+.6*P.pop)*(1-polDecay()*.75)))}catch(e){}
- if(P.mh==null&&(HIST.s||0)>=3){P.mh=dd;polNews('mh')}
+ if(P.mh==null&&(HIST.s||0)>=5){P.mh=dd;polNews('mh')}
  if(P.fa==null&&P.mh!=null&&dd>=P.mh+5&&((HIST.s||0)>=5||(FEAT.town&&twSt()>=2))){P.fa=dd;polNews('fa0')}
  if(P.fa!=null&&dd===P.fa+VILLA_D)polNews('fa');
  // eleccions
@@ -12634,7 +12636,7 @@ function polLines(k){const P=polLoad(),R=P.last||{};
   else ls.push(['ferran','pn.el.fAgain']);return ls}
  return S||null}
 // qui hi és avui
-function polHere(id){if(!polOn())return true;const P=polLoad();
+function polHere(id){if(FEAT.politica&&polStory()){if(['mohamed','agent'].includes(id))return false;if(id==='ferran')return polFerHere()}if(!polOn())return true;const P=polLoad();
  if(id==='mohamed')return P.mh!=null&&P.mg==null;if(id==='ferran')return polFerHere();if(id==='octavi')return polOctHere()&&(P.party&&P.may==='ferran'||polCamp()||gWd()>=5||SEASON==='estiu');
  if(id==='agent')return !!(P.com&&P.com.ph==='fet')||!!P.ag;
  if(id==='vera')return P.vg==null;const i=POL_RES.indexOf(id);if(i<0)return true;return i>=polGone(POL_RES.length,0)}
