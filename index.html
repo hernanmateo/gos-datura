@@ -11791,7 +11791,13 @@ function drawGal(t){if(!GAL)galLoad();if(!drawGal.k||t-drawGal.k>4){drawGal.k=t;
   g.fillStyle='#8a6440';g.fillRect((x0+x1)/2-18,y0-3,36,6);g.fillStyle='#5f4228';g.fillRect((x0+x1)/2-19,y0-5,4,10);g.fillRect((x0+x1)/2+15,y0-5,4,10)});
  if(!lv)return;
  // la porta de la caseta, a dalt de la rampa: oberta (fosc) o tancada (fusta)
- if(FEAT.galDoor){const hx=x0+16+48,hy=y1-76;ctx.fillStyle=GAL.dr?'#22160f':'#b08452';ctx.fillRect(hx-8,hy-6,16,10);if(!GAL.dr){ctx.strokeStyle='#6f4c2c';ctx.lineWidth=1.2;ctx.strokeRect(hx-8,hy-6,16,10);ctx.beginPath();ctx.moveTo(hx-8,hy-1);ctx.lineTo(hx+8,hy-1);ctx.stroke()}}
+ if(FEAT.galDoor){const hx=x0+16+48,hy=y1-76,w=26,hh=18;ctx.save();
+  if(GAL.dr){// oberta: el forat fosc i la porteta abatuda damunt la rampa, amb una mica de llum de dins
+   ctx.fillStyle='#160d08';ctx.fillRect(hx-w/2,hy-hh/2,w,hh);ctx.fillStyle='rgba(255,214,140,.25)';ctx.fillRect(hx-w/2+3,hy-hh/2+3,w-6,5);
+   ctx.fillStyle='#b08452';ctx.fillRect(hx-w/2,hy+hh/2,w,12);ctx.strokeStyle='#6f4c2c';ctx.lineWidth=1.4;ctx.strokeRect(hx-w/2,hy+hh/2,w,12);ctx.beginPath();for(const yy of [4,8]){ctx.moveTo(hx-w/2,hy+hh/2+yy);ctx.lineTo(hx+w/2,hy+hh/2+yy)}ctx.stroke()}
+  else{// tancada: porta de taulons amb la balda posada
+   ctx.fillStyle='#b08452';ctx.fillRect(hx-w/2,hy-hh/2,w,hh);ctx.strokeStyle='#6f4c2c';ctx.lineWidth=1.4;ctx.strokeRect(hx-w/2,hy-hh/2,w,hh);ctx.beginPath();for(const xx of [-4,4]){ctx.moveTo(hx+xx,hy-hh/2);ctx.lineTo(hx+xx,hy+hh/2)}ctx.stroke();ctx.fillStyle='#3b3b3b';ctx.fillRect(hx-w/2-3,hy-2,w+6,4)}
+  ctx.restore()}
  // els nius, al costat de la caseta: els ous que esperen que els recullis
  const ne=Math.min(8,Math.floor(GAL.nest));for(let i=0;i<4;i++){const nx=x0+22+i*22,ny=y1-112;ctx.fillStyle='#c49a54';ctx.beginPath();ctx.ellipse(nx,ny,9,7,0,0,TAU);ctx.fill();ctx.fillStyle='#8a6a3a';ctx.beginPath();ctx.ellipse(nx,ny,6,4.4,0,0,TAU);ctx.fill();
   for(let e=0;e<2;e++)if(i*2+e<ne){ctx.fillStyle=(i+e)%3?'#f6efe2':'#e9cba6';ctx.beginPath();ctx.ellipse(nx-2+e*4,ny,2.6,3.3,.3,0,TAU);ctx.fill()}}
