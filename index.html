@@ -1780,7 +1780,7 @@ const I18N_ES=/*ES-INICIO*/{
  "tut.1":"Ahora los perros. Toca un perro: verás sus órdenes alrededor.",
  "tut.2":"«Rodea»: el perro da la vuelta por fuera del rebaño y junta a las que se alejan. Elige una de las dos flechas «Rodea».",
  "tut.3":"«Camina»: el perro avanza hacia las ovejas y las empuja despacio. Arrastra la bolita de colores para cambiarle el rumbo.",
- "tut.4":"«Quieto» lo para y «Libre» lo deja trabajar solo. «Ladrar» las mueve de golpe, úsalo poco. Junta el rebaño.",
+ "tut.4":"«Libre» lo deja trabajar solo. «Ladrar» las mueve de golpe: úsalo poco. Junta el rebaño.",
  "tut.5":"Ahora, al corral. Quim abre el camino llamándolas y los perros empujan por detrás. Cuando estén dentro, se cierra solo.",
  "des.sed":"Las ovejas tienen sed: huelen el oasis y se van hacia el agua.",
  "des.snake":"¡Una serpiente! Manda un perro a espantarla.",
@@ -1911,7 +1911,7 @@ const I18N_ES=/*ES-INICIO*/{
  "map.replay":"Volver a jugar el paisaje {n}",
  "set.ver":"Versión del juego",
  "tut.s0":"Atajo: arrastra desde un perro y dibújale el camino. Lo seguirá.",
- "tut.s1":"Atajo: doble toque en el campo. El perro más cercano corre hasta allí.",
+ "tut.s1":"Atajo: haz doble toque dentro del círculo amarillo. El perro más cercano corre hasta allí.",
  "tut.s2":"Atajo: doble toque sobre un perro. Se para al momento.",
  "tut.s3":"Atajo: mantén el dedo sobre un perro. Si lo sueltas, ladra (úsalo poco: asusta). Si arrastras, camina hacia allí.",
  "up.cont":"Continuar",
@@ -6961,7 +6961,9 @@ const I18N_ES=/*ES-INICIO*/{
  "dn.calm.hivern.1.h":"La única novedad: el humo de las chimeneas",
  "dn.calm.hivern.1.b":"Cada casa ha encendido su lumbre. Desde el campanario se cuentan las chimeneas: no falta ninguna.",
  "dn.calm.hivern.2.h":"Todo quieto bajo la nieve",
- "dn.calm.hivern.2.b":"Ni obras ni elecciones: en invierno hasta la política se toma vacaciones. Volverá con el deshielo."}/*ES-FIN*/;
+ "dn.calm.hivern.2.b":"Ni obras ni elecciones: en invierno hasta la política se toma vacaciones. Volverá con el deshielo.",
+ "el.sign":"Colegio electoral",
+ "tut.q":"«Quieto»: el perro se para donde está y espera. Toca un perro y elige «Quieto»."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -8665,7 +8667,7 @@ function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerI
   if(!Q.moved&&e.type==='pointerup'&&FGT){const k=fgHit(e.clientX,e.clientY);if(k){fgSet(k,!FGT[k].open);return}}
   if(!Q.moved&&e.type==='pointerup'&&GATE&&gateHit(e.clientX,e.clientY)){gateGo();return}
   if(!Q.moved&&e.type==='pointerup'&&Q.near&&(()=>{const q=scr(Q.near);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})()){dogTap(Q.near);return}
-  if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){const pd=lastTap.d;lastTap=null;sendTo(Q.w,pd);tev('send')}else lastTap={t:now,x:e.clientX,y:e.clientY,d:Q.sel}}
+  if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){const pd=lastTap.d;lastTap=null;sendTo(Q.w,pd);tev('send');LASTSEND={x:Q.w.x,y:Q.w.y,n:TEV.send}}else lastTap={t:now,x:e.clientX,y:e.clientY,d:Q.sel}}
   return}}
  const P=ptrs.get(e.pointerId);if(!P)return;const d=P.d;if(d.ptr===e.pointerId){d.ptr=null;d.drawing=false}ptrs.delete(e.pointerId);
  if(P.steer){d.steerPt=null;if(!P.moved&&e.type==='pointerup')toast(t('steer.help'),2.6);else if(P.moved){buzz(8);whistle(d.i,'camina')}return}
@@ -8686,7 +8688,7 @@ function dogEye(d){if(!d||(d.cur||0)<70||(!d.path.length&&d.order!=='camina'))re
  EYES.push({x:d.x,y:d.y,h:d.h,t:0,dog:d,k:clamp((d.cur-70)/110,.4,1)});buzz(30);if(!EYES.told){EYES.told=1;toast(t('eye.toast'),2.6)}}
 function dogBark(d){if(!d)return;if(HIPM){hipmJump();return}if(CONC)concBark();bark(d,3,1.1,true);BARKS.push({x:d.x,y:d.y,t:0,dog:d});d.shake=0;d.barkA=.7;d.lie=0;d.lying=false;buzz(20)}
 // gestos hechos (el tutorial avanza solo cuando haces lo que pide DESPUÉS de leerlo)
-const TEV={};const tev=k=>{TEV[k]=(TEV[k]||0)+1};
+let LASTSEND=null;const TEV={};const tev=k=>{TEV[k]=(TEV[k]||0)+1};
 function applyOrder(d,o,wa,ws){if(!d)return;tev(o==='cw'||o==='ccw'?'rodea':o);d.path.length=0;d.key=false;d.stuck=0;d.react=(1-d.obed)*1.4+(L&&!L.casa?[0,0,.5,1][salLv()]:0);
  if(o==='cw'||o==='ccw'){d.order='rodea';d.dir=o==='cw'?1:-1}else d.order=o;
  if(o==='camina')d.ws=ws!==undefined?ws:.55;if(o==='camina'){let ax=F.cx,ay=F.cy;if(F.r>330){let b=1e9;for(const s of sheep){if(s.inPen)continue;const q=Math.hypot(s.x-d.x,s.y-d.y);if(q<b){b=q;ax=s.x;ay=s.y}}}d.wa=wa!==undefined?wa:F.n?Math.atan2(ay-d.y,ax-d.x):d.h}
@@ -9019,6 +9021,7 @@ function lostWalk(d){if(d.path.length||d.key||!F.n)return false;const dist=Math.
 function toast(m,secs,vil,tr){if($('menu').classList.contains('on')&&phase==='play')return;
  // mai dos avisos alhora a dalt: si n'hi ha un, aquest espera que marxi
  try{if(yardFull&&!hint.classList.contains('off')&&(tr||0)<40){setTimeout(()=>toast(m,secs,vil,(tr||0)+1),1000);return}}catch(e){}const e=$('toast');e.textContent=m;e.classList.toggle('vil',!!vil);e.classList.add('on');toastT=secs||2.8;
+ try{const hv=!hint.classList.contains('off')&&hint.offsetHeight>0;e.style.top=hv?Math.round(hint.getBoundingClientRect().bottom+10)+'px':''}catch(x){}
  // també s'amaga sol fora de la partida (al poble el comptador de la partida no corre)
  clearTimeout(e._t);e._t=setTimeout(()=>{if(e.textContent===m)e.classList.remove('on')},(secs||2.8)*1000+150)}
 function lose(s,why){if(s.gone)return;s.gone=true;lost.push(why);
@@ -9548,13 +9551,13 @@ function draw(t){
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
  try{boscMus(!!(L.casa&&FEAT.bolets&&QM&&VZ.bosc&&QM.x>VZ.bosc[0]&&QM.x<VZ.bosc[2]&&QM.y>VZ.bosc[1]&&QM.y<VZ.bosc[3]))}catch(e){}
- if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}try{rotDelDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
+ if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}try{rotDelDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawElDay,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
  if(CONC)drawFloods(t);
  if(CONC)concGround(t);if(HIPM)hipmGround(t);
  if(ZN)zonaDraw(t);else{poliDraw(t);semDraw(t)}
  if(MAT.length)matDraw(t);
  if(MERC)mercatDraw(t);
- drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
+ try{escTgDraw(t)}catch(e){}drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  if(L.casa){fPartDraw(t);if(yardOn)turDraw(t);else if(L.prac){const tt=TUR;TUR=[];turDraw(t);TUR=tt}}
  drawHazards(t);desDraw(t);
  if(CONC)concDraw(t);if(HIPM)hipmDraw(t);
@@ -11712,7 +11715,9 @@ function vSolids(){if(!L||!L.casa)return [];const k=(conVis()?'c':'')+['cama','h
  for(const r of obRects())o.push({r});
  try{vLampFix()}catch(e){}for(const [lx,ly] of VLAMPS)o.push({c:[lx,ly,7]});for(const f of farmFences())o.push({s:f});
  return VSOL=o}
-let VGB=0;function vSolid(x,y,m){for(const q of vSolids()){if(q.c){if(VGB&&q.c[2]<12)continue;if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+(q.c[2]<12?Math.min(m,5):m))return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m)return true}
+let VGB=0;// les fogueres cremen: ni en Quim ni els gossos hi entren
+function fireHit(x,y,m){try{if(!sjOn())return false;const c=SJC(),dx=(x-c.x)/(72+m),dy=(y-c.y)/(58+m);if(dx*dx+dy*dy<1)return true;if(sjDay()){const S=fyStagePos();if(S&&Math.hypot(x-S.x,y-S.y)<36+m)return true}}catch(e){}return false}
+function vSolid(x,y,m){if(fireHit(x,y,m))return true;for(const q of vSolids()){if(q.c){if(VGB&&q.c[2]<12)continue;if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+(q.c[2]<12?Math.min(m,5):m))return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m)return true}
  for(const o of obs){const r=o.kind==='tree'?10:(o.r||o.cr*.4);if(Math.hypot(x-o.x,y-o.y)<r+m)return true}return false}
 const vHard=(x,y)=>vFont(x,y,-2)||vSolid(x,y,4)||walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<9)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&Math.abs(x-h.x)<h.w/2-4&&Math.abs(y-h.y)<h.h/2-4);
 function vBlocked(x,y){if(vFont(x,y,16)||vSolid(x,y,14))return true;for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
@@ -11776,7 +11781,7 @@ function vUpd(dt){if(!QM)return;const q=QM;
   else if(q.goal&&q.goal.npc){const n=q.goal.npc;if(Math.hypot(n.x-q.x,n.y-q.y)<62){q.path=[];q.v=0;q.g=0;vArrive()}}}
  // (durant la processó el porta la processó: dins el convent no l'ha de treure)
  if(!q.path.length&&!(NFE&&NFE.world)&&vHard(q.x,q.y)){q.inT=(q.inT||0)+dt;if(q.inT>.8){q.inT=0;for(let r=16;r<=160;r+=16){let ok=false;for(let a=0;a<TAU;a+=TAU/12){const x=q.x+Math.cos(a)*r,y=q.y+Math.sin(a)*r;if(!vHard(x,y)){q.x=x;q.y=y;ok=true;break}}if(ok)break}}}else q.inT=0;
- for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;npcOut(n);if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}if(n.bye){byeMove(n,dt);continue}if(mhFarewell(n,dt))continue;if(dsnCrowd(n,dt))continue;if(escMove(n,dt))continue;if(cstHideNpc(n)){n._eh=1;continue}
+ for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;npcOut(n);if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}if(n.bye){byeMove(n,dt);continue}if(mhFarewell(n,dt))continue;if(dsnCrowd(n,dt))continue;if(elVoteMove(n,dt))continue;if(escMove(n,dt))continue;if(cstHideNpc(n)){n._eh=1;continue}
   // mentre parla amb en Quim, s'atura i el mira a la cara
   if(vTalk===n){n.h+=adiff(n.h,Math.atan2(QM.y-n.y,QM.x-n.x))*Math.min(1,dt*6);n.g=0;n.wt=Math.max(n.wt||0,2);continue}
   if(brouStep(n,dt))continue;
@@ -11972,6 +11977,20 @@ function drawDesn(){if(!DSN)return;dsnTick();if(!DSN)return;const D=DSN,x=D.x,y=
  if(AP.length>=4){const a=AP[1],b=AP[3],bx=(a[0]+b[0])/2,by=(a[1]+b[1])/2+22;ctx.font='700 10px Outfit,system-ui,sans-serif';const lab=t('desn.banner'),tw=ctx.measureText(lab).width+16;ctx.fillStyle='#f4efe4';ctx.fillRect(bx-tw/2,by-9,tw,18);ctx.strokeStyle='#c23b2e';ctx.lineWidth=2;ctx.strokeRect(bx-tw/2,by-9,tw,18);ctx.fillStyle='#c23b2e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lab,bx,by+.5)}
  // el serraller canvia el pany
  if(tF>=3&&!(tO>=5)){const q=dsnL([x-300,y+20],[x+18,y-6],(tF-3)/3);try{drawPerson(q[0],q[1],q[2]?Math.atan2(y-6-q[1],x+18-q[0]):N,{skin:'#e8b894',cloth:'#6a6f78',hairS:'short',hair:'#555'},q[2]?tm*6:Math.sin(tm*12)*.4,false)}catch(e){}ctx.fillStyle='#b8402c';ctx.fillRect(q[0]+8,q[1]+6,10,6)}}
+// el dia d'eleccions, el poble va a votar: cadascú a la seva hora, fa cua a la porta de l'Ajuntament i torna a la seva
+const elDayOn=()=>{try{if(!FEAT.politica||!polOn()||!(L&&L.casa))return false;const P=polLoad(),d=gDay();return !!(P.party&&P.lv<3&&polElDay(d)===d)}catch(e){return false}};
+const elVoter=id=>!/^(tur|seg|exc|fira|agent|quim|mhk|kid|jmk|rep)/.test(id);
+const elVh=id=>{const g=srnd(npcHash(id)*7919+gDay()*31);g();const r=g();return r<.6?9.4+r/.6*3.4:17+(r-.6)/.4*2.6};
+let ELQ={t:0,o:[]};
+function elQueue(){const now=performance.now();if(now-ELQ.t<500)return ELQ.o;const h=gHour();ELQ={t:now,o:NPCS.filter(n=>elVoter(n.id)&&!n.bye&&(!n.only||n.only())&&h>=elVh(n.id)&&h<elVh(n.id)+1.1).sort((a,b)=>elVh(a.id)-elVh(b.id))};return ELQ.o}
+function elVoteMove(n,dt){if(!elVoter(n.id)||n.bye||!elDayOn())return false;const Q=elQueue(),k=Q.indexOf(n);if(k<0)return false;const A=VZ.ajunt,dx0=(A[0]+A[2])/2,tx=dx0+62+(k%2?6:-6),ty=A[3]+24+k*19;
+ if(n._ev!==gDay()){n._ev=gDay();if(Math.hypot(n.x-tx,n.y-ty)>500){n.x=tx+(k%2?1:-1)*180;n.y=ty+260}}
+ const dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);if(d<5){n.g=0;n.h+=adiff(n.h,-Math.PI/2)*Math.min(1,dt*3);return true}
+ const sp=d>400?120:52;n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*4);n.x+=Math.cos(n.h)*sp*dt;n.y+=Math.sin(n.h)*sp*dt;n.g+=dt*3;return true}
+function drawElDay(){if(!elDayOn())return;const h=gHour();if(h<8.5||h>=20.5)return;const A=VZ.ajunt,x=A[0]+58,y=A[3]+100;
+ // un cartell de peu a terra al costat de la porta: «Col·legi electoral»
+ ctx.font='800 11px Outfit,system-ui,sans-serif';const lab=t('el.sign'),tw=ctx.measureText(lab).width+18;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-tw/2+4,y-8,tw,26);ctx.fillStyle='#6b4a2c';ctx.fillRect(x-tw/2+6,y+12,4,10);ctx.fillRect(x+tw/2-10,y+12,4,10);
+ ctx.fillStyle='#f4efe4';ctx.fillRect(x-tw/2,y-12,tw,24);ctx.strokeStyle='#2e6da4';ctx.lineWidth=2;ctx.strokeRect(x-tw/2,y-12,tw,24);ctx.fillStyle='#2e3a5a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lab,x,y+.5);ctx.textBaseline='alphabetic'}
 // tot el poble hi és: a banda i banda de la porta, mirant
 function dsnCrowd(n,dt){if(!DSN||/^(tur|seg|exc|fira|agent|quim|mhk|ferran|octavi)/.test(n.id)||n.bye)return false;const D=DSN,i=npcHash(n.id)%997,side=i&1?1:-1,col=i%4,row=(i>>2)%5;
  if(!n._dt||n._dt.k!==D.x){const q=dsnFree(D.x+side*(150+col*24)+(row%2)*side*10,D.y+(side>0?78:50)+row*28,6);n._dt={k:D.x,x:q[0],y:q[1]}}const tx=n._dt.x,ty=n._dt.y;
@@ -16181,7 +16200,7 @@ function fmPreg(){if(HIST.pregD===fmPregY())return;HIST.pregD=fmPregY();histSave
   const P=VZ.plaza;setTimeout(()=>{try{camLook((P[0]+P[2])/2,(P[1]+P[3])/2)}catch(e){}},600)},'pueblo')}
 // ---------- els actes esperen: quan comença un acte (el pregó, una inauguració, la festa, la castanyada...), el rellotge s'atura fins que hi arribes ----------
 const PLAZC=()=>{const P=VZ.plaza;return {x:(P[0]+P[2])/2,y:(P[1]+P[3])/2}};
-const EVLOC={tob:()=>{const z=FMTOB[FMTOB.length-1];return {x:z[0]+30,y:z[1]}},aco:()=>({x:ACOP.x,y:ACOP.y+40}),fw:PLAZC,dc:()=>cstDiadaPos(),sj:()=>SJC(),prim:()=>SJC(),cast:PLAZC,nadal:PLAZC,sgj:PLAZC,
+const EVLOC={tob:()=>{const z=FMTOB[FMTOB.length-1];return {x:z[0]+30,y:z[1]}},aco:()=>({x:ACOP.x,y:ACOP.y+40}),fw:PLAZC,dc:()=>cstDiadaPos(),sj:()=>{const c=SJC();return {x:c.x,y:c.y+150}},prim:()=>{const c=SJC();return {x:c.x,y:c.y+150}},cast:PLAZC,nadal:PLAZC,sgj:PLAZC,
  qn:()=>fyStagePos()||PLAZC(),nfe:()=>{const s=nfeStopPts()[0];return {x:s[0],y:s[1]}},cc:()=>({x:(VZ.camp[0]+VZ.camp[2])/2,y:VZ.camp[3]+30}),hipcc:()=>({x:(HIPZ[0]+HIPZ[2])/2,y:HIPZ[3]+20}),pq:()=>({x:(PETZ[0]+PETZ[2])/2,y:PETZ[3]+20})};
 const EVNM={cc:'alm.n.cc',hipcc:'alm.n.hip'};
 let EVHC={t:0,v:null},EVHR=0;
@@ -18856,16 +18875,21 @@ function histEscape(){if(!YARD)return;HPLAY=true;initAudio();const c0={x:cam.x,y
  showHint(`<p class="story-k">${t('h.escName')}</p><p>${t('h.escEmpty')}</p>`,1.6);setTimeout(()=>{if(LOOK)showHint(`<p class="story-k">${t('h.escName')}</p><p>${t('h.escGoal')}</p>`,3.2)},1700)}
 // tutorial muy guiado de la escapada: un paso cada vez; avanza cuando lo haces
 let LOOK=null,ESCT=null,CAMS=0;
-const ESC_STEPS=['tut.0','tut.1','tut.2','tut.3','tut.4','tut.s0','tut.s1','tut.s2','tut.s3','tut.5'];
+const ESC_STEPS=['tut.0','tut.1','tut.2','tut.q','tut.3','tut.4','tut.s0','tut.s1','tut.s3','tut.s2','tut.5'];
 // lo que tiene que pasar en cada paso (un gesto nuevo, hecho después de que salga el paso)
-const ESC_EV=['call','menu','rodea','camina',null,'draw','send','dbl','bark',null];
+const ESC_EV=['call','menu','rodea','quieto','camina',null,'draw','send','bark','dbl',null];
 function escTut(dt){const E=ESCT;if(!E||phase!=='play'||!L.esc)return;E.t+=dt;if(LOOK)return;
- const go=k=>{E.step=k;E.t=0;E.ok=0;E.ev=ESC_EV[k]?(TEV[ESC_EV[k]]||0):0;showHint(`<p class="story-k">${t('tut.k',{n:k+1,m:ESC_STEPS.length})}</p><p>${t(ESC_STEPS[k])}</p>`,600)};
+ const go=k=>{E.step=k;E.t=0;E.ok=0;E.ev=ESC_EV[k]?(TEV[ESC_EV[k]]||0):0;E.tg=null;
+  // la drecera del doble toc: amb un lloc marcat al camp, a una bona distància del ramat
+  if(ESC_STEPS[k]==='tut.s1'){const P0=typeof PENC!=='undefined'&&PENC?PENC:{x:F.cx,y:F.cy+300},a0=Math.atan2(P0.y-F.cy,P0.x-F.cx)||0,dd=Math.min(300,Math.max(180,Math.hypot(P0.x-F.cx,P0.y-F.cy)*.6));let best=null;for(let j=0;j<8&&!best;j++){const a=a0+(j%2?1:-1)*Math.ceil(j/2)*.5,x=F.cx+Math.cos(a)*dd,y=F.cy+Math.sin(a)*dd;let bad=false;try{bad=!!vHard(x,y)}catch(e){}if(!bad)best={x,y}}E.tg=best||{x:F.cx+Math.cos(a0)*dd,y:F.cy+Math.sin(a0)*dd}}showHint(`<p class="story-k">${t('tut.k',{n:k+1,m:ESC_STEPS.length})}</p><p>${t(ESC_STEPS[k])}</p>`,600)};
  if(E.step<0){go(0);return}if(E.step>=ESC_STEPS.length)return;
  // un tiempo mínimo para leer cada paso; y un respiro después de hacerlo bien antes del siguiente
  if(E.ok){E.ok-=dt;if(E.ok<=0){if(E.step<ESC_STEPS.length-1)go(E.step+1);else E.step=99}return}
- const k=ESC_EV[E.step],did=k?(TEV[k]||0)>E.ev:E.step===4?E.t>9||(F.r<200&&E.t>5):false;
+ const k=ESC_EV[E.step],did=E.tg?!!(LASTSEND&&LASTSEND.n>E.ev&&Math.hypot(LASTSEND.x-E.tg.x,LASTSEND.y-E.tg.y)<110):k?(TEV[k]||0)>E.ev:ESC_STEPS[E.step]==='tut.4'?E.t>9||(F.r<200&&E.t>5):false;
  if(did&&E.t>2){buzz(15);E.ok=1.1}}
+// el cercle on s'ha de fer el doble toc, bategant
+function escTgDraw(t){const E=ESCT;if(!E||!E.tg||!L.esc||E.ok)return;const {x,y}=E.tg,p=(t*1.2)%1;ctx.save();ctx.strokeStyle='rgba(255,226,140,.95)';ctx.lineWidth=4;ctx.setLineDash([12,10]);ctx.lineDashOffset=-t*30;ctx.beginPath();ctx.arc(x,y,46,0,TAU);ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle=`rgba(255,226,140,${1-p})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,46+p*40,0,TAU);ctx.stroke();ctx.fillStyle='rgba(255,226,140,.9)';for(const dx of [-9,9]){ctx.beginPath();ctx.arc(x+dx,y,5,0,TAU);ctx.fill()}ctx.restore()}
 function escStop(){HSTORY=false;LOOK=null;ESCT=null;if(escBack){N=escBack.N;escBack=null}pracStop()}
 // ---------- la trashumancia: región a región, con escenas entre medio ----------
 // Cada región del mundo son tres paisajes. Al empezar una región hay una escena (la Vera, Max y en Quim, con su humor);
@@ -19751,7 +19775,7 @@ I18N_READY.then(()=>showHint(`<p>${t('load.landscapes')}</p>`,0,false,true),()=>
 
 
 
-}
+window.simEval=c=>eval(c);/*TMPEVAL*/}
 
 </script>
 <style>#storyCap{position:fixed;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);max-width:min(560px,calc(100vw - 32px));width:max-content;padding:10px 18px;border-radius:16px;background:rgba(40,22,14,.82);color:#fff3e6;font-size:15px;line-height:1.4;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:60}#storyCap.on{opacity:1;transform:translate(-50%,0)}
