@@ -7768,8 +7768,14 @@ const GT=()=>GCK.m*6e4,gDay=()=>Math.floor(GCK.m/GDAYM),gToday=()=>'g'+gDay(),gS
 let GTK=0;const gHourS=()=>{const run=!document.hidden&&!(typeof paused!=='undefined'&&paused)&&!(typeof homeOn==='function'&&homeOn());return gHour()+(run&&GTK?Math.min(1,(performance.now()-GTK)/1000)*2/60*(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1):0)};
 // al menú d'inici el poble queda en pausa: el rellotge no corre
 // al principi de la història (fins que baixes el ramat) sempre és de dia: el rellotge no corre
-const histLock=()=>{try{return !!HIST&&(HIST.s||0)===0}catch(e){return false}};
-function histDay(){if(!histLock())return;const d=Math.floor(GCK.m/GDAYM),m=d*GDAYM+11*60;if(GCK.m!==m){GCK.m=m;GTK=0}}
+// mentre la història és guionitzada, el rellotge no corre sol: cada pas té la seva hora (de dia, per veure el poble)
+function histHour(){try{if(!HIST||HIST.fin)return null;const s=HIST.s||0;
+ if(s===0)return 11*60;
+ if(s===1){if(!HIST.met&&!mxBuilt())return 18*60+30;if(!HIST.met)return 10*60;return 11*60}
+ if(s===2){if(HIST.gift===1)return 10*60;if(!HIST.vera&&!HIST.teach)return 10*60;if(!HIST.vera)return 12*60;if(!HIST.pre)return 12*60+30;return 10*60}
+ if(s===3)return 6*60;return null}catch(e){return null}}
+const histLock=()=>histHour()!=null;
+function histDay(){const hm=histHour();if(hm==null)return;const d=Math.floor(GCK.m/GDAYM),m=d*GDAYM+hm;if(GCK.m!==m){GCK.m=m;GTK=0}}
 setInterval(()=>{if(histLock()){histDay();return}if(document.hidden||(typeof paused!=='undefined'&&paused)||(typeof homeOn==='function'&&homeOn()))return;for(let q=0;q<(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1);q++){GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
  if(GCK.m%GDAYM===0||GCK.m%(GDAYM/4)===0){const se=realSeason();if(se!==SEASON){SEASON=se;YARD=null}}}},1000);
 addEventListener('pagehide',gSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)gSave()});
