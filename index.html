@@ -12581,7 +12581,7 @@ function drawFW(t,P){P=P||VZ.plaza;const now=performance.now()/1000;if(FNL&&BANQ
   for(let b=0;b<nb;b++){const x=rnd(P[0]-200-I*200,P[2]+200+I*200),y=rnd(P[1]-260-I*160,P[1]+100),c=pick(['#ffd36b','#ff6b6b','#7fd1ff','#b6ff8a','#ff9be8','#ffffff']),c2=pick(['#ffd36b','#ffffff','#ff9be8','#7fd1ff']),np=Math.round(46+I*90),big=1+I*1.1,ps=[];
    for(let k=0;k<np;k++){const a=k/np*TAU,v=rnd(70,150)*big;ps.push({a,v,c:I>.4&&k%2?c2:c})}
    if(I>.3)for(let k=0;k<Math.round(I*16);k++)ps.push({a:rnd(0,TAU),v:rnd(20,60)*big,c:'#fff6d8'});   // corona de purpurina
-   FWK.push({x,y,c,t0:now,ps,s:1+I*.8});try{if(FNL===1&&!FIN&&BANQ&&BANQ.fw0&&FWV>.2)setTimeout(()=>{if(FNL===1&&!FIN)hap(I>.6?'med':'light')},60)}catch(e){}try{pClick(rnd(160,260),.07*FWV*(1+I));if(I>.25)fwBoom(.18*I*FWV)}catch(e){}}}
+   FWK.push({x,y,c,t0:now,ps,s:1+I*.8});try{if((!FNL||FNL===1)&&!FIN&&BANQ&&FWV>.2)setTimeout(()=>{if((!FNL||FNL===1)&&!FIN)hap(I>.6?'med':'light')},60)}catch(e){}try{pClick(rnd(160,260),.07*FWV*(1+I));if(I>.25)fwBoom(.18*I*FWV)}catch(e){}}}
  FWK=FWK.filter(f=>now-f.t0<2.2);ctx.save();ctx.globalCompositeOperation='lighter';for(const f of FWK){const e=now-f.t0,k=1-e/2.2;for(const p of f.ps){const d=p.v*(1-Math.exp(-e*2.2)),x=f.x+Math.cos(p.a)*d,y=f.y+Math.sin(p.a)*d+e*e*14;ctx.fillStyle=p.c||f.c;ctx.globalAlpha=Math.max(0,k)*(p.c==='#fff6d8'?(.5+.5*Math.sin(now*40+p.a*9)):1);ctx.beginPath();ctx.arc(x,y,(2.6*k+.6)*(f.s||1),0,TAU);ctx.fill()}}ctx.restore();ctx.globalAlpha=1}
 // l'avís del matí i les frases dels veïns el dia de la festa
 function festaNews(){const o=festaOn()?[t(festaNit()?(fmDay()===1?'fm.newsNit1':'fm.newsNit'):'fm.news')]:[];if(fmLoDay())o.push(t('fm.loNews'));return o}
@@ -12711,14 +12711,16 @@ function banqSeats(){const o=[],n=Math.floor((BQX1-BQX0-40)/40);for(let i=0;i<n;
 function banqStart(){if(BANQ)return;BANQ={t0:T,seat:{}};const S=banqSeats();let k=0;
  const QI=banqMid(),used=new Set([QI]);
  for(const n of NPCS){if(!BQWHO.includes(n.id)||(n.only&&!n.only())||n.bye)continue;let j=(2+k*3)%S.length;while(used.has(j))j=(j+1)%S.length;used.add(j);const s=S[j];k++;n._bq=[n.x,n.y,n.h];n.x=s[0];n.y=s[1];n.h=s[2];BANQ.seat[n.id]=1}
- // en Quim, l'homenatjat, al mig de la taula
- if(QM){const q=S[QI];QM.x=q[0];QM.y=q[1];QM.h=q[2];QM.path=[];QM.goal=null;QM.v=0}
+ // en Quim, l'homenatjat, al mig de la taula: hi va caminant quan la Montse li diu que segui (banqWalk)
+ BANQ.q=S[QI];if(QM){QM.path=[];QM.goal=null}
  if(gHour()<20.5||gHour()>23)GCK.m=gDay()*GDAYM+20.5*60;VSOL=null}
+function banqWalk(cb){const q=BANQ&&BANQ.q;if(!q||!QM){cb();return}let P=[];try{P=vPath(q[0],q[1])}catch(e){}QM.path=P&&P.length?P:[{x:q[0],y:q[1]}];QM.goal=null;QM.follow=true;const t0=performance.now();
+ const iv=setInterval(()=>{if(!BANQ){clearInterval(iv);return}const d=Math.hypot(QM.x-q[0],QM.y-q[1]);if(d>16&&!QM.path.length)QM.path=[{x:q[0],y:q[1]}];if(d<16||performance.now()-t0>16000){clearInterval(iv);QM.x=q[0];QM.y=q[1];QM.h=q[2];QM.path=[];QM.v=0;setTimeout(cb,400)}},150)}
 function banqEnd(){if(!BANQ)return;for(const n of NPCS)if(n._bq){[n.x,n.y,n.h]=n._bq;delete n._bq}BANQ=null;VSOL=null}
 // el primer cop que entres al poble amb la història acabada
 function banqCheck(){if(!FEAT.banquet||VIS||DLG||!yardFull||(HIST.s||0)<5||HIST.banq||BANQ)return false;banqStart();
  whenFree(()=>{DLG=null;const fl=fmtNum(typeof storyN==='function'?storyN():0);
-  dialogLines([['montse','bq.0'],['max','bq.1'],['dolors','bq.2'],['ramon','bq.3'],['vera','bq.4'],['jaume','bq.5'],['quim','bq.6'],['narr',['bq.7',{n:fl}]],['narr',['bq.8',{c:200,coin:COINW()}]]],()=>{vTalk=null;HIST.banq=1;histSave();addCoins(200);if(!BANQ)return;BANQ.fw=T;toast(t('bq.fw'),6);if(FEAT.fin&&!HIST.fin)fnlGo();else setTimeout(()=>{if(BANQ)BANQ.done=1},90000)},'pueblo')},900);return true}
+  dialogLines([['montse','bq.0']],()=>{vTalk=null;DLG=null;banqWalk(()=>dialogLines([['max','bq.1'],['dolors','bq.2'],['ramon','bq.3'],['vera','bq.4'],['jaume','bq.5'],['quim','bq.6'],['narr',['bq.7',{n:fl}]],['narr',['bq.8',{c:200,coin:COINW()}]]],()=>{vTalk=null;HIST.banq=1;histSave();addCoins(200);if(!BANQ)return;BANQ.fw=T;toast(t('bq.fw'),6);if(FEAT.fin&&!HIST.fin)fnlGo();else setTimeout(()=>{if(BANQ)BANQ.done=1},90000)},'pueblo'))},'pueblo')},900);return true}
 function drawBanq(t){if(!banqOn())return;const y=BQROW,x0=BQX0,x1=BQX1;
  // taula llarga amb estovalles blanques
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x0+5,y-17,x1-x0,40);ctx.fillStyle='#6b4a2c';ctx.fillRect(x0-2,y-21,x1-x0+4,42);ctx.fillStyle='#f6f1e6';ctx.fillRect(x0,y-20,x1-x0,40);ctx.fillStyle='rgba(185,60,52,.5)';for(let x=x0;x<x1;x+=24)for(let yy=y-20;yy<y+20;yy+=8)if(((x-x0)/24+(yy-y+20)/8)%2<1)ctx.fillRect(x,yy,12,8);ctx.fillStyle='#f6f1e6';ctx.fillRect(x0+6,y-13,x1-x0-12,26);
@@ -17958,8 +17960,30 @@ function finPlate(i){const W=1400,H=900,c=document.createElement('canvas');c.wid
    for(let k=0;k<4;k++){const y=360+k*95;wall([[W*.3+R(-40,40),y],[W*.3+R(-40,40),y+80]],'#3e3933')}tree(W*.82,330,1.6,'#2f2b27');tree(W*.12,520,1.3,'#2f2b27');for(let k=0;k<14;k++)sheep(R(W*.35,W*.62),R(560,640),1.3,'#e6e0d2');person(W*.66,640,1.3,'#26221e');break;
   case 4:sky('#d6cfc2','#8f887c');ridge(330,40,'#7c766c',7);ridge(450,30,'#615b53',8);g.fillStyle='#4c4741';g.fillRect(0,560,W,H);
    {let x=-40,y=760;for(let k=0;k<180;k++){x+=7.4;y-=1.15+Math.sin(k/14)*1.4;sheep(x+R(-12,12),y+R(-16,16),.9+(1-k/180)*.6,'#e9e3d6')}}person(130,800,1.5,'#1f1c19');dog(70,790,1.2,'#1f1c19');break;
-  case 5:sky('#c5bfb3','#857e72');g.fillStyle='#6b655c';g.fillRect(0,480,W,H);for(let k=0;k<46;k++){const x=R(0,W),d=Math.abs(x-W*.5)/(W*.5);if(d<.28&&r()<.85)continue;tree(x,R(480,880),.9+r()*1.3,`rgb(${40+r()*20|0},${38+r()*20|0},${34+r()*18|0})`)}
-   g.fillStyle='#3a3530';g.fillRect(W*.47,600,120,70);g.fillStyle='#2a2622';g.beginPath();g.moveTo(W*.47-14,602);g.lineTo(W*.47+60,560);g.lineTo(W*.47+134,602);g.fill();g.fillStyle='#6b655c';g.fillRect(W*.47+70,560,46,28);break;
+  case 5:{// la caseta a la vora del llac, sota muntanyes altes i escarpades; el bosc s'hi va acostant. Tot es reflecteix a l'aigua
+   sky('#ddd7cb','#aaa396');const Y=575;
+   // els vessants, trencats i escarpats: cada tram es parteix en esglaons de roca
+   const poly=(pts,col,j)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,Y);g.lineTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++){const [xa,ya]=pts[k-1],[xb,yb]=pts[k];for(let s=1;s<6;s++){const f=s/6;g.lineTo(xa+(xb-xa)*f+R(-j,j),ya+(yb-ya)*f+R(-j,j)*1.4)}g.lineTo(xb,yb)}g.lineTo(W,Y);g.closePath();g.fill()};
+   const far=[[0,390],[150,290],[240,350],[360,210],[450,300],[560,150],[640,225],[715,90],[800,215],[880,140],[980,270],[1080,190],[1180,310],[1300,230],[1400,320]];
+   poly(far,'#9b948a',9);
+   // neu als cims més alts
+   g.fillStyle='#e9e4da';for(let k=1;k<far.length-1;k++){const [x,y]=far[k];if(y>230)continue;const [xa,ya]=far[k-1],[xb,yb]=far[k+1],f=.22;g.beginPath();g.moveTo(x,y);g.lineTo(x+(xa-x)*f,y+(ya-y)*f);g.lineTo(x+(xa-x)*f*.55,y+(ya-y)*f*1.15);g.lineTo(x,y+(Math.max(ya,yb)-y)*f*.9);g.lineTo(x+(xb-x)*f*.6,y+(yb-y)*f*1.1);g.lineTo(x+(xb-x)*f,y+(yb-y)*f);g.closePath();g.fill()}
+   const near=[[0,470],[120,385],[220,450],[330,345],[420,430],[520,305],[600,385],[690,265],[760,370],[840,300],[930,405],[1040,335],[1150,430],[1280,365],[1400,445]];
+   poly(near,'#635d55',12);
+      // la riba
+   g.fillStyle='#4b463f';g.beginPath();g.moveTo(0,Y-34);for(let x=0;x<=W;x+=50)g.lineTo(x,Y-34+Math.sin(x/120)*5);g.lineTo(W,Y);g.lineTo(0,Y);g.fill();
+   // el bosc que s'acosta, als dos costats
+   for(const [x,s] of [[360,1.3],[430,1.6],[500,1.2],[560,1.45],[835,1.4],[895,1.2],[960,1.6],[1040,1.3]])tree(x,Y-12,s,'#2e2a26');
+   // la caseta, ben plantada al mig, amb la xemeneia freda i la finestra fosca
+   {const cx=700,b=Y-16,w=116,hh=64;g.fillStyle='#3d3833';g.fillRect(cx+22,b-hh-44,14,34);g.fillStyle='#45403a';g.fillRect(cx-w/2,b-hh,w,hh);g.fillStyle='#2a2622';g.beginPath();g.moveTo(cx-w/2-14,b-hh+2);g.lineTo(cx,b-hh-46);g.lineTo(cx+w/2+14,b-hh+2);g.closePath();g.fill();
+    g.fillStyle='#1d1a17';g.fillRect(cx-36,b-hh+18,22,20);g.fillRect(cx+10,b-36,18,36);g.fillStyle='rgba(255,255,255,.06)';g.fillRect(cx-w/2,b-hh,w,4)}
+   // el llac: el reflex de tot, una mica esvaït i trencat per l'aigua
+   {const c2=document.createElement('canvas');c2.width=W;c2.height=Y;c2.getContext('2d').drawImage(c,0,0);g.fillStyle='#8f8a80';g.fillRect(0,Y,W,H-Y);
+    g.save();g.beginPath();g.rect(0,Y,W,H-Y);g.clip();g.globalAlpha=.68;for(let y=0;y<H-Y;y+=3){const off=Math.sin(y*.35)*(1+y*.012);g.drawImage(c2,0,Y-1-y,W,3,off,Y+y,W,3)}g.restore();
+    const lg=g.createLinearGradient(0,Y,0,H);lg.addColorStop(0,'rgba(150,146,138,.15)');lg.addColorStop(1,'rgba(70,68,64,.55)');g.fillStyle=lg;g.fillRect(0,Y,W,H-Y);
+    g.strokeStyle='rgba(235,230,220,.16)';g.lineWidth=1.4;for(let k=0;k<34;k++){const y=Y+8+Math.pow(r(),1.4)*(H-Y-10),x=R(0,W),l=R(30,140)*(1+(y-Y)/300);g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()}
+    g.fillStyle='#3a3631';g.fillRect(0,Y-2,W,4)}
+   break}
   case 6:sky('#efe6d4','#a39a8a');ridge(560,14,'#5d574f',9);tree(W*.55,640,3.4,'#2a2622');for(let k=0;k<22;k++)sheep(W*.55+R(-230,230),R(650,740),1.4,'#e6e0d2');dog(W*.42,690,1.5,'#2a2622');
    g.fillStyle='rgba(255,248,230,.65)';g.beginPath();g.arc(W*.2,520,70,0,TAU);g.fill();break;
   default:sky('#1a1a1c','#3a3833');g.fillStyle='rgba(240,236,226,.85)';for(let k=0;k<260;k++){g.fillRect(R(0,W),R(0,560),r()<.1?2.4:1.2,r()<.1?2.4:1.2)}ridge(560,22,'#141413',10);
