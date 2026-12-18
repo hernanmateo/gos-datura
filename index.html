@@ -5033,7 +5033,7 @@ const I18N_ES=/*ES-INICIO*/{
  "vn.role.pep":"Lleva la tienda de pienso. Cuarenta años vendiendo sacos y aún no ha levantado ninguno sin comentarlo.",
  "vn.role.rosa":"La veterinaria. Conoce a los perros del pueblo por su nombre y a la gente por su perro.",
  "vn.role.nuri":"Lleva la tienda de juguetes y la de ropa. Dice que es el mismo oficio: vestir a alguien antes de que sepa que lo necesita.",
- "vn.role.jaume":"Lleva la perrera. Cada mañana está allí antes de que los perros se despierten; por la tarde, en la petanca.",
+ "vn.role.jaume":"Lleva la perrera: cría, cuida y vende perros, y sabe más que nadie. Está por las mañanas y al atardecer; entre medias, en la petanca.",
  "vn.role.dolors":"Presidenta del club de petanca. El reglamento tiene doce páginas y las ha escrito todas.",
  "vn.role.ramon":"Lleva el bar. Sabe quién ha ganado cada partida antes de que termine.",
  "vn.role.montse":"La alcaldesa. También abre el casal y lleva la colla de sardanas.",
@@ -5680,7 +5680,16 @@ const I18N_ES=/*ES-INICIO*/{
  "v.recj.0":"Por Sant Jordi la plaza se llenaba de puestos. Los hacía la escuela. Las rosas eran más pequeñas, pero duraban más. O quizá es que nosotros éramos más jóvenes.",
  "v.recj.1":"Recuerdo mi último libro de Sant Jordi aquí. Me lo vendió un niño de ocho años que me hizo el descuento de la simpatía.",
  "v.recj.2":"Sin escuela, Sant Jordi es un día normal con una rosa en el jarrón. Ya es algo, pero no es lo mismo.",
- "v.recj.3":"Antes había juventud y ganas. Ahora hay ganas. La juventud está en la ciudad."}/*ES-FIN*/;
+ "v.recj.3":"Antes había juventud y ganas. Ahora hay ganas. La juventud está en la ciudad.",
+ "ken.jaume":"La perrera la lleva Jaume: cría, cuida y vende los perros, y sabe más que nadie del pueblo.",
+ "v.jaumeg.0":"Un perro pastor no se elige por la cara. Se elige por cómo mira a las ovejas. Si las mira como si le debieran dinero, es bueno.",
+ "v.jaumeg.1":"Los cachorros, hasta los cuatro meses, a jugar. Si los pones a trabajar antes, aprenden a trabajar mal y a jugar peor.",
+ "v.jaumeg.2":"El perro de montaña no es para correr. Es para quedarse. Cuando llega el lobo, lo único que hace es no moverse. Y el lobo lo entiende.",
+ "v.jaumeg.3":"Aquí cada perro tiene nombre antes de tener dueño. Si lo compras, se lo puedes cambiar. Pero él tardará en enterarse.",
+ "v.jaumeg.4":"La rodilla dice que lloverá. Los perros también lo saben: hace una hora que se han metido en la caseta. Ellos no fallan nunca; la rodilla, a veces.",
+ "v.jaumeg.5":"Un buen perro vale lo que vale. Un mal perro te cuesta el doble: lo que pagas y las ovejas que pierdes.",
+ "jar.open":"Puerta abierta: los perros pueden venir al jardín cuando quieran.",
+ "jar.shut":"Puerta cerrada: los perros se quedan en su cercado."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -8385,7 +8394,7 @@ function kenRender(){const L0=$('kList');coinsUI();
    return `<div class="k-dog${op?' open':''}${b.id===deal?' deal':''}" data-open="b${b.id}"><div class="k-top">${pic({b:b.id,c:0,n:'',fid:'pup'+b.id},'pup','cachorro')}<div class="k-name"><b>${bName(b)}</b><small>${roleTag(b)}${habN(b)} · ${bOrig(b)}${b.id===deal?` · <span class="k-pts">${t('ken.deal')}</span>`:''}</small></div>
     <button type="button" class="k-buy" data-buy="${b.id}"${KEN.coins<p?' data-short="1"':''}>${b.id===deal?`<s>${fmtN(full)}</s> `:''}${fmtN(p)} ${COIN}</button></div>
     ${op?`<div class="k-more"><p class="k-orig">${t('ken.pupStart')}</p><div class="k-bars">${bars(b.st.map(v=>Math.round(v*.7*2)/2),b.fam,null,b.st)}</div>${habTxt(b)}<p class="k-orig">${t('ken.lives',{w:b.pes,n:lifeOf(b.id)})}</p></div>`:''}</div>`}).join('');
-  L0.innerHTML=`<p class="k-intro">${t('ken.pupTabNote')}</p>`+sec('c',t('ken.secHerd'))+sec('p',t('ken.secGuard'))}
+  L0.innerHTML=`<p class="k-intro">${t('ken.jaume')} ${t('ken.pupTabNote')}</p>`+sec('c',t('ken.secHerd'))+sec('p',t('ken.secGuard'))}
  else if(kTab==='fair'){const st=fairStock();
   L0.innerHTML=`<p class="k-intro">${t('ken.fairNote')}</p>`+(st.length?st.map(o=>{const B=BR[o.b],cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),op=kOpen==='f'+o.fid;
    return `<div class="k-dog${op?' open':''}" data-open="f${o.fid}"><div class="k-top">${pic(o)}<div class="k-name"><b>${esc(o.n)}</b><small>${roleTag(B)}${bName(B)}</small><small><span class="k-sg ${sg}">${stageN(sg)}</span> · ${t('ken.level',{n:lvlOf(o.xp)})}</small></div>
@@ -8725,7 +8734,7 @@ let last=performance.now();
 let YARD=null,yardOn=false,yardSmoke=[];
 const yardScale=()=>{const z=L.casa.zona;return Math.min(RW/((z[2]-z[0])*.82),RH*(RW<RH?.36:.44)/(z[3]-z[1]))};
 function yardData(){if(YARD)return Promise.resolve(YARD);const base=(LEVELS[0]&&LEVELS[0].base)||'../niveles/';
- return fetch(base+'casa.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{YARD={file:'(casa)',base,data:villageData(fromJSON(j))};YARD.data.casa=j.casa;jarShift(YARD.data);return YARD})}
+ return fetch(base+'casa.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{jarWalls(j);YARD={file:'(casa)',base,data:villageData(fromJSON(j))};YARD.data.casa=j.casa;jarShift(YARD.data);return YARD})}
 // amb el jardí, els gossos viuen a la perrera gran (a sota del camí): el foc, els llits, els cuencos i la caseta hi baixen KDY;
 // el que hi havia davant de casa (entre la casa i el camí) queda per al jardí
 const KDY=455,JARZ=[880,700,1560,990];
@@ -8734,16 +8743,33 @@ const kdy=()=>FEAT.jardi?KDY:0;
 function jarDraw(t){if(!FEAT.jardi)return;const g=ctx,sn=L.season==='hivern'||L.snow,au=L.season==='tardor';
  g.fillStyle=sn?'rgba(245,248,252,.55)':au?'rgba(150,150,70,.35)':'rgba(110,170,80,.45)';g.beginPath();g.roundRect(884,772,572,226,26);g.fill();
  // el caminet: lloses irregulars
- const P=[[1215,770],[1230,830],[1290,890],[1390,940],[1490,985]];g.fillStyle=sn?'rgba(200,205,215,.9)':'#cdbf9f';
+ const P=[[1215,770],[1222,840],[1230,910],[1232,990]];g.fillStyle=sn?'rgba(200,205,215,.9)':'#cdbf9f';
  for(let k=0;k<P.length-1;k++){const [ax,ay]=P[k],[bx,by]=P[k+1];for(let s=0;s<3;s++){const u=s/3,x=ax+(bx-ax)*u,y=ay+(by-ay)*u,r=srnd(k*7+s);g.beginPath();g.ellipse(x+(r()-.5)*6,y,13+r()*4,9+r()*3,r(),0,TAU);g.fill()}}
  // la vora de terra al llarg de la terrassa: aquí aniran les jardineres
- g.fillStyle=sn?'rgba(220,225,232,.8)':'#8a6440';g.fillRect(1010,762,410,8)}
-function jarShift(d){if(!FEAT.jardi||!d||!d.casa||d.casa._sh)return;const c=d.casa;c._sh=1;c.zona=[910,1115,1555,1435];c.fuego=[c.fuego[0],c.fuego[1]+KDY];c.cuencos=c.cuencos.map(b=>[b[0],b[1]+KDY]);c.cama=[c.cama[0],c.cama[1]+KDY];
+ g.fillStyle=sn?'rgba(220,225,232,.8)':'#8a6440';g.fillRect(1010,762,410,8);
+ // de la porta del jardí a la del tancat, travessant el camí
+ const G=jarGate();g.fillStyle=sn?'rgba(210,214,222,.85)':'#cdbf9f';g.fillRect(G.x-30,1004,60,92);
+ // la porta del tancat: dues fulles de fusta; obertes, girades cap a dins
+ const op=jarG().open,gy=1095;g.strokeStyle='#7a5434';g.lineWidth=5;g.lineCap='round';g.beginPath();
+ if(op){g.moveTo(G.x-44,gy);g.lineTo(G.x-40,gy+34);g.moveTo(G.x+44,gy);g.lineTo(G.x+40,gy+34)}else{g.moveTo(G.x-44,gy);g.lineTo(G.x-2,gy);g.moveTo(G.x+44,gy);g.lineTo(G.x+2,gy)}g.stroke();
+ g.fillStyle='#5a3a22';for(const x of [G.x-46,G.x+46]){g.beginPath();g.arc(x,gy,5,0,TAU);g.fill()}}
+// la porta entre el jardí i el tancat dels gossos: un forat al mur del jardí i un altre a la tanca, l'un davant de l'altre
+const jarGate=()=>({x:1232,y:1052});
+let JARG=null;const jarG=()=>{if(!JARG){try{JARG=JSON.parse(localStorage.getItem('gos.jardi')||'null')}catch(e){}JARG=JARG||{open:false}}return JARG};
+const jarSave=()=>{try{if(!VIS)localStorage.setItem('gos.jardi',JSON.stringify(JARG))}catch(e){}};
+function jarToggle(){const G=jarG();G.open=!G.open;jarSave();hap('tick');try{pClick(G.open?300:180,.08)}catch(e){}toast(t(G.open?'jar.open':'jar.shut'),3.5)}
+function jarWalls(j){if(!FEAT.jardi||!j||!j.walls||j._jw)return;j._jw=1;for(const w of j.walls){const P=w.points,l=P[P.length-1];if(l[0]===1470&&l[1]===1010){P[P.length-1]=[1190,1010];j.walls.push({type:w.type,points:[[1275,1010],[1470,1010]]});break}}}
+// els gossos: amb la porta oberta, de tant en tant van al jardí (sempre passant per la porta); tancada, cadascú al seu costat
+const JARIN=[900,790,1440,985];
+function jarRoute(d,tx,ty){if(!FEAT.jardi||d.vis)return null;const G=jarGate(),side=y=>y<G.y?0:1;if(side(d.y)===side(ty))return null;
+ if(!jarG().open){const z=side(d.y)?L.casa.zona:JARIN;return {x:clamp(tx,z[0]+10,z[2]-10),y:clamp(ty,z[1]+10,z[3]-10)}}
+ if(Math.abs(d.x-G.x)>16)return {x:G.x,y:G.y+(side(d.y)?52:-52)};return {x:G.x,y:ty}}
+function jarShift(d){if(!FEAT.jardi||!d||!d.casa||d.casa._sh)return;const c=d.casa;c._sh=1;c.zona=[910,1115,1555,1425];c.fuego=[c.fuego[0],c.fuego[1]+KDY];c.cuencos=c.cuencos.map(b=>[b[0],b[1]+KDY]);c.cama=[c.cama[0],c.cama[1]+KDY];
  for(const o of d.houses||[])if(o.kind==='caseta')o.y+=KDY}
 function enterYard(){if(yardOn)return;yardData().then(Y=>{if(!homeOn()||yardOn)return;yardOn=true;applyLevel(LI,Y)}).catch(()=>{})}
 function exitYard(){if(!yardOn)return;yardOn=false;const e=LEVELS[LI];if(e&&e.data)applyLevel(LI);else loadLevel(LI)}
 const YC=()=>{const z=L.casa.zona;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}};
-function yardPt(m,zz){const z=zz||L.casa.zona,[fx,fy]=L.casa.fuego;m=m||30;for(;;){const p={x:rnd(z[0]+m,z[2]-m),y:rnd(z[1]+m,z[3]-m)};if(Math.hypot(p.x-fx,p.y-fy)>60)return p}}
+function yardPt(m,zz){const z=zz||(FEAT.jardi&&jarG().open&&Math.random()<.3?JARIN:L.casa.zona),[fx,fy]=L.casa.fuego;m=m||30;for(;;){const p={x:rnd(z[0]+m,z[2]-m),y:rnd(z[1]+m,z[3]-m)};if(Math.hypot(p.x-fx,p.y-fy)>60)return p}}
 function yardDogs(){if(!yardOn)return;if(!KEN)kenLoad();const own=KEN.dogs.slice(0,14),vis=visitorDefs(),list=own.concat(vis),save=DOGDEF;DOGDEF=list.map((o,k)=>dogDef(o,k));
  const f=L.casa.fuego;dogs=DOGDEF.map((D,k)=>{const a=k*2.4,r=70+k*14,d=newDog(k,a,f[0]+Math.cos(a)*r,f[1]+Math.sin(a)*r*.6);
   const sg=D.stage,sz=D.size;d.act=(sg==='cachorro'?1.7:sg==='jubilado'?.25:sg==='veterano'?.55:sz<.95?1.35:sz>1.15?.5:1)*(D.tired?.5:1);d.ya=null;d.yt=rnd(0,3);d.h=rnd(0,TAU);
@@ -8825,6 +8851,7 @@ function updYard(d,dt){if(d.hop>0){d.hop-=dt;if(d.hop<=0){d.hop=0;d.yhop=0}}if(d
    const inP=Math.hypot(d.x-Q.x,d.y-Q.y)<30;go(d.tgt,inP?40:(120+30*d.act)*sp);wagS=inP?20:10;if(inP){d.wet=1;d.pant=Math.max(0,d.pant-dt*.3);if(Math.random()<dt*3)toySplash(d.x,d.y,1)}break}
   case 'locura':{const c=YC(),z=L.casa.zona,R=Math.min(z[2]-z[0],z[3]-z[1])*.36;d.ca+=dt*1.6;go({x:c.x+Math.cos(d.ca)*R*1.3,y:c.y+Math.sin(d.ca)*R},230*sp);wagS=14;if(Math.random()<dt*.4)bark(d,1,.25);break}
  }
+ {const jr=jarRoute(d,tx,ty);if(jr){tx=jr.x;ty=jr.y}}
  d.crouch=(d.crouch||0)+(((d.bow>0)?1:0)-(d.crouch||0))*Math.min(1,dt*5);
  d.lie+=((lie?1:0)-d.lie)*Math.min(1,dt*(lie?1.5:5));if(lie)want=0;
  const dx=tx-d.x,dy=ty-d.y,dist=Math.hypot(dx,dy);if(dist<5)want=0;else want*=Math.min(1,.35+dist/60);
@@ -8976,7 +9003,7 @@ let GARROW=null;
 function goalArrowTap(cx,cy){const A=GARROW;if(!A||!QM)return false;const r=cv.getBoundingClientRect(),sx=cx-r.left,sy=cy-r.top;if(Math.hypot(sx-A.cx,sy-A.cy)>34)return false;
  const {p,G}=A;if(G.npc){const n=NPCS.find(o=>o.id===G.npc);if(n){vGo(n.x,n.y,{npc:n});buzz(8);return true}}
  const pl=vPlaceAt(p);if(pl)vGo(pl[1],pl[2],pl[0]?{place:pl[0]}:null);else vGo(p.x,p.y);buzz(8);return true}
-function yardTap(cx,cy){if(goalArrowTap(cx,cy))return;const d=yardPick2(cx,cy);
+function yardTap(cx,cy){if(goalArrowTap(cx,cy))return;if(FEAT.jardi){const w=toWorld(cx,cy),G=jarGate();if(Math.abs(w.x-G.x)<60&&w.y>1040&&w.y<1130){jarToggle();return}}const d=yardPick2(cx,cy);
  if(d&&d.vis){d.pet=1.5;petAt=toWorld(cx,cy);d.say={t:3.5,a:''};buzz(10);const o=d.vo;setTimeout(()=>{openKennel(o.vis==='pup'?'pup':'fair');kOpen=o.vis==='pup'?'b'+o.b:'f'+o.fid;kenRender()},650);return}
  if(!d){const w=toWorld(cx,cy),Y=yToy(),r=34/Math.max(.5,cam.s);let k=null;for(const [n,o] of [['rueda',Y.tire],['palo',Y.stick],['cuerda',Y.rope]])if(Math.hypot(o.x-w.x,o.y-w.y)<r){k=n;break}
   if(k){const own=dogs.filter(o=>!o.vis&&o.ya!=='duerme'||(!o.vis&&k)).sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y));const g=own[0];
@@ -9257,7 +9284,9 @@ function hut(x,y,w,h,roof){ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x+5,y+6,
 function drawVillage(t){const zp=VZ.pup,zf=VZ.fair;
  // perrera: un cercado con paja, casetas y un cuenco
  ctx.fillStyle='rgba(214,186,120,.28)';ctx.beginPath();ctx.ellipse((zp[0]+zp[2])/2,(zp[1]+zp[3])/2,(zp[2]-zp[0])*.42,(zp[3]-zp[1])*.38,0,0,TAU);ctx.fill();
- if(FEAT.jardi){fenceRect(zp);const cx=(zp[0]+zp[2])/2;ctx.fillStyle='rgba(214,186,120,.35)';ctx.fillRect(cx-44,zp[1]-6,88,12)}else{fenceRect(zp);hut(zp[2]-120,zp[1]+18,90,64,'#a8562e');hut(zp[2]-120,zp[1]+100,90,64,'#9a4c2a')}
+ fenceRect(zp);hut(zp[2]-120,zp[1]+18,90,64,'#a8562e');hut(zp[2]-120,zp[1]+100,90,64,'#9a4c2a');
+ // el teu tancat: tanca de fusta amb la porta a dalt, cap a casa
+ if(FEAT.jardi&&VZ.kd){const zk=VZ.kd,cx=(zk[0]+zk[2])/2;ctx.fillStyle='rgba(214,186,120,.22)';ctx.beginPath();ctx.ellipse(cx,(zk[1]+zk[3])/2,(zk[2]-zk[0])*.44,(zk[3]-zk[1])*.4,0,0,TAU);ctx.fill();fenceRect(zk);ctx.fillStyle=L.season==='hivern'||L.snow?'#eef2f6':'#cdbf9f';ctx.fillRect(cx-44,zk[1]-7,88,14)}
  ctx.fillStyle='#c46a38';ctx.beginPath();ctx.arc(zp[0]+40,zp[3]-36,10,0,TAU);ctx.fill();ctx.fillStyle='#8fc9e8';ctx.beginPath();ctx.arc(zp[0]+40,zp[3]-36,6,0,TAU);ctx.fill();
  // feria: tierra pisada, puestos con toldo de rayas y banderines que se mecen
  ctx.fillStyle='rgba(196,160,104,.35)';ctx.beginPath();ctx.ellipse((zf[0]+zf[2])/2,(zf[1]+zf[3])/2+20,(zf[2]-zf[0])*.5,(zf[3]-zf[1])*.42,0,0,TAU);ctx.fill();
@@ -9658,8 +9687,10 @@ function backToVillage(then){const sp=L&&L.prac&&SH?{x:SH.x,y:SH.y,h:SH.h}:null;
 // ---------- el pueblo: en Quim se pasea, habla con los vecinos y pasan cosas ----------
 // En casa (a pantalla completa) el único personaje que se mueve es el pastor: tocas el suelo y va andando
 // (busca camino entre muros, casas y árboles). Tocas a un vecino y va a hablar con él; tocas un sitio y va allí.
-Object.assign(VZ,{hortMax:[1090,100,1490,440],pesca:[690,170,930,370],hort:[1090,250,1430,440],plaza:[-620,640,-160,1040],ajunt:[-560,410,-220,600],camp:[-1180,-640,-480,-180],max:[2900,250,3500,760]});Object.defineProperty(VZ,'bar',{get:()=>BARZ(),enumerable:true});
+Object.assign(VZ,{hortMax:[1090,100,1490,440],pesca:[690,170,930,370],hort:[1090,250,1430,440],plaza:[-620,640,-160,1040],ajunt:[-560,410,-220,600],camp:[-1060,-930,-500,-470],max:[2900,250,3500,760]});Object.defineProperty(VZ,'bar',{get:()=>BARZ(),enumerable:true});
 const EXITW={x:-1180,y:870},MEADOW={x:1480,y:120};
+// el camp de concurs, més amunt i més lluny del límit: el camí hi puja des de baix
+VPATHS.push([[-830,-170],[-800,-320],[-780,-465]]);
 const AV={toni:{bg:'#e6dcc8',skin:'#e8b996',cloth:'#4a6a7a',hairS:'beret',hatC:'#2a2a2e',hair:'#c9c9c9',old:.6},edu:{bg:'#cfe0ef',skin:'#b98660',cloth:'#c8402e',hairS:'short',hair:'#3a2a1e'},gemma:{bg:'#e8e0cc',skin:'#efc4a2',cloth:'#2f4a3a',hairS:'bob',hair:'#5a3a22'},carla:{bg:'#f1dfb8',skin:'#f0c7a4',cloth:'#3f7a4a',hairS:'bob',hair:'#a0522d'},
    // cómo es cada uno (retrato y figura vista desde arriba)
  quim:{bg:'#d7b98a',skin:'#e5b08c',cloth:'#5b4636',hairS:'beret',hatC:'#2e2925',hair:'#ece8e0',beard:'#f2eee6',brow:'#e3ded6',old:1},
@@ -9772,9 +9803,9 @@ function vSolids(){if(!L||!L.casa)return [];const k=['cama','hogar','vet','juego
  for(const [cx,cy] of [[x0+22,y0+24],[x1-22,y0+24],[x0+22,y1-26],[x1-22,y1-26]])o.push({c:[cx,cy,13]});
  const n=Math.min(((KEN&&KEN.esq)||[]).length,24),cw=(w-120)/4;for(let i=0;i<n;i++){const col=i%4,row=(i/4)|0,gx=x0+60+col*cw+cw/2+(col<2?-12:12),gy=y0+58+row*62;if(gy>y1-30)break;o.push({r:[gx-11,gy-15,gx+11,gy+26]})}
  // perrera: tanca amb porta a baix i dues casetes; fira: les tres parades; camp de concurs: tanca amb porta a baix, la pleta i les torres; el tractor d'en Max; els fanals
- {const z=VZ.pup,cx=(z[0]+z[2])/2;if(FEAT.jardi)o.push({s:[z[0],z[3],z[2],z[3]]},{s:[z[0],z[1],z[0],z[3]]},{s:[z[2],z[1],z[2],z[3]]},{s:[z[0],z[1],cx-46,z[1]]},{s:[cx+46,z[1],z[2],z[1]]});
-  else{o.push({s:[z[0],z[1],z[2],z[1]]},{s:[z[0],z[1],z[0],z[3]]},{s:[z[2],z[1],z[2],z[3]]},{s:[z[0],z[3],cx-46,z[3]]},{s:[cx+46,z[3],z[2],z[3]]});
-  o.push({r:[z[2]-120,z[1]+18,z[2]-30,z[1]+82]},{r:[z[2]-120,z[1]+100,z[2]-30,z[1]+164]})}}
+ {const z=VZ.pup,cx=(z[0]+z[2])/2;o.push({s:[z[0],z[1],z[2],z[1]]},{s:[z[0],z[1],z[0],z[3]]},{s:[z[2],z[1],z[2],z[3]]},{s:[z[0],z[3],cx-46,z[3]]},{s:[cx+46,z[3],z[2],z[3]]});
+  o.push({r:[z[2]-120,z[1]+18,z[2]-30,z[1]+82]},{r:[z[2]-120,z[1]+100,z[2]-30,z[1]+164]})}
+ if(FEAT.jardi&&VZ.kd){const z=VZ.kd,cx=(z[0]+z[2])/2;if(!jarG().open)o.push({s:[cx-46,z[1],cx+46,z[1]]});o.push({s:[z[0],z[3],z[2],z[3]]},{s:[z[0],z[1],z[0],z[3]]},{s:[z[2],z[1],z[2],z[3]]},{s:[z[0],z[1],cx-46,z[1]]},{s:[cx+46,z[1],z[2],z[1]]})}
  {const z=VZ.fair;for(let k=0;k<3;k++){const x=z[0]+30+k*170;o.push({r:[x,z[1]-6,x+130,z[1]+66]})}}
  {const [x0,y0,x1,y1]=VZ.camp,cx=(x0+x1)/2;o.push({s:[x0,y0,x1,y0]},{s:[x0,y0,x0,y1]},{s:[x1,y0,x1,y1]},{s:[x0,y1,cx-56,y1]},{s:[cx+56,y1,x1,y1]},{r:[x1-170,y0+60,x1-50,y0+180]});for(const [mx,my] of CAMPM())o.push({c:[mx,my,10]})}
  {const m=VZ.max;o.push({r:[m[0]+296,m[1]+166,m[0]+364,m[1]+208]})}
@@ -10031,7 +10062,7 @@ function evTap(w,r){if(!yardFull)return false;if(cstEvTap(w,r))return true;try{i
 function evArrive(k){if(nwArrive(k))return;if(cstEvArrive(k))return;if(k==='pq'){pqArrive();return}if(k==='hip'){hipOpen();return}if(k==='preg'){fmArrive();return}if(k==='nfe'){nfeOpen();return}if(k==='srdg'){srdOpen({ev:'glor'});return}if(k==='ovella'){evSheepFind();return}if(k==='gat'){evCat()}}
 // ---------- obres del poble: proposes una obra al ple, convences els veïns, s'aixeca a poc a poc; i de tant en tant arriben veïns nous i es fan casa ----------
 // Els solars són fixos i nets d'arbres; quina obra va a cada solar, què en pensa cada veí i l'ordre dels veïns nous canvien per a cada jugador (gos.vseed).
-function obLotsAll(){return [[180,-80,400,100],[-100,0,120,180],[-1080,-80,-860,100],[-690,-60,-470,120],[1950,690,2170,870],[2230,970,2450,1150],[760,-190,980,-10]]}
+function obLotsAll(){return [[180,-80,400,100],[-100,0,120,180],[-1080,-80,-860,100],[-800,-40,-580,140],[1950,690,2170,870],[2230,970,2450,1150],[760,-190,980,-10]]}
 const LOTC=obLotsAll().slice(0,4),LOTH=obLotsAll().slice(4);
 const OBK=['parc','casal','monument','glorieta'],OBC={parc:600,casal:1200,monument:900,glorieta:700},OBD={parc:6,casal:9,monument:7,glorieta:6};
 const VOTERS=['montse','dolors','jaume','pep','rosa','nuri','ramon'],OBNEED=4,NVK=['aina','serra','marti'],NVD=4;
@@ -10311,8 +10342,9 @@ function obClick(b){const a=b.dataset.ob;if(a==='open')openObres();else if(a==='
 function uiBusy(){return !!document.querySelector('.ov.on')||!!(NFE&&NFE.world)}
 function whenFree(fn,ms){const go=()=>{if(yardFull&&!DLG&&!vTalk&&!uiBusy()){try{fn()}catch(e){}}else setTimeout(go,1200)};setTimeout(go,ms||0)}
 const FEAT={jardi:1,vida:1,casal:true,camp:1,remei:1,turScr:1,veinsL:1,decay:1,politica:1,hpir:1,bolets:1,town:1,brossa:1,pista:1,fin:1,obres:1,veins:1,cases:1,domOnline:1,reptes:1,fil:1,domContra:1,dronRank:1,festa:1,visites:1,xat:1,qbar:1,dogIcons:1,drJoy:1,salaUp:1,banquet:1,santjoan:1,transh:1,botif:1,nit:1,gall:1,cst:1,srd:1,ina:1,mestres:1,galDoor:1,petanca:1,fany:1,nfe:1,pati:1,hip:1,quines:1,patin:1,sgj:1};
-// amb el jardí, la perrera es fa gran: hi viuen els teus gossos (fins a deu) i els cadells en venda
-if(FEAT.jardi)VZ.pup=[890,1095,1575,1455];
+// amb el jardí: el teu tancat de gossos (amb els seus jocs i comoditats) va on era la gossera; la gossera, on era el cementiri;
+// i el cementiri, a la banda de la deixalleria, a l'esquerra del camí (amb un caminet fins a la porta)
+if(FEAT.jardi){VZ.kd=[890,1095,1575,1445];VZ.pup=[1020,1480,1340,1700];VZ.cem=[-1110,1860,-820,2100];VZ.roba=[150,255,400,425];VPATHS.push([[-602,1880],[-790,1848],[-965,1852]])}
 
 // ---------- FESTA MAJOR: un dissabte per estació (la tercera setmana). De dia, banderetes; al vespre, llums, sardana a la plaça, la banda i focs. ----------
 // la festa major: un cop l'any, a l'estiu (la tercera setmana)
@@ -13132,9 +13164,9 @@ function pqWorld(Z,tm){const [x0,y0,x1,y1]=Z,cx=(x0+x1)/2,cy=(y0+y1)/2,px0=x0+40
 function pqTick(tm){if(pqTick.k&&tm-pqTick.k<2)return;pqTick.k=tm;const on=petOk()&&petOpen()&&!polClosed()&&!(FEAT.festa&&festaDay(gDay())),h=gHour(),wz=[-410,-20,-150,150];
  {const n=NPCS.find(x=>x.id==='toni');if(n&&memOk()&&!n._mem){n._mem=1;const Z=COMZ;n.x=(Z[0]+Z[2])/2;n.y=Z[3]+20;n.wz=[Z[0]+30,Z[1]+40,Z[2]-30,Z[3]+30];n.tx=null;n.wt=0}}
  // en Jaume porta la gossera: els matins hi és, donant de menjar i passejant els gossos
- const pz=VZ.pup,gz=FEAT.jardi?[pz[0]+20,pz[1]+20,pz[2]-20,pz[3]-20]:[pz[0]+20,pz[3]+10,pz[2]-20,pz[3]+90];
+ const pz=VZ.pup,gz=FEAT.jardi?[pz[0]+20,pz[1]+20,pz[2]-140,pz[3]-20]:[pz[0]+20,pz[3]+10,pz[2]-20,pz[3]+90];
  for(const id of ['dolors','jaume']){const n=NPCS.find(x=>x.id===id);if(!n||!n.wz)continue;if(!n._home)n._home=n.wz;
-  const want=id==='jaume'&&h>=8&&h<12.5&&!polClosed()?gz:on&&(id==='dolors'||h>=16)?wz:n._home;if(n.wz!==want){n.wz=want;n.tx=null;n.wt=0;if(Math.hypot(n.x-(want[0]+want[2])/2,n.y-(want[1]+want[3])/2)>1500){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2}}}}
+  const want=id==='jaume'&&(h>=8&&h<12.5||FEAT.jardi&&h>=17&&h<19.5)&&!polClosed()?gz:on&&(id==='dolors'||h>=16)?wz:n._home;if(n.wz!==want){n.wz=want;n.tx=null;n.wt=0;if(Math.hypot(n.x-(want[0]+want[2])/2,n.y-(want[1]+want[3])/2)>1500){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2}}}}
 function pqTap(w,r){if(!petOk()||!yardFull)return false;const Z=PETZ;if(w.x>Z[0]-r&&w.x<Z[2]+r&&w.y>Z[1]-r&&w.y<Z[3]+r){vGo((Z[0]+Z[2])/2,Z[3]+40,{ev:'pq'});buzz(8);return true}return false}
 function pqArrive(){if(polClosed()){toast(t('pq.closed'),4.5);return}
  if(!pqLoad().met){pqLoad().met=1;pqSave();DLG=null;dialogLines([['dolors','pq.intro.0'],['quim','pq.intro.1'],['dolors','pq.intro.2'],['jaume','pq.intro.3']],()=>{vTalk=null;pqOpen('prac')},'pueblo');return}
@@ -14483,6 +14515,7 @@ function polTalk(n){if(!polOn())return false;const P=polLoad(),id=n.id,R=p=>Arra
  const rd=gDay(),rk=rd%GSEAL,rs=gSeaOf(rd),recQ=rs==='hivern'&&rk<=11||rs==='tardor'&&rk===GSEAL-1,recJ=rs==='primavera'&&rk>=2&&rk<=9;
  if(!nwEsc()&&(recQ&&FEAT.quines||recJ&&FEAT.sgj)&&['ramon','dolors','remei','rosa','pep','jaume','nuri','montse'].includes(id)&&Math.random()<.55)add(recQ?'v.recq.':'v.recj.');
  else if(id==='ferran'){if(P.may==='ferran')add('pf.f'+P.lv+'.');else if(P.party||P.fa!=null&&gDay()>=P.fa+VILLA_D)add('v.ferran.');else add('v.jm0.');if(P.est&&P.est.ph==='ruina')add('v.jmr.')}
+ else if(id==='jaume'&&FEAT.jardi&&n.x>VZ.pup[0]-40&&n.x<VZ.pup[2]+40&&n.y>VZ.pup[1]-40&&n.y<VZ.pup[3]+40&&Math.random()<.75)add('v.jaumeg.');
  else if(id==='octavi'){if(P.oct)add('v.oct2.');else{add('v.octavi.');if(P.may==='ferran')add('v.oct3.')}}
  else if(id==='mohamed'){if(P.mcut)add('pf.mhc.');else if(P.f.f+P.fs>=1500||P.may==='ferran'&&P.lv===1)add('pf.mh1.');else if(P.com&&P.com.ph==='fet')add('pf.mh.');else add('v.mohamed.','v.mhw.'+se+'.')}
  else if(id==='agent'){const m=NPCS.find(x=>x.id==='mohamed'&&(!x.only||x.only()));add(m?'v.agent.':'v.agq.');if(P.lv>=2)add('v.agc.')}
