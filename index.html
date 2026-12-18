@@ -712,6 +712,7 @@ body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opac
  <div class="btns">
   <div class="more" id="more">
   <button id="bHome" type="button" data-i18n="btn.home">Inicio</button>
+  <button id="bVil" type="button" data-i18n="pr.end">Volver al pueblo</button>
   <button id="bMenu" type="button" data-i18n="btn.levels">Paisajes</button>
   <button id="bGuide" type="button" data-i18n="guide.title">Guía</button>
   <button id="bView" type="button" aria-pressed="false" data-i18n="btn.viewAll">Ver todo</button>
@@ -9218,6 +9219,7 @@ $('bInfo').onclick=()=>{if(!LASTHINT)return;if(!hint.classList.contains('off')&&
 // volver a casa desde la partida (el menú, el final o la barra de botones)
 function goHome(){visEnd();if(typeof banqEnd==='function')banqEnd();dlgClose();raceStop();LASTHINT='';$('bInfo').hidden=true;concStop();hipmStop();escStop();trenStopSnd();TREN=null;closeRadial();if(paused)setPause(false);$('menu').classList.remove('on');$('end').classList.remove('on');hideHint();setAuto(false);fromHome=false;bootHome=true;openHome()}
 for(const id of ['bHome','bMHome','bEHome'])$(id).onclick=goHome;
+$('bVil').onclick=()=>{uiOpen=false;MENUP=false;applyUI();backToVillage()};
 $('bClose').onclick=closeMenu;$('mBack').onclick=()=>{if(fromHome)goHome();else closeMenu()};
 $('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
 $('bView').onclick=()=>{initAudio();introT=0;setView(!overview)};
@@ -9460,7 +9462,7 @@ document.addEventListener('pointerdown',e=>{if(!paused||phase!=='play')return;if
 // interfaz plegable (se recuerda); en pantallas pequeñas empieza todo plegado
 const smallScreen=Math.min(innerWidth,innerHeight)<620;
 let uiCompact=smallScreen,uiOpen=false;try{const v=localStorage.getItem('gos.ui.compacto');if(v!==null)uiCompact=v==='1'}catch(e){}
-function applyUI(){$('info').classList.toggle('compact',uiCompact);document.body.classList.toggle('menuon',!!uiOpen);try{const cc=!!CONC;$('bMenu').hidden=!!HSTORY||cc;$('bAuto').hidden=cc;$('bWin').hidden=!PRUEBAS||cc}catch(e){};const b=document.querySelector('.btns');b.classList.toggle('open',uiOpen);$('bMore').setAttribute('aria-expanded',String(uiOpen));$('bMore').innerHTML=uiOpen?ICON_X:ICON_MENU}
+function applyUI(){$('info').classList.toggle('compact',uiCompact);document.body.classList.toggle('menuon',!!uiOpen);try{$('bVil').hidden=!!yardOn||!(HIST&&(HIST.s||0)>=1)}catch(e){}try{const cc=!!CONC;$('bMenu').hidden=!!HSTORY||cc;$('bAuto').hidden=cc;$('bWin').hidden=!PRUEBAS||cc}catch(e){};const b=document.querySelector('.btns');b.classList.toggle('open',uiOpen);$('bMore').setAttribute('aria-expanded',String(uiOpen));$('bMore').innerHTML=uiOpen?ICON_X:ICON_MENU}
 $('info').addEventListener('click',e=>{if(e.target.closest('button'))return;uiCompact=!uiCompact;try{localStorage.setItem('gos.ui.compacto',uiCompact?'1':'0')}catch(e2){}applyUI()});
 // el menú és el menú de pausa: obrir-lo atura la partida (sense el cartell de pausa) i la X la torna a engegar
 let MENUP=false;
