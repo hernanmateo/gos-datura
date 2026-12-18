@@ -6917,7 +6917,14 @@ const I18N_ES=/*ES-INICIO*/{
  "set.pc.dlg":"Conversaciones con los vecinos",
  "set.pc.camp":"Campeonatos (participar y ganar)",
  "ev.hold":"El reloj se ha parado: todo el mundo te espera para empezar. Cuando llegues, el tiempo volverá a correr.",
- "ev.skip":"Hoy no voy"}/*ES-FIN*/;
+ "ev.skip":"Hoy no voy",
+ "dsn.c0":"Somos vecinos. Esta familia es de aquí, y de aquí no la va a sacar nadie.",
+ "dsn.q0":"Yo me quedo aquí. Los perros también.",
+ "dsn.c1":"Mire a su alrededor: está todo el pueblo. No nos vamos a mover.",
+ "dsn.a1":"Entendido. Entonces pido refuerzos.",
+ "dsn.n2":"Llegan furgones, y más furgones. Hoy hay más agentes que vecinos. Para un solo mes de alquiler, el poder sí que encuentra dinero.",
+ "dsn.n3":"Nadie grita. Los agentes levantan a los activistas uno por uno, sin golpes, y los dejan en la acera. La puerta queda libre.",
+ "dsn.n4":"La familia sale con lo que puede llevar en las manos. Un cerrajero cambia la cerradura. Todo el pueblo mira, en silencio."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11727,7 +11734,7 @@ function vUpd(dt){if(!QM)return;const q=QM;
   else if(q.goal&&q.goal.npc){const n=q.goal.npc;if(Math.hypot(n.x-q.x,n.y-q.y)<62){q.path=[];q.v=0;q.g=0;vArrive()}}}
  // (durant la processó el porta la processó: dins el convent no l'ha de treure)
  if(!q.path.length&&!(NFE&&NFE.world)&&vHard(q.x,q.y)){q.inT=(q.inT||0)+dt;if(q.inT>.8){q.inT=0;for(let r=16;r<=160;r+=16){let ok=false;for(let a=0;a<TAU;a+=TAU/12){const x=q.x+Math.cos(a)*r,y=q.y+Math.sin(a)*r;if(!vHard(x,y)){q.x=x;q.y=y;ok=true;break}}if(ok)break}}}else q.inT=0;
- for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;npcOut(n);if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}if(n.bye){byeMove(n,dt);continue}if(mhFarewell(n,dt))continue;if(escMove(n,dt))continue;if(cstHideNpc(n)){n._eh=1;continue}
+ for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq)continue;npcOut(n);if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}if(n.bye){byeMove(n,dt);continue}if(mhFarewell(n,dt))continue;if(dsnCrowd(n,dt))continue;if(escMove(n,dt))continue;if(cstHideNpc(n)){n._eh=1;continue}
   // mentre parla amb en Quim, s'atura i el mira a la cara
   if(vTalk===n){n.h+=adiff(n.h,Math.atan2(QM.y-n.y,QM.x-n.x))*Math.min(1,dt*6);n.g=0;n.wt=Math.max(n.wt||0,2);continue}
   if(brouStep(n,dt))continue;
@@ -11877,13 +11884,58 @@ function octCar(){const c=octCarPos();if(!c)return;const [x,y,ang]=c;
 function octIcLines(){const P=polLoad(),R=p=>Array.from({length:NK(p)},(_,i)=>p+i);let pool=P.oct?R('v.oct2.'):R('v.octavi.').concat(P.may==='ferran'?R('v.oct3.'):[]);if(FEAT.metge)pool=pool.concat(R(['v.octR0.','v.octR1.','v.octR2.','v.octR3.'][conLv()]));return pool}
 // ---------- el desnonament: amb l'ultradreta, la primera família que marxa no s'acomiada: la fa fora la policia ----------
 const DESNA={};for(let i=0;i<5;i++)DESNA['act'+i]={skin:['#efc4a2','#c98f63','#e8b894','#a8714e','#f0cfb0'][i],cloth:['#c23b2e','#2e6da4','#3f8f5f','#6a4a8a','#d08a2a'][i],hairS:['long','quiff','bob','cap','pony'][i],hair:['#2a1d14','#6a4a2a','#1f1916','#3a2a1a','#8a5a2a'][i],hatC:'#333'};
-function drawDesn(){if(!FEAT.metge)return;let P,f;try{P=polLoad();if(!P.evict||gDay()!==P.evict.d||gHour()>=19)return;f=famById(P.evict.id)}catch(e){return}if(!f)return;const v=VHOUSES[f.h];if(!v)return;
- const x=v[0],y=v[1]+v[3]/2+34,tm=T,bl=Math.sin(tm*9)>0;
- ctx.save();ctx.translate(x+80,y+26);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-28,-10,60,26);ctx.fillStyle='#f2f2f2';ctx.beginPath();ctx.roundRect(-30,-13,60,26,6);ctx.fill();ctx.fillStyle='#1d2f5a';ctx.fillRect(-30,-3,60,6);ctx.fillStyle='rgba(40,50,70,.85)';ctx.fillRect(-8,-11,16,22);
- ctx.fillStyle=bl?'#3d8bff':'#13306a';ctx.fillRect(-3,-12,6,5);ctx.fillStyle=bl?'#13306a':'#3d8bff';ctx.fillRect(-3,7,6,5);if(bl){ctx.fillStyle='rgba(61,139,255,.18)';ctx.beginPath();ctx.arc(0,0,46,0,TAU);ctx.fill()}ctx.restore();
- try{drawPerson(x+40,y+6,Math.PI,AV.agent,0,false)}catch(e){}
- for(let i=0;i<5;i++){const ax=x-70+i*32,ay=y+70+(i%2)*8;try{drawPerson(ax,ay,-Math.PI/2,DESNA['act'+i],Math.sin(tm*2+i)*.3,false)}catch(e){}}
- ctx.font='700 10px Outfit,system-ui,sans-serif';const lab=t('desn.banner'),tw=ctx.measureText(lab).width+16;ctx.fillStyle='#f4efe4';ctx.fillRect(x-6-tw/2,y+86,tw,18);ctx.strokeStyle='#c23b2e';ctx.lineWidth=2;ctx.strokeRect(x-6-tw/2,y+86,tw,18);ctx.fillStyle='#c23b2e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lab,x-6,y+95.5)}
+// l'escena es veu sencera: arriben els activistes, s'hi aplega el poble, ve l'agent, demana reforços (un exèrcit) i, sense cops, treuen la família
+let DSN=null,DSNZ=null;const DSNCOP={skin:'#efc4a2',cloth:'#1d2f5a',hairS:'cap',hatC:'#20283a',hair:'#3a2a1a'};
+function dsnInfo(){if(!FEAT.metge)return null;try{const P=polLoad();if(!P.evict||P.evict.done||gDay()!==P.evict.d||gHour()>=19)return null;const f=famById(P.evict.id),v=f&&VHOUSES[f.h];if(!v)return null;return {P,f,fid:P.evict.id,x:v[0],y:v[1]+v[3]/2+34}}catch(e){return null}}
+const dsnBad=(x,y,m)=>{try{return inHouse(x,y,m)||vHard(x,y)||vHard(x+m,y)||vHard(x-m,y)||vHard(x,y+m)||vHard(x,y-m)}catch(e){return false}};
+function dsnFree(x,y,m){if(!dsnBad(x,y,m))return [x,y];for(let r=14;r<=320;r+=14)for(let k=0;k<20;k++){const a=k/20*TAU,px=x+Math.cos(a)*r,py=y+Math.abs(Math.sin(a))*r*(k<10?1:-.5);if(!dsnBad(px,py,m))return [px,py]}return [x,y]}
+function dsnLay(D){const x=D.x,y=D.y,used=[],fr=(px,py,m)=>{let q=dsnFree(px,py,m);for(let n=0;n<6&&used.some(u=>Math.hypot(u[0]-q[0],u[1]-q[1])<14);n++)q=dsnFree(q[0]+16,q[1]+8,m);used.push(q);return q};
+ D.C=[0,1,2,3,4].map(i=>fr(x-60+i*30,y+30,8));D.AG=fr(x,y+80,8);D.F=[];for(let r=0;r<3;r++)for(let c=0;c<8;c++)D.F.push(fr(x-140+c*40+(r%2)*10,y+112+r*24,8));
+ D.S=[0,1,2,3,4].map(i=>fr(x+110+i*24,y+20+(i%2)*10,8));D.V=[[x-225,y+310],[x-105,y+310],[x+105,y+310],[x+225,y+310]].map(([a,b])=>fr(a,b,30));D.CP=fr(x,y+245,26)}
+const dsnSay=id=>{try{return polHere(id)?id:'quim'}catch(e){return 'quim'}};
+function dsnStart(){const I=dsnInfo();if(!I||DSN)return;let s='';try{s=I.f.s||''}catch(e){}const vh=dsnSay('vera')==='vera',mo=dsnSay('montse');
+ DSN={x:I.x,y:I.y,fid:I.fid,t:0,lt:performance.now()/1000,si:0,s0:0,wait:false,ps:{},
+  st:[{k:'arr',d:7},{L:[['narr','pn.desn.2'],[mo,'dsn.c0'],['quim','dsn.q0']]},{k:'pol',d:6.5},{L:[['agent','pn.desn.3'],[mo,'dsn.c1'],['agent','dsn.a1']]},
+   {k:'ref',d:11},{L:[['narr','dsn.n2']]},{k:'carry',d:12.5},{L:[['narr','dsn.n3'],[I.fid,'desn.f.0'],['agent','desn.ag.1']]},{k:'fam',d:8},{L:[['narr','dsn.n4'],[vh?'vera':'quim',vh?'pn.desn.v5':'pn.desn.q5']]},{k:'out',d:9}]};
+ dsnLay(DSN);if(QM){const q=dsnFree(I.x+128,I.y+200,8);QM.path=[];QM.x=q[0];QM.y=q[1];QM.follow=false}try{DSNZ=ycam.z;ycam.z=Math.max(ycam.z,1)}catch(e){}CAMLOOK={x:I.x,y:I.y+120,a:0,f:1.2};try{hideHint()}catch(e){}}
+function dsnEnd(){const D=DSN;DSN=null;CAMLOOK=null;try{if(DSNZ!=null)ycam.z=DSNZ;DSNZ=null}catch(e){}if(QM)QM.follow=true;try{const P=polLoad();if(P.evict)P.evict.done=1;const b=byeSt().bye[D.fid];if(b){b.ok=1;b.a=0;b.gone=1}polSave()}catch(e){}try{vGridDirty();vGoalUI()}catch(e){}}
+const dsnPt=k=>DSN&&DSN.ps[k]!=null?DSN.t-DSN.ps[k]:-1;
+function dsnTick(){const D=DSN,now=performance.now()/1000;if(!D.wait&&!paused)D.t+=Math.min(.1,now-D.lt);D.lt=now;if(QM){QM.path=[];QM.follow=false}
+ if(!CAMLOOK)CAMLOOK={x:D.x,y:D.y+120,a:0,f:1.2};CAMLOOK.a=0;CAMLOOK.x=D.x;CAMLOOK.y=D.y+120;
+ const S=D.st[D.si];if(!S){dsnEnd();return}if(D.wait)return;
+ if(S.L){if(DLG||uiBusy&&document.querySelector('.ov.on'))return;D.wait=true;DLG=null;dialogLines(S.L,()=>{vTalk=null;D.wait=false;D.si++;D.s0=D.t},'pueblo');return}
+ if(D.ps[S.k]==null){D.ps[S.k]=D.t;D.s0=D.t;if(S.k==='fam'){try{const b=byeSt().bye[D.fid];if(b){b.ok=1;polSave()}}catch(e){}}}
+ if(D.t-D.s0>=S.d){D.si++;D.s0=D.t}}
+const dsnL=(a,b,u)=>{u=clamp(u,0,1);u=u*u*(3-2*u);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,u>0&&u<1]};
+function dsnVan(x,y,blue,tm){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-44,-14,96,36);ctx.fillStyle='#eef0f3';ctx.beginPath();ctx.roundRect(-48,-18,96,36,6);ctx.fill();ctx.fillStyle='#1d2f5a';ctx.fillRect(-48,-4,96,8);ctx.fillStyle='rgba(40,50,70,.85)';ctx.fillRect(26,-15,16,30);ctx.fillStyle='#c9ced6';ctx.fillRect(-40,-14,58,28);ctx.fillStyle='#1d2f5a';ctx.fillRect(-40,-3,58,6);
+ const bl=Math.sin(tm*9+x)>0;ctx.fillStyle=bl?'#3d8bff':'#13306a';ctx.fillRect(18,-17,6,5);ctx.fillStyle=bl?'#13306a':'#3d8bff';ctx.fillRect(18,12,6,5);if(blue&&bl){ctx.fillStyle='rgba(61,139,255,.16)';ctx.beginPath();ctx.arc(20,0,52,0,TAU);ctx.fill()}ctx.restore()}
+function dsnCop(x,y,h,g){try{drawPerson(x,y,h,DSNCOP,g,false)}catch(e){}ctx.save();ctx.translate(x,y);ctx.rotate(h);ctx.fillStyle='rgba(150,170,195,.55)';ctx.strokeStyle='rgba(40,55,80,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(8,-9,4,18,2);ctx.fill();ctx.stroke();ctx.restore()}
+function drawDesn(){if(!DSN)return;dsnTick();if(!DSN)return;const D=DSN,x=D.x,y=D.y,tm=T,N=-Math.PI/2,Sd=Math.PI/2;
+ const tA=dsnPt('arr'),tP=dsnPt('pol'),tR=dsnPt('ref'),tC=dsnPt('carry'),tF=dsnPt('fam'),tO=dsnPt('out');
+ // els furgons dels reforços: entren pel carrer, en filera
+ const VP=D.V;
+ if(tR>=0)VP.forEach((p,j)=>{let q=dsnL([p[0]-900-j*90,p[1]],p,(tR-j*.5)/3.5);if(tO>=0)q=dsnL(p,[p[0]+1100,p[1]],(tO-4-j*.4)/3.5);dsnVan(q[0],q[1],1,tm)});
+ // el cotxe de l'agent
+ const CP=D.CP;if(tP>=0){let q=dsnL([x-760,CP[1]],CP,tP/3);if(tO>=0)q=dsnL(CP,[x+900,CP[1]],(tO-6)/2.5);dsnVan(q[0],q[1],1,tm)}
+ // l'agent: baixa del cotxe i es planta davant la cadena
+ if(tP>=2.5&&!(tO>=6)){const G=D.AG;let q=dsnL([CP[0],CP[1]-24],G,(tP-2.5)/3);if(tO>=0)q=dsnL(G,[CP[0],CP[1]-24],(tO-2)/3);dsnCop(q[0],q[1],q[2]?Math.atan2(q[1]-G[1],q[0]-G[0])+Math.PI:N,q[2]?tm*6:0)}
+ // l'exèrcit: tres files de vuit, amb escuts
+ if(tR>=3.5){for(let r=0;r<3;r++)for(let c=0;c<8;c++){const k=r*8+c,v=VP[c>>1],F=D.F[k];let q=dsnL([v[0],v[1]-22],F,(tR-3.5-k*.12)/4);if(tO>=0)q=dsnL(F,[v[0],v[1]-22],(tO-k*.05)/3.5);if(tO>=0&&tO-k*.05>3.6)continue;dsnCop(q[0],q[1],N,q[2]?tm*6+k:0)}}
+ // els activistes: arriben amb la pancarta, fan la cadena i, un per un, els aixequen i els deixen a la vorera
+ const AP=[];for(let i=0;i<5;i++){const C=D.C[i],Sx=D.S[i];let q=dsnL([x-560-i*30,y+170+i*8],C,(tA-i*.4)/5),car=0;
+  if(tC>=0){const u=(tC-i*2.3)/2;if(u>0){q=dsnL(C,Sx,u);car=q[2]}}if(tO>=0)q=dsnL(Sx,[x+620,y+40+i*12],(tO-1-i*.3)/4);if(tA<0)continue;AP.push(q);
+  if(car){dsnCop(q[0]-11,q[1]+10,N+.3,tm*6);dsnCop(q[0]+11,q[1]+10,N-.3,tm*6)}
+  try{drawPerson(q[0],q[1]-(car?4:0),q[2]&&!car?Math.atan2(q[1]-C[1],q[0]-C[0])+Math.PI:Sd,DESNA['act'+i],q[2]&&!car?tm*6:Math.sin(tm*2+i)*.3,false)}catch(e){}
+  if(!q[2]&&tC<0&&tA>5.5&&i<4){ctx.strokeStyle='rgba(60,40,30,.6)';ctx.lineWidth=3;ctx.beginPath();const nx=D.C[i+1];if(Math.hypot(nx[0]-q[0],nx[1]-q[1])<48){ctx.moveTo(q[0]+5,q[1]+4);ctx.lineTo(nx[0]-5,nx[1]+4);ctx.stroke()}}}
+ if(AP.length>=4){const a=AP[1],b=AP[3],bx=(a[0]+b[0])/2,by=(a[1]+b[1])/2+22;ctx.font='700 10px Outfit,system-ui,sans-serif';const lab=t('desn.banner'),tw=ctx.measureText(lab).width+16;ctx.fillStyle='#f4efe4';ctx.fillRect(bx-tw/2,by-9,tw,18);ctx.strokeStyle='#c23b2e';ctx.lineWidth=2;ctx.strokeRect(bx-tw/2,by-9,tw,18);ctx.fillStyle='#c23b2e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lab,bx,by+.5)}
+ // el serraller canvia el pany
+ if(tF>=3&&!(tO>=5)){const q=dsnL([x-300,y+20],[x+18,y-6],(tF-3)/3);try{drawPerson(q[0],q[1],q[2]?Math.atan2(y-6-q[1],x+18-q[0]):N,{skin:'#e8b894',cloth:'#6a6f78',hairS:'short',hair:'#555'},q[2]?tm*6:Math.sin(tm*12)*.4,false)}catch(e){}ctx.fillStyle='#b8402c';ctx.fillRect(q[0]+8,q[1]+6,10,6)}}
+// tot el poble hi és: a banda i banda de la porta, mirant
+function dsnCrowd(n,dt){if(!DSN||/^(tur|seg|exc|fira|agent|quim|mhk|ferran|octavi)/.test(n.id)||n.bye)return false;const D=DSN,i=npcHash(n.id)%997,side=i&1?1:-1,col=i%4,row=(i>>2)%5;
+ if(!n._dt||n._dt.k!==D.x){const q=dsnFree(D.x+side*(150+col*24)+(row%2)*side*10,D.y+(side>0?78:50)+row*28,6);n._dt={k:D.x,x:q[0],y:q[1]}}const tx=n._dt.x,ty=n._dt.y;
+ if(n._ds!==D.x){n._ds=D.x;if(Math.hypot(n.x-tx,n.y-ty)>300){n.x=tx+side*120;n.y=ty+200}}
+ const dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);if(d<5){n.g=0;n.h+=adiff(n.h,Math.atan2(D.y+60-n.y,D.x-n.x))*Math.min(1,dt*2);return true}
+ const sp=60;n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*3);n.x+=Math.cos(n.h)*sp*dt;n.y+=Math.sin(n.h)*sp*dt;n.g+=dt*3;return true}
 function erDests(){const O=obLoad(),h=gHour(),p=paPos(),o=[...(FEAT.metge&&conVis()&&conOpen()?[['con',conLv()>=3?.12:conLv()?.6:1]]:[]),['shop',2.5],['roba',1.2],['toys',.6],['bar',3],['plaza',3],['esg',1.2],['vis',2.4]];if(p&&p.open&&h<10.8)o.push(['pa',9]);if(h>=10&&h<18)o.push(['cem',cemSt()===2?.8:0]);if(O.done.glorieta!=null)o.push(['glor',2.2]);try{if(petOk()&&petOpen()&&!polClosed())o.push(['pet',2.6])}catch(e){}return o}
 function erPick(r,list){let s=0;for(const x of list)s+=x[1];let u=r()*s;for(const x of list){u-=x[1];if(u<=0)return x[0]}return list[0][0]}
 function erPt(k,r,id){const lot=key=>{const G=obLot(key);return [(G[0]+G[2])/2,(G[1]+G[3])/2]};
@@ -12387,7 +12439,7 @@ function obClick(b){const a=b.dataset.ob;if(a==='open')openObres();else if(a==='
 // Cada cosa nova té el seu interruptor: posa-la a 0 i desapareix del joc sense tocar res més.
 // cap diàleg ni avís automàtic quan hi ha un menú o un joc obert: s'espera que tornis al poble
 // ocupat: un menú obert, o fent alguna cosa (drons, la granja, l'entrenament, la càmera mirant un lloc). Res que surti sol pot interrompre-ho
-const actBusy=()=>{try{return !!(DRH||PRAC||FARM||CAMLOOK||FNL||FIN)}catch(e){return false}};
+const actBusy=()=>{try{return !!(DRH||PRAC||FARM||CAMLOOK||FNL||FIN||DSN)}catch(e){return false}};
 const atHome=()=>{try{return !!QM&&Math.hypot(QM.x-BIN_H.x,QM.y-BIN_H.y)<560}catch(e){return true}};
 function uiBusy(){return !!document.querySelector('.ov.on')||!!(NFE&&NFE.world)||actBusy()}
 function whenFree(fn,ms){const go=()=>{if(yardFull&&!DLG&&!vTalk&&!uiBusy()){try{fn()}catch(e){}}else setTimeout(go,1200)};setTimeout(go,ms||0)}
@@ -14171,7 +14223,7 @@ function polNewsShow(){if(!polOn()||uiBusy())return false;const P=polLoad();if(!
  dialogLines(L0,()=>{vTalk=null;vGridDirty();vGoalUI()},'pueblo');return true}
 function polLines(k){const P=polLoad(),R=P.last||{};
  if(k==='vbuy')return [['narr','pn.vbuy.0'],['vera','pn.vbuy.1'],['quim','pn.vbuy.2'],['vera','pn.vbuy.3']];
- if(k==='desn'){let s='';try{const f=famById(P.evict.id);s=f?f.s:''}catch(e){}const vh=polHere('vera');return [['narr',['pn.desn.0',{s}]],vh?['vera',['pn.desn.v1',{s}]]:['narr','pn.desn.n1'],['narr','pn.desn.2'],['agent','pn.desn.3'],['narr','pn.desn.4'],[vh?'vera':'quim',vh?'pn.desn.v5':'pn.desn.q5']]}
+ if(k==='desn'){let s='';try{const f=famById(P.evict.id);s=f?f.s:''}catch(e){}const vh=polHere('vera');return [['narr',['pn.desn.0',{s}]],vh?['vera',['pn.desn.v1',{s}]]:['narr','pn.desn.n1']]}
  const S={mh:[['narr','pn.mh.0'],['mohamed','pn.mh.1'],['quim','pn.mh.2'],['mohamed','pn.mh.3'],['mohamed','pn.mh.4'],['quim','pn.mh.5'],['mohamed','pn.mh.6']],
   fa0:[['narr','pn.fa0.0'],['ferran','pn.fa0.1']],
   elday:[['narr','pn.elday.0'],['montse','pn.elday.1'],['ferran','pn.elday.2']],
@@ -16093,16 +16145,16 @@ let EVHC={t:0,v:null},EVHR=0;
 function evToday(){const d=gDay(),o=[],seen={},add=(k,m,key)=>{if(seen[key])return;seen[key]=1;o.push({k,m,key:key+'@'+d})};
  try{if(FEAT.santjoan&&sjDay(d))add('sj',21*60+40,'sj')}catch(e){}try{fyEvNext(d,add)}catch(e){}try{cstEvNext(d,add)}catch(e){}return o}
 // l'acte que ara t'espera (o null)
-function evHold(){if(VIS||FIN||FNL||!FEAT.festa&&!FEAT.fany)return null;
+function evHold(){if(VIS||FIN||FNL)return null;{const I=dsnInfo();if(I&&(HIST.evAt||{})['desn@'+gDay()]==null)return {k:'desn',key:'desn@'+gDay(),nm:t('dn.p.desn.h'),x:I.x,y:I.y+200}}if(!FEAT.festa&&!FEAT.fany)return null;
  try{const a=actPend();if(a&&(a.ev!=='ina'||gHour()>=12))return {k:a.ev,nm:a.nm,who:a.who,x:a.x,y:a.y,act:1}}catch(e){}
  const mm=GCK.m%GDAYM,A=HIST.evAt||{};for(const e of evToday()){const L=EVLOC[e.k];if(!L||A[e.key])continue;if(mm<e.m||mm>e.m+150)continue;let p=null;try{p=L()}catch(x){}if(!p)continue;return {k:e.k,key:e.key,nm:t(EVNM[e.k]||'alm.n.'+e.k),x:p.x,y:p.y}}return null}
-function evHoldNow(){const now=performance.now();if(now-EVHC.t>900){EVHC={t:now,v:evHold()}}const e=EVHC.v;if(!e)return false;
+function evHoldNow(){if(DSN)return true;const now=performance.now();if(now-EVHC.t>900){EVHC={t:now,v:evHold()}}const e=EVHC.v;if(!e)return false;
  // ja hi ets: comença, i el temps torna a córrer
- if(!e.act&&yardFull&&QM&&Math.hypot(QM.x-e.x,QM.y-e.y)<260){(HIST.evAt=HIST.evAt||{})[e.key]=1;const d=gDay();for(const k in HIST.evAt)if(+k.split('@')[1]<d-3)delete HIST.evAt[k];histSave();EVHC.v=null;return false}
+ if(!e.act&&yardFull&&QM&&Math.hypot(QM.x-e.x,QM.y-e.y)<260){if(e.k==='desn'){if(DLG||document.querySelector('.ov.on'))return true;(HIST.evAt=HIST.evAt||{})[e.key]=1;histSave();EVHC.v=null;dsnStart();return true}(HIST.evAt=HIST.evAt||{})[e.key]=1;const d=gDay();for(const k in HIST.evAt)if(+k.split('@')[1]<d-3)delete HIST.evAt[k];histSave();EVHC.v=null;return false}
  if(!e.act&&yardFull&&!DLG&&!uiBusy()&&now-EVHR>40000){EVHR=now;try{showHint(`<p class="story-k">${esc(e.nm)}</p><p>${t('ev.hold')}</p><div class="ev-hb"><button type="button" class="k-buy act-go" data-evgo="1">${t('act.go')}</button><button type="button" class="k-buy ev-skip" data-evskip="1">${t('ev.skip')}</button></div>`,12,true);hint.classList.add('tap')}catch(x){}}
  return true}
 document.addEventListener('click',e=>{if(e.target.closest('[data-evgo]')){const v=EVHC.v||evHold();if(!v)return;hideHint();vGo(v.x,v.y+20);buzz(8);return}
- if(e.target.closest('[data-evskip]')){const v=EVHC.v||evHold();if(!v||v.act)return;(HIST.evAt=HIST.evAt||{})[v.key]=1;histSave();EVHC.v=null;hideHint()}});
+ if(e.target.closest('[data-evskip]')){const v=EVHC.v||evHold();if(!v||v.act)return;(HIST.evAt=HIST.evAt||{})[v.key]=1;if(v.k==='desn'){try{const P=polLoad();P.evict.done=1;const b=byeSt().bye[P.evict.id];if(b)b.ok=1;polSave()}catch(x){}}histSave();EVHC.v=null;hideHint()}});
 // els actes obligats (el pregó, les inauguracions): no se salten. Cada estona, un cartell a dalt amb «Anar-hi»
 function actPend(){try{if(fmPregOn()&&!festaPres()){const A=VZ.ajunt;return {nm:t('pg.hT'),who:npcName(mayorId()),x:(A[0]+A[2])/2,y:A[3]+110,ev:'preg'}}}catch(e){}try{const q=inaLive();if(q&&q.st===0)return {nm:t('ina.remT')+': '+q.nm,who:npcName(mayorId()),x:q.x,y:q.y+70,ev:'ina'}}catch(e){}return null}
 let ACTR=-1e9;
