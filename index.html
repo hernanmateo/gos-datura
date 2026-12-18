@@ -6323,7 +6323,12 @@ const I18N_ES=/*ES-INICIO*/{
  "bo.m1":"Frío",
  "bo.m2":"Templado",
  "bo.m3":"Caliente",
- "bo.m4":"Quema: está aquí, ponte encima"}/*ES-FIN*/;
+ "bo.m4":"Quema: está aquí, ponte encima",
+ "pg.0":"¡Ya estás aquí! Mientras estabas fuera, la perra del mas tuvo cachorros. Hay uno que no deja de mirar la puerta, como si te esperara.",
+ "pg.1":"Nera y Bruc ya ponen todo lo que tienen, pero cada día les cuesta más.",
+ "pg.2":"Pues este es tuyo. No sabe nada de nada: lo que sea, lo aprenderá de ti.",
+ "pg.3":"En Perros lo puedes ver crecer: en cada nivel, dos puntos para repartir entre sus habilidades.",
+ "pg.got":"Tienes un cachorro nuevo: {n}."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7274,6 +7279,8 @@ function initStats(B,r){return B.st.map(v=>Math.min(v,Math.max(1,Math.round((v*.
 function kenLoad(){try{KEN=JSON.parse(localStorage.getItem('gos.perrera'))}catch(e){}setTimeout(()=>{try{if(KEN&&!localStorage.getItem('gos.eco')){ecoLoad();ECO.last=KEN.coins;ecoSave()}}catch(e){}},0);
  if(!KEN||!Array.isArray(KEN.dogs)||!KEN.dogs.length){const vet=Object.keys(PROG).length>0;
   KEN={v:3,up:{},coins:vet?400:150,dogs:[{id:1,b:'border',n:'Nera',c:0,xp:60,pj:30},{id:2,b:'atura',n:'Bruc',c:0,xp:60,pj:14}],team:[1,2],next:3,gift:'',racha:0,buys:0,born:Date.now(),tot:0,esq:[],edad:true};
+  // es comença amb dos gossos de capa caiguda: la Nera, gran; en Bruc, ja passada la plenitud. Fan el que poden: d'aquí en endavant, a progressar
+  if(!vet){const w=(o,k)=>{o.pj=Math.round(lifeOf(o.b)*k);o.s0=initStats(BR[o.b],seeded('s'+o.id+o.b)).map(v=>Math.max(1,Math.round(v*.7*2)/2));o.weak=1};w(KEN.dogs[0],.76);w(KEN.dogs[1],.62)}
   // quien ya jugaba conserva a sus cuatro perros
   if(vet){KEN.dogs.push({id:3,b:'pirineu',n:'Lluna',c:0,xp:60,pj:20},{id:4,b:'kelpie',n:'Pirata',c:0,xp:60,pj:16});KEN.next=5}}
  if(KEN.gems==null)KEN.gems=10;
@@ -7288,6 +7295,8 @@ function kenLoad(){try{KEN=JSON.parse(localStorage.getItem('gos.perrera'))}catch
  // regal de proves: un kelpie de nivell 10, jove, amb els punts per repartir
  if(PRUEBAS&&!(KEN.regals||[]).includes('kelpie10')){KEN.regals=(KEN.regals||[]).concat('kelpie10');addDog({b:'kelpie',n:newName('kelpie'),c:(Math.random()*BR.kelpie.coats.length)|0,xp:xpFor(10),pj:Math.round(lifeOf('kelpie')*.2),p:[0,0,0,0,0,0,0]})}
  KEN.team=KEN.team.filter(id=>KEN.dogs.some(d=>d.id===id&&stageOf(d)!=='jubilado')).slice(0,MAXTEAM);fixTeam();kenSave()}
+// tornant del viatge, en Jaume de la gossera et regala el primer cadell: el pots fer créixer al teu gust
+function pupGift(){try{npcMeet('jaume')}catch(e){}dialogLines([['jaume','pg.0'],['quim','pg.1'],['jaume','pg.2'],['narr','pg.3']],()=>{vTalk=null;const B=Math.random()<.5?'border':'atura',o=addDog({b:B,n:newName(B),c:(Math.random()*BR[B].coats.length)|0,xp:0,pj:0,p:[0,0,0,0,0,0,0]});toast(t('pg.got',{n:o.n}),4);setTimeout(()=>{openKennel('mine');kOpen='d'+o.id;kenRender()},600)},'pueblo')}
 function fixTeam(){if(KEN.team.length)return;const a=KEN.dogs.find(d=>stageOf(d)!=='jubilado');
  if(a){KEN.team=[a.id];return}
  // sin ningún perro en activo: el vecino te trae un cachorro
@@ -11617,7 +11626,7 @@ function drawTH(t){const s0=thHead();if(s0==null)return;const N=90;
 function bigNews(){const o=[];if(FEAT.santjoan&&!VIS&&sjDay())o.push(t('sj.news'));if(FEAT.transh&&!VIS&&thDay())o.push(t('th.news'));return o}
 
 // avís quan arribes al poble (una vegada al dia)
-function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN&&!FNL){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow()||vrTick()||gfTick())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
+function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if((HIST.cap||0)>=3&&!HIST.pup1&&!FIN&&!FNL&&!VIS&&KEN&&!uiBusy()){HIST.pup1=1;histSave();pupGift();return}if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN&&!FNL){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow()||vrTick()||gfTick())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
  whenFree(()=>{toast(ks.map(k=>t('ev.news.'+k)).concat(ob).join(' '),7,true)},1800)}
 function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
  if(evOn('mercat')){const P=VZ.plaza,cols=[['#c0392b','#f5ebd9'],['#2e6da4','#f5ebd9'],['#3f8f5f','#f5ebd9'],['#d9a441','#5a3a2a']];
