@@ -7516,7 +7516,8 @@ function updDog(d,dt){
   const wv2=wolvesOn()&&huntWolf(d,450+d.pro*350)||(DES&&DES.sn&&DES.sn.find(k=>k.st==='repta'&&Math.hypot(k.x-F.cx,k.y-F.cy)<F.r+420));
   if(wv2){mode='lobo';tx=wv2.x;ty=wv2.y;want=230*d.spd*(d.hab==='carrera'?1.3:d.hab==='agil'?1.18:1);look=wv2}
   else{mode='guarda';let a=null,bd=1e9,nw=null;for(const w of wolves){const dd=Math.hypot(w.x-F.cx,w.y-F.cy);if(dd<bd){bd=dd;nw=w;a=Math.atan2(w.y-F.cy,w.x-F.cx)}}
-   if(a===null){d.pa=(d.pa===undefined?Math.atan2(d.y-F.cy,d.x-F.cx):d.pa)+dt*.06*d.dir;a=d.pa+d.i*1.7}else d.pa=a;
+   if(a===null){// sense perill: a la reraguarda, darrere del ramat respecte d'on va (com el pastor), sense posar-se davant
+    const G=(typeof route!=='undefined'&&route&&route.length)?{x:route[0][0],y:route[0][1]}:PENC,ga=Math.atan2(F.cy-G.y,F.cx-G.x),ord=dogs.filter(o=>o.fam==='p').indexOf(d);const ta=ga+(ord%2?1:-1)*Math.ceil(ord/2)*.5;d.pa=d.pa===undefined?ta:d.pa+adiff(d.pa,ta)*Math.min(1,dt*1.2);a=d.pa}else d.pa=a;
    tx=F.cx+Math.cos(a)*(F.r+45);ty=F.cy+Math.sin(a)*(F.r+45);const dist=Math.hypot(tx-d.x,ty-d.y);want=dist>40?Math.min(140*d.spd,dist*1.1):0;if(dist<=40&&F.st<.4)lie=true;
    look=bd<900?nw:null}}
  else if(wolvesOn()&&(wv=huntWolf(d))){mode='lobo';d.lying=false;tx=wv.x;ty=wv.y;want=250*d.spd;look=wv}
