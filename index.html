@@ -42,6 +42,7 @@ body:has(#menu.on) .toast,body:has(#menu.on) .hint,body.menuon .toast,body.pause
 .dot{display:block;width:24px;height:24px;border-radius:50%;border:3px solid}
 .chip b{font-weight:600;margin-right:2px}
 .chip span{opacity:.8}
+.bol-m{position:fixed;left:50%;top:var(--hintTop,90px);transform:translateX(-50%);z-index:30;pointer-events:none;display:none;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(40,26,16,.86);color:#fff3e0;font:700 15px Outfit,system-ui,sans-serif}.bol-m.on{display:flex}.bol-m i{display:flex;gap:4px}.bol-m b{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.18)}.bol-m b.f{background:#efbb5c}.bol-m[data-lv='3'] b.f,.bol-m[data-lv='4'] b.f{background:#e8743a}
 .hint{pointer-events:none;position:fixed;left:50%;top:var(--hintTop,90px);transform:translateX(-50%);max-height:calc(100vh - var(--hintTop,90px) - 120px);overflow:auto;width:min(440px,calc(100% - 32px));text-align:center;transition:opacity 1.2s;font-size:16px;line-height:1.45;padding:16px 18px}
 .hint h2{margin:0 0 6px;font-size:26px;line-height:1.05}
 .hint p{margin:0 0 8px}
@@ -3358,7 +3359,7 @@ const I18N_ES=/*ES-INICIO*/{
  "bo.d.tofona":"Bajo tierra, en invierno, al pie de las encinas. Casi imposible de encontrar.",
  "bo.sign":"Bosque",
  "bo.title":"Setas",
- "bo.intro":"En el bosque al otro lado del río, las setas no se ven hasta que estás encima. Camina despacio: cuando el móvil vibra y el anillo de Quim late, hay una cerca. Cuanto más rápido late, más cerca. Las raras cuestan mucho de notar.",
+ "bo.intro":"En el bosque al otro lado del río, las setas no se ven de lejos. Camina despacio y mira el termómetro de arriba: frío, templado, caliente, quema. Cuando tienes una al lado, aparece con un anillo: ponte encima y la coges. Las raras cuestan mucho de encontrar.",
  "bo.basket":"La cesta",
  "bo.empty":"La cesta está vacía.",
  "bo.sell":"Venderlo todo · {n} {coin}",
@@ -6317,7 +6318,12 @@ const I18N_ES=/*ES-INICIO*/{
  "ina.rc.0":"Y desde hoy, la basura va puerta a puerta y separada: cinco cubos en cada casa.",
  "ina.rc.1":"Orgánico, envases, papel, vidrio y resto. Cada noche el camión recoge uno o dos, según el calendario: se saca a la calle lo que toca y por la mañana el cubo vuelve a estar en casa.",
  "ina.rc.2":"Lo que se separa bien se vende y la caja del pueblo lo nota. El resto, en cambio, nos cuesta: cuanto menos hacemos, menos pagamos.",
- "ina.rc.3":"El calendario está en la pantalla de la basura de casa. Lo miraré cada tarde."}/*ES-FIN*/;
+ "ina.rc.3":"El calendario está en la pantalla de la basura de casa. Lo miraré cada tarde.",
+ "bo.m0":"Nada por aquí",
+ "bo.m1":"Frío",
+ "bo.m2":"Templado",
+ "bo.m3":"Caliente",
+ "bo.m4":"Quema: está aquí, ponte encima"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10458,7 +10464,10 @@ const UNL={hort:{c:()=>vrDone('hort'),h:'vr',l:['rosa','quim','rosa']},bar:{c:()
 const unOk=id=>!FEAT.fil||!UNL[id]||!!(HIST.un&&HIST.un[id]);
 const unSt=id=>unOk(id)?2:UNL[id].c()?1:0;
 // si ja el saps, endavant; si encara no toca, un avís a dalt; si toca i no el saps, primer la lliçó
+// qui et presenta un lloc hi és: apareix al costat d'en Quim (o al lloc que es presenta) i us mireu
+function npcMeet(id,x,y){if(!id||typeof NPCS==='undefined'||!QM)return;const n=NPCS.find(o=>o.id===id);if(!n)return;const px=x??QM.x+38,py=y??QM.y+8;n.x=px;n.y=py;n.tx=null;n.er=null;n.g=0;n.wt=10;try{vTalkTo(n)}catch(e){}}
 function unPass(id,then){if(unOk(id))return true;const U=UNL[id];if(!U.c()){toast(U.h==='vr'?t('un.lockV',{n:t('un.n.'+id)}):t('un.lock',{n:t('un.n.'+id),h:t('un.h.'+U.h)}),4.5);return false}
+ try{npcMeet(U.l.find(p=>p!=='quim'&&p!=='narr'))}catch(e){}
  dialogLines(U.l.map((p,i)=>[p,'un.l.'+id+'.'+i]),()=>{HIST.un=HIST.un||{};HIST.un[id]=1;histSave();toast(t('un.new',{n:t('un.n.'+id)}),3.5);if(then)setTimeout(then,250)},'pueblo');return false}
 function devUnlHTML(){if(!FEAT.fil)return '';return `<h3 class="k-sec">${t('dev.unl')}</h3><div class="k-box"><p class="k-dim">${t('dev.unlX')}</p><div class="s-row"><button type="button" data-dv="uall1">${t('dev.unAll')}</button><button type="button" data-dv="uall0">${t('dev.unNone')}</button></div><ul class="dv-un">${Object.keys(UNL).map(id=>{const s=unSt(id);return `<li><b>${t('un.n.'+id)}</b> <span class="dv-s dv-s${s}">${t(['dev.un0','dev.un1','dev.un2'][s])}</span>${s===0?`<small class="k-dim">${t('un.h.'+UNL[id].h)}</small>`:''}<button type="button" data-dv="ut${id}">${t(s===2?'dev.unOff':'dev.unOn')}</button></li>`}).join('')}</ul></div>`}
 // ---------- la vida d'après: acabada la història, cada dia un veí et presenta una cosa (amb la càmera mirant el lloc) ----------
@@ -10476,7 +10485,7 @@ function vrTick(){if(!FEAT.fil||!HIST.fin||FNL||FIN||DLG||VIS||!yardFull||uiBusy
  // primer arriba en Mohamed; l'endemà comencen les presentacions
  try{if(FEAT.politica){const P=polLoad();if(P.mh==null||!P.mh2||d<=P.mh)return false}}catch(e){}
  const B=VRB.find(b=>!V[b.k]&&(!b.when||b.when()));if(!B)return false;V[B.k]=d;V.last=d;histSave();
- const q=B.at();camLook(q.x,q.y);
+ const q=B.at();camLook(q.x,q.y);try{npcMeet((B.l.find(p=>p[0]!=='quim'&&p[0]!=='narr')||[])[0],q.x+30,q.y+10)}catch(e){}
  dialogLines(B.l,()=>{vTalk=null;if(B.un){HIST.un=HIST.un||{};for(const id of B.un)HIST.un[id]=1;histSave();toast(t('un.new',{n:t('un.n.'+B.un[0])}),3.5)}},'pueblo');return true}
 // ---------- capítols: 1 El poble, 2 El viatge, 3 El retorn, 4 El poble obert ----------
 function chapNow(){const s=HIST.s||0;return s<=3?(s===3&&HIST.r>0?2:1):s===4?2:HIST.fin?4:3}
@@ -12943,7 +12952,7 @@ function drawBosc(tm){if(!FEAT.bolets)return;const Z=VZ.bosc,se=L.season||'',r=s
  const lit=se==='tardor'?['#b0602a','#c8902a','#8a4a20','#a87a3a']:se==='hivern'?['#e8eef2','#d8e0e6']:['#4a6a2a','#5a5030','#3e5a22'];
  for(let i=0;i<260;i++){ctx.fillStyle=lit[i%lit.length];ctx.globalAlpha=.45;ctx.beginPath();ctx.ellipse(Z[0]+40+r()*(Z[2]-Z[0]-80),Z[1]+40+r()*(Z[3]-Z[1]-80),3+r()*4,2+r()*2,r()*3,0,TAU);ctx.fill()}ctx.globalAlpha=1;
  for(const o of boscTrees()){if(!boscVis(o))continue;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(o.x+10,o.y+8,o.R*.9,o.R*.6,0,0,TAU);ctx.fill();ctx.fillStyle='#4a3424';ctx.beginPath();ctx.arc(o.x,o.y,5,0,TAU);ctx.fill()}
- for(const m of bolToday())if(m.rev)bolPaint(ctx,BOLK[m.k],m.x,m.y,m.s)}
+ for(const m of bolToday())if(m.vis&&!m.rev){const pu=(T*1.4)%1;ctx.strokeStyle=`rgba(255,236,170,${.8*(1-pu)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(m.x,m.y,14+pu*22,0,TAU);ctx.stroke();bolPaint(ctx,BOLK[m.k],m.x,m.y,m.s)}}
 // les capçades, per sobre d'en Quim: a prop seu es fan transparents perquè el vegis
 function drawBoscTop(tm){if(!FEAT.bolets)return;{const dt=Math.min(.1,Math.max(0,tm-(BOLLAST||tm)));BOLLAST=tm;bolUpd(dt)}const se=L.season||'',q=QM;
  const col={pi:se==='hivern'?['#2c4a30','#e8eef2']:['#22401f','#2c5226'],roure:se==='tardor'?['#9a5a22','#b8782a']:se==='hivern'?null:['#3a5e24','#4a7030'],faig:se==='tardor'?['#c0682a','#d8902e']:se==='hivern'?null:['#46702a','#5a8434']};
@@ -12956,12 +12965,16 @@ function drawBoscTop(tm){if(!FEAT.bolets)return;{const dt=Math.min(.1,Math.max(0
  for(const p of BOLPOP){const a=Math.min(1,2.4-p.t);if(a<=0)continue;ctx.globalAlpha=a;ctx.font=`700 ${Math.round(16*clamp(1/cam.s*.9,1,2.1))}px Outfit,system-ui,sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(44,26,14,.8)';ctx.strokeText(p.txt,p.x,p.y-30-p.t*14);ctx.fillStyle='#fff3dc';ctx.fillText(p.txt,p.x,p.y-30-p.t*14)}ctx.globalAlpha=1}
 let BOLPOP=[];
 // cada fotograma: què nota en Quim
-function bolUpd(dt){if(!FEAT.bolets||!yardOn||!yardFull||!QM){BOLIN=false;return}const q=QM,inn=inBosc(q);
+// el termòmetre de fred o calent, a dalt: com més a prop d'un bolet, més calent
+function bolMeter(v,on){let el=$('bolMeter');if(!el){el=document.createElement('div');el.id='bolMeter';el.className='bol-m';document.body.appendChild(el)}if(!on||uiBusy()||DLG){el.classList.remove('on');return}
+ const lv=v<=0?0:v<.35?1:v<.62?2:v<.85?3:4,k=['bo.m0','bo.m1','bo.m2','bo.m3','bo.m4'][lv];if(el.dataset.lv!==String(lv)){el.dataset.lv=lv;el.innerHTML=`<i>${[1,2,3,4].map(n=>`<b class="${n<=lv?'f':''}"></b>`).join('')}</i><span>${t(k)}</span>`}el.classList.add('on')}
+function bolUpd(dt){if(!FEAT.bolets||!yardOn||!yardFull||!QM){BOLIN=false;try{bolMeter(0,false)}catch(e){}return}const q=QM,inn=inBosc(q);
  if(inn&&!BOLIN){const B=bolLoad();const w=bolWet(gDay());setTimeout(()=>toast(t(w<.2?'bo.dry':'bo.enter'),4),200)}BOLIN=inn;
  for(const f of BOLFX)f.t+=dt;BOLFX=BOLFX.filter(f=>f.t<.9);for(const p of BOLPOP)p.t+=dt;BOLPOP=BOLPOP.filter(p=>p.t<2.4);if(!inn)return;
+ if(!inn)bolMeter(0,false);
  let best=0,bm=null;for(const m of bolToday()){if(m.rev)continue;const b=BOLK[m.k],d=Math.hypot(m.x-q.x,m.y-q.y);
-  if(d<BOLSEE[b.r]){bolFound(m);continue}const i=1-d/(BOLSENSE[b.r]*(1.3-.3*boscK(m.x)));if(i>best){best=i;bm=m}}
- if(best<=0){BOLP=0;return}BOLP+=dt;const per=1.25-1.05*best;if(BOLP>=per){BOLP=0;BOLFX.push({t:0,i:best});
+  if(d<15){bolFound(m);continue}if(d<BOLSEE[b.r]*1.6&&!m.vis){m.vis=1;hap('med');try{pClick(1600,.04)}catch(e){}}const i=m.vis?1:1-d/(BOLSENSE[b.r]*(1.3-.3*boscK(m.x)));if(i>best){best=i;bm=m}}
+ bolMeter(best,inn);if(best<=0){BOLP=0;return}BOLP+=dt;const per=1.25-1.05*best;if(BOLP>=per){BOLP=0;BOLFX.push({t:0,i:best});
   if(best>.75){hap('med');buzz(40)}else if(best>.4){hap('light');buzz(22)}else{hap('tick');buzz(10)}try{pClick(700+700*best,.015+.025*best)}catch(e){}}}
 function bolFound(m){const B=bolLoad(),b=BOLK[m.k],d=gDay();m.rev=1;(B.got[d]=B.got[d]||[]).push(m.id);const nw=!B.dex[m.k];B.dex[m.k]=B.dex[m.k]||{n:0,g:0};B.dex[m.k].n++;B.dex[m.k].g=Math.max(B.dex[m.k].g,m.g);
  const nm=t('bo.n.'+m.k);if(!b.x){B.bk[m.k]=(B.bk[m.k]||0)+1;hap('ok');buzz(60)}else{hap('bad');buzz(80)}bolSave();
