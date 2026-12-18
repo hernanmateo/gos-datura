@@ -6878,8 +6878,10 @@ function updSheep(dt){
   if(n<3&&F.n&&!s.inPen&&!bolt){const dx=F.cx-s.x,dy=F.cy-s.y,d=Math.hypot(dx,dy)||1;ax+=dx/d*30;ay+=dy/d*30;s.st=Math.min(1,s.st+dt*.04)}
   // s.pm: lo empujada que va por un perro (se olvida en un par de segundos); el perro manda sobre la llamada del pastor
   s.pm=Math.max(0,(s.pm||0)-dt*.22);
+  // nerviosa, respon als gossos de manera inconsistent: s'aparta en una direcció torta, de vegades de més, de vegades de menys
+  if(s.st>.4){s.jT=(s.jT||0)-dt;if(s.jT<=0){const k=(s.st-.4)/.6;s.jT=rnd(.25,.8);s.ja=rnd(-1,1)*k*1.4;s.jm=1+rnd(-.45,.9)*k}}else{s.ja=0;s.jm=1}
   for(const d of dogs){const dx=s.x-d.x,dy=s.y-d.y,d2=dx*dx+dy*dy,R=d.press;
-   if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;if(f>s.pm)s.pm=f;ax+=dx/dd*f*f*1050*d.push;ay+=dy/dd*f*f*1050*d.push;s.st=Math.min(1,s.st+f*dt*d.fear*(s.fk||1))}
+   if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;if(f>s.pm)s.pm=f;const jc=Math.cos(s.ja||0),js=Math.sin(s.ja||0),jm=(s.jm||1),ux=dx/dd*jc-dy/dd*js,uy=dx/dd*js+dy/dd*jc;ax+=ux*f*f*1050*d.push*jm;ay+=uy*f*f*1050*d.push*jm;s.st=Math.min(1,s.st+f*dt*d.fear*(s.fk||1))}
    // calman: los guardianes (sobre todo el de Maremma) y el pastor vasco; la presión corporal para a la que se desboca
    if((d.fam==='p'||d.hab==='serenidad')&&d2<28900)s.st=Math.max(0,s.st-dt*(d.hab==='vinculo'?.45:.2));
    if(d.hab==='presion'&&s.bolt>0&&d2<19600)s.bolt=0}
@@ -6899,7 +6901,8 @@ function updSheep(dt){
   if(L.casa&&MXD){if(MXO.on&&MXO.mode==='drones')for(const d of MXD){if(!d.vis)continue;const dx=s.x-d.x,dy=s.y-d.y,d2=dx*dx+dy*dy;if(d2<25600){const dd=Math.sqrt(d2)||.01,f=1-dd/160;ax+=dx/dd*f*760;ay+=dy/dd*f*760;s.st=Math.min(1,s.st+f*dt*2.4)}}
    for(const o of MXS){const dx=s.x-o.x,dy=s.y-o.y,d2=dx*dx+dy*dy;if(d2<324){const dd=Math.sqrt(d2)||.01;ax+=dx/dd*(18-dd)*30;ay+=dy/dd*(18-dd)*30}}}
   // desbandada: una oveja aterrada sale corriendo por su cuenta
-  if(MON&&!bolt&&!s.inPen&&s.st>.85&&boltCD<=0&&phase==='play'&&Math.random()<dt*.35){let tx=F.cx,ty=F.cy,bd=1e9;for(const o of [...dogs,...wolves]){const dd=Math.hypot(o.x-s.x,o.y-s.y);if(dd<bd){bd=dd;tx=o.x;ty=o.y}}
+  if((MON||wolves.length)&&!bolt&&!s.inPen&&s.st>.55&&boltCD<=0&&phase==='play'&&Math.random()<dt*.6*Math.pow((s.st-.55)/.45,2)){// com més nerviosa, més probable que s'escapi
+   let tx=F.cx,ty=F.cy,bd=1e9;for(const o of [...dogs,...wolves]){const dd=Math.hypot(o.x-s.x,o.y-s.y);if(dd<bd){bd=dd;tx=o.x;ty=o.y}}
    const a=Math.atan2(s.y-ty,s.x-tx)+rnd(-.6,.6);s.bolt=rnd(1.8,3);s.bx=Math.cos(a);s.by=Math.sin(a);boltCD=rnd(2.5,4);if(Math.random()<.5)bleat(panOf(s.x),s.sz<.8?1.5:1,.05*volOf(s.x,s.y))}
   for(const b of obs){const dx=s.x-b.x,dy=s.y-b.y,m=b.r+22;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);if(d<m&&d>0){const f=1-d/m;ax+=dx/d*f*260;ay+=dy/d*f*260}}
   s.wild=MON&&s.st>.6;
