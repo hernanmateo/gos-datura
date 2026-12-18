@@ -5815,7 +5815,7 @@ const I18N_ES=/*ES-INICIO*/{
  "eco.pf":"presión fiscal",
  "eco.note":"La presión fiscal es la parte de lo que ganas que se va en impuestos.",
  "eco.i.premi":"Premios de concursos y torneos",
- "eco.i.venda":"Ventas (leche, lana, setas, pescado, huerto, perros)",
+ "eco.i.venda":"Ventas (leche, lana, setas, huerto, perros)",
  "eco.i.regal":"Regalo por volver cada día",
  "eco.i.troba":"Cosas encontradas",
  "eco.i.gemma":"Diamantes cambiados",
@@ -6126,17 +6126,18 @@ const I18N_ES=/*ES-INICIO*/{
  "vr.din.2":"¿Y las partidas de dominó?",
  "vr.din.3":"El dominó te hace rico en amigos. En monedas, ni una.",
  "vr.din.4":"Las monedas salen de vender lo que da la casa (lana, leche, huevos, huerto) y de ganar campeonatos y concursos. Los juegos del pueblo son para pasarlo bien.",
- "vr.pes.0":"Quim, en el bar el pescado fresco se me acaba antes que la gente. Si pescas, tráemelo.",
+ "vr.pes.0":"Quim, en el río hay truchas que hace años que nadie molesta. No hace falta que me las traigas: la gracia es pescarlas y devolverlas al agua.",
  "vr.pes.1":"Hace treinta años que no tengo caña.",
  "vr.pes.2":"La de mi suegro está detrás de la barra. La dejó a deber hace treinta años; ya es hora de que alguien la use.",
- "vr.pes.3":"En el río, al este del pueblo, puedes pescar. El pescado se vende, y cada especie nueva queda apuntada en la libreta.",
+ "vr.pes.3":"En el río, al este del pueblo, puedes pescar. Es pesca deportiva: cada pez vuelve al agua, y cada especie nueva y cada récord quedan apuntados en la libreta.",
  "vr.bos.0":"Los días se acortan. Por la mañana, en la calle, ya huele a humo de chimenea.",
  "vr.bos.1":"El invierno aquí no avisa dos veces. La leña hay que tenerla antes de que llegue, no cuando ya lo tienes dentro de casa.",
  "vr.bos.2":"En el bosque de arriba hay leña muerta para todo el pueblo. Y en otoño, setas; de eso sabe Núria.",
  "vr.bos.3":"¿Y si no tengo bastante?",
  "vr.bos.4":"Casa fría, Quim resfriado. Y la visita de la doctora, ya sabes quién la paga este año.",
  "vr.bos.5":"En el bosque, al sur del pueblo, puedes hacer leña una vez al día. Con leña en la leñera, en invierno la casa está caliente y cuesta mucho más ponerse enfermo.",
- "sal.cold":"La casa está fría y Quim lleva mucho sin dormir: se ha resfriado. Sin leña en la chimenea, el invierno pica más."}/*ES-FIN*/;
+ "sal.cold":"La casa está fría y Quim lleva mucho sin dormir: se ha resfriado. Sin leña en la chimenea, el invierno pica más.",
+ "pesca.rel":"Vuelve al agua."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -16780,9 +16781,9 @@ function pDraw(cv){const P=PSF,g=cv.getContext('2d'),W=P.W,H=P.H;g.setTransform(
   // fletxa: cap a on estira el peix
   if(P.d&&!P.tired){const ax=P.d>0?W-34:34,ay=H*.45,a=P.d;g.fillStyle='rgba(239,187,92,.85)';g.beginPath();g.moveTo(ax+a*14,ay);g.lineTo(ax-a*8,ay-16);g.lineTo(ax-a*8,ay+16);g.closePath();g.fill()}}}
 function pCaught(){const P=PSF,f=P.fish;P.st='caught';const cm=f.k==='bota'?0:P.cm;
- const val=f.k==='bota'?0:Math.max(2,Math.round(cm/10*[0,1,1.6,2.5,4][f.rar]));const old=PLOG.f[f.k],rec=!old||cm>old.cm,fresh=!old;
+ const val=0;   // pesca esportiva: el peix torna a l'aigua (només es guarda a la llibreta)const old=PLOG.f[f.k],rec=!old||cm>old.cm,fresh=!old;
  if(f.k!=='bota')PLOG.f[f.k]={cm:Math.max(cm,old?old.cm:0),n:(old?old.n:0)+1};PLOG.n=(PLOG.n||0)+1;plogSave();if(val){ecoTag('venda');addCoins(val)};hap('ok');initAudio();upSfx&&upSfx('pum');
- const c=$('peCard');c.hidden=false;c.innerHTML=`<img src="${fishImg(f.k)}" alt=""><b>${fishN(f.k)}</b><small>${f.k==='bota'?t('pesca.boot'):t('pesca.size',{cm})}${fresh&&f.k!=='bota'?' · '+t('pesca.new'):rec&&f.k!=='bota'?' · '+t('pesca.record'):''}</small>${val?`<small>+${val} ${COIN}</small>`:''}`;pMsg('');
+ const c=$('peCard');c.hidden=false;c.innerHTML=`<img src="${fishImg(f.k)}" alt=""><b>${fishN(f.k)}</b><small>${f.k==='bota'?t('pesca.boot'):t('pesca.size',{cm})}${fresh&&f.k!=='bota'?' · '+t('pesca.new'):rec&&f.k!=='bota'?' · '+t('pesca.record'):''}</small>${f.k!=='bota'?`<small>${t('pesca.rel')}</small>`:''}`;pMsg('');
  pBtn()}
 $('peTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pTab=b.dataset.t;pRender()}});
 $('peBody').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b){pReg=b.dataset.pr;pRender();return}const hb=e.target.closest('[data-hb]');if(hb){const h=HK[hb.dataset.hb],c=h.p*5;if(KEN.coins<c){needCoins(c);return}KEN.coins-=c;kenSave();PLOG.h[h.k]=(PLOG.h[h.k]||0)+5;PLOG.hk=h.k;plogSave();buzz(20);toast(t('hook.bought',{n:5}),2);pRender()}});
