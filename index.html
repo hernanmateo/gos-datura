@@ -710,6 +710,7 @@ body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opac
 #finale .fn-print.in{opacity:1;transform:translate(-50%,-50%) rotate(-1.4deg) scale(1.02)}
 #finale .fn-print img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1) sepia(.32) contrast(1.08) brightness(.92)}
 .s-comp-top{display:flex;align-items:baseline;gap:10px}.s-comp-top b{font-size:34px;line-height:1.1}.s-comp-top span{opacity:.85}.s-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 10px}.s-bar i{display:block;height:100%;background:#f0b955;border-radius:6px}
+.ev-hb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ev-skip{background:rgba(255,255,255,.14)!important;color:inherit!important}
 </style>
 </head>
 <body>
@@ -6914,7 +6915,9 @@ const I18N_ES=/*ES-INICIO*/{
  "set.pc.fish":"Peces",
  "set.pc.bol":"Setas",
  "set.pc.dlg":"Conversaciones con los vecinos",
- "set.pc.camp":"Campeonatos (participar y ganar)"}/*ES-FIN*/;
+ "set.pc.camp":"Campeonatos (participar y ganar)",
+ "ev.hold":"El reloj se ha parado: todo el mundo te espera para empezar. Cuando llegues, el tiempo volverá a correr.",
+ "ev.skip":"Hoy no voy"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7075,7 +7078,7 @@ const VPATHS=[[[-1400,872],[-1100,866],[-908,830],[-904,700],[-842,671]],
  [[-160,850],[100,858],[400,862],[610,860],[760,900],[830,1050],[1100,1062],[1400,1052],[1700,1040],[2000,1010],[2300,880],[2600,700],[2880,560]],
  [[-180,644],[-110,590],[-30,470],[200,200],[480,150],[720,150],[950,60],[1220,-20],[1340,60]],
  [[1580,660],[1570,400],[1480,240]],
- [[-620,660],[-600,420],[-455,300],[-455,110],[-560,-150],[-830,-170]],
+ [[-620,660],[-600,420],[-455,300],[-455,110],[-560,-150],[-690,-240],[-765,-360],[-780,-462]],
  [[-390,1040],[-390,1130]]];
 // el pueblo, más allá de la granja: el río con dos puentes, las casas de los vecinos, la iglesia, la plaza y la calle de las tiendas
 const VRIVER=[[700,-1500],[650,-800],[560,-300],[600,150],[660,500],[610,860],[520,1300],[560,1900],[690,2500],[640,3100]];
@@ -8759,7 +8762,7 @@ function histHour(){try{if(!HIST||HIST.fin)return null;const s=HIST.s||0;
  if(s===3)return 6*60;return null}catch(e){return null}}
 const histLock=()=>histHour()!=null;
 function histDay(){const hm=histHour();if(hm==null)return;const d=Math.floor(GCK.m/GDAYM),m=d*GDAYM+hm;if(GCK.m!==m){GCK.m=m;GTK=0}}
-setInterval(()=>{if(histLock()){histDay();return}if(document.hidden||(typeof paused!=='undefined'&&paused)||(typeof homeOn==='function'&&homeOn()))return;for(let q=0;q<(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1);q++){GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
+setInterval(()=>{if(histLock()){histDay();return}if(document.hidden||(typeof paused!=='undefined'&&paused)||(typeof homeOn==='function'&&homeOn()))return;try{if(evHoldNow())return}catch(e){}for(let q=0;q<(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1);q++){GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
  if(GCK.m%GDAYM===0||GCK.m%(GDAYM/4)===0){const se=realSeason();if(se!==SEASON){SEASON=se;YARD=null}}}},1000);
 addEventListener('pagehide',gSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)gSave()});
 function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;return gSeaOf(gDay())}
@@ -16081,10 +16084,29 @@ function fmPreg(){if(HIST.pregD===fmPregY())return;HIST.pregD=fmPregY();histSave
  dialogLines(fmSpeech(),()=>{vTalk=null;CAMLOOK=null;clapSnd(2.6,.45);const d=gDay();if(fmDay()===1&&gHour()<12)GCK.m=d*GDAYM+12*60;HIST.pregH=gHourS();HIST.pregDD=d;histSave();
   // i surten els gegants
   const P=VZ.plaza;setTimeout(()=>{try{camLook((P[0]+P[2])/2,(P[1]+P[3])/2)}catch(e){}},600)},'pueblo')}
+// ---------- els actes esperen: quan comença un acte (el pregó, una inauguració, la festa, la castanyada...), el rellotge s'atura fins que hi arribes ----------
+const PLAZC=()=>{const P=VZ.plaza;return {x:(P[0]+P[2])/2,y:(P[1]+P[3])/2}};
+const EVLOC={tob:()=>{const z=FMTOB[FMTOB.length-1];return {x:z[0]+30,y:z[1]}},aco:()=>({x:ACOP.x,y:ACOP.y+40}),fw:PLAZC,dc:()=>cstDiadaPos(),sj:()=>SJC(),prim:()=>SJC(),cast:PLAZC,nadal:PLAZC,sgj:PLAZC,
+ qn:()=>fyStagePos()||PLAZC(),nfe:()=>{const s=nfeStopPts()[0];return {x:s[0],y:s[1]}},cc:()=>({x:(VZ.camp[0]+VZ.camp[2])/2,y:VZ.camp[3]+30}),hipcc:()=>({x:(HIPZ[0]+HIPZ[2])/2,y:HIPZ[3]+20}),pq:()=>({x:(PETZ[0]+PETZ[2])/2,y:PETZ[3]+20})};
+const EVNM={cc:'alm.n.cc',hipcc:'alm.n.hip'};
+let EVHC={t:0,v:null},EVHR=0;
+function evToday(){const d=gDay(),o=[],seen={},add=(k,m,key)=>{if(seen[key])return;seen[key]=1;o.push({k,m,key:key+'@'+d})};
+ try{if(FEAT.santjoan&&sjDay(d))add('sj',21*60+40,'sj')}catch(e){}try{fyEvNext(d,add)}catch(e){}try{cstEvNext(d,add)}catch(e){}return o}
+// l'acte que ara t'espera (o null)
+function evHold(){if(VIS||FIN||FNL||!FEAT.festa&&!FEAT.fany)return null;
+ try{const a=actPend();if(a&&(a.ev!=='ina'||gHour()>=12))return {k:a.ev,nm:a.nm,who:a.who,x:a.x,y:a.y,act:1}}catch(e){}
+ const mm=GCK.m%GDAYM,A=HIST.evAt||{};for(const e of evToday()){const L=EVLOC[e.k];if(!L||A[e.key])continue;if(mm<e.m||mm>e.m+150)continue;let p=null;try{p=L()}catch(x){}if(!p)continue;return {k:e.k,key:e.key,nm:t(EVNM[e.k]||'alm.n.'+e.k),x:p.x,y:p.y}}return null}
+function evHoldNow(){const now=performance.now();if(now-EVHC.t>900){EVHC={t:now,v:evHold()}}const e=EVHC.v;if(!e)return false;
+ // ja hi ets: comença, i el temps torna a córrer
+ if(!e.act&&yardFull&&QM&&Math.hypot(QM.x-e.x,QM.y-e.y)<260){(HIST.evAt=HIST.evAt||{})[e.key]=1;const d=gDay();for(const k in HIST.evAt)if(+k.split('@')[1]<d-3)delete HIST.evAt[k];histSave();EVHC.v=null;return false}
+ if(!e.act&&yardFull&&!DLG&&!uiBusy()&&now-EVHR>40000){EVHR=now;try{showHint(`<p class="story-k">${esc(e.nm)}</p><p>${t('ev.hold')}</p><div class="ev-hb"><button type="button" class="k-buy act-go" data-evgo="1">${t('act.go')}</button><button type="button" class="k-buy ev-skip" data-evskip="1">${t('ev.skip')}</button></div>`,12,true);hint.classList.add('tap')}catch(x){}}
+ return true}
+document.addEventListener('click',e=>{if(e.target.closest('[data-evgo]')){const v=EVHC.v||evHold();if(!v)return;hideHint();vGo(v.x,v.y+20);buzz(8);return}
+ if(e.target.closest('[data-evskip]')){const v=EVHC.v||evHold();if(!v||v.act)return;(HIST.evAt=HIST.evAt||{})[v.key]=1;histSave();EVHC.v=null;hideHint()}});
 // els actes obligats (el pregó, les inauguracions): no se salten. Cada estona, un cartell a dalt amb «Anar-hi»
 function actPend(){try{if(fmPregOn()&&!festaPres()){const A=VZ.ajunt;return {nm:t('pg.hT'),who:npcName(mayorId()),x:(A[0]+A[2])/2,y:A[3]+110,ev:'preg'}}}catch(e){}try{const q=inaLive();if(q&&q.st===0)return {nm:t('ina.remT')+': '+q.nm,who:npcName(mayorId()),x:q.x,y:q.y+70,ev:'ina'}}catch(e){}return null}
 let ACTR=-1e9;
-setInterval(()=>{try{if(VIS||!yardFull||DLG||uiBusy()||!QM)return;const a=actPend();if(!a)return;if(Math.hypot(QM.x-a.x,QM.y-a.y)<260)return;const now=GCK.m;if(now-ACTR<90)return;ACTR=now;
+setInterval(()=>{try{if(VIS||!yardFull||DLG||uiBusy()||!QM)return;const a=actPend();if(!a)return;if(Math.hypot(QM.x-a.x,QM.y-a.y)<260)return;const now=performance.now();if(now-ACTR<40000)return;ACTR=now;
  showHint(`<p class="story-k">${esc(a.nm)}</p><p>${t('act.wait',{who:a.who})}</p><button type="button" class="k-buy act-go" data-actgo="1">${t('act.go')}</button>`,10,true);hint.classList.add('tap')}catch(e){}},1500);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-actgo]'))return;const a=actPend();if(!a)return;hideHint();vGo(a.x,a.y,{ev:a.ev});buzz(8)});
 // si ets al poble quan comença, un avís; quan arribes a la plaça, el pregó
@@ -16145,25 +16167,26 @@ setInterval(acoTick,250);
 // un avís a dalt el primer cop de cada festa
 setInterval(()=>{try{if(!acoOn()||HIST.acoH===gDay()||!yardFull||DLG||uiBusy())return;HIST.acoH=gDay();histSave();showHint(`<p class="story-k">${t('aco.t')}</p><p>${t('aco.h')}</p>`,9,true)}catch(e){}},3000);
 // ---------- el tobogan d'aigua: del costat de la plaça carrer avall, amb flotadors ----------
-const FMTOB=[[-150,850],[100,858],[380,862]];
+const FMTOB=(()=>{const C=[[-690,-385],[-680,-320],[-610,-245],[-490,-150],[-405,-20],[-410,110],[-505,215],[-575,310],[-680,420],[-700,540],[-690,640]],o=[];
+ for(let i=0;i<C.length-1;i++){const p0=C[Math.max(0,i-1)],p1=C[i],p2=C[i+1],p3=C[Math.min(C.length-1,i+2)];for(let k=0;k<8;k++){const u=k/8,u2=u*u,u3=u2*u,f=(a,b,c,d)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);o.push([f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])])}}o.push(C[C.length-1]);return o})();
 function fmTobAt(s){let L0=0;for(let i=0;i<FMTOB.length-1;i++){const a=FMTOB[i],b=FMTOB[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=L0+l){const u=(s-L0)/l;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}L0+=l}const z=FMTOB[FMTOB.length-1];return [z[0],z[1]]}
 const fmTobLen=()=>{let L0=0;for(let i=0;i<FMTOB.length-1;i++)L0+=Math.hypot(FMTOB[i+1][0]-FMTOB[i][0],FMTOB[i+1][1]-FMTOB[i][1]);return L0};
 function fmTobDraw(tm){if(!fmTobOn())return;const len=fmTobLen();
  // la lona blava, amb les vores inflables
- ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e8e2d4';ctx.lineWidth=52;ctx.beginPath();FMTOB.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
- ctx.strokeStyle='#3f8fd0';ctx.lineWidth=42;ctx.stroke();ctx.strokeStyle='rgba(200,235,255,.5)';ctx.lineWidth=2;ctx.setLineDash([10,16]);ctx.lineDashOffset=-tm*60;ctx.stroke();ctx.setLineDash([]);
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e8e2d4';ctx.lineWidth=44;ctx.beginPath();FMTOB.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+ ctx.strokeStyle='#3f8fd0';ctx.lineWidth=34;ctx.stroke();ctx.strokeStyle='rgba(200,235,255,.5)';ctx.lineWidth=2;ctx.setLineDash([10,16]);ctx.lineDashOffset=-tm*60;ctx.stroke();ctx.setLineDash([]);
  // la piscina del final i les esquitxades
  const [ex,ey]=FMTOB[FMTOB.length-1];ctx.fillStyle='#e8e2d4';ctx.beginPath();ctx.arc(ex+30,ey,46,0,TAU);ctx.fill();ctx.fillStyle='#5aa8e0';ctx.beginPath();ctx.arc(ex+30,ey,38,0,TAU);ctx.fill();
  // la torre de sortida, amb l'escala
  const [sx,sy]=FMTOB[0];ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(sx-30,sy-26,46,56);ctx.fillStyle='#d8402c';ctx.fillRect(sx-36,sy-30,44,56);ctx.fillStyle='#f2c14e';for(let k=0;k<5;k++)ctx.fillRect(sx-36,sy-28+k*11,44,3);
  // la cua: mainada i pares amb el flotador sota el braç
- for(let k=0;k<12;k++){const x=sx-70-(k%2)*16,y=sy-40-k*22+Math.sin(tm*3+k);drawPerson(x,y,Math.PI/2,FESTAV[(k+3)%FESTAV.length],0,false);ctx.strokeStyle=['#ff6b6b','#ffd36b','#7fd1ff','#b6e08a'][k%4];ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+10,y+4,6,0,TAU);ctx.stroke()}
+ for(let k=0;k<12;k++){const x=sx+40+k*20,y=sy+12+(k%2)*14+Math.sin(tm*3+k);drawPerson(x,y,Math.PI/2,FESTAV[(k+3)%FESTAV.length],0,false);ctx.strokeStyle=['#ff6b6b','#ffd36b','#7fd1ff','#b6e08a'][k%4];ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+10,y+4,6,0,TAU);ctx.stroke()}
  // els que baixen, sobre el flotador, girant
- for(let k=0;k<5;k++){const s=((tm*90+k*len/5)%len),[x,y]=fmTobAt(s),rot=tm*4+k;ctx.fillStyle=['#ff6b6b','#ffd36b','#7fd1ff','#b6e08a','#d98ac0'][k];ctx.beginPath();ctx.arc(x,y,13,0,TAU);ctx.fill();ctx.fillStyle='#3f8fd0';ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();drawPerson(x,y,rot,FESTAV[(k*3)%FESTAV.length],0,false);
+ for(let k=0;k<8;k++){const s=((tm*150+k*len/8)%len),[x,y]=fmTobAt(s),rot=tm*4+k;ctx.fillStyle=['#ff6b6b','#ffd36b','#7fd1ff','#b6e08a','#d98ac0'][k%5];ctx.beginPath();ctx.arc(x,y,13,0,TAU);ctx.fill();ctx.fillStyle='#3f8fd0';ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();drawPerson(x,y,rot,FESTAV[(k*3)%FESTAV.length],0,false);
   if(s>len-40)for(let j=0;j<6;j++){const a=j*TAU/6+tm*5;ctx.fillStyle='rgba(220,240,255,.85)';ctx.beginPath();ctx.arc(ex+30+Math.cos(a)*(10+(tm*40%20)),ey+Math.sin(a)*(10+(tm*40%20)),2.5,0,TAU);ctx.fill()}}
  // els pares a la vora, mirant (i algun amb el mòbil)
- for(let k=0;k<10;k++){const [x,y]=fmTobAt(40+k*48),side=k%2?1:-1;drawPerson(x+6,y+side*40,side>0?-Math.PI/2:Math.PI/2,FESTAV[(k+6)%FESTAV.length],0,false)}
- drawSign(sx-14,sy+44,t('fm2.tob'))}
+ for(let k=0;k<14;k++){const [x,y]=fmTobAt(60+k*(len-120)/14),side=k%2?1:-1;drawPerson(x+side*40,y+6,side>0?Math.PI:0,FESTAV[(k+6)%FESTAV.length],0,false)}
+ drawSign(sx-120,sy+30,t('fm2.tob'))}
 // ---------- la fira de bestiar dels dos dies: també llames, gossos, tractors i maquinària ----------
 function fmMaq(tm){const h=gHour();if(h<9.5||h>=14)return;const F=VZ.fair,x0=F[0]+30,y0=F[1]+270;
  // les llames (n'hi ha alguna al Pirineu)
@@ -17788,25 +17811,37 @@ function finPlate(i){const W=1400,H=900,c=document.createElement('canvas');c.wid
  g.fillStyle='rgba(0,0,0,.18)';for(let k=0;k<30;k++){g.beginPath();g.arc(R(0,W),R(0,H),R(.5,2.4),0,TAU);g.fill()}
  return c.toDataURL('image/jpeg',.82)}
 // la música: una progressió lenta que creix fins al final i s'apaga
-function finMusic(dur){if(!AC||!soundOn)return ()=>{};const t0=AC.currentTime+.1,bus=AC.createGain();bus.gain.value=0;bus.connect(master);const wet=AC.createGain();wet.gain.value=.55;bus.connect(wet).connect(revIn);
- bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(.14,t0+10);bus.gain.linearRampToValueAtTime(.34,t0+dur*.45);bus.gain.linearRampToValueAtTime(.8,t0+dur*.7);bus.gain.linearRampToValueAtTime(1.4,t0+dur-9);bus.gain.setValueAtTime(1.4,t0+dur-2);bus.gain.linearRampToValueAtTime(0,t0+dur+7);
+function finMusic(dur,O){if(!AC||!soundOn)return ()=>{};O=O||0;const t0=AC.currentTime+.1,bus=AC.createGain();bus.gain.value=0;bus.connect(master);const wet=AC.createGain();wet.gain.value=.55;bus.connect(wet).connect(revIn);
+ // TP: quan surt la darrera frase (la làmina 8); TA: quan surt «Atura»
+ const TP=O+7*17+2.8,TA=O+8*17+2.4;
+ bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(.14,t0+10);bus.gain.linearRampToValueAtTime(.34,t0+TP*.45);bus.gain.linearRampToValueAtTime(.85,t0+TP*.75);bus.gain.linearRampToValueAtTime(1.75,t0+TP);bus.gain.setValueAtTime(1.75,t0+TP+6.5);bus.gain.exponentialRampToValueAtTime(.004,t0+TA-.6);bus.gain.linearRampToValueAtTime(0,t0+TA);
+ const D0=dur;dur=TP+1;
  const prog=[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61],[50,57,62,66],[42,49,54,57],[43,50,55,62],[45,52,57,64]],bar=4.8,lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(700,t0);lp.frequency.linearRampToValueAtTime(4200,t0+dur*.86);lp.connect(bus);
- const nb=Math.ceil((dur+4)/bar);
+ const nb=Math.ceil((TP-.3)/bar);
  for(let b=0;b<nb;b++){const ch=prog[b%prog.length],ts=t0+b*bar,lvl=Math.min(1.5,.4+1.2*Math.pow(b/nb,1.3));
   for(const m of ch){for(const det of [-5,5]){const o=AC.createOscillator(),gg=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m);o.detune.value=det;gg.gain.setValueAtTime(0,ts);gg.gain.linearRampToValueAtTime(.028*lvl,ts+1.6);gg.gain.setValueAtTime(.028*lvl,ts+bar-.6);gg.gain.linearRampToValueAtTime(0,ts+bar+1.2);o.connect(gg).connect(lp);o.start(ts);o.stop(ts+bar+1.3)}}
   // a partir de la meitat, una melodia de piano senzilla
   if(b>=2){const mel=[ch[3]+12,ch[2]+12,ch[3]+12,ch[1]+24];mel.forEach((m,k)=>{if(b<4&&k%2)return;const ts2=ts+k*bar/4,o=AC.createOscillator(),o2=AC.createOscillator(),gg=AC.createGain();o.type='triangle';o2.type='sine';o.frequency.value=mtof(m);o2.frequency.value=mtof(m)*2;gg.gain.setValueAtTime(0,ts2);gg.gain.linearRampToValueAtTime(.07*lvl,ts2+.02);gg.gain.exponentialRampToValueAtTime(.001,ts2+2.6);o.connect(gg);o2.connect(gg);gg.connect(bus);o.start(ts2);o2.start(ts2);o.stop(ts2+2.7);o2.stop(ts2+2.7)})}
   // el bombo: entra a mitja peça i cada cop pica més fort i més sovint
-  if(b>=nb*.45&&ts<t0+dur-9){const k2=(b-nb*.45)/(nb*.55);for(let q=0;q<4;q++){if(k2<.35&&q%2)continue;const tq=ts+q*bar/4,o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(130,tq);o.frequency.exponentialRampToValueAtTime(42,tq+.25);gg.gain.setValueAtTime(0,tq);gg.gain.linearRampToValueAtTime(.24*(.4+k2),tq+.01);gg.gain.exponentialRampToValueAtTime(.001,tq+.5);o.connect(gg).connect(bus);o.start(tq);o.stop(tq+.55)}}
+  if(b>=nb*.45&&ts<t0+TP-.2){const k2=(b-nb*.45)/(nb*.55),QN=b>=nb-3?8:4;for(let q=0;q<QN;q++){if(k2<.35&&q%2)continue;const tq=ts+q*bar/QN,o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(130,tq);o.frequency.exponentialRampToValueAtTime(42,tq+.25);gg.gain.setValueAtTime(0,tq);gg.gain.linearRampToValueAtTime(.24*(.4+k2),tq+.01);gg.gain.exponentialRampToValueAtTime(.001,tq+.5);o.connect(gg).connect(bus);o.start(tq);o.stop(tq+.55)}}
   // el baix, a la segona meitat
   if(b>=nb/2){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(ch[0]-12);gg.gain.setValueAtTime(0,ts);gg.gain.linearRampToValueAtTime(.12,ts+.8);gg.gain.linearRampToValueAtTime(0,ts+bar);o.connect(gg).connect(bus);o.start(ts);o.stop(ts+bar+.1)}
   // l'últim terç: cordes una octava amunt i la melodia doblada, cada cop més plena
-  if(b>=nb*.5&&ts<t0+dur-9){for(const m of ch.slice(1)){const o=AC.createOscillator(),gg=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m+12);o.detune.value=(Math.random()-.5)*14;gg.gain.setValueAtTime(0,ts);gg.gain.linearRampToValueAtTime(.016*lvl,ts+1.8);gg.gain.linearRampToValueAtTime(0,ts+bar+1);o.connect(gg).connect(lp);o.start(ts);o.stop(ts+bar+1.1)}
+  if(b>=nb*.5&&ts<t0+TP){for(const m of ch.slice(1)){const o=AC.createOscillator(),gg=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m+12);o.detune.value=(Math.random()-.5)*14;gg.gain.setValueAtTime(0,ts);gg.gain.linearRampToValueAtTime(.016*lvl,ts+1.8);gg.gain.linearRampToValueAtTime(0,ts+bar+1);o.connect(gg).connect(lp);o.start(ts);o.stop(ts+bar+1.1)}
    const mel=[ch[3]+24,ch[2]+24,ch[3]+24,ch[1]+36];mel.forEach((m,k)=>{const ts2=ts+k*bar/4,o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(m);gg.gain.setValueAtTime(0,ts2);gg.gain.linearRampToValueAtTime(.035*lvl,ts2+.05);gg.gain.exponentialRampToValueAtTime(.001,ts2+2.4);o.connect(gg).connect(bus);o.start(ts2);o.stop(ts2+2.5)})}}
  // el gran acord final, quan surt «Atura»: tota la orquestra en re major, un redoblament que puja i un silenci que s'allarga
- {const tc=t0+dur-9.6,A=[26,38,45,50,54,57,62,66,69,74,78,81];for(const m of A)for(const det of [-7,0,7]){const o=AC.createOscillator(),gg=AC.createGain();o.type=m>70?'triangle':'sawtooth';o.frequency.value=mtof(m);o.detune.value=det;const v=(m<40?.05:m>76?.02:.022);gg.gain.setValueAtTime(0,tc-.3);gg.gain.linearRampToValueAtTime(v,tc+1.6);gg.gain.setValueAtTime(v,tc+6);gg.gain.exponentialRampToValueAtTime(.0005,tc+15);o.connect(gg).connect(m>60?bus:lp);o.start(tc-.3);o.stop(tc+15.2)}
-  try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise();s.loop=true;f.type='lowpass';f.frequency.value=160;g.gain.setValueAtTime(0,tc-5);g.gain.linearRampToValueAtTime(.35,tc);g.gain.exponentialRampToValueAtTime(.001,tc+4);s.connect(f).connect(g).connect(bus);s.start(tc-5);s.stop(tc+4.2)}catch(e){}}
- return ()=>{try{const n=AC.currentTime;bus.gain.cancelScheduledValues(n);bus.gain.setValueAtTime(bus.gain.value,n);bus.gain.linearRampToValueAtTime(0,n+3.2);setTimeout(()=>bus.disconnect(),3600)}catch(e){}}}
+ {const tc=t0+TP,A=[26,38,45,50,54,57,62,66,69,74,78,81];for(const m of A)for(const det of [-7,0,7]){const o=AC.createOscillator(),gg=AC.createGain();o.type=m>70?'triangle':'sawtooth';o.frequency.value=mtof(m);o.detune.value=det;const v=1.5*(m<40?.05:m>76?.02:.022);gg.gain.setValueAtTime(0,tc-.3);gg.gain.linearRampToValueAtTime(v,tc+1.2);gg.gain.setValueAtTime(v,tc+6.5);gg.gain.exponentialRampToValueAtTime(.0003,t0+TA-.4);o.connect(gg).connect(m>60?bus:lp);o.start(tc-.3);o.stop(t0+TA)}
+  // l'última nota: un re agut que s'allarga, amb una mica de vibrato, i s'apaga a poc a poc just abans de l'«Atura»
+  try{const o=AC.createOscillator(),o2=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),gg=AC.createGain();o.type='triangle';o2.type='sine';o.frequency.value=mtof(74);o2.frequency.value=mtof(86);lf.frequency.value=5.2;lg.gain.value=4;lf.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);gg.gain.setValueAtTime(0,tc);gg.gain.linearRampToValueAtTime(.16,tc+1);gg.gain.setValueAtTime(.16,tc+5);gg.gain.exponentialRampToValueAtTime(.0004,t0+TA-.3);o.connect(gg);o2.connect(gg);gg.connect(master);gg.connect(revIn);[o,o2,lf].forEach(x=>{x.start(tc);x.stop(t0+TA)})}catch(e){}
+  try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise();s.loop=true;f.type='lowpass';f.frequency.value=160;g.gain.setValueAtTime(0,tc-6);g.gain.linearRampToValueAtTime(.55,tc);g.gain.exponentialRampToValueAtTime(.001,tc+4);s.connect(f).connect(g).connect(bus);s.start(tc-6);s.stop(tc+4.2)}catch(e){}
+  // un cop de timbal al pic
+  try{for(const dt of [0,.12]){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(95,tc+dt);o.frequency.exponentialRampToValueAtTime(38,tc+dt+.8);gg.gain.setValueAtTime(0,tc+dt);gg.gain.linearRampToValueAtTime(.5,tc+dt+.01);gg.gain.exponentialRampToValueAtTime(.001,tc+dt+1.6);o.connect(gg).connect(master);o.start(tc+dt);o.stop(tc+dt+1.7)}}catch(e){}}
+ // «Atura»: gairebé silenci; només el vent i, lluny, alguna esquella
+ const amb=AC.createGain();amb.gain.value=0;amb.connect(master);
+ try{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),lf=AC.createOscillator(),lg=AC.createGain(),te=t0+D0+2;s.buffer=noise();s.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=.6;lf.frequency.value=.13;lg.gain.value=220;lf.connect(lg).connect(f.frequency);s.connect(f).connect(amb);
+  amb.gain.setValueAtTime(0,t0+TA-3);amb.gain.linearRampToValueAtTime(.2,t0+TA+1.5);amb.gain.setValueAtTime(.2,te-3);amb.gain.linearRampToValueAtTime(0,te);s.start(t0+TA-3);lf.start(t0+TA-3);s.stop(te+.2);lf.stop(te+.2);
+  for(let k=0;k<4;k++){const tb=t0+TA+1.6+k*2.7+Math.random()*1.2,m=[86,89,84,88][k];for(const mul of [1,2.76]){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(m)*mul;gg.gain.setValueAtTime(0,tb);gg.gain.linearRampToValueAtTime(mul>1?.006:.018,tb+.01);gg.gain.exponentialRampToValueAtTime(.0002,tb+1.4);o.connect(gg);gg.connect(amb);gg.connect(revIn);o.start(tb);o.stop(tb+1.5)}}}catch(e){}
+ return ()=>{try{const n=AC.currentTime;for(const G of [bus,amb]){G.gain.cancelScheduledValues(n);G.gain.setValueAtTime(G.gain.value,n);G.gain.linearRampToValueAtTime(0,n+3.2)}setTimeout(()=>{bus.disconnect();amb.disconnect()},3600)}catch(e){}}}
 // el final de la història: els focs creixen, el poble es torna blanc i negre i es fon amb les làmines
 let FNL=null;
 function fnlGo(){if(FNL||!BANQ)return;FNL=1;try{const q=banqSeats()[banqMid()];if(QM){QM.x=q[0];QM.y=q[1];QM.h=q[2];QM.path=[];QM.goal=null;QM.v=0}}catch(e){}CAMLOOK={x:QM?QM.x:(BQX0+BQX1)/2,y:BQROW-110,a:0,f:.8};   // la càmera, a la taula i als focs
@@ -17825,7 +17860,7 @@ function fnlBoost(){if(!BANQ)return;BANQ.fw0=performance.now()/1000;const B=1400
   const fv=setInterval(()=>{FWV*=.9;if(FWV<.03){FWV=0;clearInterval(fv);if(BANQ)BANQ.done=1}},400)},B+3200)}
 function finStart(then,ph0){if(FIN)return;initAudio();closeRadial();const el=$('finale'),st=el.querySelector('.fn-st'),tx=el.querySelector('.fn-tx'),N=8,SL=17,O=ph0?8:0,dur=N*SL+14+O;
  const mv=musBus?musBus.gain.value:0;if(musBus)musBus.gain.setTargetAtTime(0,AC.currentTime,.8);
- FIN={tm:[],stop:finMusic(dur)};st.innerHTML='';tx.className='fn-tx';tx.innerHTML='';el.classList.remove('sk');el.classList.add('on');
+ FIN={tm:[],stop:finMusic(dur,O)};st.innerHTML='';tx.className='fn-tx';tx.innerHTML='';el.classList.remove('sk');el.classList.add('on');
  const end=()=>{if(!FIN)return;FIN.tm.forEach(clearTimeout);FIN.stop();FIN=null;el.style.transition='opacity 1.6s';el.style.opacity='0';setTimeout(()=>{el.classList.remove('on');el.style.opacity='';el.style.transition='';st.innerHTML='';if(musBus&&musicOn)musBus.gain.setTargetAtTime(mv||MUSV,AC.currentTime,1.5);if(then)then()},1700)};
  const later=(f,s)=>FIN.tm.push(setTimeout(f,(s+(s>=0?O:0))*1000));
  // la foto del poble, en paper: primer de tot, mentre els petards s'apaguen
@@ -18961,8 +18996,10 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
  // tiendas: piensos, juguetes y la veterinaria
  shopBld(VZ.shop,'#9e4a2c','#4f8a4a',t2('v.place.feed'),'feed',t);shopBld(VZ.toys,'#b5532e','#d9a441',t2('v.place.toys'),'toys',t);shopBld(VZ.vet,'#999','#3f9a63',t2('yard.vet'),'vet',t);drawCem(t);shopBld(VZ.roba,'#7a4a6a','#6a7ab8',t2('v.place.roba'),'roba',t);
  // campo de concurso del pueblo: valla blanca, banderines, círculo, pleta y cuatro torres de focos
- {const [x0,y0,x1,y1]=Cp;ctx.fillStyle=win?'rgba(255,255,255,.25)':'rgba(150,190,90,.25)';ctx.fillRect(x0,y0,x1-x0,y1-y0);const fc=win?'#7a5a3a':'#f2eee6';ctx.strokeStyle=fc;ctx.lineWidth=4;ctx.strokeRect(x0,y0,x1-x0,y1-y0);
-  ctx.fillStyle=fc;for(let x=x0;x<=x1;x+=40){ctx.fillRect(x-3,y0-3,6,6);ctx.fillRect(x-3,y1-3,6,6)}for(let y=y0;y<=y1;y+=40){ctx.fillRect(x0-3,y-3,6,6);ctx.fillRect(x1-3,y-3,6,6)}
+ {const [x0,y0,x1,y1]=Cp;ctx.fillStyle=win?'rgba(255,255,255,.25)':'rgba(150,190,90,.25)';ctx.fillRect(x0,y0,x1-x0,y1-y0);const fc=win?'#7a5a3a':'#f2eee6',gx=(x0+x1)/2;ctx.strokeStyle=fc;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(gx-46,y1);ctx.lineTo(x0,y1);ctx.lineTo(x0,y0);ctx.lineTo(x1,y0);ctx.lineTo(x1,y1);ctx.lineTo(gx+46,y1);ctx.stroke();
+  ctx.fillStyle=fc;for(let x=x0;x<=x1;x+=40){ctx.fillRect(x-3,y0-3,6,6);if(Math.abs(x-gx)>46)ctx.fillRect(x-3,y1-3,6,6)}
+  // l'entrada: terra trepitjada, dos pals de fusta i el travesser amb banderetes
+  ctx.fillStyle='rgba(205,180,130,.55)';ctx.beginPath();ctx.ellipse(gx,y1+4,52,20,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-50,y1-2,8,12);ctx.fillRect(gx+46,y1-2,8,12);ctx.fillStyle='#7a5532';ctx.fillRect(gx-54,y1-8,9,14);ctx.fillRect(gx+45,y1-8,9,14);ctx.fillStyle='#8a6440';ctx.fillRect(gx-56,y1-14,112,7);ctx.fillStyle='#d8483a';for(let k=0;k<7;k++){ctx.beginPath();ctx.moveTo(gx-48+k*16,y1-7);ctx.lineTo(gx-40+k*16,y1-7);ctx.lineTo(gx-44+k*16,y1+1);ctx.closePath();ctx.fill()}for(let y=y0;y<=y1;y+=40){ctx.fillRect(x0-3,y-3,6,6);ctx.fillRect(x1-3,y-3,6,6)}
   for(let k=0;k<6;k++){const fx2=x0+90+k*70,fl=k%2?'#f2eee6':'#d8483a';for(const fy2 of [y1-120,y1-60]){ctx.strokeStyle='#5a4a3a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx2,fy2);ctx.lineTo(fx2,fy2-16);ctx.stroke();ctx.fillStyle=fl;ctx.beginPath();ctx.moveTo(fx2,fy2-16);ctx.lineTo(fx2+12,fy2-12);ctx.lineTo(fx2,fy2-8);ctx.fill()}}
   ctx.setLineDash([8,6]);ctx.strokeStyle='rgba(255,250,230,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x0+150,y0+140,64,0,TAU);ctx.stroke();ctx.setLineDash([]);
   fenceRect([x1-170,y0+60,x1-50,y0+180]);const cx=(x0+x1)/2,cy=(y0+y1)/2;for(const [mx,my] of CAMPM())mast(mx,my,cx,cy,on,1);if(FEAT.fil&&!HIST.met&&(HIST.s||0)<=1)drawSignLock(cx,y1+28,t2('v.place.camp'));else drawSign(cx,y1+28,t2('v.place.camp'),1)}
