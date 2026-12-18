@@ -6862,7 +6862,7 @@ function flockStats(){let n=0,cx=0,cy=0,st=0,ip=0;
 
 let moving=[];
 function updSheep(dt){
- buildGrid();moving.length=0;
+ buildGrid();moving.length=0;if(!MON)boltCD-=dt;   // fora del mode Monte el compte enrere de les escapades també corre (llop, ciutat)
  for(let i=0;i<sheep.length;i++){const s=sheep[i];
   let n=0,cx=0,cy=0,avx=0,avy=0,sx=0,sy=0,ss=0;
   const gx=((s.x+OX)/CS)|0,gy=((s.y+OX+OT)/CS)|0;
@@ -6901,7 +6901,7 @@ function updSheep(dt){
   if(L.casa&&MXD){if(MXO.on&&MXO.mode==='drones')for(const d of MXD){if(!d.vis)continue;const dx=s.x-d.x,dy=s.y-d.y,d2=dx*dx+dy*dy;if(d2<25600){const dd=Math.sqrt(d2)||.01,f=1-dd/160;ax+=dx/dd*f*760;ay+=dy/dd*f*760;s.st=Math.min(1,s.st+f*dt*2.4)}}
    for(const o of MXS){const dx=s.x-o.x,dy=s.y-o.y,d2=dx*dx+dy*dy;if(d2<324){const dd=Math.sqrt(d2)||.01;ax+=dx/dd*(18-dd)*30;ay+=dy/dd*(18-dd)*30}}}
   // desbandada: una oveja aterrada sale corriendo por su cuenta
-  if((MON||wolves.length)&&!bolt&&!s.inPen&&s.st>.55&&boltCD<=0&&phase==='play'&&Math.random()<dt*.6*Math.pow((s.st-.55)/.45,2)){// com més nerviosa, més probable que s'escapi
+  if((MON||wolves.length||L.nervios)&&!bolt&&!s.inPen&&s.st>.55&&boltCD<=0&&phase==='play'&&Math.random()<dt*.6*Math.pow((s.st-.55)/.45,2)){// com més nerviosa, més probable que s'escapi
    let tx=F.cx,ty=F.cy,bd=1e9;for(const o of [...dogs,...wolves]){const dd=Math.hypot(o.x-s.x,o.y-s.y);if(dd<bd){bd=dd;tx=o.x;ty=o.y}}
    const a=Math.atan2(s.y-ty,s.x-tx)+rnd(-.6,.6);s.bolt=rnd(1.8,3);s.bx=Math.cos(a);s.by=Math.sin(a);boltCD=rnd(2.5,4);if(Math.random()<.5)bleat(panOf(s.x),s.sz<.8?1.5:1,.05*volOf(s.x,s.y))}
   for(const b of obs){const dx=s.x-b.x,dy=s.y-b.y,m=b.r+22;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);if(d<m&&d>0){const f=1-d/m;ax+=dx/d*f*260;ay+=dy/d*f*260}}
@@ -8396,7 +8396,9 @@ function desForce(s,dt,bolt){const D=DES;let ax=0,ay=0;
  for(const k of D.sn){const dx=s.x-k.x,dy=s.y-k.y,d2=dx*dx+dy*dy,Rr=125;if(d2<Rr*Rr){const dd=Math.sqrt(d2)||.01,f=1-dd/Rr;ax+=dx/dd*f*f*1100;ay+=dy/dd*f*f*1100;s.st=Math.min(1,s.st+f*dt*2.8)}}
  if(D.ar&&D.ar.k>0){const a=D.ar.a+Math.sin(T*.7+s.x*.002)*.3;ax+=Math.cos(a)*42*D.ar.k;ay+=Math.sin(a)*42*D.ar.k;s.st=Math.min(1,s.st+dt*.05*D.ar.k)}
  // a la ciutat les ovelles no s'hi acostumen: mai no es calmen del tot (soroll, gent, flaixos)
- if(L.nervios&&!s.inPen&&s.st<.62)s.st=Math.min(.62,s.st+dt*.8);
+ if(L.nervios&&!s.inPen&&s.st<.7)s.st=Math.min(.7,s.st+dt*.8);
+ // i es nota: sobresalts (un bot de cop cap a un costat, el cap amunt i un bel), més sovint com més esverades
+ if(L.nervios&&!s.inPen&&!bolt&&Math.random()<dt*(.08+s.st*.35)){const a=rnd(0,TAU),k=rnd(160,300);ax+=Math.cos(a)*k*4;ay+=Math.sin(a)*k*4;s.vx=(s.vx||0)+Math.cos(a)*k*.5;s.vy=(s.vy||0)+Math.sin(a)*k*.5;s.st=Math.min(1,s.st+.12);if(Math.random()<.35)bleat(panOf(s.x),s.sz<.8?1.6:1.15,.05*volOf(s.x,s.y))}
  // carrers que s'obren a banda i banda: les ovelles espantades hi veuen una sortida i hi fugen
  if(L.fugas&&!s.inPen){if(s.por===undefined)s.por=Math.random()<.22;if(s.por)for(const f of L.fugas){if(s.x<f[0]-15||s.x>f[1]+15)continue;const dy=(s.y-f[2])*f[3];if(dy<-90||dy>260)continue;const k=dy<0?1+dy/90:1-dy/260;if(s.st>.7)ay+=f[3]*k*(s.st-.62)*260}}
  for(const p of D.pr){if(p.fl<=0)continue;const dx=s.x-p.x,dy=s.y-p.y,d2=dx*dx+dy*dy;if(d2<32400){const dd=Math.sqrt(d2)||.01,f=1-dd/180;ax+=dx/dd*f*320;ay+=dy/dd*f*320;s.st=Math.min(1,s.st+f*dt*1.6)}}
