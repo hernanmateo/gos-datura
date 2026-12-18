@@ -6296,7 +6296,9 @@ const I18N_ES=/*ES-INICIO*/{
  "h.gfk.3":"Pues queda así: el golf se mantiene, sin riego, sin abonos y sin cortar más de la cuenta. Si salen flores, se juega entre las flores.",
  "h.gfk.4":"Y en verano, que pasten las ovejas. Ellas cortan el césped y no cobran.",
  "h.gfk.5":"Apuntado: servicio municipal de mantenimiento de césped. Cuatro patas, ninguna factura. El primero del país.",
- "gf.open":"El campo de golf ya está abierto. Toca la pista para elegir: bici o golf."}/*ES-FIN*/;
+ "gf.open":"El campo de golf ya está abierto. Toca la pista para elegir: bici o golf.",
+ "gal.stO":"abierto",
+ "gal.stC":"cerrado"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11748,7 +11750,7 @@ function drawFarm(t){const se=L.season||'';drawTur(t);if(!ramOn()){if(finOwn('ga
  if(finOwn('gal'))drawGal(t);try{drawPast()}catch(e){}drawFarmSigns()}
 function drawFarmSigns(){const on=typeof ramOn==='function'&&ramOn(),tap=!!(yardOn&&yardFull);
  if(on){const bz=farmBusyK();const R=(drawFarmSigns.c&&performance.now()-drawFarmSigns.c.t<4000)?drawFarmSigns.c.r:(drawFarmSigns.c={t:performance.now(),r:ramReady()}).r;drawSign((FZ.mk[0]+FZ.mk[2])/2,FZ.barn[1]-26,bz==='mk'?t2('farm.busy'):R.mk.length?t('farm.signR',{s:t2('farm.mkName')}):t2('farm.mkName'),tap);drawSign((FZ.sh[0]+FZ.sh[2])/2,FZ.barn[1]-26,bz==='sh'?t2('farm.busy'):R.sh.length?t('farm.signR',{s:t2('farm.esName')}):t2('farm.esName'),tap);drawSign((FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+92,t2('ram.sign'),tap)}
- if(finOwn('gal'))drawSign((FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-30,t2('gal.title'),tap);
+ if(finOwn('gal'))drawSign((FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-30,FEAT.galDoor&&GAL&&GAL.lv?t('gal.title')+' · '+t(GAL.dr?'gal.stO':'gal.stC'):t2('gal.title'),tap);
  if(HIST.dron||(HIST.met&&(HIST.s||0)>=2))drawSign(VZ.max[0]+180,VZ.max[3]+34,t2('dr.sign'),tap)}
 // ---- el galliner ----
 let GAL=null,GALH=[];
@@ -11792,6 +11794,8 @@ function drawGal(t){if(!GAL)galLoad();if(!drawGal.k||t-drawGal.k>4){drawGal.k=t;
   g.strokeStyle='rgba(225,228,230,.7)';g.lineWidth=1.6;g.strokeRect(x0,y0,x1-x0,y1-y0);for(const [px,py] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1],[(x0+x1)/2,y0],[(x0+x1)/2,y1],[x0,(y0+y1)/2],[x1,(y0+y1)/2]]){g.fillStyle='#6b4a2a';g.beginPath();g.arc(px,py,3.4,0,TAU);g.fill()}
   g.fillStyle='#8a6440';g.fillRect((x0+x1)/2-18,y0-3,36,6);g.fillStyle='#5f4228';g.fillRect((x0+x1)/2-19,y0-5,4,10);g.fillRect((x0+x1)/2+15,y0-5,4,10)});
  if(!lv)return;
+ // la porta del reixat: oberta (girada cap a fora) si el galliner és obert, perquè es vegi des del poble
+ if(FEAT.galDoor&&GAL.dr){const gx=(x0+x1)/2;ctx.save();ctx.fillStyle='rgba(176,152,104,.9)';ctx.fillRect(gx-15,y0-3,30,6);ctx.translate(gx-17,y0);ctx.rotate(-1.25);ctx.fillStyle='#8a6440';ctx.fillRect(0,-3,34,6);ctx.strokeStyle='#5f4228';ctx.lineWidth=1;ctx.strokeRect(0,-3,34,6);ctx.restore()}
  // la porta de la caseta, a dalt de la rampa: oberta (fosc) o tancada (fusta)
  if(FEAT.galDoor){const hx=x0+16+48,hy=y1-76,w=26,hh=18;ctx.save();
   if(GAL.dr){// oberta: el forat fosc i la porteta abatuda damunt la rampa, amb una mica de llum de dins
