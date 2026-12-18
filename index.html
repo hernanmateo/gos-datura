@@ -6886,6 +6886,11 @@ function updSheep(dt){
   if(s.gb){const m=matForce(s,dt);ax+=m[0];ay+=m[1];s.fol=0}else if(SH){const [fx,fy]=shepForce(s,dt);ax+=fx;ay+=fy}
   for(const e of EYES){if(e.t>.55)continue;const dx=s.x-e.x,dy=s.y-e.y,d2=dx*dx+dy*dy,R=170;if(d2<R*R){const dd=Math.sqrt(d2)||.01,c=(dx*Math.cos(e.h)+dy*Math.sin(e.h))/dd;if(c>.35){const f=(1-dd/R)*(c-.35)/.65*e.k;ax+=dx/dd*f*520;ay+=dy/dd*f*520;s.st=Math.min(1,s.st+f*dt*1.2)}}}
   for(const b of BARKS){if(b.t>.9)continue;const dx=s.x-b.x,dy=s.y-b.y,d2=dx*dx+dy*dy,R=260;if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;ax+=dx/dd*f*720;ay+=dy/dd*f*720;s.st=Math.min(1,s.st+f*dt*.9*(s.fk||1))}}
+  // el llop se sent de lluny: com més a prop, més nervioses; s'apinyen i s'allunyen d'on ve (també quan només treu el cap)
+  if(wolves.length&&!s.inPen){let nv=0,wx=0,wy=0;for(const w of wolves){if(w.state==='huye')continue;const dd=Math.hypot(s.x-w.x,s.y-w.y),HR=w.state==='asoma'?650:1000;if(dd<HR){const k=Math.pow(1-dd/HR,.7);if(k>nv){nv=k;wx=w.x;wy=w.y}}}
+   if(nv>0){const tgt=Math.min(1,.3+nv*.75);if(s.st<tgt)s.st+=(tgt-s.st)*Math.min(1,dt*(1+nv*3));
+    const dx=s.x-wx,dy=s.y-wy,dd=Math.hypot(dx,dy)||1;ax+=dx/dd*nv*160;ay+=dy/dd*nv*160;
+    if(F.n){const cx=F.cx-s.x,cy=F.cy-s.y,cl=Math.hypot(cx,cy)||1;if(cl>20){ax+=cx/cl*nv*140;ay+=cy/cl*nv*140}}}}
   for(const w of wolves){if(w.state==='asoma')continue;const dx=s.x-w.x,dy=s.y-w.y,d2=dx*dx+dy*dy,R=270;
    if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;ax+=dx/dd*f*f*1300;ay+=dy/dd*f*f*1300;s.st=Math.min(1,s.st+f*dt*3.4)}}
   if(TREN){const [fx,fy]=trenFear(s,dt);ax+=fx;ay+=fy}
