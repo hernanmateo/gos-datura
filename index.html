@@ -6029,7 +6029,23 @@ const I18N_ES=/*ES-INICIO*/{
  "v.zz":"…",
  "vn.sk.pq":"Petanca",
  "vn.sk.hip":"Hípica",
- "vn.sk.pat":"Patinaje"}/*ES-FIN*/;
+ "vn.sk.pat":"Patinaje",
+ "v.rbF.0":"Cuarenta años con bigote y ahora resulta que soy un adelantado. Yo no he cambiado; ha cambiado quien manda.",
+ "v.rbF.1":"Antes me decían que el bigote me hacía mayor. Ahora todos me preguntan cómo me lo recorto.",
+ "v.rbF.2":"Las modas son como los clientes de las diez: entran todos a la vez, y a las once no queda ninguno.",
+ "v.rbF.3":"El mío es de antes. Lo digo por si algún día hay que distinguirlos.",
+ "v.rbS.0":"Ya se han afeitado todos. Yo me lo quedo: no me lo puse por nadie y no me lo quitaré por nadie.",
+ "v.rbS.1":"Vuelve a estar pasado de moda. Perfecto: dentro de unos años volveré a ser un visionario sin moverme de la barra.",
+ "v.rbS.2":"En la barra han vuelto las caras de siempre. Las mismas, con menos pelo y un poco de vergüenza.",
+ "fin.title":"La finca",
+ "fin.hort":"Un huerto",
+ "fin.hort.d":"Seis bancales detrás de casa. Rosa te enseñará qué plantar.",
+ "fin.gal":"Un gallinero",
+ "fin.gal.d":"Un gallinero con valla al lado del corral. Dolors te dirá cómo llevarlo.",
+ "fin.own":"Ya es tuyo",
+ "fin.bought":"Hecho: {n}. Lo tienes en casa.",
+ "fin.bought.hort":"Ya tienes huerto detrás de casa. Pasa a ver a Rosa antes de plantar nada.",
+ "fin.bought.gal":"Ya tienes gallinero al lado del corral. Dolors te dirá cómo cuidarlo."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7063,6 +7079,14 @@ function drawUpFx(){const U=UPFX;if(!U)return;
  for(const q of U.parts){ctx.fillStyle=q.k==='dust'?`rgba(235,225,205,${q.a*.6})`:`rgba(255,226,120,${q.a})`;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill()}}
 // el regal de Max: el següent nivell de Descans, gratis, tant si ja n'havies comprat com si no
 const giftUp=id=>id==='cama'&&HIST.gift===1&&upL('cama')<UPMAX;
+// la finca: l'hort i el galliner són obres que et pagues tu (quan la història ho permet), a «Pinsos i casetes»
+const FINCA=[{id:'hort',p:300,svg:'M6 30h28M10 30V20M16 30V16M22 30V20M28 30V14'},{id:'gal',p:450,svg:'M8 30V18l12-8 12 8v12zM16 30v-7h8v7'}];
+let FIN_=null;const finLoad=()=>{if(!FIN_){try{FIN_=JSON.parse(localStorage.getItem('gos.finca')||'{}')||{}}catch(e){FIN_={}}}return FIN_};
+const finOwn=k=>{if(!FEAT.fil)return true;try{if(finLoad()[k])return true;return unSt(k)===2}catch(e){return false}};
+const finCan=k=>{try{return !!UNL[k].c()}catch(e){return false}};
+function finHTML(){const L0=FINCA.filter(o=>finCan(o.id)||finOwn(o.id));if(!L0.length)return '';return `<h3 class="k-sec">${t('fin.title')}</h3>`+L0.map(o=>`<div class="k-card"><span class="k-pic ho-ic fm-ic"><svg viewBox="0 0 40 40" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${o.svg}"/></svg></span><span class="k-info"><b>${t('fin.'+o.id)}</b><span class="k-dim">${t('fin.'+o.id+'.d')}</span></span>${finOwn(o.id)?`<span class="k-home">${t('fin.own')}</span>`:`<button type="button" class="k-buy" data-finca="${o.id}"${KEN.coins<o.p?' data-short="1"':''}>${fmtN(o.p)} ${COIN}</button>`}</div>`).join('')}
+function finBuy(k){const o=FINCA.find(x=>x.id===k);if(!o||finOwn(k)||!finCan(k))return;if(KEN.coins<o.p){needCoins(o.p);return}
+ ecoTag('obres');addCoins(-o.p);finLoad()[k]=1;try{localStorage.setItem('gos.finca',JSON.stringify(FIN_))}catch(e){}VSOL=null;buzz(30);toast(t('fin.bought.'+k),4);kenRender()}
 function buyUp(id){const u=UPS.find(x=>x.id===id),l=upL(id);if(!u||l>=UPMAX)return;const p=giftUp(id)?0:u.preu[l];if(KEN.coins<p){needCoins(p);return}
  KEN.coins-=p;KEN.up[id]=l+1;if(FEAT.town&&id==='casa'&&p)twAdd('perm',Math.round(p*.1));kenSave();coinsUI();buzz(30);const anim=upFxStart(id,l+1);if(!anim){KEN.upq=(KEN.upq||[]).filter(x=>x!==id).concat(id);kenSave()}const msg=()=>{if(!p&&HIST.gift===1){HIST.gift=2;histSave();vGoalUI();toast(t('gift.got',{item:upLv(id,l)}),3.4)}else toast(t('up.bought',{item:upLv(id,l)}),2.6)};if(anim){setTimeout(msg,1700);return}if(KEN.upq&&KEN.upq.includes(id))toast(t('up.later',{item:upLv(id,l)}),3);else msg();kenRender();if(yardOn)yardDogs()}
 function dogDef(o,k){const B=BR[o.b]||BREEDS[0],s=dogStats(o),lv=lvlOf(o.xp),cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),tir=sg!=='jubilado'&&tired(o);
@@ -8786,7 +8810,7 @@ function kenRender(){const L0=$('kList');coinsUI();
     ${op?`<div class="k-more"><p class="k-orig">${t('ken.fairStats',{n:lvlOf(o.xp),p:lvlOf(o.xp)*PTS_LVL})}</p><div class="k-bars">${bars(dogStats(o),B.fam,null,B.st)}</div>${lifeBar(o)}${histTxt(o)}${habTxt(B)}<p class="k-orig">${sg==='veterano'?t('ken.fairOld'):t('ken.fairLeft',{n:Math.max(0,lifeOf(o.b)-o.pj)})}</p></div>`:''}</div>`}).join(''):`<p class="k-intro">${t('ken.fairEmpty')}</p>`)}
  else if(kTab==='home'){if(kUpF)$('kTitle').textContent=t(kUpF[0]==='vet'?'yard.vet':'yard.shop');
   L0.innerHTML=`<p class="k-intro">${t('ken.homeNote')}</p>`+UPS.filter(u=>u.id!=='juego'&&(!kUpF||kUpF.includes(u.id))).map(u=>{const l=upL(u.id),nx=l<UPMAX?(giftUp(u.id)?0:u.preu[l]):0;return `<div class="k-up${giftUp(u.id)?' gift':''}"><div class="k-uplv" title="${t('up.lvl',{l,max:UPMAX})}">${[...Array(UPMAX).keys()].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}</div><div class="k-name"><b>${t(`up.${u.id}.name`)}${l?` · ${upLv(u.id,l-1)}`:''}</b><small>${t(`up.${u.id}.txt`).replace(/ %/g,'\u00a0%')} ${t('up.lvl',{l,max:UPMAX})}.${l<UPMAX?' '+t('up.next',{item:upLv(u.id,l)}):''}</small></div>
-   ${l<UPMAX?`<button type="button" class="k-buy" data-up="${u.id}"${KEN.coins<nx?' data-short="1"':''}>${giftUp(u.id)?`<s>${fmtN(u.preu[l])}</s> `:''}${fmtN(nx)} ${COIN}</button>`:`<span class="k-home">${t('up.full')}</span>`}</div>`}).join('')}
+   ${l<UPMAX?`<button type="button" class="k-buy" data-up="${u.id}"${KEN.coins<nx?' data-short="1"':''}>${giftUp(u.id)?`<s>${fmtN(u.preu[l])}</s> `:''}${fmtN(nx)} ${COIN}</button>`:`<span class="k-home">${t('up.full')}</span>`}</div>`}).join('')+(!kUpF||kUpF.includes('casa')?finHTML():'')}
  else if(kTab==='roba'){L0.innerHTML=gearList();gearPrev()}
  else{const g=KEN.gift===today();
   const wl=welcomeLeft(),h=Math.floor(wl/3600e3);
@@ -8834,6 +8858,7 @@ $('kList').addEventListener('click',e=>{const el=e.target,q=s=>el.closest(s);let
  if(b=q('[data-buy]')){buyPup(b.dataset.buy);kDirty=true;return}
  if(b=q('[data-fair]')){buyFair(b.dataset.fair);kDirty=true;return}
  if(b=q('[data-up]')){buyUp(b.dataset.up);return}
+ if(b=q('[data-finca]')){finBuy(b.dataset.finca);return}
  if(b=q('[data-gbuy]')){gearBuy(b.dataset.gbuy);return}
  if(b=q('[data-gwear]')){gearWear(b.dataset.gwear);return}
  if(b=q('[data-iap]')){IAP.buy(IAPS.find(p=>p.id===b.dataset.iap));return}
@@ -10502,7 +10527,9 @@ function inHouse(x,y,m){for(const v of VHOUSES){const an=-(v[5]||0),dx=x-v[0],dy
 function npcBad(x,y){if(vFont(x,y,22)||inHouse(x,y,12))return true;for(const z of vBuild())if(x>z[0]-14&&x<z[2]+14&&y>z[1]-14&&y<z[3]+14)return true;return vSolid(x,y,8)}
 // si algú ja hi era a sobre (per exemple, el 4x4 acaba d'arribar), surt pel costat més curt
 const veraCarOn=()=>veraHere()&&polHere('vera');
-const veraCarR=()=>{const P=VZ.plaza;if(!FEAT.politica||festaOn())return [P[2]-146,P[3]-96,P[2]-24,P[3]-28];return veraHomeCar()};
+// la Vera arriba i aparca el 4x4 a la plaça; fins que no es compra una casa al poble (quan torna del viatge), el cotxe dorm a la plaça
+const veraHouse=()=>{try{return (HIST.s||0)>=5||!!HIST.fin}catch(e){return true}};
+const veraCarR=()=>{const P=VZ.plaza;if(!FEAT.politica||festaOn()||!veraHouse())return [P[2]-146,P[3]-96,P[2]-24,P[3]-28];return veraHomeCar()};
 function npcOut(n){if(!veraCarOn())return;for(const z of [veraCarR()]){const m=14;if(n.x>z[0]-m&&n.x<z[2]+m&&n.y>z[1]-m&&n.y<z[3]+m){const d=[n.x-(z[0]-m),(z[2]+m)-n.x,n.y-(z[1]-m),(z[3]+m)-n.y],i=d.indexOf(Math.min(...d));if(i===0)n.x=z[0]-m-1;else if(i===1)n.x=z[2]+m+1;else if(i===2)n.y=z[1]-m-1;else n.y=z[3]+m+1;n.tx=null;n.wt=.5}}}
 // les botigues obren de les 8 del matí a les 8 del vespre; de nit, llums apagats i portes tancades
 const SHOPOWN={shop:'pep',vet:'rosa',toys:'nuri',roba:'nuri',pup:'jaume'};
@@ -11197,7 +11224,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(FEAT.bolets&&near(BOSCSIGN,80))return ['bosc',BOSCSIGN.x,BOSCSIGN.y+30];
  if(FEAT.brossa&&twSt()>=3&&inRect(w,[PISZ[0]-120,PISZ[1]-40,PISZ[2]+60,PISZ[3]+60],0)){const A=pisLift().a;return ['pista',A.x-60,A.y+80]}
  if(FEAT.brossa&&inRect(w,[DUMP[0]-30,DUMP[1]-90,DUMP[2]+30,DUMP[3]+30],0))return ['deix',BRDOOR.x,BRDOOR.y+30];
- if(unSt('gal')&&inRect(w,[FZ.coop[0]-20,FZ.coop[1]-50,FZ.coop[2]+20,FZ.coop[3]+20],0))return ['gal',(FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-40];
+ if(finOwn('gal')&&inRect(w,[FZ.coop[0]-20,FZ.coop[1]-50,FZ.coop[2]+20,FZ.coop[3]+20],0))return ['gal',(FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-40];
  {const m=MASX();if(inRect(w,[m[0]-(upL('casa')>=4?112:0),m[1],m[2],m[3]],0))return ['casa',MASH.x,m[3]+40]}
  if(inRect(w,[TURZ[0]-20,TURZ[1]-50,TURZ[2]+20,TURZ[3]+70],0))return [ramOn()?'tur':'turR',TURDOOR.x,TURDOOR.y+30];
  if(ramOn()&&pastOn()&&inRect(w,[PASTZ[0]-10,PASTZ[1]-50,PASTZ[2]+10,PASTZ[3]+10],0))return ['ramat',(PASTZ[0]+PASTZ[2])/2,PASTZ[3]+30];
@@ -11214,7 +11241,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(FEAT.metge&&conVis()&&inRect(w,[CONZ[0]-10,CONZ[1]-10,CONZ[2]+30,CONZ[3]+30],0))return ['metge',CONDOOR.x+10,CONDOOR.y];
  {const G=cstGarden();if(G&&inRect(w,[G[0]-10,G[1]-10,G[2]+10,G[3]+10],0))return ['cgard',(G[0]+G[2])/2,(G[1]+G[3])/2+30]}
  if(FEAT.casal&&obLoad().done.casal!=null){const R=obLot('casal'),cx=(R[0]+R[2])/2,cy=(R[1]+R[3])/2;if(inRect(w,[cx-100,cy-80,cx+100,R[3]+10],0))return ['casal',cx,cy+62]}
- for(const k of ['camp','ajunt','pup','fair','shop','toys','vet','roba','cem','max','hort']){const z=VZ[k];if(k==='hort'&&FEAT.fil&&!unSt('hort'))continue;if(w.x>z[0]-20&&w.x<z[2]+20&&w.y>z[1]-30&&w.y<z[3]+30){
+ for(const k of ['camp','ajunt','pup','fair','shop','toys','vet','roba','cem','max','hort']){const z=VZ[k];if(k==='hort'&&!finOwn('hort'))continue;if(w.x>z[0]-20&&w.x<z[2]+20&&w.y>z[1]-30&&w.y<z[3]+30){
   const p=k==='hort'?[z[2]+34,(z[1]+z[3])/2]:k==='camp'?[(z[0]+z[2])/2,z[3]+40]:k==='ajunt'?[(z[0]+z[2])/2,z[3]+50]:k==='max'?[z[0]-40,(z[1]+z[3])/2]:[(z[0]+z[2])/2,z[1]-30];return [k==='max'?null:k,p[0],p[1]]}}
  return null}
 // quan un joc o equipament no es pot fer servir ara, ho diu (amb una vibració curta) en lloc de no fer res
@@ -11314,16 +11341,16 @@ function farmUpd(dt){if(!L||!L.prac||!(typeof ramOn==='function'&&ramOn()))retur
 // després d'esquilar, fins a la tardor les ovelles van pelades (també les del corral)
 function farmShornMark(){return;if(!(typeof ramOn==='function'&&ramOn()))return;if(!RAM)ramLoad();if(!RAM)return;const P=ramProd(),se=gSeaOf(dayN());if(se!=='primavera'&&se!=='estiu')return;
  const f=P.yr===ramYear()?1:P.shY===ramYear()?(P.shF||0):0,n=Math.round(f*sheep.length);sheep.forEach((s,i)=>{s.shorn=i<n?1:0})}
-function drawFarm(t){const se=L.season||'';drawTur(t);if(!ramOn()){if(unSt('gal'))drawGal(t);drawFarmSigns();return}artDraw('farm',se+':'+salaN('mk')+salaN('sh'),FZ.barn[0]-30,FZ.barn[1]-20,FZ.sh[2]-FZ.barn[0]+90,FZ.sh[3]-FZ.barn[1]+50,g=>farmArt(g,se));farmStock();
+function drawFarm(t){const se=L.season||'';drawTur(t);if(!ramOn()){if(finOwn('gal'))drawGal(t);drawFarmSigns();return}artDraw('farm',se+':'+salaN('mk')+salaN('sh'),FZ.barn[0]-30,FZ.barn[1]-20,FZ.sh[2]-FZ.barn[0]+90,FZ.sh[3]-FZ.barn[1]+50,g=>farmArt(g,se));farmStock();
  // l'ovella que s'està munyint o esquilant: un anell que es va omplint
  if(FST)for(const k of ['mk','es'])for(const q of FST[k].st||[]){const s=q.cur;if(!s||!s.proc)continue;ctx.strokeStyle='rgba(44,26,14,.45)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(s.x,s.y,22,0,TAU);ctx.stroke();ctx.strokeStyle='#efbb5c';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,22,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,s.proc));ctx.stroke()}
  if(FST&&L.prac)for(const k of ['mk','es']){const S=FST[k],R0=FZ[k==='mk'?'mk':'sh'];if(!S.done||!sheep.some(o=>inRect(o,R0,8)))continue;const a=Math.min(1,(T-S.done.at)*2),y=R0[1]+40-6*Math.sin(T*2);ctx.globalAlpha=a;
   drawSign((R0[0]+R0[2])/2,y,k==='mk'?tr('farm.mkFin',{n:S.done.n,l:fmtL(S.done.q)}):tr('farm.esFin',{n:S.done.n,kg:fmtNum(Math.round(S.done.q))}),0);ctx.globalAlpha=1}
  if(FGT)fgDraw();else{const bz=farmBusyK();if(bz){const R0=FZ[bz],cx=(R0[0]+R0[2])/2;fenceSeg(ctx,cx-FGATE/2,R0[3],cx+FGATE/2,R0[3])}}
- if(unSt('gal'))drawGal(t);try{drawPast()}catch(e){}drawFarmSigns()}
+ if(finOwn('gal'))drawGal(t);try{drawPast()}catch(e){}drawFarmSigns()}
 function drawFarmSigns(){const on=typeof ramOn==='function'&&ramOn(),tap=!!(yardOn&&yardFull);
  if(on){const bz=farmBusyK();const R=(drawFarmSigns.c&&performance.now()-drawFarmSigns.c.t<4000)?drawFarmSigns.c.r:(drawFarmSigns.c={t:performance.now(),r:ramReady()}).r;drawSign((FZ.mk[0]+FZ.mk[2])/2,FZ.barn[1]-26,bz==='mk'?t2('farm.busy'):R.mk.length?t('farm.signR',{s:t2('farm.mkName')}):t2('farm.mkName'),tap);drawSign((FZ.sh[0]+FZ.sh[2])/2,FZ.barn[1]-26,bz==='sh'?t2('farm.busy'):R.sh.length?t('farm.signR',{s:t2('farm.esName')}):t2('farm.esName'),tap);drawSign((FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+92,t2('ram.sign'),tap)}
- if(unSt('gal'))drawSign((FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-30,t2('gal.title'),tap);
+ if(finOwn('gal'))drawSign((FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-30,t2('gal.title'),tap);
  if(HIST.dron||(HIST.met&&(HIST.s||0)>=2))drawSign(VZ.max[0]+180,VZ.max[3]+34,t2('dr.sign'),tap)}
 // ---- el galliner ----
 let GAL=null,GALH=[];
@@ -14918,7 +14945,7 @@ const NAMEDH={ramon:0,dolors:1,montse:2,txell:3,pep:5,nuri:10,jaume:11,rosa:12,e
 const HOUSEOF=i=>{for(const k in NAMEDH)if(NAMEDH[k]===i)return k;return i===MOHH?'mohamed':i===VERAH?'vera':i===JMH?'ferran':null};
 // una casa és buida si qui hi viu ha marxat (o si encara no hi viu ningú)
 function polEmptyH(i){if(!polOn())return false;const P=polLoad(),w=HOUSEOF(i);
- if(w==='mohamed')return P.mh==null||P.mg!=null;if(w==='vera')return P.vg!=null&&!P.ag;if(w==='ferran'||w==='montse')return false;
+ if(w==='mohamed')return P.mh==null||P.mg!=null;if(w==='vera')return !veraHouse()||P.vg!=null&&!P.ag;if(w==='ferran'||w==='montse')return false;
  if(w)return !polHere(w);const f=famAt(i);return !f||!famHere(f)}
 // les buides es tornen segones residències (amb piscina); s'omplen els caps de setmana i a l'estiu
 const polLux=i=>{const P=polLoad();if(!polEmptyH(i)||P.pop>.97)return false;const w=HOUSEOF(i);if(w==='mohamed'||w==='vera')return false;return srnd(i*31+VSEED)()<.5};
@@ -15304,6 +15331,7 @@ function polTalk(n){if(!polOn())return false;const P=polLoad(),id=n.id,R=p=>Arra
  // sense escola, la gent gran recorda quan hi havia jovent i s'organitzaven les quines i Sant Jordi
  const rd=gDay(),rk=rd%GSEAL,rs=gSeaOf(rd),recQ=rs==='hivern'&&rk<=11||rs==='tardor'&&rk===GSEAL-1,recJ=rs==='primavera'&&rk>=2&&rk<=9;
  if(!nwEsc()&&(recQ&&FEAT.quines||recJ&&FEAT.sgj)&&['ramon','dolors','remei','rosa','pep','jaume','nuri','montse'].includes(id)&&Math.random()<.55)add(recQ?'v.recq.':'v.recj.');
+ else if(id==='ramon'&&(P.may==='ferran'&&P.lv>=2&&Math.random()<.5||P.may!=='ferran'&&P.shv&&Math.random()<.35)){add(P.may==='ferran'?'v.rbF.':'v.rbS.')}
  else if(id==='ferran'){if(P.may!=='ferran'&&P.shv&&Math.random()<.4)add('v.jmS.');else if(P.may==='ferran')add('pf.f'+P.lv+'.');else if(P.party||P.fa!=null&&gDay()>=P.fa+VILLA_D)add('v.ferran.');else add('v.jm0.');if(P.est&&P.est.ph==='ruina')add('v.jmr.')}
  else if(id==='jaume'&&FEAT.jardi&&n.x>VZ.pup[0]-40&&n.x<VZ.pup[2]+40&&n.y>VZ.pup[1]-40&&n.y<VZ.pup[3]+40&&Math.random()<.75)add('v.jaumeg.');
  else if(id==='octavi'){if(FEAT.metge&&Math.random()<.5)add(['v.octR0.','v.octR1.','v.octR2.','v.octR3.'][conLv()]);if(P.oct)add('v.oct2.');else{add('v.octavi.');if(P.may==='ferran')add('v.oct3.')}}
@@ -15437,7 +15465,7 @@ function polPeople(){if(!polOn())return [];const P=polLoad(),hv=VHOUSES[MOHH],ca
 function polAdjust(N0){if(!polOn())return;const camp=polCamp(),Pz=VZ.plaza;if(!camp)return;const mx=N0.find(n=>n.id==='max');if(mx){const o=mx.only;Object.assign(mx,{x:Pz[0]+260,y:Pz[1]+90,wz:[Pz[0]+220,Pz[1]+70,Pz[0]+380,Pz[1]+150]});mx.only=o}}
 // on viu la Vera: el seu cotxe és al costat de casa; a la plaça només hi és el dia de festa
 const veraHomeCar=()=>{const v=VHOUSES[VERAH];return [v[0]+v[2]/2+14,v[1]-v[3]/2+6,v[0]+v[2]/2+136,v[1]-v[3]/2+74]};
-const veraSpot=()=>{if(festaOn())return {x:-240,y:900};const v=VHOUSES[VERAH];return {x:v[0]-20,y:v[1]+v[3]/2+40}};
+const veraSpot=()=>{if(festaOn())return {x:-240,y:900};if(!veraHouse()){const P=VZ.plaza;return {x:P[2]-170,y:P[3]-60}}const v=VHOUSES[VERAH];return {x:v[0]-20,y:v[1]+v[3]/2+40}};
 // ---- proves ----
 function polDevHTML(b){const P=polLoad(),fet=k=>!!(P[k]&&P[k].ph==='fet'),O=obLoad();
  const steps=[['pmh','dt.pmh',P.mh!=null&&P.mg==null],['pfa','dt.pfa',P.fa!=null],['ppa','dt.ppa',!!P.party],['pcom','dt.pcom',fet('com')],['pest','dt.pest',fet('est')],['pemp','dt.pemp',P.pop<.2]];
@@ -16052,7 +16080,7 @@ function bedPaint(g,x,y,w,h,b,t,wet){if(!b.k&&!b.t){g.fillStyle='#6b4a2a';g.begi
  if(!b.k)return;if(b.dead){g.strokeStyle='#8a6a3a';g.lineWidth=1.6;g.lineCap='round';const vt=h>w;for(let i=0;i<3;i++){const px=vt?x+w/2:x+w*(i+.5)/3,py=vt?y+h*(i+.5)/3:y+h/2;for(const a of [-.7,0,.7]){g.beginPath();g.moveTo(px,py+4);g.quadraticCurveTo(px+Math.sin(a)*6,py-2,px+Math.sin(a)*9,py+1);g.stroke()}}return}const v=VEGK[b.k],st=bedStage(b),s=Math.min(w,h)/(vert?40:44);for(let i=0;i<n;i++){const px=vert?x+w/2:x+w*(i+.5)/n,py=vert?y+h*(i+.5)/n:y+h/2;vegPlant(g,v,st,px,py,s*(vert?.95:1.05),t,i*1.7)}}
 // ---- el poble: l'hort darrere de casa d'en Quim
 function hortZone(){if(!HORT)hortLoad();const n=HORT.beds.length,cols=n<=6?3:4,rows=Math.ceil(n/cols);VZ.hort=[1090,440-(26+rows*80),1430,440];return {cols,rows}}
-function drawHort(t){if(FEAT.fil&&!unSt('hort'))return;if(!HORT)hortLoad();const HL2=hortZone();const z=VZ.hort;if(!z)return;if(!drawHort.k||t-drawHort.k>5){drawHort.k=t;hortTick()}const [x0,y0,x1,y1]=z;
+function drawHort(t){if(!finOwn('hort'))return;if(!HORT)hortLoad();const HL2=hortZone();const z=VZ.hort;if(!z)return;if(!drawHort.k||t-drawHort.k>5){drawHort.k=t;hortTick()}const [x0,y0,x1,y1]=z;
  ctx.fillStyle='rgba(120,90,50,.28)';ctx.fillRect(x0-6,y0-6,x1-x0+12,y1-y0+12);
  const per=HL2.cols,bw=52,bh=68;
  const ox=40+(x1-x0-40-(per*bw+(per-1)*12))/2;HORT.beds.forEach((b,i)=>{const r=(i/per)|0,c=i%per,bx=x0+ox+c*(bw+12),by=y0+14+r*80;bedPaint(ctx,bx,by,bw,bh,b,t,bedWet(b))});
