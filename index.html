@@ -681,6 +681,8 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 #gfMenu>button{display:flex;width:100%;margin:12px 0 4px;min-height:56px;justify-content:center;align-items:center;text-align:center}
 body.homing:has(#golfScr.on) .toast.on{opacity:1!important;transform:translate(-50%,0)}
 body:has(#golfScr.on) .toast{z-index:400;top:calc(max(16px,env(safe-area-inset-top)) + 104px)}
+/* les notícies del poble no tapen cap pantalla oberta */
+body:has(.ov.on) #toast.vil,body:has(.menu.on) #toast.vil{opacity:0!important;pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -8124,7 +8126,7 @@ let MON=false,hares=[],scareT=0,wolves=[],wolfT=0,lost=[],fallers=[],boltCD=0,st
 // perro listo: si va caminando y se aleja tanto del rebaño (o llega al borde) que ya no sirve, vuelve solo en libre
 function lostWalk(d){if(d.path.length||d.key||!F.n)return false;const dist=Math.hypot(d.x-F.cx,d.y-F.cy),edge=d.x<BX0+45||d.x>BX1-45||d.y<BY0+45||d.y>BY1-45;
  if(dist>F.r+650||(edge&&dist>F.r+220)){d.order='libre';toast(t('dog.back',{name:d.name}));return true}return false}
-function toast(m,secs){if($('menu').classList.contains('on')&&phase==='play')return;const e=$('toast');e.textContent=m;e.classList.add('on');toastT=secs||2.8}
+function toast(m,secs,vil){if($('menu').classList.contains('on')&&phase==='play')return;const e=$('toast');e.textContent=m;e.classList.toggle('vil',!!vil);e.classList.add('on');toastT=secs||2.8}
 function lose(s,why){if(s.gone)return;s.gone=true;lost.push(why);
  if(why==='barranco')fallers.push({x:s.x,y:s.y,h:s.h,sz:s.sz,nx:s.vx,ny:s.vy,t:0});
  toast(t('lose.'+why));
@@ -11340,7 +11342,7 @@ function bigNews(){const o=[];if(FEAT.santjoan&&!VIS&&sjDay())o.push(t('sj.news'
 
 // avís quan arribes al poble (una vegada al dia)
 function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
- whenFree(()=>{toast(ks.map(k=>t('ev.news.'+k)).concat(ob).join(' '),7)},1800)}
+ whenFree(()=>{toast(ks.map(k=>t('ev.news.'+k)).concat(ob).join(' '),7,true)},1800)}
 function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
  if(evOn('mercat')){const P=VZ.plaza,cols=[['#c0392b','#f5ebd9'],['#2e6da4','#f5ebd9'],['#3f8f5f','#f5ebd9'],['#d9a441','#5a3a2a']];
   for(let i=0;i<4;i++){const x=P[0]+128+i*78,y=P[1]+86;ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x+5,y+7,72,46);ctx.fillStyle='#8a6440';ctx.fillRect(x+4,y+26,64,24);
