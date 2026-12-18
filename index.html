@@ -6788,6 +6788,14 @@ function drawChimSmoke(t){if(!CHIMS.length||reduce)return;const dd=gDay(),hr=gHo
    ctx.fillStyle=`rgba(50,55,70,${al*.3})`;ctx.beginPath();ctx.arc(x+3+a*7,y+5+a*9,r,0,TAU);ctx.fill();
    ctx.fillStyle=`rgba(${se==='hivern'?'176,174,172':'214,211,205'},${al})`;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.fillStyle=`rgba(250,250,250,${al*.55})`;ctx.beginPath();ctx.arc(x-r*.3,y-r*.3,r*.55,0,TAU);ctx.fill()}}}
 // al bosc la música baixa una mica: s'hi sent el bosc
+// quan l'Octavi és a l'escena, la música del poble s'apaga i en queda una de fosca i fluixa: un baix greu en menor, una dissonància que va i ve
+let OCTM=null;function octMus(on){if(!AC||!musBus||FIN)on=false;if(!!on===!!OCTM)return;
+ if(on){if(!soundOn||!musicOn)return;const t0=AC.currentTime,out=AC.createGain();out.gain.setValueAtTime(0,t0);out.gain.linearRampToValueAtTime(.55,t0+2.5);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;lp.connect(out);out.connect(master);try{out.connect(revIn)}catch(e){}
+  const os=[];const tr=AC.createOscillator(),trg=AC.createGain();tr.frequency.value=.18;trg.gain.value=.012;tr.connect(trg);
+  for(const [m,v,ty] of [[38,.05,'sawtooth'],[45,.035,'sawtooth'],[50,.028,'triangle'],[53,.02,'triangle'],[56,.012,'sine']]){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=mtof(m);o.detune.value=(Math.random()-.5)*10;g.gain.value=v;if(m===56)trg.connect(g.gain);o.connect(g).connect(lp);o.start(t0);os.push(o)}
+  tr.start(t0);os.push(tr);musBus.gain.setTargetAtTime(0,t0,.6);OCTM={out,os}}
+ else{const o=OCTM;OCTM=null;try{const n=AC.currentTime;o.out.gain.cancelScheduledValues(n);o.out.gain.setTargetAtTime(0,n,.7);setTimeout(()=>{try{o.os.forEach(x=>x.stop());o.out.disconnect()}catch(e){}},3500)}catch(e){}if(musBus&&musicOn&&!FIN)musBus.gain.setTargetAtTime(MUSV*(BOSCM?.45:1),AC.currentTime,1.5)}}
+setInterval(()=>{try{octMus(!!(DLG&&DLG.lines&&DLG.lines.some(l=>l[0]==='octavi')))}catch(e){}},300);
 let BOSCM=false;function boscMus(on){if(on===BOSCM||!AC||!musBus)return;BOSCM=on;if(musicOn&&!FIN)musBus.gain.setTargetAtTime(MUSV*(on?.45:1),AC.currentTime,1.2)}
 function drawHouses(){const g=gg;CHIMS=[];
  for(const h of HOUSES){g.save();if(h.a){g.translate(h.x,h.y);g.rotate(h.a);g.translate(-h.x,-h.y)}try{
@@ -10599,16 +10607,21 @@ function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[
  else if(A.hairS==='cap'){E(C-30,70,6,10,H);E(C+30,70,6,10,H);E(C,46,37,17,A.hatC);E(C,54,40,7,shade(A.hatC,-.2),Math.PI,TAU)}
  if(A.shades){g.fillStyle='#222';g.fillRect(C-30,40,24,9);g.fillRect(C+6,40,24,9);g.fillRect(C-6,43,12,3)}
  // cejas, ojos, nariz, boca
- g.strokeStyle=A.brow||shade(H,-.25);g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(C-22,64);g.lineTo(C-9,62);g.moveTo(C+9,62);g.lineTo(C+22,64);g.stroke();
- E(C-15,75,4,4.6,'#2b211c');E(C+15,75,4,4.6,'#2b211c');E(C-13.5,73.5,1.3,1.3,'#fff');E(C+16.5,73.5,1.3,1.3,'#fff');
+ if(A.shady){   // l'Octavi: no riu mai. Celles baixes cap al mig, ulls mig tancats i una ombra sota
+  E(C-15,79,8,3.2,'rgba(70,45,60,.22)');E(C+15,79,8,3.2,'rgba(70,45,60,.22)');
+  g.strokeStyle=shade(H,-.3);g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.moveTo(C-23,65);g.lineTo(C-8,67.5);g.moveTo(C+8,67.5);g.lineTo(C+23,65);g.stroke();
+  E(C-15,75.5,4,2.6,'#2b211c');E(C+15,75.5,4,2.6,'#2b211c');E(C-13.8,75,1,1,'rgba(255,255,255,.8)');E(C+16.2,75,1,1,'rgba(255,255,255,.8)');
+  g.strokeStyle=shade(A.skin,-.28);g.lineWidth=2;g.beginPath();g.moveTo(C-20,72.6);g.lineTo(C-10,72.6);g.moveTo(C+10,72.6);g.lineTo(C+20,72.6);g.stroke()}
+ else{g.strokeStyle=A.brow||shade(H,-.25);g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(C-22,64);g.lineTo(C-9,62);g.moveTo(C+9,62);g.lineTo(C+22,64);g.stroke();
+ E(C-15,75,4,4.6,'#2b211c');E(C+15,75,4,4.6,'#2b211c');E(C-13.5,73.5,1.3,1.3,'#fff');E(C+16.5,73.5,1.3,1.3,'#fff')}
  if(A.old){g.strokeStyle='rgba(120,70,50,.35)';g.lineWidth=1.6;g.beginPath();g.moveTo(C-27,78);g.lineTo(C-22,81);g.moveTo(C+27,78);g.lineTo(C+22,81);g.moveTo(C-12,52);g.lineTo(C+12,52);g.stroke()}
  if(A.glasses){g.strokeStyle=A.glasses;g.lineWidth=3;g.beginPath();g.arc(C-15,75,10,0,TAU);g.moveTo(C+25,75);g.arc(C+15,75,10,0,TAU);g.moveTo(C-5,74);g.lineTo(C+5,74);g.stroke()}
  g.fillStyle=shade(A.skin,-.15);g.beginPath();g.moveTo(C,78);g.lineTo(C-5,92);g.lineTo(C+5,92);g.fill();
- E(C-22,90,6,4,'rgba(230,110,100,.25)');E(C+22,90,6,4,'rgba(230,110,100,.25)');
+ if(!A.shady){E(C-22,90,6,4,'rgba(230,110,100,.25)');E(C+22,90,6,4,'rgba(230,110,100,.25)')}
  if(A.beard){E(C,104,30,22,A.beard);E(C,96,20,8,A.beard)}
  if(A.mous){E(C-8,98,10,4.5,A.mous);E(C+8,98,10,4.5,A.mous)}
  if(bg){g.strokeStyle=`rgba(38,24,16,${.22+.7*bg})`;g.lineWidth=1.2+2.6*bg;g.lineCap='round';g.beginPath();g.moveTo(C-12-4*bg,96.5);g.quadraticCurveTo(C-6,92.5,C,93.6);g.quadraticCurveTo(C+6,92.5,C+12+4*bg,96.5);g.stroke()}
- g.strokeStyle=A.beard?'#8a5a4a':'#8a4038';g.lineWidth=3;g.beginPath();g.arc(C,96,9,.15*Math.PI,.85*Math.PI);g.stroke();
+ g.strokeStyle=A.beard?'#8a5a4a':'#8a4038';g.lineWidth=3;g.beginPath();if(A.shady){g.moveTo(C-9,99);g.quadraticCurveTo(C,98,C+8,97);g.lineTo(C+10,95.5)}else g.arc(C,96,9,.15*Math.PI,.85*Math.PI);g.stroke();
  g.restore();return AVC[ck]=c.toDataURL()}
 // figura vista desde arriba: hombros, brazos, cabeza con pelo o gorra
 // ---------- dia de mercat: parades amb tendal a la plaça, a banda i banda, i el ramat ha de passar pel mig ----------
@@ -16121,7 +16134,7 @@ function openEscola(){const F=famLoad(),P=polLoad(),esc=eqnOk('escola'),kids=[];
 const esc_=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 // la gent nova
 Object.assign(AV,{elena:{bg:'#dcecea',skin:'#e8b894',cloth:'#f4f6f6',hairS:'bob',hair:'#4a3426',glasses:'#5a6a7a'},ferran:{bg:'#e9dcc4',skin:'#e2a982',cloth:'#2e5f8a',hairS:'quiff',hair:'#8a7a6a',vest:'#f2efe8',old:.3},
- octavi:{bg:'#dfe4ea',skin:'#efc4a2',cloth:'#2a2a30',hairS:'quiff',hair:'#cfc8bc',vest:'#e8e2d4'},
+ octavi:{bg:'#cfd3d8',skin:'#e6bfa2',cloth:'#2a2a30',hairS:'quiff',hair:'#cfc8bc',vest:'#e8e2d4',shady:1},
  mohamed:{bg:'#cfe0d2',skin:'#b07a52',cloth:'#e0a030',hairS:'cap',hatC:'#2a2a2e',hair:'#1f1916',beard:'#1f1916',vest:'#3d6a8a'},
  agent:{bg:'#cdd6e6',skin:'#efc4a2',cloth:'#1d2f5a',hairS:'cap',hatC:'#1d2f5a',hair:'#3a2a1a'},
  jmk0:{bg:'#e9dcc4',skin:'#e8b996',cloth:'#d9a441',hairS:'quiff',hair:'#6a4a2a'},remei:{bg:'#efe0d0',skin:'#f0c8a6',cloth:'#b24a5a',hairS:'bob',hair:'#8a5a3a'},mhk0:{bg:'#dfe6d4',skin:'#b07a52',cloth:'#2f7a6a',hairS:'quiff',hair:'#1e1610'},mhk1:{bg:'#dfe6d4',skin:'#b07a52',cloth:'#d0603a',hairS:'pony',hair:'#1e1610'},mhk2:{bg:'#dfe6d4',skin:'#b07a52',cloth:'#3a5aa8',hairS:'quiff',hair:'#1e1610'},mhk3:{bg:'#dfe6d4',skin:'#b07a52',cloth:'#e0b040',hairS:'bun',hair:'#1e1610'},jmk1:{bg:'#e9dcc4',skin:'#e8b996',cloth:'#7a2f4f',hairS:'pony',hair:'#6a4a2a'},
