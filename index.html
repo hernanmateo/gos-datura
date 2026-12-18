@@ -474,6 +474,7 @@ body.homing .nfe-w{display:none!important}
 .k-buy{min-height:38px;border-radius:12px;padding:0 12px;font-size:13.5px;white-space:nowrap}
 .k-team[aria-pressed=true]{background:#efbb5c;color:#3a2619;border-color:transparent}
 .pe-sea{margin:6px 12px 0;font-size:.9rem;opacity:.85;text-align:center}.pe-fs{color:#efbb5c}
+.ra-ready p{margin:3px 0}.ra-ready b{color:#efbb5c}
 .k-buy{background:#efbb5c;color:#3a2619;border:0}.k-buy[data-short]{background:rgba(239,187,92,.25);color:var(--ink)}.k-buy s{opacity:.6;font-weight:400}
 .k-more{margin-top:8px}
 .k-bars{display:grid;gap:3px}
@@ -5749,7 +5750,14 @@ const I18N_ES=/*ES-INICIO*/{
  "pat.w.mov":"se ha desplazado",
  "pat.w.arc":"Recorrido en {s} s",
  "pat.didJ1":"Salto de una vuelta.",
- "pat.didS1":"Pirueta de una vuelta."}/*ES-FIN*/;
+ "pat.didS1":"Pirueta de una vuelta.",
+ "ram.sign":"Mi rebaño",
+ "farm.signR":"{s} · listo",
+ "ram.rdMk":"Para ordeñar:",
+ "ram.rdSh":"Para esquilar:",
+ "ram.rdNo":"todavía ninguna.",
+ "ram.rdDry":"ninguna: en invierno las ovejas casi no dan leche.",
+ "ram.rdGo":"Llévalas a la granja con los perros: el cartel de la sala dice «listo»."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10044,6 +10052,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
   if(k==='tur'){if(FEAT.turScr){openTur();return}const n=turGuests().length;toast(n>=TURCAP?t('tur.full'):n?t('tur.info',{n,m:TURCAP}):t('tur.none'),4);return}
   if(k==='turR'){toast(t('tur.ruin'),4);return}
   if(k==='dron'){if(!HIST.dron){dialogLines([['max','dr.l0'],['quim','dr.l1'],['max','dr.l2'],['quim','dr.l3']],()=>{vTalk=null;HIST.dron=1;histSave();openDron(true)},'pueblo');return}openDron();return}
+  if(k==='ramat'){openRam('flock');return}
   if(k==='granja'&&polClosed()){toast(t('pol.closedT'),3.4);return}
   if(k==='granja'){if(typeof ramOn==='function'&&ramOn())openRam('farm');else toast(t('farm.locked'),3);return}
   if(k==='shop'||k==='vet'){openKennel('home');kUpF=k==='vet'?['vet']:['casa','pienso','cama','hogar'];kenRender()}
@@ -10695,6 +10704,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(inRect(w,[FZ.coop[0]-20,FZ.coop[1]-50,FZ.coop[2]+20,FZ.coop[3]+20],0))return ['gal',(FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-40];
  {const m=MASX();if(inRect(w,[m[0]-(upL('casa')>=4?112:0),m[1],m[2],m[3]],0))return ['casa',MASH.x,m[3]+40]}
  if(inRect(w,[TURZ[0]-20,TURZ[1]-50,TURZ[2]+20,TURZ[3]+70],0))return [ramOn()?'tur':'turR',TURDOOR.x,TURDOOR.y+30];
+ if(ramOn()&&near({x:(FZ.mk[2]+FZ.sh[0])/2,y:FZ.sh[3]+92},80))return ['ramat',(FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+130];
  if(ramOn()&&inRect(w,[FZ.barn[0]-20,FZ.barn[1]-50,FZ.sh[2]+20,FZ.sh[3]+40],0))return ['granja',(FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+44];
  if((HIST.dron||(HIST.met&&(HIST.s||0)>=2))&&near({x:VZ.max[0]+180,y:VZ.max[3]+34},90))return ['dron',VZ.max[0]+180,VZ.max[3]+60];{const B=BARZ();if(inRect(w,[B[0]-40,B[1]-20,B[2]+20,B[3]+20],0))return ['bar',B[0]-30,(B[1]+B[3])/2]}
  if(FEAT.bolets&&Math.hypot(w.x-LAKEPIER.x,w.y-LAKEPIER.y)<90)return ['llac',LAKEPIER.x,LAKEPIER.y+30];
@@ -10814,7 +10824,7 @@ function drawFarm(t){const se=L.season||'';drawTur(t);if(!ramOn()){drawGal(t);dr
  if(FGT)fgDraw();else{const bz=farmBusyK();if(bz){const R0=FZ[bz],cx=(R0[0]+R0[2])/2;fenceSeg(ctx,cx-FGATE/2,R0[3],cx+FGATE/2,R0[3])}}
  drawGal(t);drawFarmSigns()}
 function drawFarmSigns(){const on=typeof ramOn==='function'&&ramOn(),tap=!!(yardOn&&yardFull);
- if(on){const bz=farmBusyK();drawSign((FZ.mk[0]+FZ.mk[2])/2,FZ.barn[1]-26,bz==='mk'?t2('farm.busy'):t2('farm.mkName'),tap);drawSign((FZ.sh[0]+FZ.sh[2])/2,FZ.barn[1]-26,bz==='sh'?t2('farm.busy'):t2('farm.esName'),tap)}
+ if(on){const bz=farmBusyK();const R=(drawFarmSigns.c&&performance.now()-drawFarmSigns.c.t<4000)?drawFarmSigns.c.r:(drawFarmSigns.c={t:performance.now(),r:ramReady()}).r;drawSign((FZ.mk[0]+FZ.mk[2])/2,FZ.barn[1]-26,bz==='mk'?t2('farm.busy'):R.mk.length?t('farm.signR',{s:t2('farm.mkName')}):t2('farm.mkName'),tap);drawSign((FZ.sh[0]+FZ.sh[2])/2,FZ.barn[1]-26,bz==='sh'?t2('farm.busy'):R.sh.length?t('farm.signR',{s:t2('farm.esName')}):t2('farm.esName'),tap);drawSign((FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+92,t2('ram.sign'),tap)}
  drawSign((FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-30,t2('gal.title'),tap);
  if(HIST.dron||(HIST.met&&(HIST.s||0)>=2))drawSign(VZ.max[0]+180,VZ.max[3]+34,t2('dr.sign'),tap)}
 // ---- el galliner ----
@@ -15604,6 +15614,10 @@ function prodHtml(b,coh,d){const P=ramProd(),T=rTr(b),n=coh.reduce((a,c)=>a+c.n,
  if(T[4]){const cap=udCap(b),u=P.ud[b]||0;h+=`<span class="fm-l"><b>${t('farm.milk')}</b>${bar(cap?u/cap:0,'mk')}<small>${LAC[se]<.2?t('farm.dry'):cap&&u>=cap*.98?t('farm.full'):t('farm.fill',{n:fmtL(u)})}</small></span>`}
  const k=SHN(b);if(k){const w=P.wl[b]||0;h+=`<span class="fm-l"><b>${t('farm.wool')}</b>${bar(w,'wl')}<small>${w>=1.05&&se==='estiu'?t('farm.hot'):w>=.6?t('farm.ready'):t('farm.grow',{n:Math.round(w*100)})} · ${t(k===1?'farm.shy1':'farm.shyN',{n:k})}</small></span>`}
  return h}
+// què està a punt ara: races amb la mamella prou plena per munyir i amb prou llana per esquilar
+function ramReady(){const o={mk:[],sh:[]};if(!RAM)return o;try{const P=ramProd(),se=gSeaOf(dayN());for(const b of RORDER){if(!ramOf(b))continue;const T=rTr(b);if(T[4]&&LAC[se]>=.2){const cap=udCap(b);if(cap&&(P.ud[b]||0)>=cap*.6)o.mk.push(b)}if(SHN(b)&&(P.wl[b]||0)>=.6)o.sh.push(b)}}catch(e){}return o}
+function ramReadyHtml(){const R=ramReady(),se=gSeaOf(dayN()),nm=L0=>L0.map(b=>t('sb.'+b)).join(', ');
+ return `<div class="k-box ra-ready"><p><b>${t('ram.rdMk')}</b> ${R.mk.length?esc(nm(R.mk)):esc(t(LAC[se]<.2?'ram.rdDry':'ram.rdNo'))}</p><p><b>${t('ram.rdSh')}</b> ${R.sh.length?esc(nm(R.sh)):esc(t('ram.rdNo'))}</p>${R.mk.length||R.sh.length?`<p class="k-dim">${t('ram.rdGo')}</p>`:''}</div>`}
 const udTot=()=>Object.values(ramProd().ud).reduce((a,x)=>a+x,0);
 function farmHtml(){const P=ramProd();
  if(FARM){const F=FARM,k=F.done/F.tot;let art;
@@ -15656,7 +15670,7 @@ function ramRender(){coinsUI();for(const b of $('raTabs').querySelectorAll('butt
  if(!RAM){L0.innerHTML=`<p class="k-note">${t('ram.story')}</p>`;return}
  const d=dayN(),tot=ramTot();
  if(rTab==='flock'){const lambs=RAM.c.filter(c=>d-c.d<RYEAR).reduce((a,c)=>a+c.n,0),old=RAM.c.filter(c=>d-c.d>RLIFE-60).reduce((a,c)=>a+c.n,0),ret=(RAM.ret||[]).reduce((a,r)=>a+r.n,0);
-  h+=`<div class="mp-stats"><div><b>${fmtNum(tot)}</b>${t('ram.total',{cap:fmtNum(RCAP)})}</div><div><b>${fmtNum(lambs)}</b>${t('ram.lambs')}</div><div><b>${fmtNum(RAM.born||0)}</b>${t('ram.born')}</div><div><b>${fmtNum(RAM.died||0)}</b>${t('ram.died')}</div></div>`;
+  h+=ramReadyHtml()+`<div class="mp-stats"><div><b>${fmtNum(tot)}</b>${t('ram.total',{cap:fmtNum(RCAP)})}</div><div><b>${fmtNum(lambs)}</b>${t('ram.lambs')}</div><div><b>${fmtNum(RAM.born||0)}</b>${t('ram.born')}</div><div><b>${fmtNum(RAM.died||0)}</b>${t('ram.died')}</div></div>`;
   h+=`<p class="k-note">${t('ram.note',{n:fmtNum(ramN())})}${old?' '+t('ram.old',{n:old}):''}${ret?' '+t('ram.ret',{n:ret}):''}</p>`;
   h+=RORDER.filter(b=>ramOf(b)>0).map(b=>{const coh=RAM.c.filter(c=>c.b===b),n=ramOf(b),l=coh.filter(c=>d-c.d<RYEAR).reduce((a,c)=>a+c.n,0);return `<div class="k-card"><img class="k-pic ho-ic" src="${ramIcon(b)}" alt=""><div class="k-name"><b>${t('sb.'+b)} · ${fmtNum(n)}</b><small>${ramFrom(b)}${l?' · '+t(l===1?'ram.lambs1':'ram.lambsN',{n:l}):''}${n<2?' · <span class="k-tired">'+t('ram.alone')+'</span>':''}</small>${trHtml(b)}${prodHtml(b,coh,d)}</div></div>`}).join('')}
  else if(rTab==='farm')h+=farmHtml();
