@@ -6190,7 +6190,7 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
  if(j.pond)o.pond={x:j.pond.center[0],y:j.pond.center[1],r:j.pond.radius};
  o.noche=!!j.noche;
  o.cliffs=(j.barrancos||[]).map(b=>({points:b.points,lado:b.lado||1}));o.haz=j.peligros||{};if(typeof HSTORY!=='undefined'&&HSTORY&&FEAT.hpir&&o.haz.lobos)o.haz={...o.haz,lobos:{...o.haz.lobos,max:1,primero:Math.max(o.haz.lobos.primero||0,55),cada:Math.max(o.haz.lobos.cada||0,80)}};
- o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0,dir:h.dir||1}));o.paved=j.empedrado||[];o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
+ o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0,dir:h.dir||1}));o.paved=j.empedrado||[];o.mercat=!!j.mercat;o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
  return o}
 // el índice trae los capítulos; cada nivel se descarga cuando se juega (y el siguiente se adelanta)
 let CAPS=[];
@@ -8652,6 +8652,7 @@ function draw(t){
  if(CONC)concGround(t);if(HIPM)hipmGround(t);
  if(ZN)zonaDraw(t);else{poliDraw(t);semDraw(t)}
  if(MAT.length)matDraw(t);
+ if(MERC)mercatDraw(t);
  drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  if(L.casa){fPartDraw(t);if(yardOn)turDraw(t);else if(L.prac){const tt=TUR;TUR=[];turDraw(t);TUR=tt}}
  drawHazards(t);desDraw(t);
@@ -8768,6 +8769,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
    const sc=-Math.abs(rd-(p.r+300))-Rr*.15;if(sc>bs){bs=sc;best={x,y}}}
   if(best){p.x=best.x;p.y=best.y}}}
  obs.length=0;if(L.pond)obs.push({x:L.pond.x,y:L.pond.y,r:L.pond.r,cr:L.pond.r,kind:'pond'});
+ mercatSetup();
  // palmeres a la vora de l'oasi, en un arc (pel costat obert s'hi arriba a beure)
  if(oasis){const p=L.pond,r0=seeded('oasi'+p.x+p.y),a0=r0()*TAU;for(let k=0;k<7;k++){const a=a0+k*.42+(r0()-.5)*.15,Rr=p.r+42+r0()*46,cr=30+r0()*16;obs.push({x:p.x+Math.cos(a)*Rr,y:p.y+Math.sin(a)*Rr*.92,cr,r:cr*.3,kind:'tree',rot:r0()*TAU})}}
  for(let k=0,n=0;k<3000&&n<L.trees.n;k++){const cr=rnd(24,48),x=rnd(40,W-40),y=rnd(40,H-40);if(free(x,y,cr)){obs.push({x,y,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)});n++}}
@@ -10315,6 +10317,29 @@ function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[
  g.strokeStyle=A.beard?'#8a5a4a':'#8a4038';g.lineWidth=3;g.beginPath();g.arc(C,96,9,.15*Math.PI,.85*Math.PI);g.stroke();
  g.restore();return AVC[ck]=c.toDataURL()}
 // figura vista desde arriba: hombros, brazos, cabeza con pelo o gorra
+// ---------- dia de mercat: parades amb tendal a la plaça, a banda i banda, i el ramat ha de passar pel mig ----------
+let MERC=null;
+function mercatSetup(){MERC=null;if(!L.mercat||!L.paved||!L.paved.length)return;const r=seeded('mercat'+(L.id||'')),S=[];
+ const P=L.paved.slice().sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1]))[0],w=64,d=30,st=128;
+ // a dalt i a baix, alternades: mai una davant de l'altra, que el carrer quedi transitable
+ for(let x=P[0]+24,k=0;x+w<P[2]-14;x+=st/2,k++){const top=k%2===0;S.push({x,y:top?P[1]+10:P[3]-10-d,w,h:d,top,c:k,g:Math.floor(r()*5)})}
+ for(const Q of L.paved)if(Q!==P&&(Q[3]-Q[1])>60)for(let x=Q[0]+20;x+w<Q[2]-10;x+=w+30)S.push({x,y:Q[3]-10-d,w,h:d,top:false,c:S.length,g:Math.floor(r()*5)});
+ for(const s of S){for(let k=0;k<3;k++)obs.push({x:s.x+s.w*(k+.5)/3,y:s.y+s.h/2,r:12,cr:20,kind:'stall'})}
+ MERC={S,ppl:S.map((s,i)=>({x:s.x+s.w/2+(r()-.5)*20,y:s.top?s.y-8:s.y+s.h+8,h:s.top?Math.PI/2:-Math.PI/2,a:FESTAV[(i*7+3)%FESTAV.length]}))}}
+const MERCC=[['#c0303a','#f5ebd9'],['#2e6da4','#f5ebd9'],['#3f8f5f','#f3e6c4'],['#e08a2e','#fbf1dc'],['#7a4ac0','#f5ebd9']];
+function mercatDraw(tm){const g=ctx;for(const s of MERC.S){const C=MERCC[s.c%MERCC.length];
+  g.fillStyle='rgba(0,0,0,.22)';g.fillRect(s.x+5,s.y+6,s.w,s.h);g.fillStyle='#8a5a32';g.fillRect(s.x,s.y,s.w,s.h);
+  // el gènere: fruita, formatges, embotits, flors o cistells
+  const r=srnd(s.c*13+5);for(let k=0;k<9;k++){const x=s.x+6+(k%5)*12+r()*3,y=s.y+7+Math.floor(k/5)*12+r()*3;
+   if(s.g===0){g.fillStyle=['#d8442e','#f0b23a','#7fae3c'][k%3];g.beginPath();g.arc(x,y,3.6,0,TAU);g.fill()}
+   else if(s.g===1){g.fillStyle='#f0d27a';g.beginPath();g.arc(x,y,4.6,0,TAU);g.fill();g.fillStyle='#c9a24a';g.fillRect(x-1,y-4,2,4)}
+   else if(s.g===2){g.fillStyle='#7a3a2a';g.beginPath();g.ellipse(x,y,6,2.4,.4,0,TAU);g.fill();g.fillStyle='#e8dccb';g.fillRect(x+3,y-1,1.6,1.6)}
+   else if(s.g===3){g.fillStyle=['#e05a8a','#f2c14e','#ffffff','#9a6ae0'][k%4];g.beginPath();g.arc(x,y,3,0,TAU);g.fill()}
+   else{g.strokeStyle='#b8894a';g.lineWidth=2;g.beginPath();g.arc(x,y,4.4,0,TAU);g.stroke()}}
+  // tendal de ratlles, cap al costat de la paradista
+  const ay=s.top?s.y-12:s.y+s.h-6,ah=18;for(let k=0;k<6;k++){g.fillStyle=C[k%2];g.fillRect(s.x-3+k*(s.w+6)/6,ay,(s.w+6)/6,ah)}
+  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(s.x-3,s.top?ay+ah-3:ay,s.w+6,3)}
+ for(const p of MERC.ppl)drawPerson(p.x,p.y,p.h,p.a,(Math.sin(tm*.7+p.x)*.5+.5)*.15,false)}
 function drawPerson(x,y,h,A,gait,crook,mus){const sw=Math.sin(gait*2.2);
  ctx.fillStyle=L.shadow;ctx.beginPath();ctx.ellipse(x+5,y+6,15,12,0,0,TAU);ctx.fill();
  ctx.save();ctx.translate(x,y);ctx.rotate(h);ctx.scale(1.2,1.2);ctx.lineCap='round';
