@@ -711,6 +711,7 @@ body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opac
 #finale .fn-print img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1) sepia(.32) contrast(1.08) brightness(.92)}
 .s-comp-top{display:flex;align-items:baseline;gap:10px}.s-comp-top b{font-size:34px;line-height:1.1}.s-comp-top span{opacity:.85}.s-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 10px}.s-bar i{display:block;height:100%;background:#f0b955;border-radius:6px}
 .ev-hb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ev-skip{background:rgba(255,255,255,.14)!important;color:inherit!important}
+.vt-wrap{padding:8px 18px 28px}.vt-wrap>p{margin:4px 0 12px}
 </style>
 </head>
 <body>
@@ -934,6 +935,12 @@ body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opac
  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="roTitle">
   <div class="k-head"><button id="roClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="roTitle"></h2><span></span></div>
   <div class="pe-body" id="roBody"></div>
+ </div>
+</div>
+<div class="ov menu kennel" id="voteScr">
+ <div class="panel" role="dialog" aria-modal="true" aria-labelledby="vtTitle">
+  <div class="k-head"><button id="vtClose" class="k-back" type="button" data-i18n-aria="aria.back" aria-label="Volver">‹</button><h2 id="vtTitle"></h2><span></span></div>
+  <div class="pe-body" id="vtBody"></div>
  </div>
 </div>
 <div class="ov menu kennel" id="pan">
@@ -16181,12 +16188,12 @@ let EVHC={t:0,v:null},EVHR=0;
 function evHoldList(){const d=gDay(),o=[],seen={},add=(k,m,key)=>{if(seen[key])return;seen[key]=1;o.push({k,m,key:key+'@'+d})};
  try{if(FEAT.santjoan&&sjDay(d))add('sj',21*60+40,'sj')}catch(e){}try{fyEvNext(d,add)}catch(e){}try{cstEvNext(d,add)}catch(e){}return o}
 // l'acte que ara t'espera (o null)
-function evHold(){if(VIS||FIN||FNL)return null;{const I=dsnInfo();if(I&&(HIST.evAt||{})['desn@'+gDay()]==null)return {k:'desn',key:'desn@'+gDay(),nm:t('dn.p.desn.h'),x:I.x,y:I.y+200}}if(!FEAT.festa&&!FEAT.fany)return null;
+function evHold(){if(VIS||FIN||FNL)return null;if(voteDue()&&(HIST.evAt||{})['vote@'+gDay()]==null){const q=votePos();return {k:'vote',key:'vote@'+gDay(),nm:t('pol.elToday'),x:q.x,y:q.y}}{const I=dsnInfo();if(I&&(HIST.evAt||{})['desn@'+gDay()]==null)return {k:'desn',key:'desn@'+gDay(),nm:t('dn.p.desn.h'),x:I.x,y:I.y+200}}if(!FEAT.festa&&!FEAT.fany)return null;
  try{const a=actPend();if(a&&(a.ev!=='ina'||gHour()>=12))return {k:a.ev,nm:a.nm,who:a.who,x:a.x,y:a.y,act:1}}catch(e){}
  const mm=GCK.m%GDAYM,A=HIST.evAt||{};for(const e of evHoldList()){const L=EVLOC[e.k];if(!L||A[e.key])continue;if(mm<e.m||mm>e.m+150)continue;let p=null;try{p=L()}catch(x){}if(!p)continue;return {k:e.k,key:e.key,nm:t(EVNM[e.k]||'alm.n.'+e.k),x:p.x,y:p.y}}return null}
 function evHoldNow(){if(DSN)return true;const now=performance.now();if(now-EVHC.t>900){EVHC={t:now,v:evHold()}}const e=EVHC.v;if(!e)return false;
  // ja hi ets: comença, i el temps torna a córrer
- if(!e.act&&yardFull&&QM&&Math.hypot(QM.x-e.x,QM.y-e.y)<260){if(e.k==='desn'){if(DLG||document.querySelector('.ov.on'))return true;(HIST.evAt=HIST.evAt||{})[e.key]=1;histSave();EVHC.v=null;dsnStart();return true}(HIST.evAt=HIST.evAt||{})[e.key]=1;const d=gDay();for(const k in HIST.evAt)if(+k.split('@')[1]<d-3)delete HIST.evAt[k];histSave();EVHC.v=null;return false}
+ if(!e.act&&yardFull&&QM&&Math.hypot(QM.x-e.x,QM.y-e.y)<260){if(e.k==='vote'){if(DLG||document.querySelector('.ov.on'))return true;(HIST.evAt=HIST.evAt||{})[e.key]=1;histSave();EVHC.v=null;voteOpen();return false}if(e.k==='desn'){if(DLG||document.querySelector('.ov.on'))return true;(HIST.evAt=HIST.evAt||{})[e.key]=1;histSave();EVHC.v=null;dsnStart();return true}(HIST.evAt=HIST.evAt||{})[e.key]=1;const d=gDay();for(const k in HIST.evAt)if(+k.split('@')[1]<d-3)delete HIST.evAt[k];histSave();EVHC.v=null;return false}
  if(!e.act&&yardFull&&!DLG&&!uiBusy()&&now-EVHR>40000){EVHR=now;try{showHint(`<p class="story-k">${esc(e.nm)}</p><p>${t('ev.hold')}</p><div class="ev-hb"><button type="button" class="k-buy act-go" data-evgo="1">${t('act.go')}</button><button type="button" class="k-buy ev-skip" data-evskip="1">${t('ev.skip')}</button></div>`,12,true);hint.classList.add('tap')}catch(x){}}
  return true}
 document.addEventListener('click',e=>{if(e.target.closest('[data-evgo]')){const v=EVHC.v||evHold();if(!v)return;hideHint();vGo(v.x,v.y+20);buzz(8);return}
@@ -17289,6 +17296,11 @@ function polHTML(){if(!polOn())return '';polTick();const P=polLoad(),d=gDay(),mo
  for(const s of ['com','est']){const r=P.re[s];if(r&&!r.ok)h+=`<div class="k-box"><p class="k-dim">${t('pol.eq.'+r.k)} · ${t('pol.buildD',{n:Math.max(1,Math.ceil(r.d0+POL_WD-gDay()-gHour()/24))})}</p></div>`}
  return h+eqnHTML()}
 // votar: el gest d'en Quim. Un vot entre vuitanta; de vegades, el que decideix
+// el dia de les eleccions: el rellotge t'espera i, a l'Ajuntament, el col·legi electoral amb la teva papereta
+function voteDue(){try{if(!FEAT.politica||!polOn())return false;const P=polLoad(),d=gDay(),h=gHour();return !!(P.party&&P.lv<3&&polElDay(d)===d&&!(P.vote&&P.vote.d===d)&&h>=9&&h<21)}catch(e){return false}}
+const votePos=()=>{const A=VZ.ajunt;return {x:(A[0]+A[2])/2,y:A[3]+50}};
+function voteOpen(){const P=polLoad(),d=gDay();$('vtTitle').textContent=t('pol.elToday');$('vtBody').innerHTML=`<div class="vt-wrap"><p>${t('pn.elday.0')}</p>${voteHTML(P,d)}</div>`;$('voteScr').classList.add('on')}
+document.addEventListener('click',e=>{if(e.target.closest('#vtClose'))$('voteScr').classList.remove('on')});
 function voteHTML(P,d){if(P.vote&&P.vote.d===d)return `<div class="pol-vote"><div class="pv-urn" aria-hidden="true"><i class="pv-env pv-in"></i></div><p>${t('pol.voted')}</p></div>`;
  const c=(w,img)=>`<button type="button" class="pv-c" data-pol="vote" data-k="${w}">${img?`<img src="${portraitOf(img)}" alt="">`:''}<b>${t('pol.vt.'+w)}</b></button>`;
  return `<div class="pol-vote"><p>${t('pol.voteQ')}</p><div class="pv-row">${c('montse','montse')}${c('ferran','ferran')}${c('blanc')}</div><p class="k-dim">${t('pol.voteN')}</p></div>`}
