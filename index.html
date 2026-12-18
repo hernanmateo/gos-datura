@@ -6111,7 +6111,32 @@ const I18N_ES=/*ES-INICIO*/{
  "lle.today":"Hoy ya has hecho leña. Los brazos dicen basta: mañana más.",
  "pn.mh.4":"Lo más pesado es la escuela: la más cercana está en el pueblo de al lado. Veintidós kilómetros cada día, entre ir y volver.",
  "pn.mh.5":"¿Y quién los lleva?",
- "pn.mh.6":"Quien no tenga turno. Un día yo, un día Fátima. En casa lo repartimos todo: el trabajo, los niños, los platos. Hasta las discusiones: una cada uno."}/*ES-FIN*/;
+ "pn.mh.6":"Quien no tenga turno. Un día yo, un día Fátima. En casa lo repartimos todo: el trabajo, los niños, los platos. Hasta las discusiones: una cada uno.",
+ "un.lockV":"{n}: todavía no. Alguien del pueblo te enseñará cuando llegue el momento.",
+ "vr.cami.0":"Quim, el camino real no se acaba en el pueblo. Sigue hacia valles donde nunca hemos estado.",
+ "vr.cami.1":"Las ovejas ya han caminado bastante por una temporada.",
+ "vr.cami.2":"Cada valle tiene sus pastores y sus perreras. Encontrarás razas que aquí nunca se han visto, y ovejas de otras clases. Yo lo vería como una inversión.",
+ "vr.cami.3":"El camino real, al oeste del pueblo, lleva a niveles nuevos. En cada lugar nuevo hay perros y variedades de oveja por descubrir.",
+ "vr.bot.0":"En la tienda no solo hay pienso. Hay todo lo necesario para que tu casa crezca: la perrera, el corral, la finca, las herramientas.",
+ "vr.bot.1":"Mi casa ya es bastante grande para un hombre solo.",
+ "vr.bot.2":"Para un hombre solo, sí. Para un hombre con diez perros y trescientas ovejas, hablamos cuando llueva.",
+ "vr.bot.3":"En «Piensos y casetas» hay mejoras para la casa y el material de cada trabajo. Todo lo que compras se ve en el mapa.",
+ "vr.din.0":"Ovejas tiene todo el mundo. Sacarles un sueldo ya es otra cosa.",
+ "vr.din.1":"La lana y la leche se venden en la feria. Los huevos y lo que da el huerto, también. Y en los campeonatos, quien gana se lleva el premio.",
+ "vr.din.2":"¿Y las partidas de dominó?",
+ "vr.din.3":"El dominó te hace rico en amigos. En monedas, ni una.",
+ "vr.din.4":"Las monedas salen de vender lo que da la casa (lana, leche, huevos, huerto) y de ganar campeonatos y concursos. Los juegos del pueblo son para pasarlo bien.",
+ "vr.pes.0":"Quim, en el bar el pescado fresco se me acaba antes que la gente. Si pescas, tráemelo.",
+ "vr.pes.1":"Hace treinta años que no tengo caña.",
+ "vr.pes.2":"La de mi suegro está detrás de la barra. La dejó a deber hace treinta años; ya es hora de que alguien la use.",
+ "vr.pes.3":"En el río, al este del pueblo, puedes pescar. El pescado se vende, y cada especie nueva queda apuntada en la libreta.",
+ "vr.bos.0":"Los días se acortan. Por la mañana, en la calle, ya huele a humo de chimenea.",
+ "vr.bos.1":"El invierno aquí no avisa dos veces. La leña hay que tenerla antes de que llegue, no cuando ya lo tienes dentro de casa.",
+ "vr.bos.2":"En el bosque de arriba hay leña muerta para todo el pueblo. Y en otoño, setas; de eso sabe Núria.",
+ "vr.bos.3":"¿Y si no tengo bastante?",
+ "vr.bos.4":"Casa fría, Quim resfriado. Y la visita de la doctora, ya sabes quién la paga este año.",
+ "vr.bos.5":"En el bosque, al sur del pueblo, puedes hacer leña una vez al día. Con leña en la leñera, en invierno la casa está caliente y cuesta mucho más ponerse enfermo.",
+ "sal.cold":"La casa está fría y Quim lleva mucho sin dormir: se ha resfriado. Sin leña en la chimenea, el invierno pica más."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10230,14 +10255,30 @@ let DLG=null,HPLAY=false;
 // un diálogo: líneas [quién, clave]; quién es un vecino (con su retrato) o 'narr' (narrador, sin cara)
 // ---------- el fil: cada joc i cada lloc s'obre quan toca, i algú del poble te l'ensenya (FEAT.fil) ----------
 const UNL={hort:{c:()=>HIST.s>=1,h:'s1',l:['rosa','quim','rosa']},bar:{c:()=>HIST.s>=1,h:'s1',l:['ramon','quim','ramon']},dom:{c:()=>HIST.s>=1&&unOk('bar'),h:'dom',l:['pep','jaume','dolors','quim','pep']},
- pesca:{c:()=>HIST.s>=2,h:'s2',l:['pep','quim','pep']},gal:{c:()=>HIST.s>=2,h:'s2',l:['dolors','quim','dolors']},bol:{c:()=>HIST.s>=2,h:'s2',l:['nuri','quim','nuri']},lle:{c:()=>HIST.s>=2,h:'s2',l:['jaume','quim','jaume']},bot:{c:()=>HIST.s>=2&&unOk('dom'),h:'bot',l:['jaume','quim','jaume','dolors']},
+ pesca:{c:()=>vrDone('pes'),h:'vr',l:['pep','quim','pep']},gal:{c:()=>HIST.s>=2,h:'s2',l:['dolors','quim','dolors']},bol:{c:()=>vrDone('bos'),h:'vr',l:['nuri','quim','nuri']},lle:{c:()=>vrDone('bos'),h:'vr',l:['jaume','quim','jaume']},bot:{c:()=>HIST.s>=2&&unOk('dom'),h:'bot',l:['jaume','quim','jaume','dolors']},
  pista:{c:()=>twSt()>=4,h:'pista',l:['edu','quim','edu']},golf:{c:()=>twSt()>=4&&skiMode()==='golf',h:'golf',l:['max','quim','max']},mgolf:{c:()=>{try{return eqnOk('camp')}catch(e){return false}},h:'mgolf',l:['carla','quim','carla']}};
 const unOk=id=>!FEAT.fil||!UNL[id]||!!(HIST.un&&HIST.un[id]);
 const unSt=id=>unOk(id)?2:UNL[id].c()?1:0;
 // si ja el saps, endavant; si encara no toca, un avís a dalt; si toca i no el saps, primer la lliçó
-function unPass(id,then){if(unOk(id))return true;const U=UNL[id];if(!U.c()){toast(t('un.lock',{n:t('un.n.'+id),h:t('un.h.'+U.h)}),4.5);return false}
+function unPass(id,then){if(unOk(id))return true;const U=UNL[id];if(!U.c()){toast(U.h==='vr'?t('un.lockV',{n:t('un.n.'+id)}):t('un.lock',{n:t('un.n.'+id),h:t('un.h.'+U.h)}),4.5);return false}
  dialogLines(U.l.map((p,i)=>[p,'un.l.'+id+'.'+i]),()=>{HIST.un=HIST.un||{};HIST.un[id]=1;histSave();toast(t('un.new',{n:t('un.n.'+id)}),3.5);if(then)setTimeout(then,250)},'pueblo');return false}
 function devUnlHTML(){if(!FEAT.fil)return '';return `<h3 class="k-sec">${t('dev.unl')}</h3><div class="k-box"><p class="k-dim">${t('dev.unlX')}</p><div class="s-row"><button type="button" data-dv="uall1">${t('dev.unAll')}</button><button type="button" data-dv="uall0">${t('dev.unNone')}</button></div><ul class="dv-un">${Object.keys(UNL).map(id=>{const s=unSt(id);return `<li><b>${t('un.n.'+id)}</b> <span class="dv-s dv-s${s}">${t(['dev.un0','dev.un1','dev.un2'][s])}</span>${s===0?`<small class="k-dim">${t('un.h.'+UNL[id].h)}</small>`:''}<button type="button" data-dv="ut${id}">${t(s===2?'dev.unOff':'dev.unOn')}</button></li>`}).join('')}</ul></div>`}
+// ---------- la vida d'après: acabada la història, cada dia un veí et presenta una cosa (amb la càmera mirant el lloc) ----------
+// el camí ral, la botiga, com es guanyen monedes, la pesca i, quan s'acosta el primer hivern, el bosc i la llenya
+const vrDone=k=>!!(HIST.vr&&HIST.vr[k]);
+const VRB=[
+ {k:'cami',at:()=>EXITW,l:[['max','vr.cami.0'],['quim','vr.cami.1'],['max','vr.cami.2'],['narr','vr.cami.3']]},
+ {k:'bot',at:()=>{const z=VZ.shop;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['pep','vr.bot.0'],['quim','vr.bot.1'],['pep','vr.bot.2'],['narr','vr.bot.3']]},
+ {k:'din',at:()=>{const z=VZ.fair;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['dolors','vr.din.0'],['dolors','vr.din.1'],['quim','vr.din.2'],['dolors','vr.din.3'],['narr','vr.din.4']]},
+ {k:'pes',at:()=>{const z=VZ.pesca;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['ramon','vr.pes.0'],['quim','vr.pes.1'],['ramon','vr.pes.2'],['narr','vr.pes.3']],un:['pesca']},
+ // el bosc, només quan l'hivern ja és a tocar
+ {k:'bos',when:()=>SEASON==='hivern'||gSeaOf(gDay()+10)==='hivern',at:()=>{const z=VZ.bosc;return {x:(z[0]+z[2])/2,y:z[1]+260}},l:[['narr','vr.bos.0'],['jaume','vr.bos.1'],['jaume','vr.bos.2'],['quim','vr.bos.3'],['jaume','vr.bos.4'],['narr','vr.bos.5']],un:['lle']}];
+function vrTick(){if(!FEAT.fil||!HIST.fin||FNL||FIN||DLG||VIS||!yardFull||uiBusy())return false;const V=HIST.vr=HIST.vr||{},d=gDay(),hh=gHour();if(V.last===d||hh<8||hh>20)return false;
+ // primer arriba en Mohamed; l'endemà comencen les presentacions
+ try{if(FEAT.politica){const P=polLoad();if(P.mh==null||!P.mh2||d<=P.mh)return false}}catch(e){}
+ const B=VRB.find(b=>!V[b.k]&&(!b.when||b.when()));if(!B)return false;V[B.k]=d;V.last=d;histSave();
+ const q=B.at();camLook(q.x,q.y);
+ dialogLines(B.l,()=>{vTalk=null;if(B.un){HIST.un=HIST.un||{};for(const id of B.un)HIST.un[id]=1;histSave();toast(t('un.new',{n:t('un.n.'+B.un[0])}),3.5)}},'pueblo');return true}
 // ---------- capítols: 1 El poble, 2 El viatge, 3 El retorn, 4 El poble obert ----------
 function chapNow(){const s=HIST.s||0;return s<=3?(s===3&&HIST.r>0?2:1):s===4?2:HIST.fin?4:3}
 function chapCard(n,then){HIST.cap=Math.max(HIST.cap||0,n);histSave();let el=$('chap');if(!el){el=document.createElement('div');el.id='chap';document.body.appendChild(el)}
@@ -10519,8 +10560,10 @@ const conIns=()=>salLoad().ins===Math.floor(gDay()/GSEAL);
 const conPrice=()=>conLv()>=3&&conIns()?CONINSV:CONP[conLv()];
 // obert de nou a dues; amb les retallades del segon mandat, la doctora només ve dimarts i dijous
 const conOpen=()=>{const h=gHour();return h>=9&&h<14&&(conLv()!==2||[1,3].includes(gWd()))};
-function salTick(){if(!FEAT.metge||typeof VIS!=='undefined'&&VIS||!(L&&L.casa))return;const S=salLoad(),a=salAwake();let ch=0;
- if(a>=30&&S.ill<1){S.ill=1;S.rec=0;ch='sal.n2'}if(a>=44&&S.ill<2){S.ill=2;S.rec=0;ch='sal.n3'}if(!ch&&a>=20&&!S.ill&&S.told<1)ch='sal.n1';
+function salTick(){if(!FEAT.metge||typeof VIS!=='undefined'&&VIS||!(L&&L.casa))return;const S=salLoad();let ch=0;
+ // a l'hivern, amb la casa freda (sense llenya), costa molt menys refredar-se
+ const fr=SEASON==='hivern'&&!lleWarm()?1.45:1,a=salAwake()*fr;
+ if(a>=30&&S.ill<1){S.ill=1;S.rec=0;ch=fr>1?'sal.cold':'sal.n2'}if(a>=44&&S.ill<2){S.ill=2;S.rec=0;ch='sal.n3'}if(!ch&&a>=20&&!S.ill&&S.told<1)ch='sal.n1';
  if(ch){S.told=1;salSave();whenFree(()=>showHint(`<p>${t(ch)}</p>`,9,true),300)}
  // el brou: si estàs malament, cada dia algú et porta un bol a casa (la Montse sempre hi és)
  // la Montse surt de casa seva amb el bol i camina fins a la teva porta; si hi ets, te'l dona; si no, te'l deixa a la porta
@@ -10539,7 +10582,7 @@ function brouDraw(tm){if(!BROU||BROU.ph==='back')return;const n=NPCS.find(x=>x.i
  ctx.fillStyle='#f4efe4';ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();ctx.fillStyle='#d9a44a';ctx.beginPath();ctx.arc(x,y,4.2,0,TAU);ctx.fill();
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.6;for(let i=0;i<2;i++){const ph=(tm*.8+i*.5)%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.moveTo(x-2+i*4,y-4);ctx.quadraticCurveTo(x-6+i*4,y-10-ph*8,x-1+i*4,y-16-ph*12);ctx.stroke()}ctx.globalAlpha=1}
 // curar-se sol: dormint es va recuperant (refredat, 4 nits; malalt, 7), i el brou hi ajuda
-function salHeal(){const S=salLoad();if(S.ill&&S.rec>=(S.ill===2?7:4)){S.ill=0;S.rec=0;S.told=0;salSave();toast(t('sal.natCure'),5)}}
+function salHeal(){const S=salLoad();if(S.ill&&S.rec>=(S.ill===2?7:4)+(SEASON==='hivern'&&!lleWarm()?2:0)){S.ill=0;S.rec=0;S.told=0;salSave();toast(t('sal.natCure'),5)}}
 function salSlept(){if(!FEAT.metge)return;const S=salLoad();S.wk=GCK.m;S.told=0;if(S.ill)S.rec++;salSave();salHeal()}
 function drawCon(tm){if(!FEAT.metge||!conVis())return;const Z=CONZ,w=Z[2]-Z[0],hh=Z[3]-Z[1];
  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(Z[0]+6,Z[1]+8,w,hh);ctx.fillStyle='#f1ede4';ctx.fillRect(Z[0],Z[1],w,hh);
@@ -11361,7 +11404,7 @@ function drawTH(t){const s0=thHead();if(s0==null)return;const N=90;
 function bigNews(){const o=[];if(FEAT.santjoan&&!VIS&&sjDay())o.push(t('sj.news'));if(FEAT.transh&&!VIS&&thDay())o.push(t('th.news'));return o}
 
 // avís quan arribes al poble (una vegada al dia)
-function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN&&!FNL){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
+function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN&&!FNL){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow()||vrTick())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
  whenFree(()=>{toast(ks.map(k=>t('ev.news.'+k)).concat(ob).join(' '),7,true)},1800)}
 function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
  if(evOn('mercat')){const P=VZ.plaza,cols=[['#c0392b','#f5ebd9'],['#2e6da4','#f5ebd9'],['#3f8f5f','#f5ebd9'],['#d9a441','#5a3a2a']];
