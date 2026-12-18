@@ -476,7 +476,7 @@ body.homing .nfe-w{display:none!important}
 .pe-sea{margin:6px 12px 0;font-size:.9rem;opacity:.85;text-align:center}.pe-fs{color:#efbb5c}
 .ra-ready p{margin:3px 0}.ra-ready b{color:#efbb5c}
 .eco-go{width:100%;margin:4px 0 10px}.tw-log b.neg{color:#e8a08a}
-.con-btn{margin:10px 0 4px}.con-btn[data-short]{opacity:.55}.con-why{text-align:center}.y-sal{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:4px;background:#efbb5c;color:#2c1a0e}.y-sal.s3{background:#e0533f;color:#fff}
+.con-btn{margin:10px 0 4px}.con-btn[data-short]{opacity:.55}.con-why{text-align:center}.y-cal.tight .y-sal,#yCal.tight .y-sal{font-size:0;padding:0;width:9px;height:9px;display:inline-block;background:#e0533f}#yCal.tight .y-wxc small{display:none}.y-sal{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:4px;background:#efbb5c;color:#2c1a0e}.y-sal.s3{background:#e0533f;color:#fff}
 .tw-box .tw-log+h4,.tw-box .tw-log+ul.tw-log{margin-top:10px}.tw-sum{border-top:1px solid rgba(255,255,255,.14);font-weight:700}.tw-bal b{font-size:1.1em}.tw-cutb{color:#e0806a;font-weight:700;font-size:.85em}
 .k-buy{background:#efbb5c;color:#3a2619;border:0}.k-buy[data-short]{background:rgba(239,187,92,.25);color:var(--ink)}.k-buy s{opacity:.6;font-weight:400}
 .k-more{margin-top:8px}
@@ -11770,7 +11770,11 @@ function calUI(){const el=$('yCal');if(!el)return;if(!yardFull){el.innerHTML='';
  const hh=gHour(),H=Math.floor(hh),M=Math.floor((hh-H)*60),hm=String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'),ha=(hh%12)/12*360,ma=M/60*360,night=hh<6.5||hh>=21.5;
  const clk=`<svg class="y-clk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${night?'#2c3550':'#fff6e4'}" stroke="#efbb5c" stroke-width="1.6"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>{const a=k*Math.PI/6;return `<circle cx="${(12+Math.sin(a)*8.3).toFixed(2)}" cy="${(12-Math.cos(a)*8.3).toFixed(2)}" r="${k%3?.5:.9}" fill="${night?'#c9d3ea':'#7a5634'}"/>`}).join('')}<path d="M12 12L12 7" stroke="${night?'#fff':'#2c1a0e'}" stroke-width="1.9" stroke-linecap="round" transform="rotate(${ha.toFixed(1)} 12 12)"/><path d="M12 12L12 4.6" stroke="${night?'#efbb5c':'#b5532e'}" stroke-width="1.2" stroke-linecap="round" transform="rotate(${ma} 12 12)"/><circle cx="12" cy="12" r="1.2" fill="#efbb5c"/></svg>`;
  const wdn=t('wd.'+gWd());const wxn=c.day?wxNow():null;el.innerHTML=clk+`<span><b>${c.day?`<em class="y-wd${turWknd()?' wk':''}">${esc(wdn.charAt(0).toUpperCase()+wdn.slice(1))}</em> `:''}${hm}</b><small>${c.day?esc(calT('cal.day',{d:c.day,s:seaLow(c.se)}))+(c.yr>1?' · '+esc(t('cal.y',{y:c.yr})):''):esc(t('season.'+c.se))}</small></span>${salLv()?`<em class="y-sal s${salLv()}">${t(['sal.st0','sal.st1','sal.st2','sal.st3'][salLv()])}</em>`:''}${wxn?`<i class="y-wxc" title="${esc(t('wx.'+wxn.k))}">${wxIcon(wxn.k,night)}<small>${wxn.temp}°</small></i>`:''}`;
- const b=document.querySelector('.y-back'),mp=document.querySelector('.y-map');if(b){const r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth,ew=el.offsetWidth;el.style.left=Math.max(r.right+8,(vw-ew)/2)+'px';const w=el.getBoundingClientRect();el.style.visibility=mp&&mp.offsetParent&&w.right>mp.getBoundingClientRect().left-6?'hidden':''}}
+ const b=document.querySelector('.y-back');if(b){
+ // el que hi ha a la dreta (el mapa i la «i» de l'objectiu plegat): el rellotge no s'hi pot posar a sobre; si no hi cap, es fa compacte
+ const r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth;let lim=vw-8;for(const s of ['.y-map','.y-goal.min']){const e=document.querySelector(s);if(e&&e.offsetParent&&!e.hidden){const q=e.getBoundingClientRect();if(q.top<r.bottom+4)lim=Math.min(lim,q.left)}}
+ const place=()=>{const ew=el.offsetWidth;el.style.left=Math.max(r.right+8,Math.min((vw-ew)/2,lim-8-ew))+'px';return el.getBoundingClientRect().right<=lim-6};
+ el.classList.remove('tight');if(!place()){el.classList.add('tight');el.style.visibility=place()?'':'hidden'}else el.style.visibility=''}}
 setInterval(calUI,1000);
 setInterval(()=>{try{if(L&&L.casa&&!VIS&&typeof twTick==='function'){twTick();brTick();salTick()}if(typeof brAudio==='function')brAudio()}catch(e){}},700);
 // ---------- el poble es paga sol: la caixa de l'Ajuntament (impostos, taxes, permisos d'obres, forfets, donatius) ----------
