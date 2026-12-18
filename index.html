@@ -6266,7 +6266,13 @@ const I18N_ES=/*ES-INICIO*/{
  "h.phond.3":"¡Todavía no! Falta la exhibición en Barcelona: autoridades, tribuna y cámaras. Ya está todo atado.",
  "h.phond.4":"Las llevaremos en camión y caminarán una sola calle. Una.",
  "ram.g.n":"salen {n}",
- "ram.g.none":"hoy ninguna"}/*ES-FIN*/;
+ "ram.g.none":"hoy ninguna",
+ "v.fmLo.0":"Anoche, a las cuatro, cantaban en la plaza. Toda la canción era «lo». Solo «lo». Y se la sabían todos.",
+ "v.fmLo.1":"He contado cuarenta y tres «lo». Después me he dormido. Creo que aún hicieron más.",
+ "v.fmLo.2":"Antes, en la fiesta mayor se cantaba hasta el alba y cada canción tenía letra. Ahora tiene patrocinador y una sola sílaba.",
+ "v.fmLo.3":"Toda la mañana pensándolo: ¿qué querrá decir «lo»? Max dice que es una cosa de pertenencia. Yo creo que no se saben el resto.",
+ "v.fmLo.4":"A las tres pararon la música y ellos siguieron solos, abrazados, cantando «lo». Daba gusto y un poco de miedo a la vez.",
+ "fm.loNews":"La fiesta mayor acabó a las seis de la mañana, sin música y con un coro de visitantes cantando «lo». En el pueblo aún se habla de ello."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11356,7 +11362,7 @@ function drawFW(t,P){P=P||VZ.plaza;const now=performance.now()/1000;if(now>FWT&&
    FWK.push({x,y,c,t0:now,ps,s:1+I*.8});try{pClick(rnd(160,260),.07*FWV*(1+I));if(I>.25)fwBoom(.18*I*FWV)}catch(e){}}}
  FWK=FWK.filter(f=>now-f.t0<2.2);ctx.save();ctx.globalCompositeOperation='lighter';for(const f of FWK){const e=now-f.t0,k=1-e/2.2;for(const p of f.ps){const d=p.v*(1-Math.exp(-e*2.2)),x=f.x+Math.cos(p.a)*d,y=f.y+Math.sin(p.a)*d+e*e*14;ctx.fillStyle=p.c||f.c;ctx.globalAlpha=Math.max(0,k)*(p.c==='#fff6d8'?(.5+.5*Math.sin(now*40+p.a*9)):1);ctx.beginPath();ctx.arc(x,y,(2.6*k+.6)*(f.s||1),0,TAU);ctx.fill()}}ctx.restore();ctx.globalAlpha=1}
 // l'avís del matí i les frases dels veïns el dia de la festa
-function festaNews(){return festaOn()?[t(festaNit()?'fm.newsNit':'fm.news')]:[]}
+function festaNews(){const o=festaOn()?[t(festaNit()?'fm.newsNit':'fm.news')]:[];if(fmLoDay())o.push(t('fm.loNews'));return o}
 
 // ---------- VISITES: cada pastor publica un resum del seu poble (llavor, obres, veïns nous, gossos). Pots visitar el de qualsevol i deixar-hi una frase al llibre de visites. ----------
 const VFR=['vis.f0','vis.f1','vis.f2','vis.f3','vis.f4','vis.f5','vis.f6','vis.f7'];
@@ -14863,8 +14869,9 @@ function drawFy(tm){if(!fyIn())return;
  if(FEAT.santjoan&&sjDay()&&gHour()>=21){fySJCasal(tm)}
  if(fyCast())fyCastDraw(tm);if(fyNadal())fyNadalDraw(tm);if(fyPrim())fyPrimDraw(tm);
  if(fyDark()&&(festaOn()||fyNadal())){const P=VZ.plaza;drawSign((P[0]+P[2])/2,P[1]+30,t('fy.darkS'))}}
-function drawFyTop(tm){if(!fyIn())return;if(festaOn()&&!festaPres())fyCasalTop(tm);if(FEAT.santjoan&&sjDay()&&gHour()>=21.5)fyPetards(tm);if(fyNadal())fyNadalTop(tm)}
+function drawFyTop(tm){if(!fyIn())return;fmLoTop(tm);if(festaOn()&&!festaPres())fyCasalTop(tm);if(FEAT.santjoan&&sjDay()&&gHour()>=21.5)fyPetards(tm);if(fyNadal())fyNadalTop(tm)}
 function fyHoles(hole,glow){if(!fyIn())return;const h=gHour();
+ if(fmLoOn()){const P=VZ.plaza;hole((P[0]+P[2])/2,P[3]-110,200,.8);glow.push([(P[0]+P[2])/2,P[3]-110,140,.25])}
  if(festaOn()&&!festaPres()&&h>=20&&!fyDark()){const S=fyStagePos();if(S){hole(S.x,S.y,220,.85);glow.push([S.x,S.y,160,.3])}}
  if(FEAT.santjoan&&sjDay()&&h>=21){const S=fyStagePos();if(S){hole(S.x,S.y,160,.9);glow.push([S.x,S.y,120,.34])}}
  if(fyNadal()&&!fyDark()){const P=VZ.plaza;hole((P[0]+P[2])/2,P[1]+90,200,.75);glow.push([(P[0]+P[2])/2,P[1]+90,120,.25])}
@@ -14915,7 +14922,15 @@ function fmMaq(tm){const h=gHour();if(h<9.5||h>=14)return;const F=VZ.fair,x0=F[0
  drawSign(x0+430,y0+30,t('fm2.maq'));
  for(let k=0;k<6;k++)drawPerson(x0+350+k*36,y0+36+(k%2)*10,-Math.PI/2,FESTAV[(k+9)%FESTAV.length],0,false)}
 // amb el President: un escenari llogat a la plaça, un DJ que ningú coneix i un rètol de patrocinador més gran que l'escenari
-function fmPresConc(tm){const h=gHour();if(fmDay()!==1||h<21)return;const P=VZ.plaza,x=(P[0]+P[2])/2,y=P[3]-70;ctx.fillStyle='#111318';ctx.fillRect(x-80,y-30,160,50);ctx.fillStyle='#ff4fa3';ctx.fillRect(x-80,y+18,160,3);
+// la festa del règim acaba tard: discjòquei fins a les tres i, després, sense música, la gent de fora abraçada cantant «lo, lo, lo»
+const fmLoOn=()=>festaOn()&&festaPres()&&fmDay()===2&&gHour()>=3&&gHour()<6.5;
+const fmLoDay=()=>{try{return festaPres()&&(fmDay()===2&&gHour()>=9||fmDay(gDay()-1)===2)}catch(e){return false}};
+let LOT=0,LOI=0;
+function fmLoDraw(tm){const P=VZ.plaza,x=(P[0]+P[2])/2,y=P[3]-110,N=14;
+ for(let k=0;k<N;k++){const a=k/N*TAU,sw=Math.sin(tm*2.2)*.18,px=x+Math.cos(a+sw*.3)*78+Math.sin(tm*2.2)*6,py=y+Math.sin(a+sw*.3)*50+Math.sin(tm*2.2+k)*1.5;drawPerson(px,py,a+Math.PI,FESTAT[k%FESTAT.length],.15+Math.abs(Math.sin(tm*2.2))*.3,false)}
+ if(AC&&soundOn&&typeof master!=='undefined'&&Date.now()-LOT>620){LOT=Date.now();const i=LOI++%8;if(i<5){try{const n=AC.currentTime,f0=[196,196,196,220,174.6][i],d=i===3?.4:.3;for(const m of [1,1.006,.497]){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f0*m,n);o.frequency.linearRampToValueAtTime(f0*m*.97,n+d);fl.type='lowpass';fl.frequency.value=520;fl.Q.value=4;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.035,n+.05);g.gain.exponentialRampToValueAtTime(.0008,n+d);o.connect(fl);fl.connect(g);g.connect(master);o.start(n);o.stop(n+d+.05)}}catch(e){}}}}
+function fmLoTop(tm){if(!fmLoOn())return;const P=VZ.plaza,x=(P[0]+P[2])/2,y=P[3]-110,beat=Math.floor(tm/.62)%8,txt=beat<5?['Lo','lo','lo','lo-lo','lo'][beat]:'';if(!txt)return;const u=(tm/.62)%1;ctx.save();ctx.globalAlpha=1-u*.7;ctx.font='800 22px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,14,30,.75)';const tx=x+Math.sin(beat*1.7)*50,ty=y-70-u*14;ctx.strokeText(txt,tx,ty);ctx.fillStyle='#fff3c8';ctx.fillText(txt,tx,ty);ctx.restore()}
+function fmPresConc(tm){const h=gHour();if(fmLoOn()){fmLoDraw(tm);return}if(!(fmDay()===1&&h>=21||fmDay()===2&&h<3))return;const P=VZ.plaza,x=(P[0]+P[2])/2,y=P[3]-70;ctx.fillStyle='#111318';ctx.fillRect(x-80,y-30,160,50);ctx.fillStyle='#ff4fa3';ctx.fillRect(x-80,y+18,160,3);
  drawPerson(x,y-6,Math.PI/2,{skin:'#e0b090',cloth:'#111',hairS:'cap',hatC:'#ff4fa3',hair:'#222'},Math.abs(Math.sin(tm*8))*.4,false);ctx.fillStyle='#333';ctx.fillRect(x-26,y+2,52,10);
  for(let k=0;k<10;k++){const r=srnd(k+50);drawPerson(x-90+r()*180,y-80-r()*90,Math.PI/2+(r()-.5),FESTAT[k%FESTAT.length],0,false)}
  const bw=200;ctx.fillStyle='#111318';ctx.fillRect(x-bw/2,y-62,bw,24);ctx.fillStyle='#f5f5f5';ctx.font='800 11px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(festaSponsT(),x,y-46);ctx.textAlign='left'}
@@ -15852,6 +15867,7 @@ function polTalk(n){if(!polOn())return false;const P=polLoad(),id=n.id,R=p=>Arra
  else if(id==='remei'&&P.may!=='ferran'&&P.shv&&Math.random()<.4)add('v.rmS.');
  else if(id==='remei')add(P.lv>=3&&P.may==='ferran'?'v.rm3.':P.may==='ferran'&&P.lv>=2||P.com&&P.com.ph==='fet'?'v.rm2.':P.party||P.may==='ferran'?'v.rm1.':'v.rm0.');
  else if(/^jmk/.test(id))add('v.jmk.');
+  else if(fmLoDay()&&['jaume','pep','dolors','ramon','rosa','montse','elena'].includes(id)&&Math.random()<.7)add('v.fmLo.');
   else if(festaOn()&&festaPres()&&['montse','txell','edu','carla','max'].includes(id))add('v.fmP.');
  else if(id==='carla'&&polDecay()>0)add('v.carlaP.');
  else if(/^mhk/.test(id))add('v.mhk.');
