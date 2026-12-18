@@ -5672,7 +5672,15 @@ const I18N_ES=/*ES-INICIO*/{
  "v.afaq.3":"Carles ya ha probado el bombo tres veces. Dice que ahora gira más redondo. No sé qué significa, pero le creemos.",
  "qn.cr.0":"¡Ay, ay, que esta bola viene calentita, pues!",
  "qn.cr.1":"Mirad bien los cartones, que nadie se despiste, ¿eh?",
- "qn.cr.2":"Venga, que ya falta poco. ¡Que nadie se levante, que nos jugamos el patio!"}/*ES-FIN*/;
+ "qn.cr.2":"Venga, que ya falta poco. ¡Que nadie se levante, que nos jugamos el patio!",
+ "v.recq.0":"Antes, por estas fechas, hacíamos quinas en el casal. Había tantos críos que el bombo no paraba. Ahora el bombo está en el desván, con unos esquís que ya no usa nadie.",
+ "v.recq.1":"Las quinas las organizaban los padres de la escuela. Cuando cerró la escuela, cerraron las quinas. Y nos quedamos sin saber quién hacía trampas.",
+ "v.recq.2":"Yo cantaba los números. Tenía una frase para cada uno. Ahora las digo en la cocina, para no perderlas. El gato ya se las sabe.",
+ "v.recq.3":"Si volviera a haber críos, volvería a haber quinas. Las dos cosas van juntas, como la niebla y el frío.",
+ "v.recj.0":"Por Sant Jordi la plaza se llenaba de puestos. Los hacía la escuela. Las rosas eran más pequeñas, pero duraban más. O quizá es que nosotros éramos más jóvenes.",
+ "v.recj.1":"Recuerdo mi último libro de Sant Jordi aquí. Me lo vendió un niño de ocho años que me hizo el descuento de la simpatía.",
+ "v.recj.2":"Sin escuela, Sant Jordi es un día normal con una rosa en el jarrón. Ya es algo, pero no es lo mismo.",
+ "v.recj.3":"Antes había juventud y ganas. Ahora hay ganas. La juventud está en la ciudad."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -13214,7 +13222,8 @@ function qnArrive(){if(!qnOn()){toast(t('qn.closed'),4.5);return}const org=nwOrg
  if(!HIST.qnMet||HIST.qnMet!==Y){HIST.qnMet=Y;try{histSave()}catch(e){}DLG=null;const L0=nwForAfa()?[[org,'qn.in.afa.0'],['quim','qn.in.1'],[org,'qn.in.afa.2']]:[['montse','qn.in.cas.0'],['quim','qn.in.1'],['montse','qn.in.cas.2']];dialogLines(L0,()=>{vTalk=null;qnOpen()},'pueblo');return}
  qnOpen()}
 // a les entrades del poble: dues bales de palla, una sobre l'altra, amb el cartell de les quines
-const QNBAL=[[-938,790],[-800,-232],[2740,566]];
+// als camins que vénen de fora: el camí ral, el de la deixalleria i el que va a casa d'en Max
+const QNBAL=[[-938,790],[-500,1760],[2740,566]];
 function qnBales(tm){if(!qnPromo())return;const g=ctx,sn=L.season==='hivern'||L.snow,f=qnFirst()??gDay(),a=(f%GSEAL)+1;
  for(const [x,y] of QNBAL){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-30,y-8,64,30);
   for(const [dx,dy] of [[-30,-4],[2,-4],[-14,-26]]){g.fillStyle='#d8b65e';g.fillRect(x+dx,y+dy,30,22);g.fillStyle='#c49c42';for(let k=1;k<4;k++)g.fillRect(x+dx,y+dy+k*5.5,30,1);g.fillStyle='#8a6a2a';g.fillRect(x+dx+8,y+dy,1.5,22);g.fillRect(x+dx+21,y+dy,1.5,22);if(sn){g.fillStyle='#fbfcfe';g.fillRect(x+dx,y+dy,30,4)}}
@@ -14449,7 +14458,10 @@ function npcSched(){const h=gHour(),pz=festaOn()||(h>11.5&&h<13.5)||(h>18.5&&h<2
 const NKC={};function NK(p){if(NKC[p]!=null)return NKC[p];let n=0;while(I18N_ES[p+n]!==undefined)n++;return NKC[p]=n}
 function polTalk(n){if(!polOn())return false;const P=polLoad(),id=n.id,R=p=>Array.from({length:NK(p)},(_,i)=>p+i),se=SEASON,wk=gWd()>=5,hard=P.may==='ferran'&&P.lv>=2;let pool=null,par=null;
  const add=(...ps)=>{pool=(pool||[]).concat(...ps.map(R))};
- if(id==='ferran'){if(P.may==='ferran')add('pf.f'+P.lv+'.');else if(P.party||P.fa!=null&&gDay()>=P.fa+VILLA_D)add('v.ferran.');else add('v.jm0.');if(P.est&&P.est.ph==='ruina')add('v.jmr.')}
+ // sense escola, la gent gran recorda quan hi havia jovent i s'organitzaven les quines i Sant Jordi
+ const rd=gDay(),rk=rd%GSEAL,rs=gSeaOf(rd),recQ=rs==='hivern'&&rk<=11||rs==='tardor'&&rk===GSEAL-1,recJ=rs==='primavera'&&rk>=2&&rk<=9;
+ if(!nwEsc()&&(recQ&&FEAT.quines||recJ&&FEAT.sgj)&&['ramon','dolors','remei','rosa','pep','jaume','nuri','montse'].includes(id)&&Math.random()<.55)add(recQ?'v.recq.':'v.recj.');
+ else if(id==='ferran'){if(P.may==='ferran')add('pf.f'+P.lv+'.');else if(P.party||P.fa!=null&&gDay()>=P.fa+VILLA_D)add('v.ferran.');else add('v.jm0.');if(P.est&&P.est.ph==='ruina')add('v.jmr.')}
  else if(id==='octavi'){if(P.oct)add('v.oct2.');else{add('v.octavi.');if(P.may==='ferran')add('v.oct3.')}}
  else if(id==='mohamed'){if(P.mcut)add('pf.mhc.');else if(P.f.f+P.fs>=1500||P.may==='ferran'&&P.lv===1)add('pf.mh1.');else if(P.com&&P.com.ph==='fet')add('pf.mh.');else add('v.mohamed.','v.mhw.'+se+'.')}
  else if(id==='agent'){const m=NPCS.find(x=>x.id==='mohamed'&&(!x.only||x.only()));add(m?'v.agent.':'v.agq.');if(P.lv>=2)add('v.agc.')}
