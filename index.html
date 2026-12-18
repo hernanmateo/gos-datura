@@ -6904,7 +6904,8 @@ const I18N_ES=/*ES-INICIO*/{
  "pn.molr.3":"A partir de ahora, el canon del molino va a la caja del pueblo. El viento de todos, para todos.",
  "tw.c.moli":"Canon del molino de viento",
  "g.rot.t":"El Rotatiu y el molino",
- "g.rot.x":"<ul><li><b>El Rotatiu</b>: el periódico del pueblo sale en cada cambio de estación, después de la historia. Cuenta las obras, los equipamientos, la política, la fiesta mayor, el tiempo y la caja, con breves, anuncios y agenda. Se lee en el aviso que sale y en el bar, donde está la hemeroteca.</li><li><b>El molino</b>: empieza con una noticia pequeña. Los ingenieros dan una charla en la plaza (puedes ir). Si manda Montse, hay consulta: pinta una pancarta al día (mantén pulsado cuando el pincel pasa por las letras) y vota. Si manda Josep Maria, se hace por decreto.</li><li>Con el molino en el bosque hay menos setas y el pueblo está menos alegre. Si lo ha votado el pueblo, el canon va a la caja del Ayuntamiento cada estación.</li></ul>"}/*ES-FIN*/;
+ "g.rot.x":"<ul><li><b>El Rotatiu</b>: el periódico del pueblo sale en cada cambio de estación, después de la historia. Cuenta las obras, los equipamientos, la política, la fiesta mayor, el tiempo y la caja, con breves, anuncios y agenda. Se lee en el aviso que sale y en el bar, donde está la hemeroteca.</li><li><b>El molino</b>: empieza con una noticia pequeña. Los ingenieros dan una charla en la plaza (puedes ir). Si manda Montse, hay consulta: pinta una pancarta al día (mantén pulsado cuando el pincel pasa por las letras) y vota. Si manda Josep Maria, se hace por decreto.</li><li>Con el molino en el bosque hay menos setas y el pueblo está menos alegre. Si lo ha votado el pueblo, el canon va a la caja del Ayuntamiento cada estación.</li><li>El periódico nuevo te lo dejan en la puerta de casa. Tócalo para leerlo: una vez leído, ya no está. Los números viejos, en el bar.</li></ul>",
+ "rot.del":"{w} ha pasado en bici y te ha lanzado el periódico a la puerta de casa. Si ahora no te va bien, puedes recogerlo cuando quieras."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -9489,7 +9490,7 @@ function draw(t){
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
  try{boscMus(!!(L.casa&&FEAT.bolets&&QM&&VZ.bosc&&QM.x>VZ.bosc[0]&&QM.x<VZ.bosc[2]&&QM.y>VZ.bosc[1]&&QM.y<VZ.bosc[3]))}catch(e){}
- if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
+ if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}try{rotDelDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
  if(CONC)drawFloods(t);
  if(CONC)concGround(t);if(HIPM)hipmGround(t);
  if(ZN)zonaDraw(t);else{poliDraw(t);semDraw(t)}
@@ -10372,11 +10373,36 @@ function rotTick(){if(!FEAT.rot||!HIST.fin||VIS||FNL||FIN)return;const n=Math.fl
  R.push(I);if(R.length>40)R.shift();
  // el cànon del molí, si el poble el va votar
  try{if(HIST.mol&&HIST.mol.st===6&&HIST.mol.how==='c'&&FEAT.town)twAdd('moli',60)}catch(e){}
- histSave();whenFree(()=>{showHint(`<p class="story-k">${t('rot.newT')}</p><p>${t('rot.new',{n:I.n})}</p><button type="button" class="k-buy" data-rotgo="${I.n}">${t('rot.read')}</button>`,14,true);hint.classList.add('tap')},1500)}
+ HIST.rotHome=I.n;histSave();if(L&&L.casa&&!VIS)ROTDEL={t0:performance.now(),who:rotWho()};
+ whenFree(()=>{showHint(`<p class="story-k">${t('rot.newT')}</p><p>${t('rot.del',{w:npcName(rotWho())})}</p><button type="button" class="k-buy" data-rotgo="${I.n}">${t('rot.read')}</button>`,14,true);hint.classList.add('tap')},4500)}
+// el repartidor: en Mohamed (és l'agutzil) o, si no hi és, l'Edu; deixa el diari a la porta de casa
+const ROTDP={x:1238,y:1030};let ROTDEL=null;
+function rotWho(){try{const m=NPCS.find(x=>x.id==='mohamed');if(m&&!(m.bye&&m.bye.gone))return 'mohamed'}catch(e){}return 'edu'}
+const rotAtDoor=()=>FEAT.rot&&HIST.rotHome!=null&&(HIST.rot||[]).some(x=>x.n===HIST.rotHome);
+function rotPaper(g,x,y,a,s){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(2,4,15,5,0,0,TAU);g.fill();
+ g.fillStyle='#efe7d6';g.fillRect(-14,-5,28,10);g.fillStyle='#d8cdb6';g.fillRect(-14,-5,28,3);g.strokeStyle='#8a7d66';g.lineWidth=1;g.strokeRect(-14,-5,28,10);
+ g.fillStyle='#c8402e';g.fillRect(-3,-5.5,3,11);g.fillStyle='#55504a';for(let i=0;i<3;i++)g.fillRect(4,-2+i*2.4,8,1);g.restore()}
+function rotDelDraw(tm){if(!FEAT.rot||!L||!L.casa)return;const g=ctx,now=performance.now(),D=ROTDEL;let landed=true;
+ if(D){const T=(now-D.t0)/1000,dur=9,x0=ROTDP.x-760,x1=ROTDP.x+760,bx=x0+(x1-x0)*Math.min(1,T/dur),by=ROTDP.y+16,tx=ROTDP.x-60;
+  // el llançament: quan la bici passa per davant de la porta
+  const tt=(tx-x0)/(x1-x0)*dur,ft=T-tt;landed=ft>.7;
+  if(ft>0&&ft<=.7){const f=ft/.7,px=tx+(ROTDP.x-tx)*f,py=by+(ROTDP.y-by)*f-Math.sin(f*Math.PI)*46;rotPaper(g,px,py,f*7,1+Math.sin(f*Math.PI)*.35)}
+  if(ft>.7&&!D.plof){D.plof=1;try{if(AC&&soundOn){const n=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(180,n);o.frequency.exponentialRampToValueAtTime(70,n+.12);gn.gain.setValueAtTime(.22,n);gn.gain.exponentialRampToValueAtTime(.001,n+.16);o.connect(gn);gn.connect(AC.destination);o.start(n);o.stop(n+.2)}}catch(e){}}
+  if(T<dur)rotBike(g,bx,by,tm,D.who,T<tt);else ROTDEL=null}
+ if(landed&&rotAtDoor()){const p=.5+.5*Math.sin(tm*3.2);g.strokeStyle=`rgba(240,190,80,${.35+.45*p})`;g.lineWidth=2.5;g.beginPath();g.arc(ROTDP.x,ROTDP.y,22+p*5,0,TAU);g.stroke();rotPaper(g,ROTDP.x,ROTDP.y,-.25,1.15)}}
+function rotBike(g,x,y,tm,who,bag){const A=AV[who]||AV.edu,pd=tm*9;g.save();g.translate(x,y);
+ g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(4,6,30,7,0,0,TAU);g.fill();
+ g.strokeStyle='#2a2522';g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.moveTo(-24,0);g.lineTo(-11,0);g.moveTo(11,0);g.lineTo(24,0);g.stroke();
+ g.strokeStyle='#3d6a8a';g.lineWidth=2.6;g.beginPath();g.moveTo(-16,0);g.lineTo(17,0);g.moveTo(17,-7);g.lineTo(17,7);g.stroke();
+ const k=Math.sin(pd)*5;g.strokeStyle='#2a2a2e';g.lineWidth=3.6;g.beginPath();g.moveTo(0,-5);g.lineTo(k,-8);g.moveTo(0,5);g.lineTo(-k,8);g.stroke();
+ g.fillStyle=A.cloth;g.beginPath();g.ellipse(-1,0,8,10,0,0,TAU);g.fill();if(A.vest){g.fillStyle=A.vest;g.fillRect(-6,-4,9,8)}
+ if(bag){g.fillStyle='#8a5a30';g.fillRect(-14,5,10,7);g.fillStyle='#efe7d6';g.fillRect(-13,4,8,2)}
+ g.strokeStyle=A.skin;g.lineWidth=3;g.beginPath();g.moveTo(1,-7);g.lineTo(15,-6);g.moveTo(1,7);g.lineTo(15,6);g.stroke();
+ g.fillStyle=A.hatC||A.hair;g.beginPath();g.arc(2,0,6.2,0,TAU);g.fill();g.restore()}
 setInterval(()=>{try{rotTick()}catch(e){}},4000);
 // la pantalla: el número o l'hemeroteca
 let ROTV=null;
-function openRot(n){ROTV=n==null?null:n;$('rot').classList.add('on');rotRender()}
+function openRot(n){ROTV=n==null?null:n;if(n!=null&&HIST.rotHome===n){HIST.rotHome=null;histSave()}$('rot').classList.add('on');rotRender()}
 function rotRender(){const B=$('roBody'),R=HIST.rot||[];$('roTitle').textContent=t('rot.title');
  if(ROTV==null){B.innerHTML=R.length?`<p class="k-note">${t('rot.archive')}</p>`+R.slice().reverse().map(I=>{const h=rotHead(I.it[0]);return `<button type="button" class="k-card ro-li" data-roti="${I.n}"><div class="k-name"><b>${t('rot.num',{n:I.n})} · ${t('season.'+I.se)}, ${t('rot.year',{y:I.y})}</b><small>${esc(h)}</small></div></button>`}).join(''):`<p class="k-note">${t('rot.none')}</p>`;return}
  const I=R.find(x=>x.n===ROTV);if(!I){ROTV=null;rotRender();return}
@@ -11942,7 +11968,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
   if(k==='granja'){if(typeof ramOn==='function'&&ramOn())openRam('farm');else toast(t('farm.locked'),3);return}
   if(k==='shop'||k==='vet'){openKennel('home');kUpF=k==='vet'?['vet']:['casa','pienso','cama','hogar'];kenRender()}
   else if(k==='hort')openHort();
-  else if(k==='jardi')openJar();
+  else if(k==='jardi')openJar();else if(k==='rotp'){if(rotAtDoor())openRot(HIST.rotHome)}
   else if(k==='pesca')openPesca();
   else if(k==='bar'){if(polClosed()){toast(t('pol.closedT'),3.4);return}openBar()}
   else if(k==='pup'||k==='fair')openKennel(k);
@@ -12619,6 +12645,7 @@ function histPlace(k){const s=HIST.s;
  if(k==='ajunt'){initAudio();openObres()}}
 // qué hay en el sitio tocado
 function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
+ if(rotAtDoor()&&!ROTDEL&&near(ROTDP,46))return ['rotp',ROTDP.x,ROTDP.y+30];
  if(jarOn()&&w.x>JARZ[0]&&w.x<JARZ[2]+10&&w.y>745&&w.y<1036&&!(w.y>1000&&w.x>1150&&w.x<1300))return ['jardi',Math.min(Math.max(w.x,1150),1300),Math.max(w.y,790)];
  if(near(MEADOW,140)||near({x:MEADOW.x+90,y:MEADOW.y-150},110))return ['meadow',MEADOW.x,MEADOW.y+40];if(near(EXITW,140))return ['exit',EXITW.x+40,EXITW.y];
  const P=penR();if(P&&w.x>P[0]-20&&w.x<P[2]+20&&w.y>P[1]-20&&w.y<P[3]+20)return ['pen',P[0]-40,(P[1]+P[3])/2];
