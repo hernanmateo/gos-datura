@@ -10362,7 +10362,7 @@ function vSolids(){if(!L||!L.casa)return [];const k=(conVis()?'c':'')+['cama','h
 let VGB=0;function vSolid(x,y,m){for(const q of vSolids()){if(q.c){if(VGB&&q.c[2]<12)continue;if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+(q.c[2]<12?Math.min(m,5):m))return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m)return true}
  for(const o of obs){const r=o.kind==='tree'?10:(o.r||o.cr*.4);if(Math.hypot(x-o.x,y-o.y)<r+m)return true}return false}
 const vHard=(x,y)=>vFont(x,y,-2)||vSolid(x,y,4)||walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<9)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&Math.abs(x-h.x)<h.w/2-4&&Math.abs(y-h.y)<h.h/2-4);
-function vBlocked(x,y){if(vFont(x,y,16)||vSolid(x,y,14))return true;for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<19)return true;
+function vBlocked(x,y){if(vFont(x,y,16)||vSolid(x,y,14))return true;for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+14&&Math.abs(y-h.y)<h.h/2+14)return true;
  for(const o of obs)if(o.kind!=='tree'&&Math.hypot(x-o.x,y-o.y)<(o.r||o.cr*.4)+8)return true;
  for(const z of vBuild())if(x>z[0]-10&&x<z[2]+10&&y>z[1]-10&&y<z[3]+10)return true;
@@ -10386,7 +10386,7 @@ const vPlz=(x,y)=>{const P=VZ.plaza;return !!P&&x>P[0]&&x<P[2]&&y>P[1]&&y<P[3]};
 function vRoad(x,y){for(const r of (L.paved||[]))if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return true;
  for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<30)return true;return inBr(x,y)}
 function vGrid(){const key=L.file+':'+veraHere()+':'+vSolids().length+':'+obs.length+':'+(obs[0]?Math.round(obs[0].x):0)+':'+walls.length;if(VGRID&&VGRID_L===key)return;VGRID_L=key;VGRID=new Uint8Array(VC*VR);VGB=1;
- try{for(let j=0;j<VR;j++)for(let i=0;i<VC;i++){const x=VX0+i*VG+VG/2,y=VY0+j*VG+VG/2;VGRID[i+j*VC]=vBlocked(x,y)?(vRoad(x,y)&&!vHard(x,y)?2:1):vPlz(x,y)?3:vRoad(x,y)?2:0}}finally{VGB=0}}
+ try{for(let j=0;j<VR;j++)for(let i=0;i<VC;i++){const x=VX0+i*VG+VG/2,y=VY0+j*VG+VG/2;VGRID[i+j*VC]=vBlocked(x,y)?(vRoad(x,y)&&!vHard(x,y)&&!walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<12)&&!vSolid(x,y,6)?2:1):vPlz(x,y)?3:vRoad(x,y)?2:0}}finally{VGB=0}}
 const vCell=(x,y)=>[clamp(Math.floor((x-VX0)/VG),0,VC-1),clamp(Math.floor((y-VY0)/VG),0,VR-1)];
 const VNB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 // A*: por la hierba también se va, pero por los caminos cuesta menos (en Quim va por donde iría cualquiera)
