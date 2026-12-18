@@ -8808,7 +8808,7 @@ function histHour(){try{if(!HIST||HIST.fin)return null;const s=HIST.s||0;
  if(s===3)return 6*60;return null}catch(e){return null}}
 const histLock=()=>histHour()!=null;
 function histDay(){const hm=histHour();if(hm==null)return;const d=Math.floor(GCK.m/GDAYM),m=d*GDAYM+hm;if(GCK.m!==m){GCK.m=m;GTK=0}}
-setInterval(()=>{try{if(!homeOn()&&document.body.classList.contains('homing'))document.body.classList.remove('homing')}catch(e){}if(histLock()){histDay();return}if(document.hidden||(typeof paused!=='undefined'&&paused)||(typeof homeOn==='function'&&homeOn()))return;try{if(evHoldNow())return}catch(e){}for(let q=0;q<(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1);q++){GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
+setInterval(()=>{if(histLock()){histDay();return}if(document.hidden||(typeof paused!=='undefined'&&paused)||(typeof homeOn==='function'&&homeOn()))return;try{if(evHoldNow())return}catch(e){}for(let q=0;q<(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1);q++){GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
  if(GCK.m%GDAYM===0||GCK.m%(GDAYM/4)===0){const se=realSeason();if(se!==SEASON){SEASON=se;YARD=null}}}},1000);
 addEventListener('pagehide',gSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)gSave()});
 function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;return gSeaOf(gDay())}
@@ -16452,7 +16452,7 @@ function nfeWAt(P,u){u=clamp(u,0,P.L);let k=1;while(k<P.c.length-1&&P.c[k]<u)k++
 function nfeWEl(){if($('nfeW'))return;const d=document.createElement('div');d.id='nfeW';d.className='nfe-w';
  d.innerHTML=`<div id="nfeWCap" class="nfe-cap nfe-wcap"></div><div class="nfe-wbtns"><button type="button" id="nfeWJes" class="h-play" hidden><b></b></button><button type="button" id="nfeWClap" class="h-sec"><b></b></button><button type="button" id="nfeWGo" class="h-play"><b></b></button></div><button type="button" id="nfeWOut" class="h-sec nfe-wout"><b></b></button>`;
  document.body.appendChild(d);$('nfeWGo').onclick=()=>nfeNext();$('nfeWCap').onclick=()=>nfeNext();$('nfeWJes').onclick=nfeJesus;$('nfeWClap').onclick=nfeClapMe;$('nfeWOut').onclick=()=>nfeWEnd(true)}
-function nfeWStart(i0){nfeWEl();if(!homeOn())document.body.classList.remove('homing');initAudio();const L2=nfeSteps('it');const s=L2[i0]?L2[i0].stop:0,S=nfeStopPts()[s];
+function nfeWStart(i0){nfeWEl();initAudio();const L2=nfeSteps('it');const s=L2[i0]?L2[i0].stop:0,S=nfeStopPts()[s];
  NFE={world:1,i:i0-1,m:'it',L:L2,st:0,clap:0,song:null,stop:s,walk:null,pos:{x:S[0],y:S[1],h:-Math.PI/2},z0:ycam.z,lt:performance.now()};
  $('nfeWJes').querySelector('b').textContent=t('nfe.jes');$('nfeWClap').querySelector('b').textContent=t('nfe.clapB');$('nfeWGo').querySelector('b').textContent=t('nfe.wGo');$('nfeWOut').querySelector('b').textContent=t('nfe.wOut');
  $('nfeW').classList.add('on');if(QM){QM.path=[];QM.goal=null;QM.follow=true;QM.x=S[0]+38;QM.y=S[1]+92}ycam.z=Math.max(1.25,Math.min(1.7,ycam.z));nfeNext()}
@@ -16460,7 +16460,7 @@ function nfeWEnd(early){if(!NFE||!NFE.world)return;$('nfeW').classList.remove('o
 // cada fotograma, des del dibuix del món
 function nfeWTick(tm){const N=NFE,now=performance.now(),dt=Math.min(.05,(now-N.lt)/1000);
  // al menú d'inici la processó s'espera
- if(homeOn()||paused){N.st+=now-N.lt;N.lt=now;return}if(document.body.classList.contains('homing'))document.body.classList.remove('homing');N.lt=now;const S=N.L[Math.min(N.i,N.L.length-1)];
+ if(homeOn()||paused){N.st+=now-N.lt;N.lt=now;return}N.lt=now;const S=N.L[Math.min(N.i,N.L.length-1)];
  if(N.walk){const P=N.walk.P;N.walk.u+=dt*78;const a=nfeWAt(P,N.walk.u);N.pos=a;if(N.walk.u>=P.L){N.walk=null;N.pos={x:P.pts[P.pts.length-1][0],y:P.pts[P.pts.length-1][1],h:-Math.PI/2};N.st=now}}
  if(QM){let q;if(N.walk){const b=nfeWAt(N.walk.P,N.walk.u-200);q={x:b.x+Math.sin(b.h)*8,y:b.y-Math.cos(b.h)*8}}else q={x:N.pos.x+30,y:N.pos.y+104};
   // al convent s'hi entra per la porta: primer s'hi posa davant i després passa recte, sense fregar la paret (si no, la paret l'empeny i torna a provar-ho)
