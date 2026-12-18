@@ -11690,7 +11690,7 @@ function farmArt(g,se){const [bx0,by0,bx1,by1]=FZ.barn,bw=bx1-bx0,bh=by1-by0;
  {const x=FZ.sh[2]+16,y=FZ.sh[3]-80;g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+3,y+3,16,64);g.fillStyle='#8a8f93';g.fillRect(x,y,16,64);g.fillStyle='#6fa6c8';g.fillRect(x+3,y+3,10,58)}}
 // el que es veu créixer a la porta del cobert: cantines de llet i sacs de llana segons el que hi ha al rebost
 function farmStock(){if(!(typeof ramOn==='function'&&ramOn())||!RAM)return;const P=ramProd();
- const nc=Math.min(6,Math.ceil(P.milk/8)),nw=Math.min(6,Math.ceil(P.wool/20)),y=FZ.barn[3]+14;
+ const nc=Math.min(6,Math.ceil(P.milk/80)),nw=Math.min(6,Math.ceil(P.wool/20)),y=FZ.barn[3]+14;
  for(let i=0;i<nc;i++){const x=FZ.barn[0]-16-(i%2)*16,yy=FZ.barn[1]+20+(i>>1)*20;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x+2,yy+3,7,6,0,0,TAU);ctx.fill();ctx.fillStyle='#c4c8cb';ctx.beginPath();ctx.arc(x,yy,7,0,TAU);ctx.fill();ctx.fillStyle='#8d9297';ctx.beginPath();ctx.arc(x,yy,3.4,0,TAU);ctx.fill()}
  for(let i=0;i<nw;i++){const x=FZ.barn[2]+22+(i%2)*24,yy=FZ.barn[1]+22+(i>>1)*26;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+3,yy+4,12,10,0,0,TAU);ctx.fill();ctx.fillStyle='#efe6d2';ctx.beginPath();ctx.ellipse(x,yy,12,10,(i%3)*.4,0,TAU);ctx.fill();ctx.strokeStyle='#c8b898';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-8,yy-2);ctx.lineTo(x+8,yy-2);ctx.moveTo(x-7,yy+3);ctx.lineTo(x+7,yy+3);ctx.stroke()}
  void y}
@@ -16793,14 +16793,15 @@ function ramEnd(){const news=[];if(!ramPlay()||L.prac||L.casa||L.esc)return news
    if(all){RAM.unl.push(br);ramAdd(br,2,dayN()-RYEAR*2);news.push(t('ram.newBreed',{b:t('sb.'+br),p:capName(c)}))}}}
  ramSave();return news}
 // ---------- la granja: munyir les lleteres, esquilar un cop l'any i vendre-ho ----------
-const LAC={primavera:1,estiu:.8,tardor:.4,hivern:.1},fmtL=x=>fmtNum(Math.round(x*10)/10),milkP=b=>1.5+.7*rTr(b)[4],woolP=b=>.4+.3*rTr(b)[3];
+const LAC={primavera:1,estiu:.8,tardor:.4,hivern:.1},fmtL=x=>fmtNum(Math.round(x*10)/10),milkP=b=>(1.5+.7*rTr(b)[4])/10,woolP=b=>.4+.3*rTr(b)[3];
 let FARM=null;
 function ramProd(){if(!RAM.prod)RAM.prod={wool:0,woolV:0,milk:0,milkV:0,ud:{},yr:-1};const P=RAM.prod;if(!P.wl){P.wl={};for(const b of new Set(RAM.c.map(c=>c.b)))P.wl[b]=P.yr===ramYear()?.2:.9}ramGrow(P);return P}
 const SHN=b=>{const w=rTr(b)[3];return !w?0:b==='romanov'?3:(b==='islandesa'||b==='romney'||b==='corriedale')?2:1},YDAYS=GSEAL*4;
 const ramEwes=b=>RAM.c.filter(c=>c.b===b&&dayN()-c.d>=RYEAR).reduce((a,c)=>a+c.n,0)*.5;
 // com fa que han pasturat: contentes i ben alimentades fan més llet i més llana
 const ramGD=()=>RAM&&RAM.pg!=null?dayN()-RAM.pg:99,ramGF=()=>{if(!RAM||RAM.pg==null)return 1;const g=ramGD();return g<=1?1.25:g<=3?1:g<=6?.8:.6};
-const milkDay=b=>ramEwes(b)*rTr(b)[4]*.12*(LAC[gSeaOf(dayN())]||0)*ramGF(),udCap=b=>ramEwes(b)*rTr(b)[4]*.12*.5;
+// litres de veritat: una ripollesa (poc lletera) en fa ~1 L al dia; una lletera, uns 5
+const milkDay=b=>ramEwes(b)*rTr(b)[4]*1.2*(LAC[gSeaOf(dayN())]||0)*ramGF(),udCap=b=>ramEwes(b)*rTr(b)[4]*1.2*.5;
 function ramGrow(P){const now=GT()/864e5;if(!P.gt||P.gt>now+2)P.gt=now;const dd=Math.min(40,now-P.gt);if(dd<.004)return;P.gt=now;
  for(const b of new Set(RAM.c.map(c=>c.b))){const k=SHN(b);if(k)P.wl[b]=Math.min(1.25,(P.wl[b]||0)+dd*k/YDAYS*ramGF());if(rTr(b)[4])P.ud[b]=Math.min(udCap(b),(P.ud[b]||0)+dd*milkDay(b))}}
 const ramYear=()=>Math.floor(dayN()/(GSEAL*4)),ramAdOf=b=>{const d=dayN();return RAM.c.filter(c=>c.b===b&&d-c.d>=RYEAR).reduce((a,c)=>a+c.n,0)};
