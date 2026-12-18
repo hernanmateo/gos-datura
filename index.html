@@ -5977,7 +5977,14 @@ const I18N_ES=/*ES-INICIO*/{
  "afa.tot":"Recaudado desde el principio",
  "afa.sp":"Gastado en cosas para el patio",
  "afa.box":"En la caja del AMPA",
- "afa.slow":"Tiene {n} de {m} cosas. El AMPA compra como mucho una por estación: el patio se hace poco a poco, año tras año."}/*ES-FIN*/;
+ "afa.slow":"Tiene {n} de {m} cosas. El AMPA compra como mucho una por estación: el patio se hace poco a poco, año tras año.",
+ "villa.signV":"Casa de Vera",
+ "villa.vera":"Vera compró Can Riera cuando Octavi la puso a la venta. Derribó los muros, quitó las cámaras y convirtió la piscina en un huerto.",
+ "villa.veraN":"Ahora tiene tejado de teja, persianas verdes y la puerta siempre abierta. Los niños entran a buscar higos.",
+ "pn.vbuy.0":"Can Riera ya tiene nueva propietaria: Vera. La ha comprado a buen precio: nadie más quería una casa con tantas cámaras.",
+ "pn.vbuy.1":"Primero, fuera los muros. Una casa de pueblo no tiene que parecer una cárcel, ni por dentro ni por fuera.",
+ "pn.vbuy.2":"¿Y la piscina?",
+ "pn.vbuy.3":"Un huerto. Tomates para todos. Si Octavi lo viera, le daría algo."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10297,13 +10304,22 @@ function octFlee(){if(!FEAT.metge||!QM||!(L&&L.casa))return;const n=NPCS.find(x=
  if(!OCTF.run&&Math.hypot(QM.x-n.x,QM.y-n.y)<200)OCTF.run=1;
  if(OCTF.run){const tx=FERDOOR.x,ty=FERDOOR.y-24,dx=tx-n.x,dy=ty-n.y,D=Math.hypot(dx,dy);if(D<14){OCTF.hid=1;try{brThud()}catch(e){}buzz(18);toast(t('oct.slam'),2.6);return}const sp=Math.min(D,5);n.x+=dx/D*sp;n.y+=dy/D*sp;n.h=Math.atan2(dy,dx);if(n.path)n.path.length=0}}
 // el cotxe negre: arriba divendres a les set del vespre, es queda aparcat davant de Can Riera i se'n va diumenge a les sis
-function octCar(){if(!FEAT.metge||!polOn())return;let P;try{P=polLoad()}catch(e){return}if(P.fa==null||P.oct)return;try{if(!polOctHere())return}catch(e){return}
- const wd=gWd(),h=gHourS(),A=[150,260],B=[FERDOOR.x-120,FERDOOR.y+30];let k=-1,man=-1;
- if(wd===4&&h>=19&&h<19.25){k=(h-19)/.25}else if(wd===4&&h>=19.25&&h<19.4){k=1;man=(h-19.25)/.15}else if(wd===4&&h>=19.4||wd===5||wd===6&&h<18){k=1}else if(wd===6&&h>=18&&h<18.25){k=1-(h-18)/.25}
- if(k<0)return;const e=k*k*(3-2*k),x=A[0]+(B[0]-A[0])*e,y=A[1]+(B[1]-A[1])*e,ang=Math.atan2(B[1]-A[1],B[0]-A[0])+(wd===6&&h>=18?Math.PI:0);
+// el cotxe negre: divendres a les set arriba fins a la porta, la porta s'obre sola, entra i aparca al pàrquing de dins; diumenge a les sis se'n va
+const octCarSeq=()=>{try{const P=polLoad();if(!FEAT.metge||!polOn()||P.fa==null||P.oct||!polOctHere())return null}catch(e){return null}const wd=gWd(),h=gHourS();
+ if(wd===4&&h>=19&&h<20)return {ph:'in',k:h-19};if(wd===4&&h>=20||wd===5||wd===6&&h<18)return {ph:'park'};if(wd===6&&h>=18&&h<18.6)return {ph:'out',k:(h-18)/.6};return null};
+// la porta: 0 tancada, 1 oberta
+function octGate(){const s=octCarSeq();if(!s)return 0;const r=(a,b,k)=>clamp((k-a)/(b-a),0,1);
+ if(s.ph==='in'){const k=s.k;return k<.3?0:k<.4?r(.3,.4,k):k<.62?1:1-r(.62,.72,k)}if(s.ph==='out'){const k=s.k;return k<.15?r(0,.15,k):k<.6?1:1-r(.6,.75,k)}return 0}
+function octCarPos(){const s=octCarSeq();if(!s)return null;const cx=(FERZ[0]+FERZ[2])/2,y1=FERZ[3],A=[150,260],G=[cx,y1+40],G2=[cx,y1-30],Pk=[cx+92,y1-30];
+ const lerp=(a,b,k)=>{const e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,Math.atan2(b[1]-a[1],b[0]-a[0])]};
+ if(s.ph==='park')return [Pk[0],Pk[1],Math.PI];
+ if(s.ph==='in'){const k=s.k;if(k<.3)return lerp(A,G,k/.3);if(k<.4)return [G[0],G[1],-Math.PI/2];if(k<.52)return lerp(G,G2,(k-.4)/.12);if(k<.6){const q=lerp(G2,Pk,(k-.52)/.08);return [q[0],q[1],Math.PI*(k-.52)/.08>.5?Math.PI:-Math.PI/2]}return [Pk[0],Pk[1],Math.PI]}
+ const k=s.k;if(k<.15)return [Pk[0],Pk[1],Math.PI];if(k<.25){const q=lerp(Pk,G2,(k-.15)/.1);return [q[0],q[1],0]}if(k<.4)return lerp(G2,G,(k-.25)/.15);if(k<.6)return lerp(G,A,(k-.4)/.2);return null}
+function octCar(){const c=octCarPos();if(!c)return;const [x,y,ang]=c;
  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.roundRect(-30,-12,64,28,7);ctx.fill();ctx.fillStyle='#16171b';ctx.beginPath();ctx.roundRect(-32,-14,64,28,7);ctx.fill();
  ctx.fillStyle='#2a2d35';ctx.fillRect(-14,-12,28,24);ctx.fillStyle='rgba(40,50,70,.9)';ctx.fillRect(10,-11,8,22);ctx.fillRect(-20,-11,6,22);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(-28,-13,56,3);ctx.fillStyle='#e8e4c8';ctx.fillRect(29,-11,3,5);ctx.fillRect(29,6,3,5);ctx.restore();
- if(man>=0){const mx=B[0]+(FERDOOR.x-B[0])*man,my=B[1]+(FERDOOR.y-24-B[1])*man;try{drawPerson(mx,my,Math.atan2(FERDOOR.y-24-B[1],FERDOOR.x-B[0]),AV.octavi,T*3,false,1)}catch(e){}}}
+ // en baixa i entra a casa
+ const s=octCarSeq();if(s&&s.ph==='in'&&s.k>=.6&&s.k<.75){const m=(s.k-.6)/.15,cx=(FERZ[0]+FERZ[2])/2,hx=cx+40,hy=FERZ[1]+215,mx=x+(hx-x)*m,my=y-18+(hy-y+18)*m;try{drawPerson(mx,my,Math.atan2(hy-y,hx-x),AV.octavi,T*3,false,1)}catch(e){}}}
 function octIcLines(){const P=polLoad(),R=p=>Array.from({length:NK(p)},(_,i)=>p+i);let pool=P.oct?R('v.oct2.'):R('v.octavi.').concat(P.may==='ferran'?R('v.oct3.'):[]);if(FEAT.metge)pool=pool.concat(R(['v.octR0.','v.octR1.','v.octR2.','v.octR3.'][conLv()]));return pool}
 // ---------- el desnonament: amb l'ultradreta, la primera família que marxa no s'acomiada: la fa fora la policia ----------
 const DESNA={};for(let i=0;i<5;i++)DESNA['act'+i]={skin:['#efc4a2','#c98f63','#e8b894','#a8714e','#f0cfb0'][i],cloth:['#c23b2e','#2e6da4','#3f8f5f','#6a4a8a','#d08a2a'][i],hairS:['long','quiff','bob','cap','pony'][i],hair:['#2a1d14','#6a4a2a','#1f1916','#3a2a1a','#8a5a2a'][i],hatC:'#333'};
@@ -12292,7 +12308,7 @@ function polDay(dd){const P=polLoad();try{polDonDay(dd)}catch(e){}
  const base=10+polEqN()*2+eqm+(P.com&&P.com.ph==='fet'?6:0);
  // cada equipament surt per separat als balanços; la comissaria es paga sempre (amb en Josep Maria és l'únic que es paga sencer)
  if(FEAT.town){if(bf)twAdd('mant',-Math.round((10+polEqN()*2)*bf));for(const k in P.eqn)if(P.eqn[k].ok&&bf)twAdd(k==='escola'?'mEsc':k==='bib'?'mBib':k==='camp'?'mCamp':k==='hipica'?'mHip':k==='petanca'?'mPq':'mGr',-Math.round(EQN[k].mt*bf));if(P.com&&P.com.ph==='fet')twAdd('mCom',-POL_COMD);let inc=0;for(const k in P.re){const r=P.re[k];if(r&&r.ok)inc+=POL_EQ[r.k].i}if(inc&&!polClosed())twAdd('turq',Math.round(inc*(.8+srnd(dd*5+1)()*.4)*(gWd(dd)>=5?1.6:1)))}
- P.mant+=(96*bf-P.mant)*(bf?.12:.2);if(FEAT.metge){wearDay(P);if(P.oct&&P.may==='montse'&&!P.cs&&P.lv===0){P.cs=dd;if(FEAT.town)twAdd('casaS',-CASAB);whenFree(()=>showHint(`<p>${t('rt.expro')}</p>`,10,true),900)}}
+ P.mant+=(96*bf-P.mant)*(bf?.12:.2);if(FEAT.metge){wearDay(P);if(P.oct&&P.octD==null)P.octD=dd;if(P.oct&&!P.vb&&P.may==='montse'&&dd>=(P.octD??dd)+7&&polHere('vera')){P.vb=dd;polNews('vbuy')}if(P.oct&&P.may==='montse'&&!P.cs&&P.lv===0){P.cs=dd;if(FEAT.town)twAdd('casaS',-CASAB);whenFree(()=>showHint(`<p>${t('rt.expro')}</p>`,10,true),900)}}
  let m=10+.45*P.mant+.3*P.pop*100+(P.lv===1?4:0)+polEdu()*6;for(const k in P.re){const r=P.re[k];if(r&&r.ok)m+=POL_EQ[r.k].m}for(const k in P.eqn)if(P.eqn[k].ok)m+=EQN[k].m;
  if(P.com&&P.com.ph==='fet')m-=8;if(P.est&&P.est.ph==='fet')m-=8;if(P.mg!=null)m-=5;if(P.vg!=null)m-=4;if(polClosed())m-=8;
  // la sensació de seguretat: no passa mai res, però la por es contagia (campanya, càmeres, comissaria)
@@ -12323,6 +12339,7 @@ function polRecover(dd){const P=polLoad();if(P.may==='ferran')P.shv=1;P.may='mon
 // les visites de cada cosa nova al poble: en Quim les veu en arribar
 function polNewsShow(){if(!polOn()||uiBusy())return false;const P=polLoad();if(!P.news.length)return false;const k=P.news.shift();polSave();const L0=polLines(k);if(!L0)return false;DLG=null;dialogLines(L0,()=>{vTalk=null;vGridDirty();vGoalUI()},'pueblo');return true}
 function polLines(k){const P=polLoad(),R=P.last||{};
+ if(k==='vbuy')return [['narr','pn.vbuy.0'],['vera','pn.vbuy.1'],['quim','pn.vbuy.2'],['vera','pn.vbuy.3']];
  if(k==='desn'){let s='';try{const f=famById(P.evict.id);s=f?f.s:''}catch(e){}const vh=polHere('vera');return [['narr',['pn.desn.0',{s}]],vh?['vera',['pn.desn.v1',{s}]]:['narr','pn.desn.n1'],['narr','pn.desn.2'],['agent','pn.desn.3'],['narr','pn.desn.4'],[vh?'vera':'quim',vh?'pn.desn.v5':'pn.desn.q5']]}
  const S={mh:[['narr','pn.mh.0'],['mohamed','pn.mh.1'],['quim','pn.mh.2'],['mohamed','pn.mh.3']],
   fa0:[['narr','pn.fa0.0'],['ferran','pn.fa0.1']],
@@ -14687,7 +14704,7 @@ function nfeDraw(g,W,H,tm){if(!NFE)return;const S=NFE.L[Math.min(NFE.i,NFE.L.len
    if(r()<.18){g.fillStyle='#222';g.fillRect(x+6*s,y-30*s,12*s,20*s);g.fillStyle='rgba(180,220,255,.85)';g.fillRect(x+7.5*s,y-28.5*s,9*s,17*s)}
    if(clap&&r()<.5){g.fillStyle='#efc4a2';const o=Math.sin(tm*18+k)*4*s;g.beginPath();g.arc(x-6*s+o,y-16*s,3.4*s,0,TAU);g.arc(x+6*s-o,y-16*s,3.4*s,0,TAU);g.fill()}}}}
 
-function openVilla(){const P=polLoad(),sale=!!P.oct;const h=`<div class="k-box com-head"><img src="${portraitOf('octavi')}" alt=""><p>${t(sale?'villa.sale':'villa.own')}</p></div><div class="k-box"><ul class="tw-log"><li><span>${t('villa.who')}</span><b>${sale?t('villa.nobody'):'Octavi Riera'}</b></li><li><span>${t('villa.use')}</span><b>${t(sale?'villa.useS':'villa.useO')}</b></li></ul><p class="k-dim">${t('villa.note')}</p></div>${FEAT.metge&&!sale&&octWk()?`<button type="button" class="pe-btn" id="octIc">${t('oct.ic')}</button>`:FEAT.metge&&!sale?`<p class="k-dim">${t('oct.away')}</p>`:''}`;
+function openVilla(){const P=polLoad(),sale=!!P.oct;if(FEAT.metge&&P.vb){OBSCR=true;ONL.scr=false;$('cTitle').textContent=t('villa.signV');$('cList').innerHTML=`<div class="k-box com-head"><img src="${portraitOf('vera')}" alt=""><p>${t('villa.vera')}</p></div><div class="k-box"><p class="k-dim">${t('villa.veraN')}</p></div>`;$('concScr').classList.add('on');$('cList').scrollTop=0;return}const h=`<div class="k-box com-head"><img src="${portraitOf('octavi')}" alt=""><p>${t(sale?'villa.sale':'villa.own')}</p></div><div class="k-box"><ul class="tw-log"><li><span>${t('villa.who')}</span><b>${sale?t('villa.nobody'):'Octavi Riera'}</b></li><li><span>${t('villa.use')}</span><b>${t(sale?'villa.useS':'villa.useO')}</b></li></ul><p class="k-dim">${t('villa.note')}</p></div>${FEAT.metge&&!sale&&octWk()?`<button type="button" class="pe-btn" id="octIc">${t('oct.ic')}</button>`:FEAT.metge&&!sale?`<p class="k-dim">${t('oct.away')}</p>`:''}`;
  OBSCR=true;ONL.scr=false;$('cTitle').textContent=t('pol.villa');$('cList').innerHTML=h;$('concScr').classList.add('on');$('cList').scrollTop=0;
  const ic=$('octIc');if(ic)ic.onclick=()=>{$('concScr').classList.remove('on');OBSCR=false;const pool=octIcLines();if(!pool.length)return;DLG=null;dialogLines([['narr','oct.icN'],['octavi',pick(pool)],['narr','oct.icE']],()=>{vTalk=null},'pueblo')}}
 // ---------- els veïns: qui hi ha al poble, qui fa les maletes i qui ha marxat; «On és?» hi porta en Quim ----------
@@ -14991,7 +15008,7 @@ function drawShut(){const g=ctx;
  for(const pth of VPATHS){for(let i=1;i<pth.length&&k<n;i++){if(r()<.45)continue;const a=pth[i-1],b=pth[i],q=r(),x=a[0]+(b[0]-a[0])*q+(r()-.5)*70,y=a[1]+(b[1]-a[1])*q+(r()-.5)*70;k++;
   g.save();g.translate(x,y);g.rotate(r()*TAU);g.fillStyle='rgba(0,0,0,.18)';const s=r();if(s<.4){g.fillRect(-4,-3,10,8);g.fillStyle=C[(r()*C.length)|0];g.fillRect(-5,-4,10,8)}else if(s<.75){g.fillRect(-2,-5,6,11);g.fillStyle=C[1+((r()*4)|0)];g.fillRect(-3,-6,6,11);g.fillStyle='#ddd';g.fillRect(-3,-6,6,2)}else{g.beginPath();g.ellipse(1,1,7,5,0,0,TAU);g.fill();g.fillStyle='#2e2a26';g.beginPath();g.ellipse(0,0,7,5,0,0,TAU);g.fill()}g.restore()}if(k>=n)break}}
 function drawPol(t){if(!polOn()||!(L&&L.casa))return;try{qnBales(t)}catch(e){}drawFerVilla(t);drawComZ(t);drawEqn(t);polEmptyDraw(t);try{drawDeg(t)}catch(e){}polPosters(t);drawJmShop(t);polCams(t);try{recDraw(t)}catch(e){}}
-function polVillaDraw(t){const [x0,y0,x1,y1]=FERZ,cx=(x0+x1)/2,win=L.season==='hivern',g=ctx,P=polLoad();
+function polVillaDraw(t){const [x0,y0,x1,y1]=FERZ,cx=(x0+x1)/2,win=L.season==='hivern',g=ctx,P=polLoad();if(FEAT.metge&&P.vb){villaNice(t);return}
  g.fillStyle=win?'#e6edf2':'#7fa85a';g.fillRect(x0,y0,x1-x0,y1-y0);g.fillStyle=win?'rgba(255,255,255,.4)':'rgba(255,255,255,.08)';for(let x=x0+10;x<x1;x+=36)g.fillRect(x,y0+10,18,y1-y0-20);
  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(cx-150+10,y0+60+12,300,150);g.fillStyle='#e9e2d2';g.fillRect(cx-150,y0+60,300,150);g.fillStyle='#4a4f57';g.fillRect(cx-146,y0+64,292,142);g.fillStyle='#5a6069';g.fillRect(cx-146,y0+64,292,10);
  if(win){g.fillStyle='rgba(246,249,253,.92)';g.fillRect(cx-140,y0+76,280,124)}
@@ -15001,11 +15018,31 @@ function polVillaDraw(t){const [x0,y0,x1,y1]=FERZ,cx=(x0+x1)/2,win=L.season==='h
  for(const [xx,yy] of [[x0+40,y0+40],[x1-40,y0+40],[x0+40,y1-90],[x1-40,y1-90],[x0+40,(y0+y1)/2],[x1-40,(y0+y1)/2]]){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(xx+5,yy+6,11,14,0,0,TAU);g.fill();g.fillStyle='#24452a';g.beginPath();g.ellipse(xx,yy,10,13,0,0,TAU);g.fill()}
  const W=14;g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x0+5,y0+5,x1-x0,W);g.fillRect(x0+5,y0+5,W,y1-y0);g.fillStyle='#b7ae9c';g.fillRect(x0,y0,x1-x0,W);g.fillRect(x0,y0,W,y1-y0);g.fillRect(x1-W,y0,W,y1-y0);g.fillRect(x0,y1-W,cx-40-x0,W);g.fillRect(cx+40,y1-W,x1-cx-40,W);
  g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x0,y0,x1-x0,3);if(win){g.fillStyle='rgba(248,250,253,.9)';g.fillRect(x0,y0,x1-x0,6);g.fillRect(x0,y1-W,cx-40-x0,6);g.fillRect(cx+40,y1-W,x1-cx-40,6)}
- g.fillStyle='#3a3a3e';g.fillRect(cx-40,y1-W+4,80,6);g.fillStyle='#6a6258';g.fillRect(cx-50,y1-W-6,14,W+12);g.fillRect(cx+36,y1-W-6,14,W+12);
+ {const o=FEAT.metge?octGate():0;g.fillStyle='#3a3a3e';g.fillRect(cx-40,y1-W+4,80*(1-o),6);if(FEAT.metge&&!P.oct){g.fillStyle='#8a8c90';g.fillRect(cx+50,y1-W-36,84,32);g.strokeStyle='#f2efe8';g.lineWidth=1.5;g.strokeRect(cx+54,y1-W-32,76,24);g.fillStyle='#f2efe8';g.font='700 10px Outfit,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('P',cx+134-8,y1-W-28)}}g.fillStyle='#6a6258';g.fillRect(cx-50,y1-W-6,14,W+12);g.fillRect(cx+36,y1-W-6,14,W+12);
  for(const [xx,yy] of [[x0+6,y0+6],[x1-6,y0+6],[x0+6,y1-6],[x1-6,y1-6],[cx-44,y1-W-8],[cx+44,y1-W-8]]){g.fillStyle='#222';g.fillRect(xx-4,yy-4,8,8);g.fillStyle=Math.sin(t*3+xx)>.6?'#ff3a2a':'#5a1a14';g.fillRect(xx-1.5,yy-1.5,3,3)}
  // quan l'Octavi se'n va, la casa queda en venda
  if(P.oct){g.fillStyle='#f4efe4';g.fillRect(cx+60,y1-W-40,70,30);g.fillStyle='#b5532e';g.fillRect(cx+60,y1-W-40,70,8);g.fillStyle='#5a4a3a';g.fillRect(cx+92,y1-W-10,5,16)}
  drawSign(cx,y1+26,polT(P.oct?'pol.villaV':'pol.villa'),1)}
+// la Vera compra Can Riera: fora murs alts i càmeres; teulada de teula, hort on hi havia la piscina, arbres fruiters i la porta sempre oberta
+function villaNice(t){const [x0,y0,x1,y1]=FERZ,cx=(x0+x1)/2,win=L.season==='hivern',g=ctx,r=srnd(331);
+ g.fillStyle=win?'#e6edf2':'#86ad5e';g.fillRect(x0,y0,x1-x0,y1-y0);
+ for(let i=0;i<60;i++){g.fillStyle=['#e8d36a','#f2f2f2','#d98ab0','#b0c8f0'][i%4];g.globalAlpha=win?.2:.8;g.beginPath();g.arc(x0+20+r()*(x1-x0-40),y0+20+r()*(y1-y0-40),2,0,TAU);g.fill()}g.globalAlpha=1;
+ // la casa: pedra i teula
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(cx-130+8,y0+70+10,260,130);g.fillStyle='#cdb79a';g.fillRect(cx-130,y0+70,260,130);
+ g.fillStyle=win?'#eef2f6':'#b5532e';g.fillRect(cx-136,y0+64,272,92);g.fillStyle=win?'#dfe6ec':'#9a4426';g.fillRect(cx-136,y0+108,272,4);
+ if(!win){g.fillStyle='rgba(0,0,0,.12)';for(let x=cx-136;x<cx+136;x+=12)g.fillRect(x,y0+64,2,92)}
+ for(let i=0;i<4;i++){const wx=cx-105+i*62;g.fillStyle='#8fb7c9';g.fillRect(wx,y0+165,24,26);g.fillStyle='#3f7a4a';g.fillRect(wx-8,y0+165,7,26);g.fillRect(wx+25,y0+165,7,26);g.fillStyle='#c23b2e';for(let k=0;k<4;k++){g.beginPath();g.arc(wx+3+k*6,y0+194,3,0,TAU);g.fill()}}
+ g.fillStyle='#7a4f2a';g.fillRect(cx-12,y0+172,24,28);
+ // l'hort on hi havia la piscina
+ g.fillStyle='#6b4a2e';g.fillRect(cx-110,y0+240,220,90);for(let i=0;i<6;i++){g.fillStyle='#5a3c24';g.fillRect(cx-104,y0+248+i*14,208,6);if(!win)for(let k=0;k<12;k++){g.fillStyle=i%2?'#4f8a3a':'#6aa04a';g.beginPath();g.arc(cx-96+k*17,y0+251+i*14,4,0,TAU);g.fill()}}
+ // fruiters
+ for(const [xx,yy] of [[x0+50,y0+60],[x1-50,y0+60],[x0+50,y1-80],[x1-50,y1-80],[x0+60,(y0+y1)/2],[x1-60,(y0+y1)/2]]){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(xx+5,yy+6,19,0,TAU);g.fill();g.fillStyle=win?'#8a7a6a':'#4f8a3a';g.beginPath();g.arc(xx,yy,18,0,TAU);g.fill();if(!win&&L.season!=='hivern'){g.fillStyle=L.season==='primavera'?'#f6d4e0':'#e0533f';for(let k=0;k<5;k++){g.beginPath();g.arc(xx-9+k*4.5,yy-6+(k%2)*9,2.6,0,TAU);g.fill()}}}
+ // banc i paret seca baixa, amb la porta oberta
+ g.fillStyle='#8a6a40';g.fillRect(cx+150,y0+250,40,10);
+ g.fillStyle='#a8a090';const wall=(a,b,c,d)=>{g.fillRect(a,b,c,d);g.fillStyle='rgba(0,0,0,.12)';for(let x=a;x<a+c;x+=9)for(let y=b;y<b+d;y+=5)g.fillRect(x+((y/5)%2?4:0),y,1,5);g.fillStyle='#a8a090'};
+ wall(x0,y0,x1-x0,7);wall(x0,y0,7,y1-y0);wall(x1-7,y0,7,y1-y0);wall(x0,y1-7,cx-40-x0,7);wall(cx+40,y1-7,x1-cx-40,7);
+ g.fillStyle='#7a5a34';g.save();g.translate(cx-40,y1-4);g.rotate(-1.1);g.fillRect(0,-3,36,5);g.restore();
+ drawSign(cx,y1+26,t('villa.signV'),1)}
 function drawFerVilla(t){const P=polLoad();if(P.fa==null)return;const p=clamp((gDay()+gHour()/24-P.fa)/VILLA_D,0,1);if(p<1)obBuilding(FERZ,p,()=>polVillaDraw(t),t);else polVillaDraw(t)}
 // la ferreteria d'en Josep Maria, als baixos de casa seva
 function drawJmShop(t){if(!polFerHere())return;const v=VHOUSES[JMH],x=v[0],y=v[1]+v[3]/2+4;ctx.save();ctx.translate(x,y);ctx.rotate(v[5]||0);
