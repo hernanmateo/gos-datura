@@ -194,7 +194,13 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 #finale{position:fixed;inset:0;z-index:9800;background:#000;display:none;overflow:hidden;cursor:default}#finale.on{display:block}
 #finale .fn-st{position:absolute;inset:0}
 #finale .fn-pl{position:absolute;inset:-6%;background-size:cover;background-position:center;opacity:0;transition:opacity 4.2s ease-in-out;filter:grayscale(1) sepia(.32) contrast(1.08) brightness(.92)}
-#finale .fn-pl.in{opacity:1}#finale .fn-pl.kb0{animation:fnkb0 19s linear forwards}#finale .fn-pl.kb1{animation:fnkb1 19s linear forwards}
+#finale .fn-pl.in{opacity:1}
+/* l'última làmina, la nit: algunes estrelles destellen, a poc a poc */
+#finale .fn-tw{position:absolute;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fffaf0;opacity:0;box-shadow:0 0 5px 1.5px rgba(255,248,228,.55);animation:fntw var(--d) ease-in-out var(--dl) infinite}
+#finale .fn-tw::before,#finale .fn-tw::after{content:'';position:absolute;left:50%;top:50%;width:var(--l,16px);height:1px;background:linear-gradient(90deg,rgba(255,250,236,0),rgba(255,250,236,.75),rgba(255,250,236,0));transform:translate(-50%,-50%)}
+#finale .fn-tw::after{transform:translate(-50%,-50%) rotate(90deg)}
+@keyframes fntw{0%,100%{opacity:0;transform:scale(.35) rotate(0deg)}40%{opacity:.95;transform:scale(1) rotate(8deg)}55%{opacity:.75;transform:scale(.85) rotate(10deg)}80%{opacity:.1;transform:scale(.5) rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){#finale .fn-tw{animation:none;opacity:.6}}#finale .fn-pl.kb0{animation:fnkb0 19s linear forwards}#finale .fn-pl.kb1{animation:fnkb1 19s linear forwards}
 @keyframes fnkb0{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}@keyframes fnkb1{from{transform:scale(1.12) translate(2%,1%)}to{transform:scale(1) translate(0,0)}}
 #finale::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.78) 100%)}
 #finale .fn-print .fn-gr{position:absolute;inset:10px 10px 38px;pointer-events:none;opacity:0;transition:opacity 3s ease;mix-blend-mode:multiply;background-image:var(--grain);background-size:180px 180px}
@@ -18024,7 +18030,8 @@ function finStart(then,ph0){if(FIN)return;initAudio();closeRadial();const el=$('
  if(!el.style.getPropertyValue('--grain')){try{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),im=g.createImageData(180,180);for(let i=0;i<im.data.length;i+=4){const v=200+Math.random()*55-(Math.random()<.04?120:0);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);el.style.setProperty('--grain',`url(${c.toDataURL()})`)}catch(e){}}
  {let cr=el.querySelector('.fn-cr');if(!cr){cr=document.createElement('div');cr.className='fn-cr';el.appendChild(cr)}cr.className='fn-cr';cr.innerHTML='';const NC=16,span=(N-1)*SL-3,step=span/NC;
   for(let i=0;i<NC;i++){const s0=3+i*step;later(()=>{cr.className='fn-cr a'+[0,1,2,3,4,5,6,1,3,5,2,6,4,0,5,3][i];cr.innerHTML=`<small>${esc(t('fin.cr.'+i))}</small><b>Hernán Mateo</b>`;requestAnimationFrame(()=>requestAnimationFrame(()=>cr.classList.add('r')))},s0);later(()=>cr.classList.add('n'),s0+1.5);later(()=>{cr.classList.add('o');cr.classList.remove('r')},s0+step-2.7);later(()=>{cr.classList.add('p');cr.classList.remove('n')},s0+step-2.0)}}
- for(let i=0;i<N;i++)later(()=>{const p=document.createElement('div');p.className='fn-pl kb'+(i%2);p.style.backgroundImage=`url(${FINFOTOS[i]||finPlate(i)})`;st.appendChild(p);requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('in')));
+ for(let i=0;i<N;i++)later(()=>{const p=document.createElement('div');p.className='fn-pl kb'+(i%2);p.style.backgroundImage=`url(${FINFOTOS[i]||finPlate(i)})`;st.appendChild(p);
+  if(i%8===7&&!FINFOTOS[i]){const q=srnd(4242);for(let k=0;k<9;k++){const s=document.createElement('i');s.className='fn-tw';s.style.left=(8+q()*84).toFixed(1)+'%';s.style.top=(6+q()*40).toFixed(1)+'%';s.style.setProperty('--d',(3.8+q()*3.4).toFixed(2)+'s');s.style.setProperty('--dl',(6+k*1.1+q()*.8).toFixed(2)+'s');s.style.setProperty('--l',(12+q()*10|0)+'px');p.appendChild(s)}}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('in')));
    const prev=st.children[st.children.length-2];if(prev)setTimeout(()=>prev.remove(),4600)
    tx.classList.remove('in');setTimeout(()=>{tx.textContent=t('fin.'+i);tx.classList.add('in')},2200)},.6+i*SL);
  later(()=>{tx.classList.remove('in');const p=st.lastChild;if(p)p.classList.remove('in')},N*SL);
