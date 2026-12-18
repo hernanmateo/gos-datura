@@ -7676,12 +7676,15 @@ function herdPlan(dt){FREE_N=0;if(!F.n||phase!=='play')return;HERD.clk=(HERD.clk
  // atascado contra algo: empujar un rato desde un lado
  if(HERD.stall>14&&HERD.biasT<=0){HERD.bias=(Math.random()<.5?-1:1)*.6;HERD.biasT=7;HERD.stall=6}
  if(HERD.biasT>0){HERD.biasT-=dt;const c=Math.cos(HERD.bias),sn=Math.sin(HERD.bias),x=ux*c-uy*sn;uy=ux*sn+uy*c;ux=x}else HERD.bias=0;
+ // el pastor va al davant cridant-les: els gossos es posen a la cua, darrere del ramat, i caminen tranquils perquè no se n'escapi cap pel darrere
+ const lead=!!(SH&&SH.call&&!HERD.gate&&Math.hypot(SH.x-C.x,SH.y-C.y)<C.r+900);HERD.lead=lead;
+ if(lead){const lx=SH.x-C.x,ly=SH.y-C.y,ll=Math.hypot(lx,ly)||1;ux=lx/ll;uy=ly/ll}
  HERD.ux+=(ux-HERD.ux)*Math.min(1,dt*1.5);HERD.uy+=(uy-HERD.uy)*Math.min(1,dt*1.5);
  // presión: ¿avanza el rebaño hacia donde debe?
  const vp=F.vx*HERD.ux+F.vy*HERD.uy,near=end-HERD.s<C.r+260;
  // si no avanza, el perro va acortando distancia poco a poco (despacio y firme) hasta que se mueve
  HERD.sq=clamp((HERD.sq||0)+(vp<10&&F.st<.4?dt*12:-dt*30),0,170);
- const pt=F.st>.5?0:F.st>.35?.3:vp<14?1:vp>34?.25:.6;HERD.push+=(pt-HERD.push)*Math.min(1,dt*(pt>HERD.push?.5:.8));
+ const pt=lead||F.st>.5?0:F.st>.35?.3:vp<14?1:vp>34?.25:.6;if(lead)HERD.sq=0;HERD.push+=(pt-HERD.push)*Math.min(1,dt*(pt>HERD.push?.5:.8));
  // abanico detrás del rebaño, cada perro en su sitio (por orden alrededor, así nunca se cruzan)
  if(!fr.length)return;
  // pocas ovejas no necesitan muchos perros: trabajan los más cercanos y los demás esperan echados, mirando
@@ -7691,7 +7694,7 @@ function herdPlan(dt){FREE_N=0;if(!F.n||phase!=='play')return;HERD.clk=(HERD.clk
  const back=Math.atan2(-HERD.uy,-HERD.ux),n=fr.length,W=n===1?0:Math.min(near?.95:1.25,.55+.3*(n-2));
  fr.sort((a,b)=>adiff(back,Math.atan2(a.y-C.y,a.x-C.x))-adiff(back,Math.atan2(b.y-C.y,b.x-C.x)));
  fr.forEach((d,k)=>{const off=n===1?0:-W+2*W*k/(n-1),wing=Math.abs(off)>.7;
-  let gap=(wing?120:125)-90*HERD.push-HERD.sq*(wing?.5:1)+(F.st>.45?55:0)+(near?20:0);
+  let gap=(wing?120:125)-90*HERD.push-HERD.sq*(wing?.5:1)+(F.st>.45?55:0)+(near?20:0)+(lead?60:0);
   d.slotA=back+off;d.slotR=C.r+Math.max(-C.r*.2,gap);d.slotWing=wing})}
 
 function freeDogNear(s){let b=null,bd=1e9;for(const d of dogs){if(d.order!=='libre'||d.fam==='p'||d.path.length||d.key||d.ptr!==null)continue;const dd=Math.hypot(d.x-s.x,d.y-s.y)*(d.hab==='olfato'?.45:d.hab==='autonomia'?.7:1);if(dd<bd){bd=dd;b=d}}return b}
@@ -7782,15 +7785,15 @@ function updDog(d,dt){
    if(d.flank){d.flT=(d.flT||0)+dt;if(d.flB===undefined||Math.abs(del)<d.flB-.3){d.flB=Math.abs(del);d.flT=0}
     if(d.flT>8){d.flank=false;d.ovA=ac;d.ovT=7;d.flT=0;d.flB=undefined}}else{d.flT=0;d.flB=undefined}
    let T;
-   if(d.flank){mode='lrodea';d.lying=false;const a=ac+d.fdir*Math.min(.7,Math.abs(del)+.15),rr=rayWall(Cx,Cy,a,Cr+200);T=[Cx+Math.cos(a)*rr,Cy+Math.sin(a)*rr];want=(F.st>.45?150:200)*d.spd}
+   if(d.flank){mode='lrodea';d.lying=false;const a=ac+d.fdir*Math.min(.7,Math.abs(del)+.15),rr=rayWall(Cx,Cy,a,Cr+200);T=[Cx+Math.cos(a)*rr,Cy+Math.sin(a)*rr];want=(F.st>.45||HERD.lead?130:200)*d.spd}
    else{const rr=rayWall(Cx,Cy,slotA,d.slotR);T=[Cx+Math.cos(slotA)*rr,Cy+Math.sin(slotA)*rr];
     const e=Math.hypot(T[0]-d.x,T[1]-d.y),close=Math.sqrt(nd)<70;
     // rebaño asustado y perro encima: se echa y espera a que se calme (como hacen los border collies)
     if(d.lieT>0){d.lieT-=dt;mode='ojo';lie=true}
     else if(F.st>.72-d.int*.22&&close&&!d.slotWing){d.lieT=rnd(1.6,2.6);mode='ojo';lie=true}
-    else{mode=HERD.push>.6?'empuja':'acecho';if(HERD.sq>55&&Math.sqrt(nd)<90&&Math.random()<dt*.3)bark(d,2+(Math.random()<.4),1);   // el rebaño se ha plantado: un par de ladridos para moverlo
+    else{mode=HERD.push>.6?'empuja':'acecho';if(!HERD.lead&&HERD.sq>55&&Math.sqrt(nd)<90&&Math.random()<dt*.3)bark(d,2+(Math.random()<.4),1);   // el rebaño se ha plantado: un par de ladridos para moverlo
      // va a su sitio y, una vez allí, sigue el paso del rebaño (sin acelerones ni pasitos)
-     want=e<16?fspd*.95:Math.min(165,e*1.5+fspd*.8);want*=d.spd*(.85+.25*d.int)*(Math.sqrt(nd)<40?.5:1)}}
+     want=e<16?fspd*.95:Math.min(HERD.lead?95:165,e*1.5+fspd*.8);if(HERD.lead)mode='acecho';want*=d.spd*(.85+.25*d.int)*(Math.sqrt(nd)<40?.5:1)}}
    // el objetivo se suaviza: el centro del rebaño se mueve a cada instante y eso hacía temblar al perro
    if(d.stx===undefined||Math.hypot(T[0]-d.stx,T[1]-d.sty)>500){d.stx=T[0];d.sty=T[1]}
    const kS=Math.min(1,dt*(d.flank?3.5:2.2)*(.55+d.int*.9));d.stx+=(T[0]-d.stx)*kS;d.sty+=(T[1]-d.sty)*kS;tx=d.stx;ty=d.sty;
@@ -10050,7 +10053,8 @@ function updYardSheep(dt){const P=penR();if(!P)return;for(const s of sheep){s.ph
   if(d<6){s.tg=null;s.wait=rnd(4,14);continue}s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*2);const v=14*s.sp;s.vx=Math.cos(s.h)*v;s.vy=Math.sin(s.h)*v;s.x+=s.vx*dt;s.y+=s.vy*dt}}
 // letrero: marrón si solo indica; dorado y con flecha si se puede entrar (lleva a una tienda, a un concurso, a jugar...)
 // mai més ample que la pantalla: si de prop no hi cap, es fa més petit
-function drawSign(x,y,txt,tap){let px=clamp(1/cam.s*.9,1,2.1);ctx.font=`700 ${Math.round(17*px)}px Outfit,system-ui,sans-serif`;{const w0=(ctx.measureText(txt).width+(tap?40:22)*px)*cam.s,mx=vw-32;if(w0>mx){px*=mx/w0;ctx.font=`700 ${Math.max(6,17*px)}px Outfit,system-ui,sans-serif`}}const tw=ctx.measureText(txt).width,w=tw+(tap?40:22)*px,h=28*px;
+let OBSQ=null;   // mentre es dibuixa una obra retallada, els cartells s'esperen i surten sencers després
+function drawSign(x,y,txt,tap){if(OBSQ){OBSQ.push([x,y,txt,tap]);return}let px=clamp(1/cam.s*.9,1,2.1);ctx.font=`700 ${Math.round(17*px)}px Outfit,system-ui,sans-serif`;{const w0=(ctx.measureText(txt).width+(tap?40:22)*px)*cam.s,mx=vw-32;if(w0>mx){px*=mx/w0;ctx.font=`700 ${Math.max(6,17*px)}px Outfit,system-ui,sans-serif`}}const tw=ctx.measureText(txt).width,w=tw+(tap?40:22)*px,h=28*px;
  ctx.fillStyle='rgba(0,0,0,.22)';if(tap){rr(x-w/2+2*px,y-h/2+3*px,w,h,h/2);ctx.fill()}else ctx.fillRect(x-w/2+3*px,y-h/2+4*px,w,h);
  if(tap){rr(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle='#efbb5c';ctx.fill();ctx.strokeStyle='#fff6dc';ctx.lineWidth=2*px;ctx.stroke();const pu=(T*.8)%1;ctx.strokeStyle=`rgba(239,187,92,${.6*(1-pu)})`;ctx.lineWidth=2*px;rr(x-w/2-pu*8*px,y-h/2-pu*8*px,w+pu*16*px,h+pu*16*px,h/2+pu*8*px);ctx.stroke();
   ctx.fillStyle='#3a2619';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x-7*px,y+1*px);const cx=x+tw/2+4*px;ctx.strokeStyle='#3a2619';ctx.lineWidth=2.4*px;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,y-5*px);ctx.lineTo(cx+5*px,y);ctx.lineTo(cx,y+5*px);ctx.stroke();return}
@@ -11107,7 +11111,7 @@ function obDirt(R){const [x0,y0,x1,y1]=R;ctx.fillStyle='#a88a62';ctx.fillRect(x0
 function obMaterials(R){const [x0,y0,x1,y1]=R;ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x1-56,y1-44,44,30);ctx.fillStyle='#b5532e';for(let i=0;i<3;i++)for(let j=0;j<2;j++)ctx.fillRect(x1-58+i*14,y1-46+j*13,12,11);
  ctx.fillStyle='#d8c7a0';ctx.beginPath();ctx.ellipse(x0+34,y1-30,22,14,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(x0+29,y1-34,9,5,0,0,TAU);ctx.fill()}
 // mentre s'aixeca: tanca d'obra, terra remogut, l'obra que apareix de mica en mica, bastida a la vora i dos paletes
-function obBuilding(R,p,draw,t){obDirt(R);const [x0,y0,x1,y1]=R,xe=x0+(x1-x0)*p;ctx.save();ctx.beginPath();ctx.rect(x0,y0-30,xe-x0,y1-y0+60);ctx.clip();draw();ctx.restore();
+function obBuilding(R,p,draw,t){obDirt(R);const [x0,y0,x1,y1]=R,xe=x0+(x1-x0)*p;ctx.save();ctx.beginPath();ctx.rect(x0,y0-30,xe-x0,y1-y0+60);ctx.clip();OBSQ=[];try{draw()}finally{const q=OBSQ;OBSQ=null;ctx.restore();for(const a of q)drawSign(...a)}
  if(p<1){ctx.strokeStyle='rgba(110,80,50,.85)';ctx.lineWidth=2;for(let y=y0+14;y<y1-10;y+=22){ctx.beginPath();ctx.moveTo(xe-8,y);ctx.lineTo(xe+8,y);ctx.stroke()}ctx.beginPath();ctx.moveTo(xe-8,y0+12);ctx.lineTo(xe-8,y1-12);ctx.moveTo(xe+8,y0+12);ctx.lineTo(xe+8,y1-12);ctx.stroke();
   obMaterials(R);obWorkers(R,p,t,2)}obFence(R)}
 function obSign(x,y,txt){drawSign(x,y,txt,0)}
@@ -12590,14 +12594,14 @@ function drawDeix(tm){if(!FEAT.brossa)return;const st=twSt(),r=srnd(77);
   for(let i=0;i<5;i++)brFlies(D[0]+150+i*170,D[1]+120+(i%2)*200,9,tm+i,70);
   for(let i=0;i<4;i++)brStink(D[0]+220+i*200,D[1]+200+(i%2)*150,tm+i*.3);
   drawSign(BRDOOR.x,BRDOOR.y-34,t('br.dump'),1)}
- if(st===1)obBuilding(RECZ,twProg(),()=>drawRecic(tm),tm);
+ if(st===1){obBuilding(RECZ,twProg(),()=>drawRecic(tm,1),tm);drawSign((RECZ[0]+RECZ[2])/2,RECZ[1]-24,t('br.recic'),1)}
  if(st>=2)drawRecic(tm);
  if(st===3)obBuilding(PISZ,twProg(),()=>drawPista(tm),tm);
  if(st>=4)drawPista(tm)}
-function drawRecic(tm){const R=RECZ;ctx.fillStyle='#b8b2a2';ctx.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.fillStyle='rgba(255,255,255,.12)';for(let x=R[0]+10;x<R[2];x+=22)for(let y=R[1]+10;y<R[3];y+=22)ctx.fillRect(x,y,3,3);
+function drawRecic(tm,noSign){const R=RECZ;ctx.fillStyle='#b8b2a2';ctx.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.fillStyle='rgba(255,255,255,.12)';for(let x=R[0]+10;x<R[2];x+=22)for(let y=R[1]+10;y<R[3];y+=22)ctx.fillRect(x,y,3,3);
  fenceRect(R);const cs=['pla','pap','vid','org','reb'];cs.forEach((k,i)=>{const x=R[0]+30+i*60,y=R[1]+40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,46,70);ctx.fillStyle=BRC[k];ctx.fillRect(x,y,46,70);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y,46,10);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+10,y+20,26,4)});
  hut(R[2]-110,R[3]-90,90,62,'#7a8a5a');for(let i=0;i<3;i++){ctx.fillStyle='#4f8a3a';ctx.beginPath();ctx.arc(R[0]+40+i*36,R[3]-24,13,0,TAU);ctx.fill()}
- drawSign((R[0]+R[2])/2,R[1]-24,t('br.recic'),1)}
+ if(!noSign)drawSign((R[0]+R[2])/2,R[1]-24,t('br.recic'),1)}
 // la pista: a l'hivern, neu, telesquí i gent esquiant; la resta de l'any, baixada en bici (primavera i tardor) o trineu d'herba (estiu)
 // la pista: a l'hivern, esquí; la resta de l'any, bici. El golf només hi és si el va fer en Josep Maria (i si n'hi ha, a l'estiu es veu el golf)
 const golfOk=()=>{try{const P=polLoad();return P.golf!=null&&gDay()>P.golf}catch(e){return false}};
