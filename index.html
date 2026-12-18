@@ -12204,7 +12204,8 @@ function evTap(w,r){if(!yardFull)return false;if(cstEvTap(w,r))return true;try{i
 function evArrive(k){if(nwArrive(k))return;if(cstEvArrive(k))return;if(k==='pq'){pqArrive();return}if(k==='hip'){hipOpen();return}if(k==='preg'){if(festaPres())fmArrive();else fmPreg();return}if(k==='nfe'){nfeOpen();return}if(k==='srdg'){srdOpen({ev:'glor'});return}if(k==='ovella'){evSheepFind();return}if(k==='gat'){evCat()}}
 // ---------- obres del poble: proposes una obra al ple, convences els veïns, s'aixeca a poc a poc; i de tant en tant arriben veïns nous i es fan casa ----------
 // Els solars són fixos i nets d'arbres; quina obra va a cada solar, què en pensa cada veí i l'ordre dels veïns nous canvien per a cada jugador (gos.vseed).
-function obLotsAll(){return [[180,-80,400,100],[-100,0,120,180],[-1090,-250,-870,-70],[-420,-55,-200,125],[1950,690,2170,870],[2230,970,2450,1150],[760,-190,980,-10]]}
+// els solars de les obres: mai a sobre del consultori, la hípica ni cap casa (el 2n i el 7è s'han mogut perquè aquests edificis van arribar després)
+function obLotsAll(){return [[180,-80,400,100],[-750,10,-530,190],[-1090,-250,-870,-70],[-420,-55,-200,125],[1950,690,2170,870],[2230,970,2450,1150],[740,-650,960,-470]]}
 const LOTC=obLotsAll().slice(0,4),LOTH=obLotsAll().slice(4);
 // el parc i el monument ja no es fan (no quedaven bé i atapeïen el poble): es mantenen a la llista perquè els solars no canviïn de lloc
 const OBOFF=new Set(['parc','monument']),obKs=()=>OBK.filter(k=>!OBOFF.has(k));
@@ -14865,7 +14866,7 @@ const srdClk=()=>performance.now()/1000;
 // ---------- el jardí del casal: on la colla assaja (dimarts i divendres al vespre) i on es ballen sardanes (diumenge al matí) ----------
 // el jardí, just davant del casal (on hi ha la terrassa); on el camí hi passa per davant, al darrere
 // el jardí de cada solar, sempre en terra lliure (mai a sobre d'una casa, un camí o el riu)
-function cstGardens(){const L0=LOTC;return [[L0[0][0]+20,L0[0][1]-176,L0[0][2],L0[0][1]-6],[-80,-155,100,-5],[L0[2][0]-20,L0[2][3]+14,L0[2][2]+40,L0[2][3]+250],[-510,-250,-330,-100]]}
+function cstGardens(){const L0=LOTC;return [[L0[0][0]+20,L0[0][1]-176,L0[0][2],L0[0][1]-6],[L0[1][0]-10,L0[1][3]+10,L0[1][0]+130,L0[1][3]+125],[L0[2][0]-20,L0[2][3]+14,L0[2][2]+40,L0[2][3]+250],[-185,-40,-15,90]]}
 function cstGarden(){if(!FEAT.cst)return null;let O;try{O=obLoad()}catch(e){return null}if(!casalOn())return null;const i=LOTC.indexOf(obLot('casal'));return i>=0?cstGardens()[i]:null}
 // un castell vist de dalt: la pinya en anelles, el tronc al mig i cada pis una mica més amunt (i més gran) que l'anterior
 function drawCastellTop(x,y,c,lv,col,tm,sc,pinya){sc=sc||1;const w=c.P?1:c.w,nL=c.P?c.pis:c.pis;lv=Math.min(lv,nL);
@@ -16462,7 +16463,7 @@ function nfeWTick(tm){const N=NFE,now=performance.now(),dt=Math.min(.05,(now-N.l
   // al convent s'hi entra per la porta: primer s'hi posa davant i després passa recte, sense fregar la paret (si no, la paret l'empeny i torna a provar-ho)
   if(!N.walk&&S.loc==='kas'){const xi=CONVR[2]-CONVW;q=QM.x>xi-14&&Math.abs(QM.y-CONVD.y)>10&&QM.x>CONVR[2]-4?{x:CONVD.x+14,y:CONVD.y}:{x:xi-46,y:CONVD.y+6}}
   const dx=q.x-QM.x,dy=q.y-QM.y,d=Math.hypot(dx,dy),v=d<3?0:Math.min(d*2.2,105);if(v){QM.x+=dx/d*v*dt;QM.y+=dy/d*v*dt;QM.h+=adiff(QM.h,Math.atan2(dy,dx))*Math.min(1,dt*6);QM.g+=dt*4*v/118}else{QM.h+=adiff(QM.h,Math.atan2(N.pos.y-QM.y,N.pos.x-QM.x))*Math.min(1,dt*4)}QM.path=[];QM.v=v;QM.follow=true}
- const L0=t(S.k).length;if(!N.inside&&!N.walk&&!N.down&&now-N.st>Math.max(4200,L0*65))nfeNext()}
+ /* les frases no passen soles: esperen el toc */}
 function nfeWDraw(tm){const N=NFE;nfeWTick(tm);if(!NFE)return;const S=N.L[Math.min(N.i,N.L.length-1)],p=N.pos,now=performance.now(),who=S.w,dt=Math.min(.05,(now-(N.lt2||now))/1000);N.lt2=now;
  const one=(x,y,a,A,sc,g)=>{ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-x,-y);drawPerson(x,y,a,A,g,false);ctx.restore()};
  const NA=26,NK=10;if(!N.ag){N.ag=[];for(let i=0;i<NA;i++){const r=srnd(i*11+5);N.ag.push({x:p.x+(r()-.5)*120,y:p.y+(r()-.5)*90,h:-Math.PI/2,g:0,sp:68+r()*14,ph:r()*6,jit:r()})}}
@@ -16600,7 +16601,7 @@ function nfeNext(){if(!NFE)return;const now=performance.now();if(NFE.i>=0&&now-N
  if(fx==='jesus'){NFE.fall=now;try{pClick(160,.12);setTimeout(()=>pClick(110,.12),220)}catch(e){}}if(fx==='clap'||fx==='fum'){NFE.clap=now;try{clapSnd(2.2,.4)}catch(e){}}if(fx==='count'){NFE.count=now}
  if(fx==='dance'){NFE.dance=now;nfeTune('song1')}if(fx==='song0'||fx==='song1'||fx==='choir'||fx==='fum'){NFE.song=now;nfeTune(fx==='fum'?'choir':fx)}hap('tick')}
 function nfeLoop(){if(!NFE)return;if(NFE.world&&!NFE.inside){NFE.loopOn=0;return}const c=$('nfeCv');if(c&&c.isConnected){const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);try{nfeDraw(g,r.width,r.height,performance.now()/1000)}catch(e){if(!window.nfeErr){console.error(e);window.nfeErr=1}}}
- const L0=t(NFE.L[Math.min(NFE.i,NFE.L.length-1)].k).length;if(!NFE.down&&performance.now()-NFE.st>Math.max(3800,L0*62))nfeNext();
+ // les frases de l'obra no passen soles: cada una espera que toquis
  requestAnimationFrame(nfeLoop)}
 // música: melodies originals senzilles, de caixa de música, a l'altaveu de les mestres
 function nfeTune(k){if(!AC||!soundOn)return;const M={song0:[[67,1],[67,1],[69,1],[67,2],[72,1],[71,3],[67,1],[67,1],[69,1],[67,2],[74,1],[72,3]],song1:[[72,.5],[72,.5],[72,1],[67,1],[69,.5],[71,.5],[72,1],[67,1],[72,.5],[74,.5],[76,1],[74,1],[72,2]],choir:[[64,1],[67,1],[72,2],[71,1],[69,1],[67,2],[69,1],[71,1],[72,3]]}[k];if(!M)return;
