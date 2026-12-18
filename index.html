@@ -469,6 +469,7 @@ body.homing .nfe-w{display:none!important}
 
 .k-buy{min-height:38px;border-radius:12px;padding:0 12px;font-size:13.5px;white-space:nowrap}
 .k-team[aria-pressed=true]{background:#efbb5c;color:#3a2619;border-color:transparent}
+.pe-sea{margin:6px 12px 0;font-size:.9rem;opacity:.85;text-align:center}.pe-fs{color:#efbb5c}
 .k-buy{background:#efbb5c;color:#3a2619;border:0}.k-buy[data-short]{background:rgba(239,187,92,.25);color:var(--ink)}.k-buy s{opacity:.6;font-weight:400}
 .k-more{margin-top:8px}
 .k-bars{display:grid;gap:3px}
@@ -5702,7 +5703,16 @@ const I18N_ES=/*ES-INICIO*/{
  "ob.offR":"El Ayuntamiento ha quitado el parque y el monumento del plan de obras y te devuelve lo que habías puesto: {n} monedas.",
  "bye.toni.0":"Me vuelvo a Barcelona, Quim. Los nombres del muro me los llevo: en la maleta caben, en la comisaría no.",
  "bye.toni.1":"Treinta años para volver y cuatro días de jardín. Bueno, hay quien no tiene ni cuatro.",
- "bye.toni.2":"Han dicho que el jardín estorbaba. Tienen razón: recordaba cosas."}/*ES-FIN*/;
+ "bye.toni.2":"Han dicho que el jardín estorbaba. Tienen razón: recordaba cosas.",
+ "why.obra":"{p} sigue en obras. Terminan dentro de {n} días.",
+ "why.obra1":"{p} sigue en obras. Mañana se termina.",
+ "why.glor":"La colla ensaya sardanas en la glorieta los domingos, de once a una y media. Ahora está vacía.",
+ "why.glorF":"Este año no hay ensayo: con el pueblo como está, la colla ya no se reúne.",
+ "bar.noOne":"A estas horas no hay nadie para jugar. Vuelven a la terraza a partir de las siete de la mañana.",
+ "pesca.seaNow":"{s}: ahora pican más {l}.",
+ "pesca.only":"Temporada: solo {s}",
+ "pesca.best":"Pica más: {s}",
+ "fish.lota":"Lota"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -9985,7 +9995,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
   if(k==='comi'){openComi();return}
   // el jardí de la memòria: si hi ha en Toni, hi parles; si no, es llegeix el mur
   if(k==='mem'){const n=NPCS.find(o=>o.id==='toni');let here=false;try{here=!!(n&&(!n.only||n.only()))}catch(e){}if(here){vGo(n.x,n.y,{npc:n});return}toast(t('pol.eqd.mem'),5);return}
-  if(k==='cmp'){initAudio();openGolf();return}
+  if(k==='cmp'){if(polClosed()){nope(t('pol.closedT'));return}initAudio();openGolf();return}
   if(k==='pol'){openObres();setTimeout(()=>{const e=document.querySelector('#cList .pol-sec');if(e)e.scrollIntoView({block:'start'})},60);return}
   if(k==='pista'){const st=twSt();if(st>=4)openSki();else toast(t('br.d.'+st),5);return}
   if(k==='toys'){openToys();return}
@@ -10662,9 +10672,17 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  for(const k of ['camp','ajunt','pup','fair','shop','toys','vet','roba','cem','max','hort']){const z=VZ[k];if(w.x>z[0]-20&&w.x<z[2]+20&&w.y>z[1]-30&&w.y<z[3]+30){
   const p=k==='hort'?[z[2]+34,(z[1]+z[3])/2]:k==='camp'?[(z[0]+z[2])/2,z[3]+40]:k==='ajunt'?[(z[0]+z[2])/2,z[3]+50]:k==='max'?[z[0]-40,(z[1]+z[3])/2]:[(z[0]+z[2])/2,z[1]-30];return [k==='max'?null:k,p[0],p[1]]}}
  return null}
+// quan un joc o equipament no es pot fer servir ara, ho diu (amb una vibració curta) en lloc de no fer res
+function nope(m){buzz(25);toast(m,4.5)}
+function whyTap(w,r){if(!yardFull||VIS)return false;const inZ=Z=>w.x>Z[0]-r&&w.x<Z[2]+r&&w.y>Z[1]-r&&w.y<Z[3]+r;
+ try{if(FEAT.politica){const P=polLoad(),d=gDay()+gHour()/24;for(const k in P.eqn){const e=P.eqn[k],E=EQN[k];if(!e||e.ok||!E||!E.z)continue;if(inZ(E.z)){{const n=Math.max(1,Math.ceil(e.d0+E.d-d));nope(t(n===1?'why.obra1':'why.obra',{p:t('eqn.'+k),n}))};return true}}}}catch(e){}
+ try{const C=obLoad().cur;if(C&&C.ph==='obra'){const R=obLot(C.k);if(R&&inZ(R)){{const n=Math.max(1,Math.ceil(C.d0+OBD[C.k]-gDay()-gHour()/24));nope(t(n===1?'why.obra1':'why.obra',{p:obName(C.k),n}))};return true}}}catch(e){}
+ try{if(FEAT.srd&&srdGlor()&&(!srdAssaig()||festaPres())){const G=obLot('glorieta');if(G&&inZ(G)){nope(t(festaPres()?'why.glorF':'why.glor'));return true}}}catch(e){}
+ return false}
 function vTap(cx,cy){if(ASM)return true;const w=toWorld(cx,cy),r=40/Math.max(.4,cam.s)+18;if(turTap(w))return true;if(evTap(w,r))return true;if(obTap(w,r))return true;
  for(const n of NPCS){if(n.only&&!n.only()||n._eh)continue;if(Math.hypot(n.x-w.x,n.y-w.y)<r){vGo(n.x,n.y,{npc:n});buzz(8);return true}}
  if(hidTap(w,r))return true;
+ if(whyTap(w,r))return true;
  const p=vPlaceAt(w);if(p){vGo(p[1],p[2],p[0]?{place:p[0]}:null);buzz(8);return true}
  vGo(w.x,w.y);return true}
 // ---------- la granja: a l'est del corral, el cobert amb la sala de munyir i l'esquilador; el galliner, a tocar del camí d'en Max ----------
@@ -12619,7 +12637,7 @@ let HIPR=null;function hipRide(tm){const h=gHourS();const win=[[10.4,11.6],[17.2
  if(HIPR.L<10)return;const f=(h-win[0])/(win[1]-win[0]),u=(f<.5?f*2:2-f*2)*HIPR.L;let k=1;while(k<HIPR.c.length-1&&HIPR.c[k]<u)k++;const a0=HIPR.pts[k-1],a1=HIPR.pts[k],ff=clamp((u-HIPR.c[k-1])/((HIPR.c[k]-HIPR.c[k-1])||1),0,1);
  let hd=Math.atan2(a1[1]-a0[1],a1[0]-a0[0]);if(f>=.5)hd+=Math.PI;drawHorse(ctx,a0[0]+(a1[0]-a0[0])*ff,a0[1]+(a1[1]-a0[1])*ff,hd,HIPCOL[2],tm*1.1,false,{c:'#7a3a4a'})}
 function hipSolids(){if(!hipOk()&&!(FEAT.hip&&polLoad().eqn.hipica))return [];return [HIPA,HIPS,HIPP]}
-function hipTap(w,r){if(!FEAT.hip||!yardFull)return false;const e=polLoad().eqn.hipica;if(!e||!e.ok)return false;const Z=HIPZ;if(w.x>Z[0]-r&&w.x<Z[2]+r&&w.y>Z[1]-r&&w.y<Z[3]+r+30){vGo(HIPG.x,HIPG.y,{ev:'hip'});buzz(8);return true}return false}
+function hipTap(w,r){if(!FEAT.hip||!yardFull)return false;const e=polLoad().eqn.hipica;if(!e||!e.ok)return false;const Z=HIPZ;if(w.x>Z[0]-r&&w.x<Z[2]+r&&w.y>Z[1]-r&&w.y<Z[3]+r+30){if(polClosed()){nope(t('pol.closedT'));return true}vGo(HIPG.x,HIPG.y,{ev:'hip'});buzz(8);return true}return false}
 // ---- els tornejos: un per estació, el dia 21; el premi és en monedes (és un campionat) ----
 const HIPTOR=[{k:'pri',sea:'primavera',c:0,pr:[60,30,15]},{k:'est',sea:'estiu',c:1,pr:[90,45,20]},{k:'tar',sea:'tardor',c:2,pr:[120,60,30]},{k:'hiv',sea:'hivern',c:3,pr:[200,100,50]}];
 const hipTor=d=>{d=d==null?gDay():d;return HIPTOR.find(x=>x.sea===gSeaOf(d))||HIPTOR[0]};
@@ -15545,6 +15563,7 @@ const FISH=[
  ['dorado','Argentina',40,100,3,5,'l','#9a7a20','#e8b830','#f8e8a0','plain'],['pejerrey','Argentina,Perú',20,45,1,2,'l','#6a8080','#c8d8d8','#f4f8f8','line'],
  ['anguilaNZ','Nueva Zelanda',60,150,3,4,'e','#3a3a2a','#5a5a40','#a8a080','plain',1],['murray','Australia',50,150,4,5,'d','#3a5030','#7a9050','#e0e0c0','marb'],
  ['barramundi','Australia',50,120,3,5,'l','#5a6060','#c8ccc8','#f4f4f0','plain'],['paiche','Perú',100,250,4,5,'l','#3a4038','#6a7058','#c84a3a','plain'],
+ ['lota','Llac',30,70,2,3,'c','#4a4630','#8a7e50','#d8cfa8','marb',1],
  ['bota','*',0,0,1,1,'x','#4a3424','#6a4a30','#2a1a10','plain']]
  .map(([k,r,mn,mx,rar,str,sh,c1,c2,c3,pat,night])=>({k,r:r==='*'?'*':r.split(','),mn,mx,rar,str,sh,c1,c2,c3,pat,night:!!night}));
 const FISHK=Object.fromEntries(FISH.map(f=>[f.k,f]));
@@ -15559,7 +15578,13 @@ const fishN=k=>t('fish.'+k),regN=p=>p==='Pirineos'?t('pesca.home'):p==='Llac'?t(
 // on pots pescar: al riu de casa, i a cada terra on ja has portat el ramat
 function pRegs(){return PREG.concat(FEAT.bolets?['Llac']:[]).filter(p=>p==='Pirineos'||p==='Llac'||CAPS.some(c=>c.pais===p&&capDone(c)>0))}
 const fishIn=p=>FISH.filter(f=>f.r==='*'||f.r.includes(p));
-function fishPick(p,far,hook){const night=DAYT==='noche'||DAYT==='tarde',h=hook||HK.h8,L0=fishIn(p),sz=f=>{const m=(f.mn+f.mx)/2;return m<30?0:m<70?1:2},W=L0.map(f=>(f.k==='bota'?2:[0,10,5,2,.6][f.rar]*h.w[sz(f)]*(f.rar===4&&h.leg?h.leg:1))*(f.rar>=3&&far>.7?1.8:1)*(f.night?(night?3:.5):1));let s=W.reduce((a,b)=>a+b,0),r=Math.random()*s,f=L0[0];for(let i=0;i<L0.length;i++){r-=W[i];if(r<=0){f=L0[i];break}}
+// peixos de temporada, només al riu i al llac de casa (a fora, ja es pesca quan s'hi va amb el ramat): pes per primavera, estiu, tardor i hivern
+const FSEA={truita:[1.4,.8,1.2,.35],barb:[1,1.5,.8,.2],madrilla:[1.8,1,.8,.4],bagra:[1.2,1.2,1,.5],anguila:[.5,1,2,.1],carpa:[.8,1.8,.8,.15],tenca:[1,1.8,.6,.1],salveli:[.8,.3,1,2.2],carassi:[1,1.4,1,.3],perca:[1,.8,1,2],lota:[0,0,0,3]};
+const pSea=()=>GSEAS.indexOf(gSeaOf(gDay())),pHome=p=>p==='Pirineos'||p==='Llac',fSeaW=(f,p)=>pHome(p)&&FSEA[f.k]?FSEA[f.k][pSea()]:1;
+// el que piquen més ara, i la temporada de cada peix al quadern
+function pSeaNow(p){if(!pHome(p))return '';const L0=fishIn(p).filter(f=>FSEA[f.k]&&FSEA[f.k][pSea()]>1).sort((a,b)=>FSEA[b.k][pSea()]-FSEA[a.k][pSea()]).slice(0,3);return L0.length?t('pesca.seaNow',{s:t('season.'+GSEAS[pSea()]),l:L0.map(f=>fishN(f.k)).join(', ')}):''}
+function fSeaTxt(f){const w=FSEA[f.k];if(!w)return '';const sn=s=>LANG==='de'?t('season.'+s):t('season.'+s).toLowerCase();const on=GSEAS.filter((s,i)=>w[i]>0);if(on.length<4)return t('pesca.only',{s:on.map(sn).join(', ')});const b=GSEAS.filter((s,i)=>w[i]>=1.4);return b.length?t('pesca.best',{s:b.map(sn).join(', ')}):''}
+function fishPick(p,far,hook){const night=DAYT==='noche'||DAYT==='tarde',h=hook||HK.h8,L0=fishIn(p),sz=f=>{const m=(f.mn+f.mx)/2;return m<30?0:m<70?1:2},W=L0.map(f=>(f.k==='bota'?2:[0,10,5,2,.6][f.rar]*h.w[sz(f)]*(f.rar===4&&h.leg?h.leg:1))*(f.rar>=3&&far>.7?1.8:1)*(f.night?(night?3:.5):1)*fSeaW(f,p));let s=W.reduce((a,b)=>a+b,0),r=Math.random()*s,f=L0[0];for(let i=0;i<L0.length;i++){r-=W[i];if(r<=0){f=L0[i];break}}
  const cm=f.k==='bota'?0:Math.round(f.mn+(f.mx-f.mn)*Math.pow(Math.random(),1.6)*(.8+.4*(far||0)));return {f,cm:Math.min(f.mx,cm)}}
 // el peix, de costat
 function fishPaint(g,f,x,y,s,dark){g.save();g.translate(x,y);g.scale(s,s);const C=dark?['#1c1612','#1c1612','#1c1612']:[f.c1,f.c2,f.c3];
@@ -15586,11 +15611,11 @@ function fishImg(k,dark){const id=k+(dark?':d':'');if(FIC.has(id))return FIC.get
 function openPesca(tab){if(!PLOG)plogLoad();if(!pRegs().includes(pReg))pReg='Pirineos';pTab=tab||'fish';$('pesca').classList.add('on');pRender()}
 function closePesca(){$('pesca').classList.remove('on');PSF=null;homeUI&&homeUI()}
 function pRender(){coinsUI();const rg0=document.querySelector('#peBody .pe-regs'),sl0=rg0?rg0.scrollLeft:null;for(const b of $('peTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.t===pTab));$('peTitle').textContent=t(pTab==='fish'?'pesca.title':pTab==='hams'?'hook.title':'pesca.log');
- const box=$('peBody');if(pTab==='fish'){box.innerHTML=`<div class="pe-regs">${pRegs().map(p=>`<button type="button" class="pe-reg" data-pr="${esc(p)}" aria-pressed="${p===pReg}">${esc(regN(p))}</button>`).join('')}</div><div class="pe-stage"><canvas id="peCv"></canvas><p class="pe-msg" id="peMsg"></p><div class="pe-card" id="peCard" hidden></div></div><div class="pe-foot" id="peFoot"><div class="pe-hooks" id="peHooks"></div><button type="button" class="pe-btn" id="peBtn"></button><div class="pe-ctl"><div class="pe-rod" id="peRod"><span class="pe-rl">${t('pesca.rod')}</span><i></i></div><div class="pe-reel" id="peReel"><svg class="pe-wheel" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#4a3120" stroke="#efbb5c" stroke-width="3"/><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(245,235,217,.25)" stroke-width="2" stroke-dasharray="4 6"/><circle cx="50" cy="50" r="8" fill="#efbb5c"/><path d="M50 50L50 14" stroke="#efbb5c" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="14" r="9" fill="#f5ebd9"/></svg><span class="pe-rl">${t('pesca.reelL')}</span><svg class="pe-dir" viewBox="0 0 160 160" aria-hidden="true"><defs><marker id="peA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><marker id="peB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5ebd9"/></marker><marker id="peC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#efbb5c"/></marker></defs><path d="M92.2 11.1A70 70 0 0 1 148.9 67.8" fill="none" stroke="#efbb5c" stroke-width="2.5" marker-end="url(#peC)"/><path d="M67.8 11.1A70 70 0 0 0 11.1 67.8" fill="none" stroke="#f5ebd9" stroke-opacity=".75" stroke-width="2.5" marker-end="url(#peB)"/><text x="128" y="2" font-size="11" font-weight="700" fill="#efbb5c" text-anchor="middle">${t('pesca.in')}</text><text x="32" y="2" font-size="11" font-weight="700" fill="#f5ebd9" text-anchor="middle">${t('pesca.out')}</text></svg></div></div></div>`;pRegShow(sl0);pStart()}
+ const box=$('peBody');if(pTab==='fish'){box.innerHTML=`<div class="pe-regs">${pRegs().map(p=>`<button type="button" class="pe-reg" data-pr="${esc(p)}" aria-pressed="${p===pReg}">${esc(regN(p))}</button>`).join('')}</div>${pHome(pReg)?`<p class="pe-sea">${pSeaNow(pReg)}</p>`:''}<div class="pe-stage"><canvas id="peCv"></canvas><p class="pe-msg" id="peMsg"></p><div class="pe-card" id="peCard" hidden></div></div><div class="pe-foot" id="peFoot"><div class="pe-hooks" id="peHooks"></div><button type="button" class="pe-btn" id="peBtn"></button><div class="pe-ctl"><div class="pe-rod" id="peRod"><span class="pe-rl">${t('pesca.rod')}</span><i></i></div><div class="pe-reel" id="peReel"><svg class="pe-wheel" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#4a3120" stroke="#efbb5c" stroke-width="3"/><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(245,235,217,.25)" stroke-width="2" stroke-dasharray="4 6"/><circle cx="50" cy="50" r="8" fill="#efbb5c"/><path d="M50 50L50 14" stroke="#efbb5c" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="14" r="9" fill="#f5ebd9"/></svg><span class="pe-rl">${t('pesca.reelL')}</span><svg class="pe-dir" viewBox="0 0 160 160" aria-hidden="true"><defs><marker id="peA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><marker id="peB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5ebd9"/></marker><marker id="peC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#efbb5c"/></marker></defs><path d="M92.2 11.1A70 70 0 0 1 148.9 67.8" fill="none" stroke="#efbb5c" stroke-width="2.5" marker-end="url(#peC)"/><path d="M67.8 11.1A70 70 0 0 0 11.1 67.8" fill="none" stroke="#f5ebd9" stroke-opacity=".75" stroke-width="2.5" marker-end="url(#peB)"/><text x="128" y="2" font-size="11" font-weight="700" fill="#efbb5c" text-anchor="middle">${t('pesca.in')}</text><text x="32" y="2" font-size="11" font-weight="700" fill="#f5ebd9" text-anchor="middle">${t('pesca.out')}</text></svg></div></div></div>`;pRegShow(sl0);pStart()}
  else if(pTab==='hams'){PSF=null;box.innerHTML=`<div class="k-list"><p class="k-note">${t('hook.note')}</p>`+HOOKS.map(h=>`<div class="k-card"><span class="k-pic ho-ic pe-hpic">${hookIc(h)}</span><div class="k-name"><b>${t('hook.'+h.k)}</b><small>${t('hook.'+h.k+'.d')}</small><small>${t('hook.have',{n:PLOG.h[h.k]||0})}</small></div><button type="button" class="k-buy" data-hb="${h.k}"${KEN.coins<h.p*5?' data-short="1"':''}>5 · ${fmtN(h.p*5)} ${COIN}</button></div>`).join('')+'</div>'}
  else{PSF=null;const all=FISH.filter(f=>f.k!=='bota'),got=all.filter(f=>PLOG.f[f.k]).length;let h=`<div class="k-list pe-log"><p class="k-note">${t('pesca.logNote',{n:got,m:all.length})}</p>`;
-  for(const p of PREG){const fs=fishIn(p).filter(f=>f.k!=='bota');const open=pRegs().includes(p);h+=`<h3 class="k-sec">${esc(regN(p))}${open?'':' · '+t('pesca.far')}</h3>`;
-   h+=fs.map(f=>{const r=PLOG.f[f.k];return `<div class="k-card"><img class="pe-ic" src="${fishImg(f.k,!r)}" alt=""><div class="k-name"><b>${r?fishN(f.k):'?'}</b><small>${r?t('pesca.rec',{cm:r.cm,n:r.n}):t(['pesca.rar1','pesca.rar2','pesca.rar3','pesca.rar4'][f.rar-1])}</small></div></div>`}).join('')}
+  for(const p of PREG.concat(FEAT.bolets?['Llac']:[])){const fs=fishIn(p).filter(f=>f.k!=='bota');const open=pRegs().includes(p);h+=`<h3 class="k-sec">${esc(regN(p))}${open?'':' · '+t('pesca.far')}</h3>`;
+   h+=fs.map(f=>{const r=PLOG.f[f.k];return `<div class="k-card"><img class="pe-ic" src="${fishImg(f.k,!r)}" alt=""><div class="k-name"><b>${r?fishN(f.k):'?'}</b><small>${r?t('pesca.rec',{cm:r.cm,n:r.n}):t(['pesca.rar1','pesca.rar2','pesca.rar3','pesca.rar4'][f.rar-1])}</small>${pHome(p)&&fSeaTxt(f)?`<small class="pe-fs">${fSeaTxt(f)}</small>`:''}</div></div>`}).join('')}
   box.innerHTML=h+'</div>'}}
 function pRegShow(sl0){const rg=document.querySelector('#peBody .pe-regs');if(!rg)return;const b=rg.querySelector('[aria-pressed="true"]');if(sl0!=null)rg.scrollLeft=sl0;if(!b)return;const want=b.offsetLeft-(rg.clientWidth-b.offsetWidth)/2,l=Math.max(0,Math.min(want,rg.scrollWidth-rg.clientWidth));
  const vis=b.offsetLeft>=rg.scrollLeft+6&&b.offsetLeft+b.offsetWidth<=rg.scrollLeft+rg.clientWidth-6;if(sl0==null)rg.scrollLeft=l;else if(!vis)rg.scrollTo({left:l,behavior:'smooth'})}
@@ -15693,7 +15718,7 @@ const PRIU={
  Australia:{w:['#6a6a48','#8a8a60'],sk:'#ecd8b4',far:'#b0582e',fs:'gum',fc:'#7a8a5a',bk:['#a8542e','#9a8a4a'],bl:'sparse',dc:''},
  'Perú':{w:['#6a5232','#8a7048'],sk:'#cfd8c4',far:'#2a4a24',fs:'jungle',fc:'#1c3a1c',bk:['#5a3e24','#3e7a2e'],bl:'fern',dc:'leaves'}};
 const PSKY=46;
-function pScene(g,W,H,t){const S=PRIU[pReg]||PRIU.Pirineos;let r=[...pReg].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const R=()=>{r=(r*1103515245+12345)>>>0;return (r>>>8)/16777216};
+function pScene(g,W,H,t){const S0=PRIU[pReg]||PRIU.Pirineos,S=pHome(pReg)&&pSea()===3?Object.assign({},S0,{w:['#35596a','#4f7c8a'],sk:'#dbe6ec',dc:'ice'}):S0;let r=[...pReg].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const R=()=>{r=(r*1103515245+12345)>>>0;return (r>>>8)/16777216};
  // l'aigua
  const gr=g.createLinearGradient(0,PSKY,0,H);gr.addColorStop(0,S.w[0]);gr.addColorStop(1,S.w[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=2;for(let i=0;i<9;i++){const y=PSKY+(i*(H-PSKY)/9+t*8)%(H-PSKY);g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=20)g.lineTo(x,y+Math.sin(x*.05+t+i)*3);g.stroke()}
@@ -15777,10 +15802,10 @@ function barRender(){coinsUI();const B=$('baBody');$('baTitle').textContent=t(ba
  if(barView==='boto'){botoRender();return}
  const day=gToday(),seed=[...day].reduce((a,c)=>a*31+c.charCodeAt(0),3)>>>0,hr=gHour(),late=FEAT.nit&&hr<7,ram=!late||hr<.5,here=late?[]:BARP.filter((p,i)=>((seed>>i)&1)||p==='dolors'||p==='jaume'||p==='pep');
  B.innerHTML=`<div class="k-list">${ram?`<div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(FEAT.nit&&(hr>=23.5||hr<.5)?'bar.closing':npcLine('ramon')||'v.ramon.0'))}</small></div></div>`:''}<p class="k-note">${t(late?'bar.night':'bar.note')}</p>`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
-  (late?'':`<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.title')}</b><small>${t('dom.sub')}</small></div><button type="button" class="k-buy" id="baPlay">${t('dom.play')}</button></div>`)+
+  `<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.title')}</b><small>${t(late?'bar.noOne':'dom.sub')}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baPlay"'}>${t('dom.play')}</button></div>`+
   (FEAT.domOnline?`<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`:'')+
-  `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`${late?'':`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" id="baBot">${t('dom.play')}</button></div>`}<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.onTitle')}</b><small>${t('bt.onSub')}</small></div><button type="button" class="k-buy" data-bto="open">${t('dom.play')}</button></div>`:'')+`</div>`;
- if($('baPlay'))$('baPlay').onclick=()=>{if(!unPass('dom',()=>$('baPlay')&&$('baPlay').click()))return;initAudio();domNew();barView='dom';barRender()};$('baSol').onclick=()=>{initAudio();if(!SOL||SOL.won)solNew();barView='sol';barRender()};const bb=$('baBot');if(bb)bb.onclick=()=>{if(!unPass('bot',()=>$('baBot')&&$('baBot').click()))return;initAudio();botoStop();if(!BOT||BOT.over&&BOT.over.win)botNew();barView='bot';barRender();botStep()}}
+  `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${late?t('bar.noOne'):t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baBot"'}>${t('dom.play')}</button></div><div class="k-card ba-dom"><div class="k-name"><b>${t('bt.onTitle')}</b><small>${t('bt.onSub')}</small></div><button type="button" class="k-buy" data-bto="open">${t('dom.play')}</button></div>`:'')+`</div>`;
+ if($('baPlay'))$('baPlay').onclick=()=>{if(!unPass('dom',()=>$('baPlay')&&$('baPlay').click()))return;initAudio();domNew();barView='dom';barRender()};$('baSol').onclick=()=>{initAudio();if(!SOL||SOL.won)solNew();barView='sol';barRender()};for(const x of B.querySelectorAll('[data-nope]'))x.onclick=()=>nope(t('bar.noOne'));const bb=$('baBot');if(bb)bb.onclick=()=>{if(!unPass('bot',()=>$('baBot')&&$('baBot').click()))return;initAudio();botoStop();if(!BOT||BOT.over&&BOT.over.win)botNew();barView='bot';barRender();botStep()}}
 // ---- dòmino: 28 fitxes, 4 jugadors, 7 cadascú; tu i la Dolors contra en Pep i en Jaume; a 50 punts
 let DSEAT=['quim','pep','dolors','jaume'];const DSEAT0=DSEAT.slice(),DGOAL=50;
 function domNew(){DOM={sc:[0,0],round:0,starter:-1};domDeal()}
