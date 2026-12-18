@@ -10045,8 +10045,8 @@ function drawPast(){if(!pastOn())return;const Z=PASTZ,px=1/cam.s;ctx.fillStyle='
  ctx.strokeStyle='#7a5432';ctx.lineWidth=3;ctx.strokeRect(Z[0],Z[1],Z[2]-Z[0],Z[3]-Z[1]);ctx.lineWidth=2;ctx.strokeRect(Z[0]+5,Z[1]+5,Z[2]-Z[0]-10,Z[3]-Z[1]-10);
  ctx.fillStyle='#6a4a2c';for(let x=Z[0];x<=Z[2];x+=40){ctx.fillRect(x-3,Z[1]-3,6,6);ctx.fillRect(x-3,Z[3]-3,6,6)}for(let y=Z[1];y<=Z[3];y+=40){ctx.fillRect(Z[0]-3,y-3,6,6);ctx.fillRect(Z[2]-3,y-3,6,6)}
  ctx.fillStyle='#8a6a42';ctx.fillRect(Z[0]+30,Z[3]-40,70,16);ctx.fillStyle='#6fa8c8';ctx.fillRect(Z[0]+34,Z[3]-37,62,10);
- {const gx=(Z[0]+Z[2])/2,op=AD.some(j=>j.gate>0);ctx.fillStyle='#8a6a42';if(op){ctx.save();ctx.translate(gx-28,Z[1]);ctx.rotate(-1.2);ctx.fillRect(0,-3,56,6);ctx.restore()}else{ctx.fillStyle=L.bg||'#6d8f4a';ctx.fillRect(gx-28,Z[1]-4,56,9);ctx.fillStyle='#8a6a42';ctx.fillRect(gx-28,Z[1]-3,56,6);ctx.fillStyle='#5a3e24';ctx.fillRect(gx-2,Z[1]-4,4,8)}}
- const n=yardFlock()-Math.min(yardFlock(),PENV);drawSign((Z[0]+Z[2])/2,Z[1]-22,t('ram.past',{n:fmtNum(n)}),!!(yardOn&&yardFull))}
+ {const gx=(Z[0]+Z[2])/2,op=AD.some(adGateOpen);ctx.fillStyle='#8a6a42';if(op){ctx.save();ctx.translate(gx-28,Z[1]);ctx.rotate(-1.2);ctx.fillRect(0,-3,56,6);ctx.restore()}else{ctx.fillStyle=L.bg||'#6d8f4a';ctx.fillRect(gx-28,Z[1]-4,56,9);ctx.fillStyle='#8a6a42';ctx.fillRect(gx-28,Z[1]-3,56,6);ctx.fillStyle='#5a3e24';ctx.fillRect(gx-2,Z[1]-4,4,8)}}
+ const n=yardFlock()-Math.min(yardFlock(),PENV);drawSign((Z[0]+Z[2])/2,Z[3]+26,t('ram.past',{n:fmtNum(n)}),!!(yardOn&&yardFull))}
 function updYardSheep(dt){const P=penR();if(!P)return;for(const s of sheep){s.ph=(s.ph||0)+dt*1.3;if(s.fol)continue;
   if(s.wait>0){s.wait-=dt;s.vx*=.9;s.vy*=.9;continue}
   if(!s.tg){const Z=s.yz||P;s.tg={x:rnd(Z[0]+26,Z[2]-26),y:rnd(Z[1]+26,Z[3]-26)}}const dx=s.tg.x-s.x,dy=s.tg.y-s.y,d=Math.hypot(dx,dy);
@@ -11631,7 +11631,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(finOwn('gal')&&inRect(w,[FZ.coop[0]-20,FZ.coop[1]-50,FZ.coop[2]+20,FZ.coop[3]+20],0))return ['gal',(FZ.coop[0]+FZ.coop[2])/2,FZ.coop[1]-40];
  {const m=MASX();if(inRect(w,[m[0]-(upL('casa')>=4?112:0),m[1],m[2],m[3]],0))return ['casa',MASH.x,m[3]+40]}
  if(inRect(w,[TURZ[0]-20,TURZ[1]-50,TURZ[2]+20,TURZ[3]+70],0))return [ramOn()?'tur':'turR',TURDOOR.x,TURDOOR.y+30];
- if(ramOn()&&pastOn()&&inRect(w,[PASTZ[0]-10,PASTZ[1]-50,PASTZ[2]+10,PASTZ[3]+10],0))return ['ramat',(PASTZ[0]+PASTZ[2])/2,PASTZ[3]+30];
+ if(ramOn()&&pastOn()&&inRect(w,[PASTZ[0]-10,PASTZ[1]-10,PASTZ[2]+10,PASTZ[3]+50],0))return ['ramat',(PASTZ[0]+PASTZ[2])/2,PASTZ[3]+30];
  if(ramOn()&&near({x:(FZ.mk[2]+FZ.sh[0])/2,y:FZ.sh[3]+92},80))return ['ramat',(FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+130];
  if(ramOn()&&inRect(w,[FZ.barn[0]-20,FZ.barn[1]-50,FZ.sh[2]+20,FZ.sh[3]+40],0))return ['granja',(FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+44];
  if((HIST.dron||(HIST.met&&(HIST.s||0)>=2))&&near({x:VZ.max[0]+180,y:VZ.max[3]+34},90))return ['dron',VZ.max[0]+180,VZ.max[3]+60];{const B=BARZ();if(inRect(w,[B[0]-40,B[1]-20,B[2]+20,B[3]+20],0))return ['bar',B[0]-30,(B[1]+B[3])/2]}
@@ -17795,6 +17795,9 @@ function adProc(J,s){const P=ramProd(),G=grpDay(),b=s.b;if(!b)return;const ad=Ma
  else{if(!SHN(b)||(P.wl[b]||0)<.6&&!(G.w0&&G.w0[b]))return;G.w0=G.w0||{};G.k0=G.k0||{};if(G.w0[b]==null){G.w0[b]=P.wl[b]||0;G.k0[b]=woolKg(b)}const rem=Math.max(1,ad-(G.sh[b]||0)),kg=G.k0[b]/ad,v=kg*woolP(b);P.wool+=kg;P.woolV+=v;P.wl[b]=Math.max(0,(P.wl[b]||0)-G.w0[b]/ad);G.sh[b]=(G.sh[b]||0)+1;J.n++;J.l+=kg;J.v+=v;fPop(s.x,s.y-24,'+'+fmtNum(Math.round(kg*10)/10)+' kg')}
  grpSave()}
 const adGate=()=>({x:(PASTZ[0]+PASTZ[2])/2,y:PASTZ[1]});
+// la porta de la pleta és oberta mentre el gos hi és i fins que l'última ovella del grup ha passat
+function adGateOpen(J){if(J.gate>0||J.ph==='gath')return true;const y0=PASTZ[1];
+ if(J.ph==='out')return J.grp.some(s=>s.y>y0-50);if(J.ph==='back')return J.path.length<=3&&J.grp.some(s=>s.y<y0+50);return false}
 const adFarm=f=>{const R=FZ[f==='mk'?'mk':'sh'];return {gx:(R[0]+R[2])/2,gy:R[3],cx:(R[0]+R[2])/2,cy:(R[1]+R[3])/2+20}};
 // el gos: on ha d'anar en cada moment
 function adStep(d,dt){const J=d.job;if(!J||!AD.includes(J)){d.job=null;return false}let tg=null,v=150;
@@ -17824,7 +17827,7 @@ function adTick(dt){if(!AD.length)return;for(const J of AD.slice()){const d=J.d;
  else if(J.ph==='work'){J.t+=dt;const DUR=J.f==='mk'?.9:1.3,N=salaN(J.f==='mk'?'mk':'sh');while(J.qi<J.grp.length&&J.t>=(J.qi+1)*DUR/N){adProc(J,J.grp[J.qi]);J.qi++}
   if(J.qi>=J.grp.length&&J.t>2){const g=adGate(),F=adFarm(J.f);J.path=[{x:F.gx,y:F.gy-10},{x:F.gx,y:F.gy+60},{x:g.x,y:g.y-40},{x:g.x,y:g.y+30},{x:g.x+rnd(-80,80),y:(PASTZ[1]+PASTZ[3])/2}];J.ph='back'}}
  // les ovelles segueixen el punt del grup, cadascuna al seu lloc
- if(J.G)for(const s of J.grp){const a=J.G.h,c=Math.cos(a),sn=Math.sin(a),tx=J.G.x-s.oy*c-s.ox*sn,ty=J.G.y-s.oy*sn+s.ox*c,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy);if(dd>2){const v=Math.min(dd,(dd>30?70:30)*dt);s.x+=dx/dd*v;s.y+=dy/dd*v;s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4)}s.st=dd>3?.5:0}}}
+ if(J.G)for(const s of J.grp){const a=J.G.h,c=Math.cos(a),sn=Math.sin(a),ty=J.G.y-s.oy*sn+s.ox*c,gx0=(PASTZ[0]+PASTZ[2])/2,tx0=J.G.x-s.oy*c-s.ox*sn,tx=Math.abs(ty-PASTZ[1])<80||Math.abs(s.y-PASTZ[1])<50?gx0+clamp(tx0-gx0,-20,20):tx0,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy);if(dd>2){const v=Math.min(dd,(dd>30?70:30)*dt);s.x+=dx/dd*v;s.y+=dy/dd*v;s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4)}s.st=dd>3?.5:0}}}
 // a nivell 10 continua sol fins que no en queda cap; ordenat, fa la feina que li has dit i prou
 const adKeep=J=>{const o=KEN.dogs.find(x=>x.id===J.id);return !!o};
 // cada estona, al poble i de dia, els de nivell 10 miren si hi ha feina
