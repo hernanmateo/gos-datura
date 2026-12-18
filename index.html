@@ -12432,7 +12432,7 @@ function drawCasalGarden(tm){const G=cstGarden();if(!G)return;const [x0,y0,x1,y1
  // l'assaig: la pinya i un castellet; o una rotllana de sardanes
  if(cstOn()&&cstAssaig()&&!festaPres()){const S=cstLoad(),b=cstBest(),c=b?cstDef(b.k):CST[1],ph=(tm*.12)%1,lv=Math.floor(clamp(ph*1.4,0,1)*(c.P?c.pis:c.pis));drawCastellTop(cx,cy+6,c,lv,cstCol(),tm,.75,Math.min(24,8+Math.floor(S.M/6)))}
  else if(srdAssaig()&&!festaPres()&&!srdGlor()){srdRotll(cx,cy,9,44,.72,tm)}
- drawSign(cx,y1-12,t('cst.gard'),false)}
+ drawSign(cx,y1-12,t('cst.gard'),!!(yardFull&&FEAT.srd&&srdAssaig()&&!festaPres()&&srdGlor()))}
 // ---------- la diada castellera de la festa major: a les dotze, a la plaça, davant de l'Ajuntament, amb l'alcalde al balcó ----------
 const cstDiadaOn=()=>cstOn()&&FEAT.festa&&festaOn()&&!festaPres()&&fmDay()===1&&gHour()>=17&&gHour()<19.5;
 const cstDiadaPos=()=>{const P=VZ.plaza;return {x:(P[0]+P[2])/2,y:P[1]+70}};
@@ -13168,7 +13168,7 @@ function pqWorld(Z,tm){const [x0,y0,x1,y1]=Z,cx=(x0+x1)/2,cy=(y0+y1)/2,px0=x0+40
   if(ph*6%1<.5&&n<5){const u=(ph*6%1)*2,b=bl[n],x=jx+(b[0]-jx)*u,y=jy+(b[1]-jy)*u-Math.sin(u*Math.PI)*30;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(jx+(b[0]-jx)*u,jy+(b[1]-jy)*u,3.5,0,TAU);ctx.fill();ctx.fillStyle='#c8ced6';ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fill()}}
  // els plàtans fan ombra
  for(const [tx,ty] of [[x0+18,y0+20],[x1-18,y0+24],[x0+22,y1-14],[x1-20,y1-18]]){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(tx+10,ty+12,34,26,0,0,TAU);ctx.fill();const sea=L.season;ctx.fillStyle=sea==='tardor'?'#c08a3a':sea==='hivern'?'rgba(150,140,120,.6)':'#6a9a42';ctx.beginPath();ctx.arc(tx,ty,30,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(tx-8,ty-8,14,0,TAU);ctx.fill()}
- drawSign(cx,y1+6,t('pq.sign'))}
+ drawSign(cx,y1+6,t('pq.sign'),petOk()&&yardFull)}
 // la Dolors (i en Jaume a la tarda) se'n van a la pista a les hores de jugar
 function pqTick(tm){if(pqTick.k&&tm-pqTick.k<2)return;pqTick.k=tm;const on=petOk()&&petOpen()&&!polClosed()&&!(FEAT.festa&&festaDay(gDay())),h=gHour(),wz=[-410,-20,-150,150];
  {const n=NPCS.find(x=>x.id==='toni');if(n&&memOk()&&!n._mem){n._mem=1;const Z=COMZ;n.x=(Z[0]+Z[2])/2;n.y=Z[3]+20;n.wz=[Z[0]+30,Z[1]+40,Z[2]-30,Z[3]+30];n.tx=null;n.wt=0}}
@@ -13723,7 +13723,7 @@ const nfeDay=d=>{d=d==null?gDay():d;if(!FEAT.nfe)return false;if(d===NFEF)return
 const nfeOn=()=>nfeDay()&&gHour()>=16.5&&gHour()<(nfeMode()==='it'?19.75:19);
 // al poble: el cartell a la porta de l'escola i les famílies que hi van
 function nfeWorld(tm){if(NFE&&NFE.world||nfeOn()&&nfeMode()==='it')try{nfeProps(tm)}catch(e){}if(NFE&&NFE.world){try{nfeWDraw(tm)}catch(e){if(!window.nfeErr){console.error(e);window.nfeErr=1}}return}if(!nfeOn())return;const m=nfeMode();if(m==='it'){nfeCrowd(tm);return}
- let g={x:ESCGATE.x,y:ESCGATE.y};if(nfeCas()){const G=obLot('casal');g={x:(G[0]+G[2])/2,y:G[3]+10}}drawSign(g.x+10,g.y+34,t(nfeCas()?'nfe.signC':'nfe.sign'));
+ let g={x:ESCGATE.x,y:ESCGATE.y};if(nfeCas()){const G=obLot('casal');g={x:(G[0]+G[2])/2,y:G[3]+10}}drawSign(g.x+10,g.y+34,t(nfeCas()?'nfe.signC':'nfe.sign'),yardFull);
  for(let k=0;k<(gHour()<17?12:4);k++){const r=srnd(k*5+9),x=g.x-60+r()*140,y=g.y+40+r()*70;drawPerson(x,y,-Math.PI/2+(r()-.5)*.8,FESTAV[(k+2)%FESTAV.length],Math.sin(tm*2+k)>.9?.3:0,false)}
  for(let k=0;k<8;k++){const x=g.x-90+k*24,y=g.y-6;ctx.fillStyle=['#e0533f','#efbb5c','#4f9be8','#3f8f5f'][k%4];ctx.globalAlpha=.6+.4*Math.sin(tm*3+k);ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fill()}ctx.globalAlpha=1}
 function nfeTap(w,r){if(!nfeOn())return false;let g;if(nfeMode()==='it'){const p=nfePos();g={x:p.x,y:p.y-30}}else if(nfeCas()){const G=obLot('casal');g={x:(G[0]+G[2])/2,y:G[3]-20}}else g=ESCGATE;if(Math.hypot(w.x-g.x,w.y-g.y-30)>r+150)return false;vGo(g.x,g.y+70,{ev:'nfe'});buzz(8);return true}
