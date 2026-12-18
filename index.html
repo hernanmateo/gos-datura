@@ -17063,8 +17063,9 @@ function pirMapSVG(r,pts){const W=360,H=270,lo0=0.45,lo1=3.4,la0=41.2,la1=42.95,
 function storyGo(){if(HIST.s===4&&(HIST.cap||0)<2){chapCard(2,storyGo);return}pirMigrate();const R=storyRegions(),r=HIST.r||0;if(r>=R.length){storyEnd();return}const c=R[r];
  const LV=storyLv(c),play1=()=>{igHide();histPlay(Math.min(c.to-1,c.from+LV[Math.min(HIST.l||0,LV.length-1)]),true)};
  // al empezar, la Vera le hace una cuenta a en Quim (y se la lleva ella: él no tiene móvil)
- const play=()=>{if(!HIST.fv){HIST.fv=48200;HIST.fq=12;histSave();dialog('ig',play1)}else play1()};
- const sc=RSCN[c.pais];if((HIST.ri||0)<=r&&sc&&SCN[sc]){HIST.ri=r+1;histSave();dialog(sc,play)}else play()}
+ // la presentació de l'etapa (i el compte de la Vera) es fa amb l'etapa nova ja carregada, no sobre la que acabes de passar
+ const pre=[];const sc=RSCN[c.pais];if((HIST.ri||0)<=r&&sc&&SCN[sc]){HIST.ri=r+1;pre.push(sc)}if(!HIST.fv){HIST.fv=48200;HIST.fq=12;pre.push('ig')}histSave();
+ play1();if(pre.length){let w=0;const run=k=>{if(k<pre.length)dialog(pre[k],()=>run(k+1))},wait=()=>{w++;if((phase==='play'||w>40)&&!DLG)setTimeout(()=>run(0),500);else setTimeout(wait,200)};setTimeout(wait,400)}}
 function storyAdvance(){const R=storyRegions(),r=HIST.r||0;HIST.l=(HIST.l||0)+1;let join=null;
  // no sempre: la primera vegada i després un de cada tres nivells, la Vera ve a fer-se la foto
  if(HIST.fv&&(HIST.ig||0)%3===0){const c=R[r];shootStart(c,(ph)=>{igPost(c,true,ph);if(phase==='done')$('end').classList.add('on')})}else igPost(R[r]);
