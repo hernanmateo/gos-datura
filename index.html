@@ -684,6 +684,9 @@ body:has(#golfScr.on) .toast{z-index:400;top:calc(max(16px,env(safe-area-inset-t
 /* les notícies del poble no tapen cap pantalla oberta */
 body:has(.ov.on) #toast.vil,body:has(.menu.on) #toast.vil{opacity:0!important;pointer-events:none!important}
 body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opacity:0!important;pointer-events:none!important;transition:opacity 2s}
+#finale .fn-print{position:absolute;left:50%;top:46%;width:min(84vw,62vh);transform:translate(-50%,-50%) rotate(-2.2deg) scale(.96);background:#f3eee2;padding:10px 10px 38px;box-shadow:0 18px 50px rgba(0,0,0,.7);opacity:0;transition:opacity 1.4s ease,transform 7s ease-out}
+#finale .fn-print.in{opacity:1;transform:translate(-50%,-50%) rotate(-1.4deg) scale(1.02)}
+#finale .fn-print img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1) sepia(.32) contrast(1.08) brightness(.92)}
 </style>
 </head>
 <body>
@@ -3489,9 +3492,9 @@ const I18N_ES=/*ES-INICIO*/{
  "dx.r.5":"Nuri ha traído juguetes rotos. Las piezas buenas volverán a la tienda como recambios.",
  "dx.r.6":"El compost del orgánico ya está listo. Ton se ha llevado un remolque para los campos.",
  "dx.r.7":"Han traído una radio vieja. Funciona. Ahora suena en la caseta del encargado.",
- "pn.mh.0":"Ha llegado una familia nueva: Mohamed, Fátima y sus cuatro hijos. Mohamed es el nuevo alguacil: barrerá, arreglará farolas y hará funcionar el pueblo.",
+ "pn.mh.0":"Ha llegado una familia nueva: Mohamed, Fátima y sus cuatro hijos. Él será el nuevo alguacil; ella hace turnos de enfermera en el hospital comarcal.",
  "pn.mh.1":"¡Buenos días! Soy Mohamed, el alguacil. Si algo se rompe, avisadme. Si no se rompe, también: ya le echaré un ojo.",
- "pn.mh.2":"Cuatro hijos y alguacil. ¿Cuándo duermes?",
+ "pn.mh.2":"Cuatro hijos y dos trabajos. ¿Cuándo dormís?",
  "pn.mh.3":"En mi pueblo del Atlas dicen que dormir es cosa de gatos. Aquí, por lo que veo, de perros.",
  "pn.fa0.0":"Alguien ha comprado la colina del norte para hacerse una segunda residencia. Suben excavadoras, un camión de hormigón y un señor con el jersey atado a los hombros.",
  "pn.fa.0":"¡Josep Maria! Tú eres del pueblo de toda la vida. Tienes una ferretería. Conoces a todos por su nombre y por su número de tornillo.",
@@ -6105,7 +6108,10 @@ const I18N_ES=/*ES-INICIO*/{
  "h.pbcn.5":"Asustadas y, encima, sin mí detrás. Las ovejas siguen a quien conocen, no a quien corta la cinta.",
  "h.pbcn.6":"No me fío mucho. Perros: hoy el pastor sois vosotros. Yo haré de decorado, que por lo visto es lo que se lleva.",
  "lle.gScore2":"{n} haces · golpe {k} de {m}",
- "lle.today":"Hoy ya has hecho leña. Los brazos dicen basta: mañana más."}/*ES-FIN*/;
+ "lle.today":"Hoy ya has hecho leña. Los brazos dicen basta: mañana más.",
+ "pn.mh.4":"Lo más pesado es la escuela: la más cercana está en el pueblo de al lado. Veintidós kilómetros cada día, entre ir y volver.",
+ "pn.mh.5":"¿Y quién los lleva?",
+ "pn.mh.6":"Quien no tenga turno. Un día yo, un día Fátima. En casa lo repartimos todo: el trabajo, los niños, los platos. Hasta las discusiones: una cada uno."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7198,7 +7204,7 @@ function boscAsk(){if(!QM)return;radialDog=QM;const r=$('radial'),ic=(p)=>`<i cl
  r.innerHTML=`<button type="button" class="rq" data-o="b.bol">${ic('M4 12a8 6 0 0 1 16 0zM10 12v7h4v-7')}<span>${t('un.n.bol')}</span></button><button type="button" class="rq" data-o="b.lle">${ic('M5 18l9-9M12 4l4 4-3 3-4-4zM4 20h8')}<span>${t('lle.go')}</span></button><button type="button" class="rq" data-o="h.no">${ic('M6 6l12 12M18 6L6 18')}<span>${t('home.no')}</span></button><span class="rname" style="pointer-events:none;white-space:nowrap">${t('bo.sign')}</span>`;
  r.style.setProperty('--c','#6fbf5a');r.classList.add('on');placeRadial()}
 function buyUp(id){const u=UPS.find(x=>x.id===id),l=upL(id);if(!u||l>=UPMAX)return;const p=giftUp(id)?0:u.preu[l];if(KEN.coins<p){needCoins(p);return}
- KEN.coins-=p;KEN.up[id]=l+1;if(FEAT.town&&id==='casa'&&p)twAdd('perm',Math.round(p*.1));kenSave();coinsUI();buzz(30);const anim=upFxStart(id,l+1);if(!anim){KEN.upq=(KEN.upq||[]).filter(x=>x!==id).concat(id);kenSave()}const msg=()=>{if(!p&&HIST.gift===1){HIST.gift=2;histSave();vGoalUI();toast(t('gift.got',{item:upLv(id,l)}),3.4)}else toast(t('up.bought',{item:upLv(id,l)}),2.6)};if(anim){setTimeout(msg,1700);return}if(KEN.upq&&KEN.upq.includes(id))toast(t('up.later',{item:upLv(id,l)}),3);else msg();kenRender();if(yardOn)yardDogs()}
+ KEN.coins-=p;KEN.up[id]=l+1;if(FEAT.town&&id==='casa'&&p)twAdd('perm',Math.round(p*.1),1);kenSave();coinsUI();buzz(30);const anim=upFxStart(id,l+1);if(!anim){KEN.upq=(KEN.upq||[]).filter(x=>x!==id).concat(id);kenSave()}const msg=()=>{if(!p&&HIST.gift===1){HIST.gift=2;histSave();vGoalUI();toast(t('gift.got',{item:upLv(id,l)}),3.4)}else toast(t('up.bought',{item:upLv(id,l)}),2.6)};if(anim){setTimeout(msg,1700);return}if(KEN.upq&&KEN.upq.includes(id))toast(t('up.later',{item:upLv(id,l)}),3);else msg();kenRender();if(yardOn)yardDogs()}
 function dogDef(o,k){const B=BR[o.b]||BREEDS[0],s=dogStats(o),lv=lvlOf(o.xp),cz=B.coats[o.c]||B.coats[0],sg=stageOf(o),tir=sg!=='jubilado'&&tired(o);
  return {name:o.n,tr:traitsOf(o),tired:tir,enMax:tir?.55:1,main:cz[0],chest:cz[1],ring:RINGS[k%RINGS.length],own:o.id,gold:!!(o.ch||(KEN.pase&&KEN.pase>Date.now())),breed:B.id,fam:B.fam,hab:B.hab,clima:B.clima||'',size:B.size*(sg==='cachorro'?.68:1),lvl:lv,stage:sg,
   spd:.74+s[0]*.05,agi:.55+s[1]*.08,agiS:s[1],res:s[2]/10,obed:Math.min(.99,.5+s[3]*.05),int:s[4]/10,
@@ -10545,7 +10551,7 @@ function conEl(){if($('conScr'))return;const d=document.createElement('div');d.c
  d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="conTitle"><div class="k-head"><button id="conClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="conTitle"></h2><span class="k-coins">${COIN} <b class="coins">0</b></span></div><div class="k-list" id="conList"></div></div>`;
  document.body.appendChild(d);$('conClose').onclick=()=>$('conScr').classList.remove('on');
  $('conList').addEventListener('click',e=>{const b=e.target.closest('[data-cn]');if(!b)return;initAudio();const k=b.dataset.cn;if(b.dataset.no){nope(b.dataset.no);return}
-  if(k==='vis'){const p=conPrice();if(KEN.coins<p){needCoins(p);return}if(p){ecoTag('metge');addCoins(-p);ecoSync();if(conLv()<3)twAdd('conI',p)}const S=salLoad();S.ill=0;S.rec=0;S.told=0;S.wk=GCK.m;salSave();hap('ok');toast(t('con.cured'),4);openCon();return}
+  if(k==='vis'){const p=conPrice();if(KEN.coins<p){needCoins(p);return}if(p){ecoTag('metge');addCoins(-p);ecoSync();if(conLv()<3)twAdd('conI',p,1)}const S=salLoad();S.ill=0;S.rec=0;S.told=0;S.wk=GCK.m;salSave();hap('ok');toast(t('con.cured'),4);openCon();return}
   if(k==='ins'){if(KEN.coins<CONINS){needCoins(CONINS);return}ecoTag('asseg');addCoins(-CONINS);ecoSync();salLoad().ins=Math.floor(gDay()/GSEAL);salSave();hap('ok');openCon()}})}
 function openCon(){if(!KEN)kenLoad();conEl();$('conTitle').textContent=t('con.title');const l=salLv(),cl=conLv(),open=conOpen(),p=conPrice(),S=salLoad();
  const st=`<div class="k-box"><p><b>${t(['sal.st0','sal.st1','sal.st2','sal.st3'][l])}</b></p><p class="k-dim">${t(['sal.d0','sal.d1','sal.d2','sal.d3'][l],{h:Math.round(salAwake()),n:Math.max(1,(S.ill===2?7:4)-S.rec)})}</p></div>`;
@@ -10857,7 +10863,7 @@ function obVoteTalk(n){if(VIS)return false;const O=obLoad(),C=O.cur;if(!C||C.ph!
  obSave();const yes=obYes();DLG=null;
  dialogLines([[id,[k,{p}]]],()=>{vTalk=null;if(C.ph==='vots'&&yes>=OBNEED){C.ph='aprov';obSave();toast(t('ob.approved',{p}),6)}else toast(t('ob.count',{n:yes,m:OBNEED}),3.5);vGoalUI()});return true}
 function obStart(k){const O=obLoad();if(O.cur)return;O.cur={k,ph:'vots',v:{},d:gDay()};obSave();openObres();toast(t('ob.go'),6)}
-function obPay(){const O=obLoad(),C=O.cur;if(!C||C.ph!=='aprov')return;const c=OBC[C.k];if(FEAT.town){if(twLoad().cash<c){toast(t('tw.short',{n:fmtNum(Math.ceil(c-twLoad().cash))}),3.4);return}twAdd('obra',-c)}else{if(KEN.coins<c){needCoins(c);return}addCoins(-c)}C.ph='obra';C.d0=gDay()+gHour()/24;obSave();buzz(30);openObres()}
+function obPay(){const O=obLoad(),C=O.cur;if(!C||C.ph!=='aprov')return;const c=OBC[C.k];if(FEAT.town){if(twLoad().cash<twc(c)){toast(t('tw.short',{n:fmtNum(Math.ceil(twc(c)-twLoad().cash))}),3.4);return}twAdd('obra',-c)}else{if(KEN.coins<c){needCoins(c);return}addCoins(-c)}C.ph='obra';C.d0=gDay()+gHour()/24;obSave();buzz(30);openObres()}
 const obProg=()=>{const C=obLoad().cur;if(!C||C.ph!=='obra')return 0;return clamp((gDay()+gHour()/24-C.d0)/OBD[C.k],0,1)};
 // cada dia: les obres avancen; quan s'acaben, s'inauguren; i de tant en tant algú compra un solar
 function obTick(){if(VIS)return;const O=obLoad(),C=O.cur,d=gDay();
@@ -11095,10 +11101,10 @@ function openObres(){const O=obLoad(),C=O.cur,PP=FEAT.politica?polLoad():null,pr
  if(C){const p=obName(C.k),S=obStances(C.k);h+=`<h3 class="k-sec">${t('ob.now')}</h3><div class="k-box"><h3>${esc(obCap(C.k))}</h3><p class="k-dim">${t('ob.d.'+C.k)}</p>`;
   if(C.ph==='vots'||C.ph==='aprov'){h+=`<p><b>${t('ob.count',{n:obYes(),m:OBNEED})}</b></p><div class="ob-votes">${VOTERS.map(id=>{const v=(C.v||{})[id],s=v===1?'si':v===0?'no':v&&v.d!=null?'dubte':'';return `<span class="ob-v ob-${s||'res'}"><img src="${portraitOf(id)}" alt=""><b>${npcName(id)}</b><small>${t('ob.st.'+(s||'res'))}</small></span>`}).join('')}</div>`;
    if(C.ph==='vots')h+=`<p class="k-dim">${t('ob.howto')}</p>`}
-  if(C.ph==='aprov')h+=`</div><button type="button" class="h-play c-again" data-ob="pay"><b>${t('ob.pay',{c:fmtNum(OBC[C.k])})}</b></button>`;
+  if(C.ph==='aprov')h+=`</div><button type="button" class="h-play c-again" data-ob="pay"><b>${t('ob.pay',{c:fmtNum(twc(OBC[C.k]))})}</b></button>`;
   else if(C.ph==='obra'){const p2=obProg(),left=Math.max(1,Math.ceil(OBD[C.k]*(1-p2)));h+=`<div class="ob-bar"><i style="width:${Math.round(p2*100)}%"></i></div><p>${t('ob.left',{n:left})}</p></div>`}
   else h+=`</div><button type="button" class="h-sec c-exit" data-ob="drop">${t('ob.drop')}</button>`}
- else if(on){const todo=obKs().filter(k=>O.done[k]==null);if(todo.length){h+=`<h3 class="k-sec">${t('ob.props')}</h3>`+todo.map(k=>`<div class="k-card ob-c"><span class="k-info"><b>${obCap(k)}</b><span class="k-dim">${t('ob.d.'+k)}</span><span class="k-dim">${t('ob.cost',{c:fmtNum(OBC[k]),n:OBD[k]})}</span></span><button type="button" class="k-buy" data-ob="prop" data-k="${k}">${t('ob.propose')}</button></div>`).join('')}}
+ else if(on){const todo=obKs().filter(k=>O.done[k]==null);if(todo.length){h+=`<h3 class="k-sec">${t('ob.props')}</h3>`+todo.map(k=>`<div class="k-card ob-c"><span class="k-info"><b>${obCap(k)}</b><span class="k-dim">${t('ob.d.'+k)}</span><span class="k-dim">${t('ob.cost',{c:fmtNum(twc(OBC[k])),n:OBD[k]})}</span></span><button type="button" class="k-buy" data-ob="prop" data-k="${k}">${t('ob.propose')}</button></div>`).join('')}}
  const done=obKs().filter(k=>O.done[k]!=null);if(done.length)h+=`<h3 class="k-sec">${t('ob.built')}</h3><div class="k-box"><ul class="ob-done">${done.map(k=>`<li>${obCap(k)}</li>`).join('')}</ul></div>`;
  const nv=O.nv.filter(v=>nvStage(v)==='fet');if(nv.length)h+=`<h3 class="k-sec">${t('nv.title')}</h3><div class="k-box"><ul class="ob-done">${nv.map(v=>`<li>${npcName('nv'+v.k)} · <span class="k-dim">${t('nv.who.'+v.k)}</span></li>`).join('')}</ul></div>`;
  ONL.scr=false;OBSCR=true;$('cTitle').textContent=t('aj.title');h+=twHTML();$('cList').innerHTML=h;if(!$('concScr').classList.contains('on'))$('concScr').classList.add('on');$('cList').scrollTop=0}
@@ -11158,10 +11164,10 @@ function drawFesta(t){if(!festaOn())return;const P=VZ.plaza,nit=festaNit();festa
  }
 // per sobre de la foscor de la nit: les bombetes i els focs
 function drawFestaTop(t){if(!festaNit()||fyDark())return;festaGarland(t,true);if(gHour()>=22&&fmDay()===2)drawFW(t)}
-function drawFW(t,P){P=P||VZ.plaza;const now=performance.now()/1000;if(now>FWT){const I=FWI;FWT=now+rnd(.6,1.6)*(1-I*.85);const nb=1+(I>.5&&Math.random()<I?1:0)+(I>.85&&Math.random()<.5?1:0);
+function drawFW(t,P){P=P||VZ.plaza;const now=performance.now()/1000;if(now>FWT&&FWK.length<12){const I=FWI;FWT=now+rnd(.6,1.6)*(1-I*.85);const nb=1+(I>.5&&Math.random()<I?1:0)+(I>.85&&Math.random()<.5?1:0);
   for(let b=0;b<nb;b++){const x=rnd(P[0]-200-I*200,P[2]+200+I*200),y=rnd(P[1]-260-I*160,P[1]+100),c=pick(['#ffd36b','#ff6b6b','#7fd1ff','#b6ff8a','#ff9be8','#ffffff']),c2=pick(['#ffd36b','#ffffff','#ff9be8','#7fd1ff']),np=Math.round(46+I*90),big=1+I*1.1,ps=[];
    for(let k=0;k<np;k++){const a=k/np*TAU,v=rnd(70,150)*big;ps.push({a,v,c:I>.4&&k%2?c2:c})}
-   if(I>.3)for(let k=0;k<Math.round(I*40);k++)ps.push({a:rnd(0,TAU),v:rnd(20,60)*big,c:'#fff6d8'});   // corona de purpurina
+   if(I>.3)for(let k=0;k<Math.round(I*16);k++)ps.push({a:rnd(0,TAU),v:rnd(20,60)*big,c:'#fff6d8'});   // corona de purpurina
    FWK.push({x,y,c,t0:now,ps,s:1+I*.8});try{pClick(rnd(160,260),.07*FWV*(1+I));if(I>.25)fwBoom(.18*I*FWV)}catch(e){}}}
  FWK=FWK.filter(f=>now-f.t0<2.2);ctx.save();ctx.globalCompositeOperation='lighter';for(const f of FWK){const e=now-f.t0,k=1-e/2.2;for(const p of f.ps){const d=p.v*(1-Math.exp(-e*2.2)),x=f.x+Math.cos(p.a)*d,y=f.y+Math.sin(p.a)*d+e*e*14;ctx.fillStyle=p.c||f.c;ctx.globalAlpha=Math.max(0,k)*(p.c==='#fff6d8'?(.5+.5*Math.sin(now*40+p.a*9)):1);ctx.beginPath();ctx.arc(x,y,(2.6*k+.6)*(f.s||1),0,TAU);ctx.fill()}}ctx.restore();ctx.globalAlpha=1}
 // l'avís del matí i les frases dels veïns el dia de la festa
@@ -11509,7 +11515,7 @@ function farmUpd(dt){if(!L||!L.prac||!(typeof ramOn==='function'&&ramOn()))retur
     if(k==='mk'){const b=s.b,l=Math.min(P.ud[b]||0,(F.U0[b]||0)/(F.GRm[b]||F.nb[b]||1)),v=l*milkP(b);if(grpBig()){const G=grpDay();G.mk[b]=(G.mk[b]||0)+1;grpSave()}P.ud[b]=Math.max(0,(P.ud[b]||0)-l);P.milk+=l;P.milkV+=v;S.v=(S.v||0)+v;s.milked=1;S.c++;S.q+=l;fPop(s.x,s.y-26,'+'+fmtL(l)+' L');pClick(1500,.05)}
     else{const b=s.b,nS=F.GRs[b]||F.nb[b]||1,kg=(F.K0[b]||0)/nS,v=kg*woolP(b);if(grpBig()){const G=grpDay();G.sh[b]=(G.sh[b]||0)+1;grpSave()}P.wool+=kg;P.woolV+=v;S.v=(S.v||0)+v;P.wl[b]=Math.max(0,(P.wl[b]||0)-(F.W0[b]||0)/nS);s.shorn=1;S.c++;S.q+=kg;fPop(s.x,s.y-26,'+'+fmtNum(Math.round(kg*10)/10)+' kg');pClick(2600,.04)}
     hap('tick');ramSave()}}
-  if(!work&&!S.sum&&S.c){S.sum=1;S.done={n:S.c,q:S.q,at:T};if(FEAT.town){const fee=Math.min(KEN.coins,Math.max(1,Math.round((S.v||0)*TWFEE)));S.v=0;if(fee>0){ecoTag('granja');addCoins(-fee);brSkip();twAdd('fee',fee);setTimeout(()=>toast(t('tw.feeFarm',{n:fee}),3.4),6500)}}showHint(`<p class="story-k">${t(k==='mk'?'farm.mkName':'farm.esName')}</p><p>${k==='mk'?t('farm.mkDone',{n:S.c,l:fmtL(S.q)}):t('farm.esDone',{n:S.c,kg:fmtNum(Math.round(S.q))})}</p>`,6);S.c=0;S.q=0}}}
+  if(!work&&!S.sum&&S.c){S.sum=1;S.done={n:S.c,q:S.q,at:T};if(FEAT.town){const fee=Math.min(KEN.coins,Math.max(1,Math.round((S.v||0)*TWFEE)));S.v=0;if(fee>0){ecoTag('granja');addCoins(-fee);brSkip();twAdd('fee',fee,1);setTimeout(()=>toast(t('tw.feeFarm',{n:fee}),3.4),6500)}}showHint(`<p class="story-k">${t(k==='mk'?'farm.mkName':'farm.esName')}</p><p>${k==='mk'?t('farm.mkDone',{n:S.c,l:fmtL(S.q)}):t('farm.esDone',{n:S.c,kg:fmtNum(Math.round(S.q))})}</p>`,6);S.c=0;S.q=0}}}
 // després d'esquilar, fins a la tardor les ovelles van pelades (també les del corral)
 function farmShornMark(){return;if(!(typeof ramOn==='function'&&ramOn()))return;if(!RAM)ramLoad();if(!RAM)return;const P=ramProd(),se=gSeaOf(dayN());if(se!=='primavera'&&se!=='estiu')return;
  const f=P.yr===ramYear()?1:P.shY===ramYear()?(P.shF||0):0,n=Math.round(f*sheep.length);sheep.forEach((s,i)=>{s.shorn=i<n?1:0})}
@@ -12075,10 +12081,14 @@ setInterval(()=>{try{if(L&&L.casa&&!VIS&&typeof twTick==='function'){twTick();br
 const TWCAT=['tax','renda','iva','casaS','conI','mCon','torn','cmpI','hipI','mHip','mPq','sou','mCom','mEsc','mBib','mCamp','mGr','mine','res','tur','fee','qn','sgj','ram','perm','ski','golf','recic','abo','turq','mant','don','obra','equip'],TWFEE=.05,TWDON=300,TWEQ={recic:{c:700,d:3},pista:{c:2200,d:5}};
 let TWN=null;
 function twLoad(){if(TWN)return TWN;try{TWN=JSON.parse(localStorage.getItem('gos.town')||'null')}catch(e){}
- if(!TWN)TWN={cash:350,log:{},sea:{},t:gDay(),st:0,pj:null,don:{},wk:Math.floor(gDay()/7)};return TWN}
+ if(!TWN)TWN={v:2,cash:350*TWX,log:{},sea:{},t:gDay(),st:0,pj:null,don:{},wk:Math.floor(gDay()/7)};
+ // partides velles: la caixa i els comptes passen a l'escala del poble
+ if((TWN.v||1)<2){TWN.cash*=TWX;for(const k in TWN.log)TWN.log[k]*=TWX;for(const s in TWN.sea)for(const k in TWN.sea[s])TWN.sea[s][k]*=TWX;TWN.v=2;try{localStorage.setItem('gos.town',JSON.stringify(TWN))}catch(e){}}return TWN}
+const TWX=10,twc=c=>c*(FEAT.town?TWX:1);
 const twSave=()=>{if(VIS||!TWN)return;try{localStorage.setItem('gos.town',JSON.stringify(TWN))}catch(e){}};
 const twSea=()=>Math.floor(gDay()/GSEAL);
-function twAdd(cat,n){if(!FEAT.town||VIS||!n)return;const T=twLoad(),s=twSea();T.cash=Math.round((T.cash+n)*10)/10;T.log[cat]=(T.log[cat]||0)+n;const S=T.sea[s]=T.sea[s]||{};S[cat]=(S[cat]||0)+n;
+// l'Ajuntament mou xifres molt més grosses que una persona: tot el que és del poble (impostos, sous, obres, manteniment) va per TWX; el que hi posa el jugador entra tal qual
+function twAdd(cat,n,pl){if(!FEAT.town||VIS||!n)return;if(!pl)n*=TWX;const T=twLoad(),s=twSea();T.cash=Math.round((T.cash+n)*10)/10;T.log[cat]=(T.log[cat]||0)+n;const S=T.sea[s]=T.sea[s]||{};S[cat]=(S[cat]||0)+n;
  for(const k in T.sea)if(+k<s-1)delete T.sea[k];twSave()}
 // quantes cases paguen impostos: les del poble, els veïns nous i la granja d'en Max
 const twTaxBase=()=>{let b=twHouses()*1.5;try{if(polOn())for(const f of famLoad().l){if(!famHere(f))b-=1.5;else if(f.k&&f.k.length)b+=3}}catch(e){}return Math.max(4,b)};
@@ -12120,17 +12130,17 @@ function twTick(){try{polTick()}catch(e){}if(!FEAT.town||VIS)return;const T=twLo
   if(FEAT.metge)twAdd('mCon',-Math.round(10*polBudget()));
   if(polOn()&&gWd(dd)>=5)twAdd('torn',[8,30,70,140][polGr()]||8);
   if(T.st>=4){const w=gSeaOf(dd)==='hivern',r=srnd(dd*31+7)();twAdd('ski',Math.round(w?(gWd(dd)>=5?70:35)+r*25:(gWd(dd)>=5?18:6)+r*8))}
-  if(KEN&&Math.floor(dd/7)!==T.wk){T.wk=Math.floor(dd/7);const p=Math.min(KEN.coins,Math.round(10*polTax()));if(p>0){const pi=Math.round(6*p/10);ecoTag('ibi');addCoins(-pi);ecoTag('brossa');addCoins(-(p-pi));brSkip();twAdd('mine',6*p/10);twAdd('res',4*p/10)}
+  if(KEN&&Math.floor(dd/7)!==T.wk){T.wk=Math.floor(dd/7);const p=Math.min(KEN.coins,Math.round(10*polTax()));if(p>0){const pi=Math.round(6*p/10);ecoTag('ibi');addCoins(-pi);ecoTag('brossa');addCoins(-(p-pi));brSkip();twAdd('mine',6*p/10,1);twAdd('res',4*p/10,1)}
    if(FEAT.metge){const r=Math.min(KEN.coins,casaRent());if(r>0){ecoSync();ecoTag('casa');addCoins(-r);ecoSync();brSkip()}}}
-  if(FEAT.metge&&KEN){const s=Math.floor(dd/GSEAL);if(T.rs==null)T.rs=s;if(s>T.rs){T.rs=s;const E=ecoLoad(),I=rentBase(E.p[s-1]),x=Math.min(KEN.coins,rentTax(I));if(x>0){ecoSync();ecoTag('renda');addCoins(-x);ecoSync();brSkip();twAdd('renda',x);whenFree(()=>showHint(`<p>${t('rt.paid',{n:fmtNum(x),i:fmtNum(Math.round(I))})}</p>`,9,true),600)}}}}
+  if(FEAT.metge&&KEN){const s=Math.floor(dd/GSEAL);if(T.rs==null)T.rs=s;if(s>T.rs){T.rs=s;const E=ecoLoad(),I=rentBase(E.p[s-1]),x=Math.min(KEN.coins,rentTax(I));if(x>0){ecoSync();ecoTag('renda');addCoins(-x);ecoSync();brSkip();twAdd('renda',x,1);whenFree(()=>showHint(`<p>${t('rt.paid',{n:fmtNum(x),i:fmtNum(Math.round(I))})}</p>`,9,true),600)}}}}
  if(T.pj&&gDay()+gHour()/24-T.pj.d0>=TWEQ[T.pj.k].d){const k=T.pj.k;T.st=k==='recic'?2:4;T.pj=null;vGridDirty();try{const p=k==='recic'?{x:BRDOOR.x,y:BRDOOR.y+70}:{x:(PISZ[0]+PISZ[2])/2,y:PISZ[3]+40};inaPush('tw:'+k,t('tw.eq.'+k),p.x,p.y)}catch(e){}if(k==='recic'){brTick()}setTimeout(()=>toast(t(k==='recic'?'tw.fin.recic':'tw.fin.pista'),6),1200)}
  twSave()}
 const twProg=()=>{const T=twLoad();return T.pj?clamp((gDay()+gHour()/24-T.pj.d0)/TWEQ[T.pj.k].d,0,1):0};
 const twSt=()=>FEAT.town?twLoad().st:0;
 function twStart(k){const T=twLoad(),e=TWEQ[k];if(T.pj)return;if((k==='recic'&&T.st!==0)||(k==='pista'&&T.st!==2))return;
- if(T.cash<e.c){toast(t('tw.short',{n:fmtNum(Math.ceil(e.c-T.cash))}),3.4);return}twAdd('equip',-e.c);T.pj={k,d0:gDay()+gHour()/24};T.st=k==='recic'?1:3;twSave();buzz(30);toast(t('tw.started',{p:t('tw.eq.'+k)}),4);openObres()}
+ if(T.cash<twc(e.c)){toast(t('tw.short',{n:fmtNum(Math.ceil(twc(e.c)-T.cash))}),3.4);return}twAdd('equip',-e.c);T.pj={k,d0:gDay()+gHour()/24};T.st=k==='recic'?1:3;twSave();buzz(30);toast(t('tw.started',{p:t('tw.eq.'+k)}),4);openObres()}
 function twDonate(n){const T=twLoad(),s=twSea(),g=T.don[s]||0,m=Math.min(n,TWDON-g,KEN.coins);if(m<=0){if(g>=TWDON)toast(t('tw.donMax'),3);else needCoins(n);return}
- const c0=Math.floor(T.cash),L0=$('cList'),sc=L0?L0.scrollTop:0;ecoTag('don');addCoins(-m);brSkip();T.don={[s]:g+m};twAdd('don',m);hap('ok');coinChing(m>=100?5:3);toast(t('tw.donOk',{n:m}),2.6);openObres();
+ const c0=Math.floor(T.cash),L0=$('cList'),sc=L0?L0.scrollTop:0;ecoTag('don');addCoins(-m);brSkip();T.don={[s]:g+m};twAdd('don',m,1);hap('ok');coinChing(m>=100?5:3);toast(t('tw.donOk',{n:m}),2.6);openObres();
  // la llista es queda on era i la caixa puja de mica en mica
  if(L0)L0.scrollTop=sc;const el=document.querySelector('#cList .tw-cash b');if(el){const c1=Math.floor(T.cash),t0=performance.now(),D=900;el.textContent=fmtNum(c0);el.classList.add('up');
   const st=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmtNum(Math.round(c0+(c1-c0)*e));if(k<1)requestAnimationFrame(st);else setTimeout(()=>el.classList.remove('up'),250)};requestAnimationFrame(st)}}
@@ -12154,7 +12164,7 @@ function twHTML(){if(!FEAT.town)return '';const T=twLoad(),S=T.sea[twSea()]||{},
   <h4>${t('tw.thisSea',{s:t('season.'+gSeaOf(gDay()))})}</h4>${twBal(S,row)}${twCuts()}${T.sea[s-1]?twPrev(T.sea[s-1]):''}${twWearHTML()}
   <div class="tw-don"><span>${t('tw.don',{n:TWDON-g})}</span><button type="button" class="k-buy" data-tw="don" data-n="25"${g>=TWDON?' disabled':''}>+25</button><button type="button" class="k-buy" data-tw="don" data-n="100"${g>=TWDON?' disabled':''}>+100</button></div></div>`;
  h+=`<h3 class="k-sec">${t('tw.eqT')}</h3>`;
- const card=(k,st0)=>{const e=TWEQ[k],b=T.st===st0+1;return `<div class="k-card ob-c"><span class="k-info"><b>${t('tw.eq.'+k)}</b><span class="k-dim">${t('tw.eqd.'+k)}</span>${b?`<span class="ob-bar"><i style="width:${Math.round(twProg()*100)}%"></i></span><span class="k-dim">${t('ob.left',{n:Math.max(1,Math.ceil(e.d*(1-twProg())))})}</span>`:`<span class="k-dim">${t('ob.cost',{c:fmtNum(e.c),n:e.d})}</span>`}</span>${T.st===st0?`<button type="button" class="k-buy" data-tw="eq" data-k="${k}"${T.cash<e.c?' disabled':''}>${t('tw.build')}</button>`:T.st>st0+1?`<span class="tw-ok">${t('tw.done')}</span>`:''}</div>`};
+ const card=(k,st0)=>{const e=TWEQ[k],b=T.st===st0+1;return `<div class="k-card ob-c"><span class="k-info"><b>${t('tw.eq.'+k)}</b><span class="k-dim">${t('tw.eqd.'+k)}</span>${b?`<span class="ob-bar"><i style="width:${Math.round(twProg()*100)}%"></i></span><span class="k-dim">${t('ob.left',{n:Math.max(1,Math.ceil(e.d*(1-twProg())))})}</span>`:`<span class="k-dim">${t('ob.cost',{c:fmtNum(twc(e.c)),n:e.d})}</span>`}</span>${T.st===st0?`<button type="button" class="k-buy" data-tw="eq" data-k="${k}"${T.cash<e.c?' disabled':''}>${t('tw.build')}</button>`:T.st>st0+1?`<span class="tw-ok">${t('tw.done')}</span>`:''}</div>`};
  if(T.st===0)h+=`<div class="k-box"><p>${t('tw.dumpNow')}</p></div>`;
  h+=card('recic',0);if(T.st>=2)h+=card('pista',2);else h+=`<div class="k-box"><p class="k-dim">${t('tw.pistaLock')}</p></div>`;return h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;if(b.dataset.tw==='don')twDonate(+b.dataset.n);else if(b.dataset.tw==='eq')twStart(b.dataset.k);else if(b.dataset.tw==='eco')openEco()});
@@ -12356,7 +12366,7 @@ function skiMenu(){const m=SK.m,top=skiLvMax(m),lv=SK.lv??top;SK.lv=lv;const b=(
   <p class="k-dim">${t(lv<top||lv===3?'ski.pisX':'ski.pisUp')}</p>${b?`<p class="k-dim">${t('ski.best',{s:(b/1000).toFixed(1)})}</p>`:''}<div class="gf-btns"><button type="button" class="h-play" id="skGo"><b>${t('ski.go',{c:SKIFEE()})}</b></button>${FEAT.reptes?`<button type="button" class="h-sec" id="skCh"><b>${t('gl.ch')}</b></button>`:''}</div>`;$('skMenu').hidden=false;
  $('skMenu').querySelectorAll('[data-sl]').forEach(x=>x.onclick=()=>{SK.lv=+x.dataset.sl;skiMenu()});
  if($('skCh'))$('skCh').onclick=()=>{const m2=SK.m,l2=SK.lv;$('skiScr').classList.remove('on');SK=null;chMake(m2,(Math.floor(Math.random()*1e6))+':'+l2)};
- $('skGo').onclick=()=>{if(!valUse('ski')){if(KEN.coins<SKIFEE()){needCoins(SKIFEE());return}(ecoTag('lloguer'),addCoins(-SKIFEE()));twAdd('ski',SKIFEE())}brSkip();initAudio();skiStart()}}
+ $('skGo').onclick=()=>{if(!valUse('ski')){if(KEN.coins<SKIFEE()){needCoins(SKIFEE());return}(ecoTag('lloguer'),addCoins(-SKIFEE()));twAdd('ski',SKIFEE(),1)}brSkip();initAudio();skiStart()}}
 function skiChStart(m,ln,code,others){if(!KEN)kenLoad();const [sd,lv]=String(ln).split(':').map(Number);$('skTitle').textContent=t('ski.n.'+m);SK={m,ph:'menu',lv:lv|0,ch:{code,seed:sd|0,others}};$('skiScr').classList.add('on');skiStart();skiLoop()}
 const skiGh=g=>String(g||'').split(';').filter(Boolean).map(s=>s.split(',').map(Number));
 function skiStart(){const L=SKL[SK.lv|0],ch=SK.ch,r=srnd(ch?ch.seed:(Date.now()&0xffff)+7),LEN=2600,ob=[],gs=[];
@@ -12383,7 +12393,7 @@ function skiUpd(dt){const S=SK,L=SKL[S.lv|0];S.t+=dt;S.boost=Math.max(0,S.boost-
   let up='';const LV=KEN.skiL=KEN.skiL||{};if(all&&!S.falls&&(S.lv|0)===((LV[S.m])|0)&&(S.lv|0)<3){LV[S.m]=(S.lv|0)+1;SK.lv=LV[S.m];up=`<p><b>${t('ski.up',{p:t('ski.pis.'+LV[S.m])})}</b></p>`}
   kenSave();
   $('skMenu').innerHTML=`<h3>${t('ski.fin',{s:(ms/1000).toFixed(1)})}</h3><p>${t('ski.gates',{n:gok,m:S.gs.length})}${S.pen?' · '+t('ski.pen',{s:S.pen}):''}</p>${S.good?`<p class="k-dim">${t('ski.goodN',{n:S.good})}</p>`:''}${rec?`<p><b>${t('ski.rec')}</b></p>`:''}${up}${!up&&S.falls&&all?`<p class="k-dim">${t('ski.noFall')}</p>`:''}<button type="button" class="h-play" id="skGo"><b>${t('ski.again',{c:SKIFEE()})}</b></button><button type="button" class="h-sec" id="skMn"><b>${t('ski.pistes')}</b></button>`;$('skMenu').hidden=false;
-  $('skGo').onclick=()=>{if(!valUse('ski')){if(KEN.coins<SKIFEE()){needCoins(SKIFEE());return}(ecoTag('lloguer'),addCoins(-SKIFEE()));twAdd('ski',SKIFEE())}brSkip();skiStart()};$('skMn').onclick=()=>{SK.ph='menu';skiMenu()}}
+  $('skGo').onclick=()=>{if(!valUse('ski')){if(KEN.coins<SKIFEE()){needCoins(SKIFEE());return}(ecoTag('lloguer'),addCoins(-SKIFEE()));twAdd('ski',SKIFEE(),1)}brSkip();skiStart()};$('skMn').onclick=()=>{SK.ph='menu';skiMenu()}}
  $('skHud').textContent=`${(S.t+S.pen).toFixed(1)} s · ${S.gs.filter(g=>g.ok).length}/${S.gs.length}`}
 function skiDraw(g,W,H,dp){const S=SK,m=S.m;g.setTransform(dp,0,0,dp,0,0);const bg=m==='ski'?'#f6f9fc':m==='bike'?'#8fbf5a':'#94c95a';g.fillStyle=bg;g.fillRect(0,0,W,H);
  const sc=Math.min(1.2,W/520),ox=W/2,oy=H*.3,P=(x,y)=>[ox+(x-S.x*.6)*sc,oy+(y-(S.y||0))*sc];
@@ -12603,7 +12613,8 @@ function polTick(){if(!polOn())return;const P=polLoad(),d=gDay();if(P.t==null)P.
 function polDay(dd){const P=polLoad();try{polDonDay(dd)}catch(e){}
  if(FEAT.town&&P.mh!=null&&P.mg==null&&!P.mcut)twAdd('sou',-POL_SOU);try{if(P.eqn.camp&&P.eqn.camp.ok&&FEAT.town)twAdd('cmpI',Math.round((SEASON==='estiu'?70:gWd()>=5?35:12)*(.4+.6*P.pop)*(1-polDecay()*.75)))}catch(e){}
  try{if(P.eqn.hipica&&P.eqn.hipica.ok&&FEAT.town&&FEAT.hip&&!polClosed())twAdd('hipI',Math.round((gWd(dd)>=5?46:18)*(SEASON==='estiu'?1.3:SEASON==='hivern'?.6:1)*(.4+.6*P.pop)*(1-polDecay()*.75)))}catch(e){}
- if(P.mh==null&&(HIST.s||0)>=5){P.mh=dd;polNews('mh')}
+ if(P.mh==null&&(HIST.s||0)>=5&&(HIST.fin||!FEAT.fin)){P.mh=dd;P.mh2=1;polNews('mh')}
+ else if(P.mh!=null&&!P.mh2&&HIST.fin){P.mh=dd;P.mh2=1;polNews('mh')}
  if(P.fa==null&&P.mh!=null&&dd>=P.mh+5&&((HIST.s||0)>=5||(FEAT.town&&twSt()>=2))){P.fa=dd;polNews('fa0')}
  if(P.fa!=null&&dd===P.fa+VILLA_D)polNews('fa');
  // eleccions
@@ -12663,7 +12674,7 @@ function polNewsShow(){if(!polOn()||uiBusy())return false;const P=polLoad();if(!
 function polLines(k){const P=polLoad(),R=P.last||{};
  if(k==='vbuy')return [['narr','pn.vbuy.0'],['vera','pn.vbuy.1'],['quim','pn.vbuy.2'],['vera','pn.vbuy.3']];
  if(k==='desn'){let s='';try{const f=famById(P.evict.id);s=f?f.s:''}catch(e){}const vh=polHere('vera');return [['narr',['pn.desn.0',{s}]],vh?['vera',['pn.desn.v1',{s}]]:['narr','pn.desn.n1'],['narr','pn.desn.2'],['agent','pn.desn.3'],['narr','pn.desn.4'],[vh?'vera':'quim',vh?'pn.desn.v5':'pn.desn.q5']]}
- const S={mh:[['narr','pn.mh.0'],['mohamed','pn.mh.1'],['quim','pn.mh.2'],['mohamed','pn.mh.3']],
+ const S={mh:[['narr','pn.mh.0'],['mohamed','pn.mh.1'],['quim','pn.mh.2'],['mohamed','pn.mh.3'],['mohamed','pn.mh.4'],['quim','pn.mh.5'],['mohamed','pn.mh.6']],
   fa0:[['narr','pn.fa0.0'],['ferran','pn.fa0.1']],
   elday:[['narr','pn.elday.0'],['montse','pn.elday.1'],['ferran','pn.elday.2']],
   fa:[['octavi','pn.fa.0'],['ferran','pn.fa.1'],['octavi','pn.fa.2'],['ferran','pn.fa.3'],['octavi','pn.fa.4'],['octavi','pn.fa.5'],['ferran','pn.fa.6'],['octavi','pn.fa.7']],
@@ -13461,7 +13472,7 @@ function hipEl(){if($('hipScr'))return;const d=document.createElement('div');d.c
  addEventListener('keyup',e=>{if(HP&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))HP.key=0});
  $('hipMenu').addEventListener('click',e=>{const b=e.target.closest('[data-hp]');if(!b)return;const k=b.dataset.hp;
   const eng=HP&&HP.eng,again=eng?{mode:HP.mode,c:HP.c,tor:HP.tor,code:HP.code}:null;
-  if(k==='go'){if(eng){$('hipScr').classList.remove('on');HP=null;hipmStart(again.mode==='cc'?{mode:'prac',c:again.c}:again)}else hipmStart({mode:'prac',c:hipTor().c})}else if(k==='small')hipStart({mode:'prac',c:hipTor().c});else if(k==='again')hipStart({mode:'prac',c:HP.c});else if(k==='cc'){if(!valUse('hip')){if(KEN.coins<HIPFEE()){needCoins(HIPFEE());return}(ecoTag('lloguer'),addCoins(-HIPFEE()));try{twAdd('hipI',HIPFEE())}catch(e){}}hipmStart({mode:'cc',c:hipTor().c,tor:hipTor().k})}else if(k==='rep'){hipClose();chMake('hipica','')}else if(k==='chgo')hipmStart({mode:'rep',c:HP.c,code:HP.code});else if(k==='menu'){if(eng)hipClose();else hipMenu()}else if(k==='repEnd'){$('hipScr').classList.remove('on');HP=null;hipmStop();goHome();if(ONL.code)setTimeout(()=>onlOpen(ONL.code),300)}else if(k==='out')hipClose()})}
+  if(k==='go'){if(eng){$('hipScr').classList.remove('on');HP=null;hipmStart(again.mode==='cc'?{mode:'prac',c:again.c}:again)}else hipmStart({mode:'prac',c:hipTor().c})}else if(k==='small')hipStart({mode:'prac',c:hipTor().c});else if(k==='again')hipStart({mode:'prac',c:HP.c});else if(k==='cc'){if(!valUse('hip')){if(KEN.coins<HIPFEE()){needCoins(HIPFEE());return}(ecoTag('lloguer'),addCoins(-HIPFEE()));try{twAdd('hipI',HIPFEE(),1)}catch(e){}}hipmStart({mode:'cc',c:hipTor().c,tor:hipTor().k})}else if(k==='rep'){hipClose();chMake('hipica','')}else if(k==='chgo')hipmStart({mode:'rep',c:HP.c,code:HP.code});else if(k==='menu'){if(eng)hipClose();else hipMenu()}else if(k==='repEnd'){$('hipScr').classList.remove('on');HP=null;hipmStop();goHome();if(ONL.code)setTimeout(()=>onlOpen(ONL.code),300)}else if(k==='out')hipClose()})}
 function hipClose(){if($('hipScr'))$('hipScr').classList.remove('on');const eng=HP&&HP.eng&&HIPM;HP=null;if(eng){hipmStop();backToVillage(()=>hipOpen())}}
 function hipOpen(){hipEl();initAudio();HP={ph:'menu',c:hipTor().c};$('hipTitle').textContent=t('hip.title');$('hipScr').classList.add('on');hipMenu();hipLoop()}
 const hipRes=(f,ms)=>t('hip.res',{f,s:(ms/1000).toFixed(1)});
@@ -15579,9 +15590,9 @@ function anuncisHTML(){const P=polLoad(),d=gDay(),a=[];
 // equipaments nous
 function eqnHTML(){if(!polOn())return '';const P=polLoad();if(P.lv>=2)return '';let h=`<h3 class="k-sec">${t('eqn.sec')}</h3><p class="k-dim">${t('eqn.note')}</p>`;
  for(const k in EQN){const E=EQN[k],e=P.eqn[k];if(E.need&&!eqnOk(E.need))continue;if(e&&e.ok&&k.startsWith('gr')&&EQN['gr'+(+k[2]+1)]&&eqnOk('gr'+(+k[2]+1)))continue;
-  h+=`<div class="k-card ob-c"><span class="k-info"><b>${t('eqn.'+k)}</b><span class="k-dim">${t('eqnd.'+k)}</span><span class="k-dim">${t('eqn.fx',{m:E.m,c:E.mt,d:E.d})}</span>${hasT('eqnb.'+k)?`<span class="k-dim eq-ben">${t('eqnb.'+k)}</span>`:''}</span>`+(e?`<span class="k-dim">${e.ok?t('eqn.done'):t('pol.buildD',{n:Math.max(1,Math.ceil(e.d0+E.d-gDay()-gHour()/24))})}</span>`:`<button type="button" class="k-buy" data-pol="eqn" data-k="${k}">${fmtNum(E.c)}</button>`)+`</div>`}
+  h+=`<div class="k-card ob-c"><span class="k-info"><b>${t('eqn.'+k)}</b><span class="k-dim">${t('eqnd.'+k)}</span><span class="k-dim">${t('eqn.fx',{m:E.m,c:twc(E.mt),d:E.d})}</span>${hasT('eqnb.'+k)?`<span class="k-dim eq-ben">${t('eqnb.'+k)}</span>`:''}</span>`+(e?`<span class="k-dim">${e.ok?t('eqn.done'):t('pol.buildD',{n:Math.max(1,Math.ceil(e.d0+E.d-gDay()-gHour()/24))})}</span>`:`<button type="button" class="k-buy" data-pol="eqn" data-k="${k}">${fmtNum(twc(E.c))}</button>`)+`</div>`}
  return h}
-function polAct(b){const P=polLoad(),a=b.dataset.pol,n=+b.dataset.n||0,d=gDay()+gHour()/24;if(a==='vote'){const dd=gDay();if(polElDay(dd)!==dd||(P.vote&&P.vote.d===dd))return;P.vote={d:dd,w:b.dataset.k};polSave();buzz(25);hap('good');const v=b.closest('.pol-vote');if(v){v.innerHTML=`<div class="pv-urn" aria-hidden="true"><i class="pv-env"></i></div><p>${t('pol.voted')}</p>`}return}const pay=c=>{if(!KEN||KEN.coins<c){needCoins(c);return false}ecoTag('don');addCoins(-c);coinChing(c>=500?5:3);return true},cash=c=>{if(FEAT.town){if(twLoad().cash<c){toast(t('tw.short',{n:fmtNum(Math.ceil(c-twLoad().cash))}),3.4);return false}twAdd('equip',-c);return true}return pay(c)};
+function polAct(b){const P=polLoad(),a=b.dataset.pol,n=+b.dataset.n||0,d=gDay()+gHour()/24;if(a==='vote'){const dd=gDay();if(polElDay(dd)!==dd||(P.vote&&P.vote.d===dd))return;P.vote={d:dd,w:b.dataset.k};polSave();buzz(25);hap('good');const v=b.closest('.pol-vote');if(v){v.innerHTML=`<div class="pv-urn" aria-hidden="true"><i class="pv-env"></i></div><p>${t('pol.voted')}</p>`}return}const pay=c=>{if(!KEN||KEN.coins<c){needCoins(c);return false}ecoTag('don');addCoins(-c);coinChing(c>=500?5:3);return true},cash=c=>{if(FEAT.town){if(twLoad().cash<twc(c)){toast(t('tw.short',{n:fmtNum(Math.ceil(twc(c)-twLoad().cash))}),3.4);return false}twAdd('equip',-c);return true}return pay(c)};
  if(a==='party'){if(!pay(POL_COST.party))return;P.party=1;polNews('party')}
  else if(a==='ff'||a==='fm'){if(!pay(n))return;const w=a==='ff'?'f':'m';P.f[w]+=n;const D=polDon(P);D[w].tu=(D[w].tu||0)+n}
  else if(a==='bcom'||a==='best'){const k=a.slice(1);if(!cash(POL_COST[k]))return;P[k]={ph:'obra',d0:d};if(P.re&&P.re[k])P.re[k]=null;if(k==='com')P.ag=1}
@@ -15777,7 +15788,7 @@ function gfChStart(code,others){if(!KEN)kenLoad();golfEl();GF={ph:'menu',h:0,sc:
 function golfMenu(){const G=golfLoad(),c=G.cur,b=G.best;$('gfMenu').hidden=false;$('gfBtn').hidden=true;
  $('gfMenu').innerHTML=`<p>${t('golf.how')}</p>${b!=null?`<p class="k-dim">${t('golf.best',{n:b,p:golfPar()})}</p>`:''}<div class="gf-btns">${c?`<button type="button" class="h-play" id="gfCont"><b>${t('golf.cont',{n:c.h+1})}</b></button>`:''}<button type="button" class="${c?'h-sec':'h-play'}" id="gfGo"><b>${t('golf.go',{c:GOLFFEE()})}</b></button>${FEAT.reptes?`<button type="button" class="h-sec" id="gfCh"><b>${t('gl.ch')}</b></button>`:''}</div><p class="k-dim">${t('golf.disc')}</p>`;
  if($('gfCh'))$('gfCh').onclick=()=>{$('golfScr').classList.remove('on');GF=null;chMake('mgolf','9')};
- $('gfGo').onclick=()=>{if(!valUse('golf')){if(KEN.coins<GOLFFEE()){needCoins(GOLFFEE());return}(ecoTag('lloguer'),addCoins(-GOLFFEE()));try{twAdd('golf',GOLFFEE()*3)}catch(e){}}initAudio();G.cur={h:0,sc:[]};kenSave();golfHole()};
+ $('gfGo').onclick=()=>{if(!valUse('golf')){if(KEN.coins<GOLFFEE()){needCoins(GOLFFEE());return}(ecoTag('lloguer'),addCoins(-GOLFFEE()));try{twAdd('golf',GOLFFEE()*3,1)}catch(e){}}initAudio();G.cur={h:0,sc:[]};kenSave();golfHole()};
  if(c)$('gfCont').onclick=()=>{initAudio();golfHole()}}
 const golfPar=()=>GOLFH.reduce((a,h)=>a+h.p,0);
 function golfHole(){const c=gfCur(),H=GOLFH[c.h];Object.assign(GF,{ph:'play',h:c.h,st:0,mode:'aim',b:{x:H.s[0],y:H.s[1],vx:0,vy:0},last:{x:H.s[0],y:H.s[1]},aim:Math.atan2(H.c[1]-H.s[1],H.c[0]-H.s[0]),a0:0,pw:0,pt:0,t:0,in:0,anim:null,air:0,hide:false,lpNo:0});GF.a0=GF.aim;$('gfMenu').hidden=true;golfBtnUI();{const k=['jp','tun','fun','lp','sl','hl','vo'].find(k=>H[k]);if(k)toast(t('golf.tip.'+k),4)}}
@@ -15821,7 +15832,7 @@ function golfIn(giveUp){const S=GF,G=golfLoad(),c=gfCur(),H=GOLFH[S.h];if(giveUp
  if(last&&S.chc){const o=(S.chc.others||[]).map(x=>({n:x.n,tot:x.sc.reduce((a,b)=>a+b,0)}));$('gfMenu').innerHTML=`<h3>${t(k)}</h3><p>${t('golf.fin',{n:tot,p:golfPar()})}</p>${golfCard(c.sc)}${o.length?`<table class="c-tab gl-tab">${o.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${x.tot}</td></tr>`).join('')}</table>`:''}<div id="gfSend"></div>`;$('gfMenu').hidden=false;$('gfBtn').hidden=true;chPost(S.chc.code,-tot,0,c.sc.join(','),'gfSend');return}
  if(last){const B=G.best,rec=B==null||tot<B;if(rec)G.best=tot;G.cur=null;kenSave();
   $('gfMenu').innerHTML=`<h3>${t(k)}</h3><p>${t('golf.fin',{n:tot,p:golfPar()})}</p>${rec?`<p><b>${t('golf.rec')}</b></p>`:''}${golfCard(c.sc)}<button type="button" class="h-play" id="gfGo"><b>${t('golf.again',{c:GOLFFEE()})}</b></button>`;$('gfMenu').hidden=false;$('gfBtn').hidden=true;
-  $('gfGo').onclick=()=>{if(!valUse('golf')){if(KEN.coins<GOLFFEE()){needCoins(GOLFFEE());return}(ecoTag('lloguer'),addCoins(-GOLFFEE()));try{twAdd('golf',GOLFFEE()*3)}catch(e){}}G.cur={h:0,sc:[]};kenSave();golfHole()};return}
+  $('gfGo').onclick=()=>{if(!valUse('golf')){if(KEN.coins<GOLFFEE()){needCoins(GOLFFEE());return}(ecoTag('lloguer'),addCoins(-GOLFFEE()));try{twAdd('golf',GOLFFEE()*3,1)}catch(e){}}G.cur={h:0,sc:[]};kenSave();golfHole()};return}
  c.h++;kenSave();const oth=S.chc&&S.chc.others&&S.chc.others.length?`<table class="c-tab gl-tab"><tr class="o-mine"><td><b>${t('gl.you')}</b></td><td>${tot}</td></tr>${S.chc.others.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${x.sc.slice(0,c.h).reduce((a,b)=>a+b,0)}</td></tr>`).join('')}</table>`:'';$('gfMenu').innerHTML=`<h3>${t(k)}</h3><p>${t((S.st)===1?'golf.holeR1':'golf.holeR',{h:S.h+1,s:S.st,p:H.p})}</p><p class="k-dim">${t('golf.sofar',{n:tot,d:(tot-pars>0?'+':'')+(tot-pars)})}</p>${oth}<button type="button" class="h-play" id="gfNext"><b>${t('golf.next',{n:c.h+1})}</b></button>`;$('gfMenu').hidden=false;$('gfBtn').hidden=true;$('gfNext').onclick=()=>golfHole()}
 function golfCard(sc){return `<table class="c-tab gf-card"><tr class="k-dim">${GOLFH.map((h,i)=>`<td>${i+1}</td>`).slice(0,9).join('')}</tr><tr>${sc.slice(0,9).map(s=>`<td>${s}</td>`).join('')}</tr><tr class="k-dim">${GOLFH.map((h,i)=>`<td>${i+1}</td>`).slice(9).join('')}</tr><tr>${sc.slice(9).map(s=>`<td>${s}</td>`).join('')}</tr></table>`}
 function golfLoop(){if(!GF||!$('golfScr').classList.contains('on'))return;const cv=$('gfCv'),W=cv.clientWidth,H=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
@@ -15896,7 +15907,7 @@ function glMenu(){const G=glLoad(),c=G.cur,b=G.best,gr=glGroup();GL.chc=null;$('
   <div class="gl-two"><button type="button" class="h-sec" id="glGo"><b>${t('gl.solo2')}</b></button>${FEAT.reptes?`<button type="button" class="h-sec" id="glCh"><b>${t('gl.ch2')}</b></button>`:''}</div></div>
   <p class="k-dim gl-fee">${t('gl.fee',{c:GLFEE()})}</p>
   <details class="gl-how"><summary>${t('gl.howT')}</summary><p>${t('gl.how2')}</p></details>`;
- const go=rv=>{if(!valUse('golf')){if(KEN.coins<GLFEE()){needCoins(GLFEE());return}(ecoTag('lloguer'),addCoins(-GLFEE()));try{twAdd('golf',GLFEE()*3)}catch(e){}}initAudio();G.cur={h:0,sc:[],rv,rs:rv.map(()=>[])};kenSave();glStart()};
+ const go=rv=>{if(!valUse('golf')){if(KEN.coins<GLFEE()){needCoins(GLFEE());return}(ecoTag('lloguer'),addCoins(-GLFEE()));try{twAdd('golf',GLFEE()*3,1)}catch(e){}}initAudio();G.cur={h:0,sc:[],rv,rs:rv.map(()=>[])};kenSave();glStart()};
  $('glGo').onclick=()=>go([]);if($('glGoR'))$('glGoR').onclick=()=>go(gr);
  if($('glCh'))$('glCh').onclick=()=>{$('glScr').classList.remove('on');GL=null;chMake('golf','18')};
  if(c)$('glCont').onclick=()=>{initAudio();glStart()}}
@@ -16183,22 +16194,26 @@ let FNL=null;
 function fnlGo(){if(FNL||!BANQ)return;FNL=1;CAMLOOK={x:(BQX0+BQX1)/2,y:BQROW-140,a:0,f:.8};   // la càmera, a la taula i als focs
  BANQ.fw0=performance.now()/1000;FWI=0;FWV=1;document.body.classList.add('fnlUI');
  setTimeout(()=>{cv.style.transition='filter 11s ease-in';cv.style.filter='grayscale(1) sepia(.32) contrast(1.08) brightness(.92)'},22000);
- setTimeout(()=>{HIST.fin=1;histSave();const el=$('finale');el.style.transition='opacity 3s ease';el.style.opacity='0';
-  finStart(()=>{cv.style.transition='';cv.style.filter='';CAMLOOK=null;if(QM)QM.follow=true;document.body.classList.remove('fnlUI');FWI=0;FWV=1;FNL=null;if(BANQ)BANQ.done=1});
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='1'}));setTimeout(()=>{el.style.transition=''},3200);
+ // pum: un flaix i el clic d'una càmera; el poble queda congelat en una fotografia que obre la seqüència
+ setTimeout(()=>{let ph=null;try{const c=document.createElement('canvas'),k=Math.min(1,900/Math.max(cv.width,cv.height));c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);ph=c.toDataURL('image/jpeg',.86)}catch(e){}
+  FNL={ph};const fl=$('flashFx');if(fl){fl.style.zIndex=9900;fl.style.transition='none';fl.style.opacity='1';requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition='opacity 1.4s ease-out';fl.style.opacity='0';setTimeout(()=>{fl.style.transition='';fl.style.zIndex=''},1500)}))}
+  camClick();buzz(25);HIST.fin=1;histSave();const el=$('finale');
+  finStart(()=>{cv.style.transition='';cv.style.filter='';CAMLOOK=null;if(QM)QM.follow=true;document.body.classList.remove('fnlUI');FWI=0;FWV=1;FNL=null;if(BANQ)BANQ.done=1},FNL&&FNL.ph);
   // els petards se senten cada cop més lluny
-  const fv=setInterval(()=>{FWV*=.9;if(FWV<.03){FWV=0;clearInterval(fv);if(BANQ)BANQ.done=1}},400)},34000)}
-function finStart(then){if(FIN)return;initAudio();closeRadial();const el=$('finale'),st=el.querySelector('.fn-st'),tx=el.querySelector('.fn-tx'),N=8,SL=10,dur=N*SL+12;
+  const fv=setInterval(()=>{FWV*=.9;if(FWV<.03){FWV=0;clearInterval(fv);if(BANQ)BANQ.done=1}},400)},33000)}
+function finStart(then,ph0){if(FIN)return;initAudio();closeRadial();const el=$('finale'),st=el.querySelector('.fn-st'),tx=el.querySelector('.fn-tx'),N=8,SL=10,O=ph0?6:0,dur=N*SL+12+O;
  const mv=musBus?musBus.gain.value:0;if(musBus)musBus.gain.setTargetAtTime(0,AC.currentTime,.8);
  FIN={tm:[],stop:finMusic(dur)};st.innerHTML='';tx.className='fn-tx';tx.innerHTML='';el.classList.remove('sk');el.classList.add('on');
  const end=()=>{if(!FIN)return;FIN.tm.forEach(clearTimeout);FIN.stop();FIN=null;el.style.transition='opacity 1.6s';el.style.opacity='0';setTimeout(()=>{el.classList.remove('on');el.style.opacity='';el.style.transition='';st.innerHTML='';if(musBus&&musicOn)musBus.gain.setTargetAtTime(mv||MUSV,AC.currentTime,1.5);if(then)then()},1700)};
- const later=(f,s)=>FIN.tm.push(setTimeout(f,s*1000));
+ const later=(f,s)=>FIN.tm.push(setTimeout(f,(s+(s>=0?O:0))*1000));
+ // la foto del poble, en paper: primer de tot, mentre els petards s'apaguen
+ if(ph0){const pr=document.createElement('div');pr.className='fn-print';pr.innerHTML=`<img src="${ph0}" alt="">`;st.appendChild(pr);requestAnimationFrame(()=>requestAnimationFrame(()=>pr.classList.add('in')));FIN.tm.push(setTimeout(()=>pr.classList.remove('in'),(O-1.2)*1000),setTimeout(()=>pr.remove(),(O+1.5)*1000))}
  for(let i=0;i<N;i++)later(()=>{const p=document.createElement('div');p.className='fn-pl kb'+(i%2);p.style.backgroundImage=`url(${FINFOTOS[i]||finPlate(i)})`;st.appendChild(p);requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('in')));
    const prev=st.children[st.children.length-2];if(prev){prev.classList.remove('in');setTimeout(()=>prev.remove(),3000)}
    tx.classList.remove('in');setTimeout(()=>{tx.textContent=t('fin.'+i);tx.classList.add('in')},1400)},.6+i*SL);
  later(()=>{tx.classList.remove('in');const p=st.lastChild;if(p)p.classList.remove('in')},N*SL);
  later(()=>{tx.className='fn-tx big';tx.innerHTML=`Atura<small>${esc(t('fin.last'))}</small>`;requestAnimationFrame(()=>tx.classList.add('in'))},N*SL+2.4);
- later(()=>tx.classList.remove('in'),dur-1);later(end,dur+1);
+ later(()=>tx.classList.remove('in'),dur-1-O);later(end,dur+1-O);
  el.onclick=e=>{if(e.target.closest('.fn-skip')){end();return}el.classList.add('sk');clearTimeout(FIN&&FIN.sk);if(FIN)FIN.sk=setTimeout(()=>el.classList.remove('sk'),3000)}}
 // ---------- l'hort: verdures de temporada que creixen en temps real ----------
 // [clau, temporades on es planta, hores (regat), preu llavor, unitats de collita, preu de venda, forma, color fruit, color fulla]
@@ -17358,7 +17373,7 @@ function adStart(id,f){const d=dogs.find(x=>x.own===id&&!x.vis);if(!d||d.job)ret
  const J={id,f,d,ph:'go',kel:o&&o.b==='kelpie',grp:[],G:null,path:null,t:0,gate:0,n:0,l:0,v:0};d.job=J;AD.push(J);
  whenFree(()=>showHint(`<p>${t(f==='mk'?'grp.dGoMk':'grp.dGoSh',{n:esc_(o?o.n:'')})}</p>`,5),200);return true}
 function adEnd(J){for(const s of J.grp){s.fol=null;s.tg=null;s.wait=rnd(1,4)}J.grp=[];if(J.d){J.d.job=null;J.d.ya=null;J.d.yt=0}AD=AD.filter(x=>x!==J);
- if(J.n){if(FEAT.town&&J.v>0){const fee=Math.min(KEN.coins,Math.max(1,Math.round(J.v*TWFEE)));if(fee>0){ecoTag('granja');addCoins(-fee);twAdd('fee',fee)}}
+ if(J.n){if(FEAT.town&&J.v>0){const fee=Math.min(KEN.coins,Math.max(1,Math.round(J.v*TWFEE)));if(fee>0){ecoTag('granja');addCoins(-fee);twAdd('fee',fee,1)}}
   const o=KEN.dogs.find(x=>x.id===J.id);whenFree(()=>showHint(`<p>${J.f==='mk'?t('grp.dDoneMk',{n:esc_(o?o.n:''),m:fmtNum(J.n),l:fmtL(J.l)}):t('grp.dDoneSh',{n:esc_(o?o.n:''),m:fmtNum(J.n),kg:fmtNum(Math.round(J.l))})}</p>`,6),400)}}
 // la feina de veritat, una ovella rere l'altra: el mateix compte que quan ho fas tu
 function adProc(J,s){const P=ramProd(),G=grpDay(),b=s.b;if(!b)return;const ad=Math.max(1,ramAdOf(b));
