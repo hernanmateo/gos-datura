@@ -786,7 +786,7 @@ body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opac
   <p data-i18n="app.tag">Pastorea rebaños por todo el mundo</p>
  </div>
  <div class="h-bot">
-  <button id="hPlay" class="h-play" type="button"><b data-i18n="home.play">Jugar</b><span id="hLevel"></span></button>
+  <button id="hPlay" class="h-play" type="button"><b data-i18n="home.vil">Anar al poble</b><span id="hLevel"></span></button>
   <div class="h-list">
    <button id="hHouse" class="h-item" type="button"><span class="h-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/></svg></span><span class="h-tx"><b data-i18n="yard.enter">Ir al pueblo</b><small data-i18n="home.villageSub">La historia, los vecinos y la tienda</small></span><span class="h-chev" aria-hidden="true">›</span></button>
    <button id="hConc" class="h-item" type="button"><span class="h-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg></span><span class="h-tx"><b data-i18n="home.conc">Concursos</b><small data-i18n="home.concSub">Siete pruebas en el campo del pueblo</small></span><span class="h-chev" aria-hidden="true">›</span></button>
@@ -6486,7 +6486,9 @@ const I18N_ES=/*ES-INICIO*/{
  "bar.drOk.0":"Ramon te pone un cortado. Ahora aguantarás hasta tarde.",
  "bar.drOk.1":"Ramon te explica de dónde viene el grano mientras el café se enfría. Aguantarás hasta tarde.",
  "bar.drOk.2":"Ramon te dibuja un corazón en la espuma. Antes hacía cortados. Aguantarás hasta tarde.",
- "bar.drOk.3":"Ramon te lo sirve con una cucharilla de nácar y sin mirarte a los ojos. Aguantarás hasta tarde. La cartera, no tanto."}/*ES-FIN*/;
+ "bar.drOk.3":"Ramon te lo sirve con una cucharilla de nácar y sin mirarte a los ojos. Aguantarás hasta tarde. La cartera, no tanto.",
+ "home.vil":"Ir al pueblo",
+ "home.vilSub":"Continúa la historia"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -9284,7 +9286,7 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 // ---------- pantalla de inicio ----------
 let fromHome=false;
 const homeOn=()=>$('home').classList.contains('on');
-function homeUI(){histUI();document.body.classList.toggle('ramon',ramOn());const e=LEVELS[LI],nm=e?lvName(e.file,e.name):'';$('hLevel').textContent=e?(PROG[e.file]?t('home.continue',{name:nm}):nm):'';
+function homeUI(){histUI();document.body.classList.toggle('ramon',ramOn());const e=LEVELS[LI],nm=e?lvName(e.file,e.name):'';$('hLevel').textContent=t('home.vilSub');$('hHouse').hidden=true;void nm;
  for(const b of document.querySelectorAll('#hMode button'))b.setAttribute('aria-pressed',String(b.dataset.m===MODE));
  for(const b of document.querySelectorAll('#hFlock button'))b.setAttribute('aria-pressed',String(+b.dataset.n===N));
  $('hNote').textContent=t(MODE==='monte'?'home.noteMonte':'home.noteCalma')}
@@ -9292,7 +9294,8 @@ function openHome(){OTA.arm();hideHint();dlgClose();enterYard();homeUI();documen
 function closeHome(){if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');exitYard()}
 // en casa, tocar un perro: te mira y te dice quién es
 $('home').addEventListener('pointerdown',e=>{if(!yardOn||e.target.closest('button,.h-seg,a,input,select,.lang'))return;yardPet(e.clientX,e.clientY)});
-$('hPlay').onclick=()=>{initAudio();closeHome();bootHome=true;closeMenu()};
+// el botó gran: al poble, on continua la història. Els paisatges (i el seu «Continuar») són a «Paisatges»
+$('hPlay').onclick=()=>{initAudio();enterHouse()};
 // modo espectador: todos los perros en libre; tocar uno lo devuelve a tus órdenes
 function setAuto(on){for(const d of dogs){if(on){d.path.length=0;d.key=false;d.order='libre';d.lying=false;d.flank=false;d.stx=undefined;d.lieT=0;d.hold=false}else if(d.order==='libre')d.order='quieto'}
  if(on)whistle(0,'libre');autoUI()}
@@ -9422,7 +9425,7 @@ const TUTO=()=>`<h2>${curName()}</h2>${t('tuto')}`;
 function closeMenu(){if(homeOn())return;$('menu').classList.remove('on');if(fromHome&&!homeOn()&&bootHome){fromHome=false;openHome();return}fromHome=false;if(bootHome){bootHome=false;introT=3.2;let seen=false;try{seen=!!localStorage.getItem('gos.tuto');localStorage.setItem('gos.tuto','1')}catch(e){}showHint(seen?`<h2>${curName()}</h2><p>${curDesc()}</p>`:TUTO(),seen?5:0)}}
 $('cards').addEventListener('click',e=>{const r=e.target.closest('.region');if(r){VIEW=+r.dataset.c;cards();$('cards').scrollTop=0;return}
  const b=e.target.closest('.card');if(!b)return;initAudio();bootHome=false;fromHome=false;closeMenu();loadLevel(+b.dataset.i)});
-$('bCont').onclick=()=>{initAudio();closeMenu()};
+$('bCont').onclick=()=>{initAudio();if(fromHome||phase==='yard'){bootHome=false;fromHome=false;closeMenu();loadLevel(LI);return}closeMenu()};
 $('bMenu').onclick=()=>{initAudio();openMenu(false)};
 $('bInfo').onclick=()=>{if(!LASTHINT)return;if(!hint.classList.contains('off')&&hint.dataset.msg){hideHint();return}showHint(LASTHINT,10,true)};
 // volver a casa desde la partida (el menú, el final o la barra de botones)
