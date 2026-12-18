@@ -6468,7 +6468,10 @@ const I18N_ES=/*ES-INICIO*/{
  "pg.j.c1":"¡Viva el pueblo! Y viva quien lo gobierna con mano firme y corazón de ferretero.",
  "pg.j.c2":"Lo digo siempre: la fiesta es de todos. La factura, de quien la tenga que pagar. ¡Buena fiesta!",
  "pg.geg":"Repican las campanas, la banda arranca y, por la esquina, asoman los gigantes.",
- "br.miss":"Anoche tocaba {k} y el cubo estaba dentro: ahora hay una bolsa fuera de casa. Si no las llevas al punto de reciclaje, se van amontonando y huelen."}/*ES-FIN*/;
+ "br.miss":"Anoche tocaba {k} y el cubo estaba dentro: ahora hay una bolsa fuera de casa. Si no las llevas al punto de reciclaje, se van amontonando y huelen.",
+ "act.wait":"{who} y el pueblo te esperan. No empezarán sin ti.",
+ "act.go":"Ir",
+ "act.goal":"Te esperan en un acto del pueblo: toca «Ir» en el aviso de arriba o ve tú."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -9122,14 +9125,15 @@ let phase='play',T=0,t0=0,calmAcc=0,calmT=0,endK=0,hudT=0,fadeT=0,endTime=0,hint
 const hint=$('hint');
 // historia: el capítulo del nivel i (una frase al empezar el capítulo y otra al acabarlo)
 function capAt(i){return CAPS.find(c=>i>=c.from&&i<c.to)}
-const hintOff=()=>typeof homeOn==='function'&&(homeOn()||yardFull);
+// a la pantalla d'inici no hi ha cartells; al poble sí (avisos a dalt, sota el marcador), però mai mentre hi ha un diàleg o un menú
+const hintOff=()=>typeof homeOn==='function'&&(homeOn()||yardFull&&(!!DLG||!!document.querySelector('.ov.on')));
 let LASTHINT='';
 // Los avisos del juego: salen arriba (bajo el marcador), se leen unos segundos y se recogen en el botón «i».
 // El mismo aviso no vuelve a salir solo: se vuelve a ver tocando «i». Solo se despliega otra vez cuando cambia.
-function showHint(html,secs,force,raw){if(hintOff()&&!raw){hideHint();return}
+function showHint(html,secs,force,raw){if(hintOff()&&!raw){if(yardFull&&!homeOn()){whenFree(()=>showHint(html,secs,force,raw),800);return}hideHint();return}
  const stay=secs==='stay';hint.classList.toggle('stay',stay);
  if(!raw){if(html===LASTHINT&&!force)return;LASTHINT=html;const b=$('bInfo');if(b)b.hidden=false;secs=stay?Infinity:clamp(secs||10,5,10)}
- hint.dataset.msg=raw?'':'1';hint.classList.remove('toI');hint.innerHTML=html;hint.classList.remove('off');hintTimer=secs}
+ hint.dataset.msg=raw?'':'1';hint.classList.remove('toI','tap');hint.innerHTML=html;hint.classList.remove('off');hintTimer=secs}
 function hideHint(){const was=!hint.classList.contains('off');hint.classList.add('off');hintTimer=0;
  // se recoge hacia el botón «i», que da un pequeño salto para que sepas dónde está
  const b=$('bInfo');if(was&&hint.dataset.msg&&b&&!b.hidden){const r=hint.getBoundingClientRect(),q=b.getBoundingClientRect();hint.style.setProperty('--ix',(q.left+q.width/2-(r.left+r.width/2))+'px');hint.style.setProperty('--iy',(q.top+q.height/2-r.top)+'px');hint.classList.add('toI');b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping')}}
@@ -11824,7 +11828,7 @@ function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
 
 // el objetivo de ahora y adónde lleva
 function vGoal(){const s=HIST.s;if(HIST.gift===1&&upL('cama')>=UPMAX){HIST.gift=2;histSave()}if(HIST.gift===1)return {k:'h.g.gift',to:'shop'};if(s===0&&!HIST.esc)return {k:'h.g.escape',to:'pen'};if(s===0)return {k:'h.g.storm',to:'meadow'};if(s===1&&!HIST.met&&!mxBuilt())return {k:'h.g.sleep',to:'casa'};if(s===1&&!HIST.met)return {k:'h.g.max',npc:'max'};if(s===1)return {k:'h.g.amateur',to:'camp'};
- if(s===2&&!HIST.vera&&!HIST.teach)return {k:'h.g.teach',to:'pen'};if(s===2&&!HIST.vera)return {k:'h.g.vera',npc:'vera'};if(s===2&&!HIST.pre)return {k:'h.g.assembly',npc:'montse'};if(s===2)return {k:'h.g.pre',to:'camp'};if(s===3)return {k:'h.g.leave',to:'exit'};if(s===4)return {k:'h.g.road',to:'exit'};try{if(polOn()&&polLoad().jmq===1)return {k:'jm.goal',npc:'ferran'};const f=filStep();if(f)return {k:'fil.g.'+f,to:null}}catch(e){}return {k:'h.g.free',to:null}}
+ if(s===2&&!HIST.vera&&!HIST.teach)return {k:'h.g.teach',to:'pen'};if(s===2&&!HIST.vera)return {k:'h.g.vera',npc:'vera'};if(s===2&&!HIST.pre)return {k:'h.g.assembly',npc:'montse'};if(s===2)return {k:'h.g.pre',to:'camp'};if(s===3)return {k:'h.g.leave',to:'exit'};if(s===4)return {k:'h.g.road',to:'exit'};try{if(actPend())return {k:'act.goal',to:null};if(polOn()&&polLoad().jmq===1)return {k:'jm.goal',npc:'ferran'};const f=filStep();if(f)return {k:'fil.g.'+f,to:null}}catch(e){}return {k:'h.g.free',to:null}}
 // el objetivo del pueblo: se despliega cuando cambia, se lee y se recoge en un botón «i» arriba a la derecha
 let YGT=0,YGK='';
 function vGoalUI(){const e=$('yGoal');if(!e)return;e.hidden=false;if(FEAT.veinsL&&performance.now()-(vGoalUI.t||0)>2000){vGoalUI.t=performance.now();try{vnMark()}catch(e){}}const k=vGoal().k,h=`<span class="yg-i" aria-hidden="true">i</span><span class="yg-t"><b>${t('h.goal')}</b> ${t(k)}${FEAT.veinsL?`<button type="button" class="yg-v" data-veins="1">${t('vn.btn')}</button>`:''}</span>`;
@@ -13951,8 +13955,9 @@ function inaPend(k){if(!FEAT.ina||typeof HIST==='undefined'||!HIST||!HIST.ina)re
 function inaRemind(){if(!FEAT.ina||!yardFull||DLG||VIS||uiBusy())return;const d=gDay(),h=gHour();if(h<8||h>=12)return;const q=inaList().find(q=>q.d===d&&q.st===0&&!q.rem);if(!q)return;q.rem=1;histSave();showHint(`<p class="story-k">${t('ina.remT')}</p><p>${t('ina.rem',{p:q.nm,who:npcName(mayorId())})}</p>`,9)}
 function inaPush(k,nm,x,y){if(!FEAT.ina||VIS)return;const L0=inaList();if(L0.some(q=>q.k===k&&q.st<3))return;const d=gDay()+(gHour()<9?0:1);L0.push({k,nm,x,y,d,st:0});histSave();
  whenFree(()=>{try{showHint(t('ina.ann',{p:nm,who:npcName(mayorId()),d:d===gDay()?t('ina.today'):t('ina.tomorrow')}),9,true)}catch(e){}},2600)}
-const inaLive=()=>{if(!FEAT.ina)return null;const d=gDay(),h=gHour();return inaList().find(q=>q.d===d&&q.st<3&&h>=11.5&&h<14)||null};
-function inaTick(){if(!FEAT.ina)return;const d=gDay(),h=gHour();let ch=0;for(const q of inaList()){if(q.st<3&&(q.d<d||(q.d===d&&h>=14))){q.st=3;q.sk=1;ch=1}}if(ch){HIST.ina=inaList().filter(q=>q.d>=d-2);histSave()}}
+// les inauguracions no se salten mai: des del migdia del dia anunciat, t'esperen (cada dia de 8 a 21) fins que hi vas
+const inaLive=()=>{if(!FEAT.ina)return null;const d=gDay(),h=gHour();if(h<8||h>=21)return null;return inaList().find(q=>q.st<3&&(q.d<d||q.d===d&&h>=11.5))||null};
+function inaTick(){if(!FEAT.ina)return;const d=gDay(),L0=inaList();if(L0.some(q=>q.st>=3&&q.d<d-2)){HIST.ina=L0.filter(q=>q.st<3||q.d>=d-2);histSave()}}
 function drawIna(tm){if(!drawIna.k||tm-drawIna.k>1.5){drawIna.k=tm;try{inaTick();cstWeek();cstNear();inaRemind()}catch(e){}}if(!FEAT.ina)return;const d=gDay(),h=gHour();for(const q of inaList()){if(q.d!==d||h<11||h>=19)continue;const {x,y}=q;
  // la cinta, les banderetes i el faristol
  bunting(x-90,y-40,x+90,y-40,tm);if(q.st<3){ctx.fillStyle='#6b4a2a';ctx.fillRect(x-62,y-6,5,30);ctx.fillRect(x+57,y-6,5,30);ctx.strokeStyle='#d8402c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-58,y);ctx.quadraticCurveTo(x,y+8,x+58,y);ctx.stroke();ctx.fillStyle='#d8402c';ctx.beginPath();ctx.arc(x,y+4,7,0,TAU);ctx.fill()}
@@ -13993,7 +13998,7 @@ function cstEvArrive(k){if(k==='ina'){inaStart(inaLive());return true}
  if(k==='dc'){const S=cstLoad();if(S.fm[gDay()])return true;DLG=null;dialogLines([[mayorId(),'cst.dc.0'],['quim','cst.dc.1']],()=>{vTalk=null;cgOpen({ev:'fm',rondes:3,riv:S.inv.slice(0,2),onEnd:s=>{S.fm[gDay()]=1;cstSave();DLG=null;dialogLines([[mayorId(),s.rank&&s.rank[0].me?'cst.dc.win':'cst.dc.end']],()=>{vTalk=null})}})},'pueblo');return true}
  if(k==='srd'){srdOpen({ev:'fm',onEnd:s=>{DLG=null;dialogLines([['montse',s.sc>.6?'srd.fm.g':'srd.fm.b']],()=>{vTalk=null})}});return true}return false}
 // en Quim arriba a la vora d'una inauguració que l'espera: comença sola
-function cstNear(){if(!yardFull||DLG||!QM)return;const q=inaLive();if(q&&q.st===0&&gHour()>=12&&Math.hypot(QM.x-q.x,QM.y-q.y)<140&&!document.querySelector('.ov.on'))inaStart(q)}
+function cstNear(){if(!yardFull||DLG||!QM)return;const q=inaLive();if(q&&q.st===0&&(q.d<gDay()||gHour()>=12)&&Math.hypot(QM.x-q.x,QM.y-q.y)<140&&!document.querySelector('.ov.on'))inaStart(q)}
 // ---------- al casal: la colla, l'assaig, les sardanes i les colles convidades ----------
 function cstCasalHTML(){if(!FEAT.cst)return '';const S=cstLoad();let h=`<h3 class="k-sec">${t('cst.sec')}</h3>`;
  if(S.f==null){h+=`<div class="k-box"><p>${t('cst.found0')}</p><p class="k-dim">${t('cst.found1')}</p><div class="cst-sw">${CSTCOL.map((c,i)=>`<button type="button" data-cst="found:${i}" style="--c:${c}" aria-label="${t('cst.col')}"></button>`).join('')}</div></div>`;return h+srdCasalHTML()}
@@ -15129,7 +15134,7 @@ function fyNews(){if(!fyIn())return [];const o=nfeNews();try{o.push(...nwNews())
 const FYGEG=[{n:'fy.geg.0',skirt:'#7a2a3a',body:'#e8c070',skin:'#e7b998',hat:'#2a2a2e',crown:1},{n:'fy.geg.1',skirt:'#2e5e8e',body:'#f0e6d0',skin:'#c98d66',hat:'#8a3a2a',crown:0},{n:'fy.geg.2',skirt:'#3f7f4f',body:'#d8b060',skin:'#efc4a2',hat:'#5a3a2a',crown:1}];
 // abans del pregó, els gegants esperen quiets a banda i banda de la porta de l'Ajuntament; quan s'acaba, arrenquen a caminar
 const gegStill=i=>{const A=VZ.ajunt,bx=(A[0]+A[2])/2,by=A[3]+34,sd=i%2?1:-1,k=i>>1;return [bx+sd*(78+k*56),by+k*8,Math.PI/2]};
-function fyGegants(tm){const h=gHourS(),h0=fmDay()===1?(festaPres()?12:HIST.pregD===gDay()?Math.max(12,HIST.pregH||12):99):10.5,still=FEAT.festa&&fmDay()===1&&!festaPres()&&HIST.pregD!==gDay()&&h>=11;if(!still&&(h<h0||h>=h0+2))return;const kb=still?0:clamp((h-h0)/.15,0,1);const P=VZ.plaza,x0=P[0]+60,y0=P[1]+60,x1=P[2]-60,y1=P[3]-60,per=2*(x1-x0+y1-y0),s0=(h-h0)/2*per*1.4;
+function fyGegants(tm){const h=gHourS(),h0=fmDay()===1?(festaPres()?12:HIST.pregD===gDay()?Math.max(12,HIST.pregH||12):99):HIST.pregD===fmPregY()&&HIST.pregDD===gDay()?Math.max(10.5,HIST.pregH||10.5):10.5,still=FEAT.festa&&!festaPres()&&fmPregOn();if(!still&&(h<h0||h>=h0+2))return;const kb=still?0:clamp((h-h0)/.15,0,1);const P=VZ.plaza,x0=P[0]+60,y0=P[1]+60,x1=P[2]-60,y1=P[3]-60,per=2*(x1-x0+y1-y0),s0=(h-h0)/2*per*1.4;
  const at=s=>{s=((s%per)+per)%per;const w=x1-x0,hh=y1-y0;if(s<w)return [x0+s,y0,0];s-=w;if(s<hh)return [x1,y0+s,Math.PI/2];s-=hh;if(s<w)return [x1-s,y1,Math.PI];s-=w;return [x0,y1-s,-Math.PI/2]};
  FYGEG.forEach((G,i)=>{const pa=still?gegStill(i):at(s0-i*150),q=gegStill(i),x=q[0]+(pa[0]-q[0])*(still?1:kb),y=q[1]+(pa[1]-q[1])*(still?1:kb),a=still||kb<.5?Math.atan2(pa[1]-q[1],pa[0]-q[0])*(still?0:1)+(still?Math.PI/2:0):pa[2],spin=still?Math.sin(tm*.9+i)*.04:(Math.sin(tm*1.6+i)*.5+(Math.sin(tm*.7+i*2)>.85?tm*4:0))*kb,sw=still?0:Math.sin(tm*3+i)*3*kb;
   // la colla: grallers i el timbal al davant, portadors darrere (mentre esperen, no toquen)
@@ -15222,7 +15227,8 @@ function fyHoles(hole,glow){if(!fyIn())return;const h=gHour();
 // Diumenge: tobogan d'aigua pels carrers (10h), fira, sardanes (18h) i, per acabar, els focs (22h).
 const fmDay=d=>{d=d==null?gDay():d;const s=x=>{const k=x%GSEAL;return gSeaOf(x)==='estiu'&&k>=14&&k<=20&&gWd(x)===5};return s(d)?1:s(d-1)?2:0};
 // el pregó espera: des de les onze, la plaça és plena fins que hi arribes i l'escoltes
-const fmPregOn=()=>festaOn()&&fmDay()===1&&gHour()>=11&&(festaPres()?gHour()<12:HIST.pregD!==gDay()&&gHour()<21);
+const fmPregY=()=>{let d=gDay();if(fmDay(d)===2)d--;return d};
+const fmPregOn=()=>festaOn()&&(festaPres()?fmDay()===1&&gHour()>=11&&gHour()<12:fmDay()>=1&&(fmDay()===2||gHour()>=11)&&gHour()>=8&&gHour()<22&&HIST.pregD!==fmPregY());
 const fmYear=()=>Math.floor(gDay()/(GSEAL*4));
 // el discurs: segons qui mana, i parla del que el poble ha fet des de l'últim pregó (i del que es fa per primer cop)
 function fmSpeech(){const m=mayorId(),sd=m==='ferran'?'j':'m',y=fmYear(),S=HIST.pregS=HIST.pregS||[],P=polLoad(),L0=[[m,'pg.'+sd+'.o'+(y%3)]];
@@ -15232,10 +15238,16 @@ function fmSpeech(){const m=mayorId(),sd=m==='ferran'?'j':'m',y=fmYear(),S=HIST.
  if(!n)L0.push([m,'pg.'+sd+'.none']);else if(more)L0.push([m,'pg.more']);
  L0.push([m,'pg.prog']);try{if(cstOn())L0.push([m,'pg.prog.cst'])}catch(e){}if(casalOn()&&FEAT.srd)L0.push([m,'pg.prog.srd']);
  L0.push([m,'pg.'+sd+'.c'+(y%3)],['narr','pg.geg']);return L0}
-function fmPreg(){if(HIST.pregD===gDay())return;HIST.pregD=gDay();histSave();const A=VZ.ajunt;CAMLOOK={x:(A[0]+A[2])/2,y:A[3]+60,a:0,f:.9};DLG=null;
- dialogLines(fmSpeech(),()=>{vTalk=null;CAMLOOK=null;clapSnd(2.6,.45);const d=gDay();if(gHour()<12)GCK.m=d*GDAYM+12*60;HIST.pregH=gHourS();histSave();
+function fmPreg(){if(HIST.pregD===fmPregY())return;HIST.pregD=fmPregY();histSave();const A=VZ.ajunt;CAMLOOK={x:(A[0]+A[2])/2,y:A[3]+60,a:0,f:.9};DLG=null;
+ dialogLines(fmSpeech(),()=>{vTalk=null;CAMLOOK=null;clapSnd(2.6,.45);const d=gDay();if(fmDay()===1&&gHour()<12)GCK.m=d*GDAYM+12*60;HIST.pregH=gHourS();HIST.pregDD=d;histSave();
   // i surten els gegants
   const P=VZ.plaza;setTimeout(()=>{try{camLook((P[0]+P[2])/2,(P[1]+P[3])/2)}catch(e){}},600)},'pueblo')}
+// els actes obligats (el pregó, les inauguracions): no se salten. Cada estona, un cartell a dalt amb «Anar-hi»
+function actPend(){try{if(fmPregOn()&&!festaPres()){const A=VZ.ajunt;return {nm:t('pg.hT'),who:npcName(mayorId()),x:(A[0]+A[2])/2,y:A[3]+110,ev:'preg'}}}catch(e){}try{const q=inaLive();if(q&&q.st===0)return {nm:t('ina.remT')+': '+q.nm,who:npcName(mayorId()),x:q.x,y:q.y+70,ev:'ina'}}catch(e){}return null}
+let ACTR=-1e9;
+setInterval(()=>{try{if(VIS||!yardFull||DLG||uiBusy()||!QM)return;const a=actPend();if(!a)return;if(Math.hypot(QM.x-a.x,QM.y-a.y)<260)return;const now=GCK.m;if(now-ACTR<90)return;ACTR=now;
+ showHint(`<p class="story-k">${esc(a.nm)}</p><p>${t('act.wait',{who:a.who})}</p><button type="button" class="k-buy act-go" data-actgo="1">${t('act.go')}</button>`,10,true);hint.classList.add('tap')}catch(e){}},1500);
+document.addEventListener('click',e=>{if(!e.target.closest('[data-actgo]'))return;const a=actPend();if(!a)return;hideHint();vGo(a.x,a.y,{ev:a.ev});buzz(8)});
 // si ets al poble quan comença, un avís; quan arribes a la plaça, el pregó
 setInterval(()=>{try{if(!FEAT.festa||!fmPregOn()||festaPres()||VIS||!yardFull||DLG||uiBusy())return;
  if(HIST.pregA!==gDay()){HIST.pregA=gDay();histSave();showHint(`<p class="story-k">${t('pg.hT')}</p><p>${t('pg.h',{who:npcName(mayorId())})}</p>`,9)}
