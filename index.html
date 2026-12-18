@@ -5699,7 +5699,10 @@ const I18N_ES=/*ES-INICIO*/{
  "vn.kl":"Hijos: {l}",
  "vn.kfora":"Hijos fuera del pueblo: {n}",
  "vn.par":"Padres: {n}",
- "ob.offR":"El Ayuntamiento ha quitado el parque y el monumento del plan de obras y te devuelve lo que habías puesto: {n} monedas."}/*ES-FIN*/;
+ "ob.offR":"El Ayuntamiento ha quitado el parque y el monumento del plan de obras y te devuelve lo que habías puesto: {n} monedas.",
+ "bye.toni.0":"Me vuelvo a Barcelona, Quim. Los nombres del muro me los llevo: en la maleta caben, en la comisaría no.",
+ "bye.toni.1":"Treinta años para volver y tres semanas de jardín. Bueno, hay quien no tiene ni tres.",
+ "bye.toni.2":"Han dicho que el jardín estorbaba. Tienen razón: recordaba cosas."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -14165,9 +14168,12 @@ function byeW(id,raw){const P=byeSt(),B=P.bye;
  if(P.pz[id]){delete P.pz[id];B[id]={d:gDay()};polSave()}
  const b=B[id];if(!b)return false;if(b.gone||(!b.ok&&gDay()>b.d+3)){delete B[id];polSave();return false}return true}
 function byeHome(n){const id=n.id;let v=null;if(NAMEDH[id]!=null)v=VHOUSES[NAMEDH[id]];else if(id==='vera')v=VHOUSES[VERAH];else if(id==='mohamed')v=VHOUSES[MOHH];else if(/^fam\d/.test(id)){const f=famById(id);if(f)v=VHOUSES[f.h]}
+ if(id==='toni')return {x:(COMZ[0]+COMZ[2])/2-40,y:COMZ[3]+40};
  return v?{x:v[0]+(/^kid/.test(id)?0:-18),y:v[1]+v[3]/2+34}:{x:n.hx??n.x,y:n.hy??n.y}}
 function byeWrap(n){n.hx=n.x;n.hy=n.y;const id=n.id,o=n.only;let pr=null,key=id;
  if(id==='mohamed'){pr=()=>polHere('mohamed');n.only=()=>{const r=byeW(id,pr());n.bye=polLoad().bye[id]||null;return r}}
+ // en Toni: si li treuen el jardí de la memòria, se'n torna a Barcelona (però abans s'acomiada)
+ else if(id==='toni'){n.only=()=>{let m=false;try{m=memOk()}catch(e){}const r=byeW(id,m);n.bye=polLoad().bye[id]||null;return n.bye?true:(m||(o?o():false))}}
  else if(id==='vera'){n.only=()=>{const r=byeW(id,polHere('vera'));n.bye=polLoad().bye[id]||null;return n.bye?true:r&&veraHere()}}
  else if(POL_RES.includes(id)){n.only=()=>{const r=byeW(id,polHere(id));n.bye=polLoad().bye[id]||null;return n.bye?true:r&&(!o||o())}}
  else if(/^fam\d/.test(id)){const f=famById(id);if(!f)return;n.only=()=>{const r=byeW(id,famHere(f));n.bye=polLoad().bye[id]||null;return r}}
@@ -14190,7 +14196,7 @@ function byeBag(n){const g=ctx,s=n.bye.kid?.7:1,side=n.bye.ok?1:-1,x=n.x+Math.co
  g.strokeStyle='#2c1a0e';g.lineWidth=1.4;g.strokeRect(-9*s,-6*s,18*s,12*s);g.beginPath();g.moveTo(-3*s,-6*s);g.lineTo(-3*s,-9*s);g.lineTo(3*s,-9*s);g.lineTo(3*s,-6*s);g.stroke();
  g.fillStyle='#c9a46a';g.fillRect(-1*s,-6*s,2*s,12*s);g.restore()}
 function byeTalk(n){if(!n.bye||n.bye.ok||n.bye.kid)return false;const P=byeSt(),b=P.bye[n.id];if(!b)return false;
- const r=srnd(n.id.length*97+b.d*7+VSEED),pk=p=>p+Math.floor(r()*NK(p)),who=n.id==='mohamed'||n.id==='vera'?n.id:/^fam/.test(n.id)?'fam':'res';
+ const r=srnd(n.id.length*97+b.d*7+VSEED),pk=p=>p+Math.floor(r()*NK(p)),who=n.id==='mohamed'||n.id==='vera'||n.id==='toni'?n.id:/^fam/.test(n.id)?'fam':'res';
  const ls=[[n.id,pk('bye.'+who+'.')],['quim',pk('bye.q.')],[n.id,who==='mohamed'?'bye.mhend.'+Math.floor(r()*2):pk('bye.end.')]];DLG=null;
  dialogLines(ls,()=>{vTalk=null;const q=byeSt().bye[n.id];if(q){q.ok=1;polSave()}buzz(20)},'pueblo');return true}
 // quants marxen d'una llista quan el poble es buida
