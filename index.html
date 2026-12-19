@@ -1558,7 +1558,7 @@ const I18N_ES=/*ES-INICIO*/{
  "h.max.1":"¡Buenos días, señor! Soy Max. Harvard, Agronomía. Vengo a disruptir el sector ovino.",
  "h.max.2":"¿A disruptir qué?",
  "h.max.3":"La masía de al lado ahora es AgroMax 4.0. ¿La casa? Prefabricada, última tecnología: módulos hechos en fábrica y montados en una noche. Mis padres compraron estas tierras a muy buen precio. Tienen una tecnológica; del campo no saben nada. Yo tampoco, aún: tengo un tractor eléctrico que no sé arrancar.",
- "h.max.4":"El domingo es el concurso amateur de la Fiesta Mayor. Voy con Lord, mi perro. Tiene pedigrí. ¡Venga usted, así tengo con quién compararme!",
+ "h.max.4":"Tengo a Lord, mi perro. Tiene pedigrí, pero no sé ni cómo decirle «ven». Usted debería enseñarme. Como mentor. O como consultor, que factura más.",
  "h.max.5":"…Ya veremos.",
  "h.result.0":"Resultados del concurso amateur.",
  "h.result.1":"¿Dos puntos? El jurado no ha valorado la genética. Tendré que hablar con alguien.",
@@ -4259,7 +4259,7 @@ const I18N_ES=/*ES-INICIO*/{
  "un.n.golf":"Golf",
  "un.n.mgolf":"Minigolf",
  "un.h.s1":"Después de la tormenta, cuando el pueblo empiece a moverse.",
- "un.h.s2":"Después del concurso amateur.",
+ "un.h.s2":"Cuando Max te pida que le enseñes.",
  "un.h.dom":"Primero tienes que pasar por el bar.",
  "un.h.bot":"Primero tienes que aprender el dominó.",
  "un.h.pista":"Cuando el pueblo haga la pista.",
@@ -12363,7 +12363,7 @@ function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
 // ¿quién tiene algo que contar ahora? (el signo sobre la cabeza)
 function npcBeat(id){const s=HIST.s;if(s===1&&!HIST.met&&id==='max')return 'max';if(s===2&&!HIST.vera&&HIST.teach&&id==='vera')return 'vera';if(s===2&&HIST.vera&&!HIST.pre&&id==='montse')return 'pre';return null}
 function vTalkTo(n){vTalk=n;QM.h=Math.atan2(n.y-QM.y,n.x-QM.x);n.h=Math.atan2(QM.y-n.y,QM.x-n.x);n.tx=null;n.g=0;const b=npcBeat(n.id);
- if(b==='max'){dialog('max',()=>{vTalk=null;HIST.met=1;histSave();vGoalUI()});return}
+ if(b==='max'){dialog('max',()=>{vTalk=null;HIST.met=1;HIST.s=2;histSave();vGoalUI()});return}
  if(b==='vera'){dialog('vera',(()=>{vTalk=null;HIST.vera=1;histSave();vGoalUI();asmPass()}));return}
  if(b==='pre'){vTalk=null;asmPass();return}
  if(n.id==='max'&&HIST.met&&(HIST.s||0)>=2&&!HIST.dron&&!b){dialogLines([['max','dr.l0'],['quim','dr.l1'],['max','dr.l2'],['quim','dr.l3']],()=>{vTalk=null;HIST.dron=1;histSave();drHub()},'pueblo');return}
@@ -13033,7 +13033,8 @@ function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
   const b=Math.sin(t*4)*3,y=g.y-52+b;ctx.fillStyle='#efbb5c';ctx.beginPath();ctx.arc(g.x,y,11*Math.max(1,px*.9),0,TAU);ctx.fill();ctx.fillStyle='#3a2619';ctx.font=`800 ${15*Math.max(1,px*.9)}px Outfit,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',g.x,y+1);ctx.textBaseline='alphabetic'}}
 
 // el objetivo de ahora y adónde lleva
-function vGoal(){const s=HIST.s;if(HIST.gift===1&&upL('cama')>=UPMAX){HIST.gift=2;histSave()}if(HIST.gift===1)return {k:'h.g.gift',to:'shop'};if(s===0&&!HIST.esc)return {k:'h.g.escape',to:'pen'};if(s===0)return {k:'h.g.storm',to:'meadow'};if(s===1&&!HIST.met&&!mxBuilt())return {k:'h.g.sleep',to:'casa'};if(s===1&&!HIST.met)return {k:'h.g.max',npc:'max'};if(s===1)return {k:'h.g.amateur',to:'camp'};
+function vGoal(){if(HIST.s===1&&HIST.met){HIST.s=2;histSave()}   // el concurs amateur ja no hi és: conèixer en Max porta directament a ensenyar-lo
+ const s=HIST.s;if(HIST.gift===1&&upL('cama')>=UPMAX){HIST.gift=2;histSave()}if(HIST.gift===1)return {k:'h.g.gift',to:'shop'};if(s===0&&!HIST.esc)return {k:'h.g.escape',to:'pen'};if(s===0)return {k:'h.g.storm',to:'meadow'};if(s===1&&!HIST.met&&!mxBuilt())return {k:'h.g.sleep',to:'casa'};if(s===1&&!HIST.met)return {k:'h.g.max',npc:'max'};if(s===1)return {k:'h.g.amateur',to:'camp'};
  if(s===2&&!HIST.vera&&!HIST.teach)return {k:'h.g.teach',to:'pen'};if(s===2&&!HIST.vera)return {k:'h.g.vera',npc:'vera'};if(s===2&&!HIST.pre)return {k:'h.g.assembly',npc:'montse'};if(s===2)return {k:'h.g.pre',to:'camp'};if(s===3)return {k:'h.g.leave',to:'exit'};if(s===4)return {k:'h.g.road',to:'exit'};try{if(actPend())return {k:'act.goal',to:null};{const mg=molGoal();if(mg)return {k:mg,to:null}}if(polOn()&&polLoad().jmq===1)return {k:'jm.goal',npc:'ferran'};const f=filStep();if(f)return {k:'fil.g.'+f,to:null}}catch(e){}return {k:'h.g.free',to:null}}
 // el objetivo del pueblo: se despliega cuando cambia, se lee y se recoge en un botón «i» arriba a la derecha
 let YGT=0,YGK='';
