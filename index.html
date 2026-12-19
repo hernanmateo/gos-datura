@@ -19701,11 +19701,12 @@ function pracUpd(dt){const P=PRAC;if(!P||phase!=='play')return;P.st+=dt;
   else PB.z=0;
   if(PB.dog){PB.x=PB.dog.x+Math.cos(PB.dog.h)*13;PB.y=PB.dog.y+Math.sin(PB.dog.h)*13}
   if(PB.chase&&!PB.dog&&PB.fly<=0&&(PB.wait=(PB.wait||0)+dt)>12)PB.chase=false
-  if(PB&&PB.chase&&(PB.tt=(PB.tt||0)+dt)>40){PB.dog=null;PB.chase=false}}
+  if(PB&&PB.chase&&(PB.tt=(PB.tt||0)+dt)>40){PB.dog=null;PB.chase=false}
+  if(PB&&PB.stow&&!PB.chase)PB=null}
  if(!P.teach)return;
  if(P.step===0&&P.out&&P.dogs)pracStep(1,[['max','pr.m1'],['quim','pr.q1']]);
  else if(P.step===1){if(dogs.some(d=>d.path.length))P.dogT+=dt;if(P.dogT>1.5&&P.st>10)pracStep(2,[['max','pr.m2'],['quim','pr.q2']])}
- else if(P.step===2&&PB&&PB.n>0&&!PB.chase)pracStep(3,[['max','pr.m3']])}
+ else if(P.step===2&&(P.bn||0)>0&&!(PB&&PB.chase))pracStep(3,[['max','pr.m3']])}
 // destellos sobre el que s'ha de tocar a cada pas del tutorial: en Quim, els gossos, el pètal o el botó
 function tutGoal(){if(phase!=='play'||DLG)return null;
  if(ESCT&&L&&L.esc&&!LOOK&&ESCT.step>=0&&ESCT.step<ESC_STEPS.length&&!(ESCT.ok>0)){const M={'tut.m':['quim'],'tut.0':['quim','s.call'],'tut.1':['dog'],'tut.2':['dog','cw ccw'],'tut.b':['dog','ladra'],'tut.3':['dog','camina'],'tut.q':['dog','quieto'],'tut.4':['dog','libre'],'tut.s0':['dog'],'tut.s3':['dog'],'tut.s2':['dog'],'tut.5':['quim']};return M[ESC_STEPS[ESCT.step]]||null}
@@ -19729,7 +19730,8 @@ function pracFinish(){phase='done';hideHint();dogs.slice(0,2).forEach((d,k)=>set
 // la pilota: toques el botó, després toques (o arrossegues) on la vols i en Quim la llança cap allà
 let BAIM=null;window.simPB=()=>({PB,BAIM,PRAC,MSHOW,CAMO,ASM,OWL,CONC,vHard,MAT,storyRegions});
 function pbBtn(){const b=$('bBall');if(b)b.setAttribute('aria-pressed',String(!!BAIM))}
-function pbThrow(){if(!SH||phase!=='play')return;if(BAIM){BAIM=null;pbBtn();return}if(PB&&PB.chase)return;if(!dogsOn()){toast(t('pr.dogsLater'),2.6);return}initAudio();closeRadial();endAim();BAIM={pt:null,down:null};pbBtn();hideHint();toast(t('pr.ballAim'),3.2)}
+// en deixar de jugar, la pilota es guarda; si els gossos la busquen, es guarda quan la tornen
+function pbThrow(){if(!SH||phase!=='play')return;if(BAIM){BAIM=null;pbBtn();if(PB){if(PB.chase)PB.stow=1;else PB=null}return}if(PB)PB.stow=0;if(!dogsOn()){toast(t('pr.dogsLater'),2.6);return}initAudio();closeRadial();endAim();BAIM={pt:null,down:null};pbBtn();hideHint();toast(t('pr.ballAim'),3.2)}
 function pbTarget(tx,ty){const dx=tx-SH.x,dy=ty-SH.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;let r=clamp(dd,90,430);
  // si cau en un lloc on no es pot anar (una casa, un mur, el riu), s'escurça el tir fins a un lloc lliure
  for(;r>=60;r-=15){const x=SH.x+ux*r,y=SH.y+uy*r;if(x>BX0+60&&x<BX1-60&&y>BY0+60&&y<BY1-60&&!vBlocked(x,y)&&los(SH.x,SH.y,x,y))return [x,y]}
@@ -19739,7 +19741,7 @@ function pbThrowTo(tx,ty){if(BAIM)BAIM.pt=null;pbBtn();if(!SH||phase!=='play')re
  PB={x:SH.x,y:SH.y,z:0,x0:SH.x,y0:SH.y,x1:x,y1:y,fly:f,f0:f,H:30+dist*.16,wind:.22,bt:0,bz:0,dog:null,chase:true,n,wait:0};
  pbSfx('fwip');buzz(12);hideHint();for(const d of dogs)if(!d.path.length&&Math.random()<.5)bark(d,1,.35,true)}
 // el gos deixa la pilota als peus d'en Quim i el joc s'acaba (si falta, els gossos es queden encallats jugant)
-function pbDrop(d){if(!PB)return;PB.dog=null;PB.chase=false;PB.n=(PB.n||0)+1;if(SH){PB.x=SH.x+Math.cos(SH.h)*18;PB.y=SH.y+Math.sin(SH.h)*18}PB.z=0;buzz(14);if(Math.random()<.6)bark(d,1,.3,true)}
+function pbDrop(d){if(!PB)return;if(PRAC)PRAC.bn=(PRAC.bn||0)+1;if(PB.stow){PB=null;buzz(14);return}PB.dog=null;PB.chase=false;PB.n=(PB.n||0)+1;if(SH){PB.x=SH.x+Math.cos(SH.h)*18;PB.y=SH.y+Math.sin(SH.h)*18}PB.z=0;buzz(14);if(Math.random()<.6)bark(d,1,.3,true)}
 function pbSfx(k){if(!AC||!soundOn)return;try{const t0=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(out(0,.1));
  if(k==='fwip'){o.type='sine';o.frequency.setValueAtTime(320,t0);o.frequency.exponentialRampToValueAtTime(900,t0+.12);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.12,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.16);o.start(t0);o.stop(t0+.18)}
  else{o.type='sine';o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(70,t0+.1);g.gain.setValueAtTime(.18*(k==='pum2'?.5:1),t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.14);o.start(t0);o.stop(t0+.16)}}catch(e){}}
