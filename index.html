@@ -678,6 +678,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 .ob-votes{display:flex;flex-wrap:wrap;gap:10px 6px;margin:10px 0 6px}
 .ob-v{display:flex;flex-direction:column;align-items:center;gap:2px;width:68px;text-align:center}
 .ob-v img{width:44px;height:44px;border-radius:50%;border:3px solid rgba(245,235,217,.2);background:#f3e6cf}
+.pol-donX{margin:4px 0 8px;font-size:12.5px;line-height:1.35}
 .ob-sup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.ob-pro{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 3px #efbb5c;overflow:hidden;background:#f3e6cf;flex:none;display:grid;place-items:center}.ob-pro img{width:100%;height:100%;object-fit:cover}.ob-pro.afa i{font-style:normal;font-weight:800;font-size:13px;color:#3a2618}
 .ob-yes{display:flex}.ob-yes img{width:28px;height:28px;border-radius:50%;background:#f3e6cf;box-shadow:0 0 0 2px #3a2618,0 0 0 3.5px rgba(143,188,96,.8);margin-left:-6px}.ob-yes img:first-child{margin-left:0}.ob-sup small{font-size:12px;opacity:.8;flex-basis:100%}
 .aj-board{background:#c9a06a;color:#2a1c0e;display:grid;gap:10px;padding:14px}.aj-note{margin:0;background:#fbf3e2;padding:10px 12px;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.25);font-size:14px;line-height:1.35}.aj-note.n0{transform:rotate(-1deg)}.aj-note.n1{transform:rotate(.8deg)}.aj-note.n2{transform:rotate(-.5deg)}
@@ -7060,7 +7061,9 @@ const I18N_ES=/*ES-INICIO*/{
  "boar.hint":"¡Jabalíes! Han cruzado de golpe y el rebaño se ha dispersado. A un perro, elige «Rodea» hasta que vuelva a ser un solo rebaño.",
  "boar.come":"¡Jabalíes!",
  "h.pbonaigua.5":"Arriba del puerto no hay dónde esconderse. Si viene la manada, dos perros dando vueltas al rebaño y otro para espantar: así no tienen tiempo de atacar.",
- "h.parago.5":"Da vueltas con un perro alrededor del rebaño: las que se han dispersado vuelven al grupo. Y antes de pasar junto a un matorral, acerca un perro."}/*ES-FIN*/;
+ "h.parago.5":"Da vueltas con un perro alrededor del rebaño: las que se han dispersado vuelven al grupo. Y antes de pasar junto a un matorral, acerca un perro.",
+ "pol.donAnon":"Las donaciones son anónimas. Pero en un pueblo todo el mundo se conoce, y en la plaza y en el bar se habla: esto es lo que se sospecha.",
+ "pol.donYou":"De ti no sospecha nadie: no sales en la lista. En el pueblo te tienen por alguien que no se mete en política."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -14472,8 +14475,8 @@ function polDon(P){P.don=P.don||{m:{},f:{}};return P.don}
 function polDonDay(dd){const P=polLoad();if(!P.party||P.lv>=3)return;const D=polDon(P),s=polShare(),add=(w,k,n)=>{if(n<=0)return;P.f[w]+=n;D[w][k]=(D[w][k]||0)+n};
  if(polHere('max'))add('m','max',40);if(polHere('vera'))add('m','vera',18);if(P.fa!=null&&!P.oct)add('f','octavi',22);
  const sup=POL_SUP.filter(id=>{try{return polHere(id)}catch(e){return true}}),nf=Math.round(sup.length*s);sup.forEach((id,i)=>add(i<nf?'f':'m','vei',4))}
-function polDonHTML(P){const D=polDon(P),row=(w,nm)=>{const o=D[w]||{},ks=Object.keys(o).filter(k=>o[k]>0).sort((a,b)=>o[b]-o[a]);return `<div class="pol-don"><b>${nm}</b>${ks.length?ks.map(k=>`<span>${k==='vei'?t('pol.donV'):k==='tu'?t('gl.you'):esc(npcName(k))} <i>${fmtNum(Math.round(o[k]))}</i></span>`).join(''):`<span class="k-dim">${t('pol.donNone')}</span>`}</div>`};
- return `<p class="dt-h">${t('pol.donT')}</p>${row('m','Montse')}${row('f','Josep Maria')}`}
+function polDonHTML(P){const D=polDon(P),row=(w,nm)=>{const o=D[w]||{},ks=Object.keys(o).filter(k=>o[k]>0&&k!=='tu').sort((a,b)=>o[b]-o[a]);return `<div class="pol-don"><b>${nm}</b>${ks.length?ks.map(k=>`<span>${k==='vei'?t('pol.donV'):k==='tu'?t('gl.you'):esc(npcName(k))} <i>${fmtNum(Math.round(o[k]))}</i></span>`).join(''):`<span class="k-dim">${t('pol.donNone')}</span>`}</div>`};
+ return `<p class="dt-h">${t('pol.donT')}</p><p class="k-dim pol-donX">${t('pol.donAnon')}</p>${row('m','Montse')}${row('f','Josep Maria')}<p class="k-dim pol-donX">${t('pol.donYou')}</p>`}
 function polElect(dd){const P=polLoad(),V=P.vote&&P.vote.d===Math.floor(dd)?P.vote.w:null,s0=polShare(),s=clamp(s0+(V==='ferran'?.0125:V==='montse'?-.0125:0),.01,.99),fw=s>.5,dec=V&&V!=='blanc'&&(s0>.5)!==fw,F=P.f.f,was=P.may,lv0=P.lv;
  if(fw){P.may='ferran';P.lv=was==='montse'?(F>=3000?2:1):Math.min(3,P.lv+(F>=[0,1200,2500][P.lv]?1:0));if(P.lv>lv0&&!P.seen['boom'+P.lv]){P.seen['boom'+P.lv]=1;P.boom=dd+1;setTimeout(()=>polNews('boom'),0)}}
  else{if(P.may==='ferran')P.shv=1;P.may='montse';P.lv=0}
