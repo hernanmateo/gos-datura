@@ -19693,8 +19693,8 @@ const inPrado=o=>{const z=VZ.prado;return o.x>z[0]&&o.x<z[2]&&o.y>z[1]&&o.y<z[3]
 function pracStep(k,line){const P=PRAC;P.step=k;P.st=0;const kk=['pr.t0','pr.t1','pr.t2','pr.t3'][k];$('lvGoal').textContent=t(kk);const go=()=>showHint(`<p class="story-k">${t('tut.k',{n:k+1,m:4})}</p><p>${t(kk)}</p>`,'stay');if(line){DLG=null;dialogLines(line,go)}else go()}
 function pracUpd(dt){const P=PRAC;if(!P||phase!=='play')return;P.st+=dt;
  const n=sheep.filter(inPrado).length;if(!P.dogs&&!DRH&&n>=sheep.length*.3){P.dogs=true;P.dogArr=true;document.body.classList.remove('nodogs');toast(t('pr.dogsCome'),3);for(const d of dogs)d.order=d.fam==='p'?'libre':'sigue'}
- if(P.dogArr&&SH&&dogs.every(d=>Math.hypot(d.x-SH.x,d.y-SH.y)<160))P.dogArr=false;
- if(!P.out&&n>=sheep.length*.6){P.out=true;try{if(RAM){RAM.pg=dayN();ramSave()}}catch(e){}if(!P.teach){hideHint();toast(t('pr.there'),3)}}
+ if(P.dogArr&&SH&&(dogs.every(d=>Math.hypot(d.x-SH.x,d.y-SH.y)<160)||(P.dogArrT=(P.dogArrT||0)+dt)>5))P.dogArr=false;
+ if(!P.out&&(n>=sheep.length*.6||(SH&&inPrado(SH)&&n>=sheep.length*.3))){P.out=true;try{if(RAM){RAM.pg=dayN();ramSave()}}catch(e){}if(!P.teach){hideHint();toast(t('pr.there'),3)}}
  if(PB){if(PB.wind>0&&SH){PB.wind-=dt;const a=Math.atan2(PB.y1-SH.y,PB.x1-SH.x),k=1-PB.wind/.22;PB.x=SH.x-Math.cos(a)*(10-k*16);PB.y=SH.y-Math.sin(a)*(10-k*16);PB.z=14+k*10;if(PB.wind<=0){PB.x0=PB.x;PB.y0=PB.y}}
   else if(PB.fly>0){PB.fly-=dt;const u=1-Math.max(0,PB.fly)/PB.f0;PB.x=PB.x0+(PB.x1-PB.x0)*u;PB.y=PB.y0+(PB.y1-PB.y0)*u;PB.z=24*(1-u)+Math.sin(u*Math.PI)*(PB.H||60);if(PB.fly<=0){PB.bt=0;PB.bz=1;pbSfx('pum')}}
   else if(PB.bz>0&&!PB.dog){PB.bt+=dt;const b=Math.abs(Math.sin(PB.bt*10))*14*Math.exp(-PB.bt*4.5),dx=PB.x1-PB.x0,dy=PB.y1-PB.y0,l=Math.hypot(dx,dy)||1;if(PB.bt<.7){PB.x+=dx/l*40*dt*(1-PB.bt/.7);PB.y+=dy/l*40*dt*(1-PB.bt/.7)}PB.z=b;if(PB.bt>.31&&PB.bz===1){PB.bz=2;pbSfx('pum2')}if(PB.bt>1){PB.bz=0;PB.z=0}}
