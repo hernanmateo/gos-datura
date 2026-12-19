@@ -14044,9 +14044,10 @@ function brTick(){if(!FEAT.brossa||VIS)return;const B=brLoad(),now=gDay()+gHour(
 const brFull=()=>{const B=brLoad();return (B.over||0)>.05};
 const brSmell=()=>FEAT.brossa&&brFull();
 // el camió: surt de la deixalleria a les onze, fa la volta del poble i torna (quan hi ha punt de reciclatge, va pintat de verd)
-const BRROUTE=[[-900,2480],[-840,2360],[-770,2200],[-610,1900],[-525,1620],[-525,1450],[-560,1170],[-390,1130],[-390,1040],[-160,850],[100,858],[400,862],[610,860],[760,900],[830,1050],[1100,1062],[1400,1052],[1100,1062],[830,1050],[760,900],[610,860],[400,862],[100,858],[-160,850],[-620,850],[-800,858],[-1100,866],[-800,858],[-620,850],[-390,1040],[-390,1130],[-560,1170],[-525,1450],[-525,1620],[-610,1900],[-770,2200],[-840,2360],[-900,2480]];
+// no travessa mai la plaça ni el convent: els voreja pel carrer empedrat del sud; i durant el festival no passa
+const BRROUTE=[[-900,2480],[-840,2360],[-770,2200],[-610,1900],[-525,1620],[-525,1450],[-560,1170],[-390,1148],[-160,1148],[-160,850],[100,858],[400,862],[610,860],[760,900],[830,1050],[1100,1062],[1400,1052],[1100,1062],[830,1050],[760,900],[610,860],[400,862],[100,858],[-160,850],[-160,1148],[-915,1148],[-390,1148],[-560,1170],[-525,1450],[-525,1620],[-610,1900],[-770,2200],[-840,2360],[-900,2480]];
 const BRLEN=(()=>{let s=0;for(let i=1;i<BRROUTE.length;i++)s+=Math.hypot(BRROUTE[i][0]-BRROUTE[i-1][0],BRROUTE[i][1]-BRROUTE[i-1][1]);return s})();
-function brTruck(){if(!FEAT.brossa)return null;const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;let d=x/1.6*BRLEN;
+function brTruck(){if(!FEAT.brossa)return null;try{if(NFE&&NFE.world)return null}catch(e){}const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;let d=x/1.6*BRLEN;
  for(let i=1;i<BRROUTE.length;i++){const a=BRROUTE[i-1],b=BRROUTE[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const f=d/l;return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}d-=l}return null}
 // cada casa del poble treu els seus cubells al vespre; quan el camió hi passa, ja no hi són
 let BRGOT={d:-1,s:new Set()};const brNid=()=>gHour()<12?gDay()-1:gDay();
