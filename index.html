@@ -7063,7 +7063,8 @@ const I18N_ES=/*ES-INICIO*/{
  "h.pbonaigua.5":"Arriba del puerto no hay dónde esconderse. Si viene la manada, dos perros dando vueltas al rebaño y otro para espantar: así no tienen tiempo de atacar.",
  "h.parago.5":"Da vueltas con un perro alrededor del rebaño: las que se han dispersado vuelven al grupo. Y antes de pasar junto a un matorral, acerca un perro.",
  "pol.donAnon":"Las donaciones son anónimas. Pero en un pueblo todo el mundo se conoce, y en el bar se habla: esto es lo que se comenta allí.",
- "pol.donYou":"De ti no sospecha nadie: no sales en la lista. En el pueblo te tienen por alguien que no se mete en política."}/*ES-FIN*/;
+ "pol.donYou":"De ti no sospecha nadie: no sales en la lista. En el pueblo te tienen por alguien que no se mete en política.",
+ "rio.tip":"Si aprietas demasiado el rebaño contra el río, las ovejas se empujan entre ellas y las de la orilla caen al agua. Déjales espacio en la ribera."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7927,6 +7928,10 @@ function updSheep(dt){
   const px0=s.x,py0=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;
   if(sp>4)s.h+=adiff(s.h,Math.atan2(s.vy,s.vx))*Math.min(1,dt*6);
   s.ph+=dt*(1.2+sp*.15);
+  // si apretes el ramat contra el riu, les de la vora s'empenyen i alguna hi cau: el corrent se l'endú
+  if(river&&!L.casa&&!s.inPen&&!s.gone&&!(s.xbt>0)&&!onBridge(s.x,s.y,140)&&!onXBr(s.x,s.y)){const [d,qx,qy]=riverD(s.x,s.y),e=river.w/2;let press=d<e-3;if(!press&&d<e+42&&s.st>.3){for(const g of dogs){if(g.order==='libre'&&!g.path.length&&!g.key)continue;const gx=g.x-s.x,gy=g.y-s.y;if(gx*gx+gy*gy<190*190&&gx*(s.x-qx)+gy*(s.y-qy)>0&&((g.vx||0)*gx+(g.vy||0)*gy)<-25*Math.hypot(gx,gy)){press=true;break}}}
+   if(press){s.inW=(s.inW||0)+dt;if(s.inW>.5&&!RIOTIP){RIOTIP=1;toast(t('rio.tip'),6)}if(s.inW>1&&RIOCD<=0&&RIOTIP){RIOCD=2.2;const P=river.pts;let fx=0,fy=1;for(let k=0;k<P.length-1;k++){const r=segDist(s.x,s.y,P[k][0],P[k][1],P[k+1][0],P[k+1][1]);if(r[0]<=d+.5){const L2=Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1])||1;fx=(P[k+1][0]-P[k][0])/L2;fy=(P[k+1][1]-P[k][1])/L2;break}}
+    fallers.push({x:qx,y:qy,h:s.h,sz:s.sz,nx:fx*90,ny:fy*90,t:0});lose(s,'rio');continue}}else s.inW=Math.max(0,(s.inW||0)-dt*.8)}
   if(MON){
    if(s.wild)for(const w of walls)if(w[4]==='cliff'&&crosses(px0,py0,s.x,s.y,w)&&(s.x-w[0])*w[5]+(s.y-w[1])*w[6]>0){lose(s,'barranco');break}
    if(!s.gone&&s.wet>5.5)lose(s,'rio');
@@ -8992,7 +8997,7 @@ function pickHora(){if(L&&(L.casa||L.file==='(concurso)'))return DAYT;const tx=(
  return ['dia','dorada','alba','dia','tarde','dorada','dia','alba'][h%8]}
 window.setHora=h=>{HORA=h;HL=HORAS[h]};
 // pruebas: adelanta la simulación sin dibujar (para ver si los perros en libre resuelven un nivel)
-window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);try{trenUpd(dt);pelUpd(dt);packUpd(dt);boarUpd(dt)}catch(e){}if(L.prac)pracUpd(dt);trenUpd(dt);rtUpd(dt);zonaUpd(dt);if(phase==='play'){calmAcc+=(L.nervios?0:1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(HIPM)hipmUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}}
+window.simRun=(secs,dt=1/30)=>{let t=0;for(;t<secs&&phase==='play';t+=dt){flockStats();herdPlan(dt);for(const d of dogs)updDog(d,dt);dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);RIOCD-=dt;try{trenUpd(dt);pelUpd(dt);packUpd(dt);boarUpd(dt)}catch(e){}if(L.prac)pracUpd(dt);trenUpd(dt);rtUpd(dt);zonaUpd(dt);if(phase==='play'){calmAcc+=(L.nervios?0:1-F.st)*dt;calmT+=dt;if(CONC)concUpd(dt);else if(HIPM)hipmUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}}
  return {fx:Math.round(F.cx),fy:Math.round(F.cy),pen:[PEN.x0,PEN.y0,PEN.x1,PEN.y1,PEN.gate,PEN.a,PEN.b].join(' '),t:Math.round(calmT),inPen:F.inPen,n:sheep.length,s:Math.round(HERD.s),end:HERD.cum?Math.round(HERD.cum[HERD.cum.length-1]):0,stall:+HERD.stall.toFixed(1),r:Math.round(F.r),st:+F.st.toFixed(2),phase,modes:dogs.map(d=>d.mode).join(',')}};
 window.simAuto=()=>setAuto(true);   // para probar las horas desde la consola
 window.simScr=p=>scr(p);window.simSheep=()=>sheep;window.simCam=(x,y)=>{if(x!=null){ycam.x=cam.x=x;ycam.y=cam.y=y;if(QM)QM.follow=false}return {x:cam.x,y:cam.y,s:cam.s}};window.simShep=()=>SH;window.simCar=()=>({L,obs,dogs,phase,HSTORY,ZN,hares,ESCT,TEV,LOOK,river,F,rs:(x,y)=>riverSide(x,y),rd:(x,y)=>riverD(x,y)});window.simTren=()=>TREN;window.simYcam=()=>ycam;window.simMax=()=>({MXS,MXD,MXO});window.simPrac=()=>({PRAC,PB,step:pracStep,dogs});window.simV=()=>({QM,NPCS,vGo,vTap,HIST,MEADOW,EXITW,VZ});window.simCam=()=>cam;window.simOrder=(i,o)=>applyOrder(dogs[i],o);window.simEsc=()=>({LOOK,ESCT,phase,cam:[cam.x|0,cam.y|0,cam.s],F:[F.cx|0,F.cy|0,F.r|0]});window.simDogs=()=>dogs;window.simLoad=i=>{closeHome();loadLevel(i)};window.simCaps=()=>CAPS;window.simConc=()=>({finish,HIST,C:CONC,dogs,sheep,applyOrder,concSkip,phase});window.simBreed=()=>({LI,b:sheepBreed(),caps:CAPS.map(c=>[c.pais,c.from,c.to])});window.simGallery=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.style.cssText='position:fixed;inset:0;z-index:99;background:#6a9a3f';document.body.appendChild(c);const g=c.getContext('2d');let row=0;g.font='16px sans-serif';for(const k of Object.keys(SB)){sheepSprites(k);g.fillStyle='#fff';g.fillText(k,10,40+row*72);for(let i=0;i<10;i++){const V=SPR.var[i%SPR.var.length],x=170+i*100,y=30+row*72;g.save();g.translate(x,y);g.rotate(-.3);g.drawImage(SPR.shadow,-30+9,-24+12,60,48);g.drawImage(V.body,-30,-24,60,48);g.drawImage(V.head,-18+V.off*3,-18,36,36);g.restore()}row++}SPR.body=null};window.simSheep=()=>sheep;
@@ -9172,7 +9177,7 @@ function lostWalk(d){if(d.path.length||d.key||!F.n)return false;const dist=Math.
 // els avisos de dalt: un sol alhora. Els llargs (els que s'han de llegir) es queden fins que toques «D'acord»;
 // els curts (porta oberta, una ovella perduda...) duren uns segons. Si n'arriba un mentre n'hi ha un altre, fa cua.
 // els cartells de tutorial es poden amagar per sempre
-const TUTK=['shep.auto','shep.intro','shep.callOn','mat.hint','conc.j.post','par.hint','sem.toast','pr.ballAim'];
+let RIOTIP=0,RIOCD=0;const TUTK=['rio.tip','shep.auto','shep.intro','shep.callOn','mat.hint','conc.j.post','par.hint','sem.toast','pr.ballAim'];
 const tutNo=()=>{try{return JSON.parse(localStorage.getItem('gos.nomore')||'[]')}catch(e){return []}};
 const tutKey=m=>{for(const k of TUTK){try{if(t(k)===m)return k}catch(e){}}return null};
 let TQ=[];const toastLong=(m,secs)=>String(m).length>72||(secs||0)>=5;
@@ -20106,7 +20111,7 @@ function frameBody(now){
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
  for(const e of EYES)e.t+=dt;if(EYES.length&&EYES[0].t>.7){const tl=EYES.told;EYES=EYES.filter(e=>e.t<=.7);EYES.told=tl}
  if(yardOn&&L.casa){if(yardFull&&!DLG){vUpd(dt);if(VARR)varrUpd(dt);else if(varrDue()&&!VARRQ){VARRQ=1;whenFree(()=>{VARRQ=0;if(varrDue())varrStart()},600)}evNews()}if(ASM)asmUpd(dt);if(!DLG)mxUpd(dt);for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);try{adTick(dt);adAuto(dt)}catch(e){}if(toyOwn('pilota'))updBall(dt);updToys(dt);turUpd(dt)}
- else{keyboard();flockStats();herdPlan(dt);for(const d of dogs){try{updDog(d,dt)}catch(e){if(frameErr++<5)console.error(e)}}dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);if(L.prac){farmUpd(dt);turFarm(dt)}escTut(dt);trenUpd(dt);pelUpd(dt);packUpd(dt);boarUpd(dt);rtUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(VSH)shootUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt);if(DRH)drhUpd(dt)}
+ else{keyboard();flockStats();herdPlan(dt);for(const d of dogs){try{updDog(d,dt)}catch(e){if(frameErr++<5)console.error(e)}}dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);if(L.prac){farmUpd(dt);turFarm(dt)}escTut(dt);trenUpd(dt);pelUpd(dt);RIOCD-=dt;packUpd(dt);boarUpd(dt);rtUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(VSH)shootUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt);if(DRH)drhUpd(dt)}
  if(phase==='play'){calmAcc+=(L.nervios?0:1-F.st)*dt;calmT+=dt;if(RACE)raceUpd(dt);if(CONC)concUpd(dt);else if(HIPM)hipmUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}
  else endK=Math.min(1,endK+dt*.35);
  updFx(dt);upFxUpd(dt);if(L.casa)owlUpd(dt);if(MSHOW)msUpd(dt);if(KEN&&KEN.upq&&KEN.upq.length&&!UPFX)upFxPend();updCam(dt);topLayout();if(radialDog)placeRadial();
