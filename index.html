@@ -8981,6 +8981,8 @@ let GTK=0;const gHourS=()=>{const run=!document.hidden&&!(typeof paused!=='undef
 // al principi de la història (fins que baixes el ramat) sempre és de dia: el rellotge no corre
 // mentre la història és guionitzada, el rellotge no corre sol: cada pas té la seva hora (de dia, per veure el poble)
 function histHour(){try{if(!HIST||HIST.fin)return null;const s=HIST.s||0;
+ // mentre una escena porta la llum (tarda, nit, alba), el rellotge diu la mateixa hora
+ if(STORYH&&s<4){const M={alba:7.5,dorada:18.5,tarde:20.5,noche:22};if(M[STORYH]!=null)return M[STORYH]*60}
  if(s===0)return 11*60;
  if(s===1){if(!HIST.met&&!mxBuilt())return 18*60+30;if(!HIST.met)return 10*60;return 11*60}
  if(s===2){if(HIST.gift===1)return 10*60;if(!HIST.vera&&!HIST.teach)return 10*60;if(!HIST.vera)return 10*60+30;if(!HIST.pre)return 11*60+30;return 10*60}
@@ -19655,7 +19657,11 @@ function pracStart(){if(!YARD)return;const teach=HIST.s===2&&!HIST.vera&&!HIST.t
 // pas d'un dia: es va fent fosc, s'encenen els fanals i les finestres, els gossos s'adormen; fos a negre i l'endemà al matí
 // rètol de la història, a dalt (sota l'«Ara:» del poble): al poble els avisos normals estan amagats
 let scapT=0;function storyCap(m,secs){let e=$('storyCap');if(!e){e=document.createElement('div');e.id='storyCap';document.body.appendChild(e)}e.textContent=m;e.classList.add('on');clearTimeout(scapT);scapT=setTimeout(()=>e.classList.remove('on'),(secs||5)*1000)}
-const setStoryH=h=>{STORYH=h;DAYT=h;if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}};
+const setStoryH=h=>{STORYH=h;DAYT=h;if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}try{histDay();calUI()}catch(e){}};
+// acaba l'escena: torna la llum de l'hora del rellotge
+const storyHEnd=()=>{STORYH=null;DAYT=realHour();if(L&&(L.casa||CONC)){HORA=pickHora();HL=HORAS[HORA]}try{histDay();calUI()}catch(e){}};
+// la nit passa de debò: el rellotge salta al matí següent
+const storyNextDay=()=>{try{GCK.m=(gDay()+1)*GDAYM+7*60+30;GTK=0;gSave()}catch(e){}};
 function fadeCard(txt,on){let f=$('nightFade');if(!f){f=document.createElement('div');f.id='nightFade';document.body.appendChild(f)}if(txt!=null)f.innerHTML=`<p>${txt}</p>`;if(on)requestAnimationFrame(()=>f.classList.add('on'));else f.classList.remove('on')}
 // ---------- l'assemblea del poble: cau la tarda, tothom es reuneix en rotllana a la plaça, davant de l'Ajuntament, amb en Quim al mig ----------
 let ASM=null,ASM0={z:1};
@@ -19667,8 +19673,8 @@ function asmPass(){if(ASM)return;if(yardOn&&!yardFull)enterHouse();const A=VZ.aj
    if(QM){QM.x=cx;QM.y=cy;QM.path=[];QM.v=0;QM.g=0;QM.goal=null;QM.follow=false;QM.h=Math.PI/2}{const c=YC();ASM0={z:ycam.z};ycam.z=Math.max(ycam.z,1.7);const ts=Math.max(vw,vh)/1000*ycam.z*1.1;ycam.x=cx-c.x;ycam.y=cy-c.y+vh*.13/ts;cam.x=c.x+ycam.x;cam.y=c.y+ycam.y}
    ASM={cx,cy,save,z:ASM0.z};fadeCard(null,false);
    setTimeout(()=>dialog('pre',()=>{HIST.pre=1;histSave();fadeCard(t('h.asm.2'),true);
-    setTimeout(()=>{for(const [n,x,y,h] of ASM.save){n.x=x;n.y=y;n.h=h}ycam.z=ASM.z;ASM=null;if(QM){QM.x=cx+170;QM.y=cy+20;QM.follow=true}setStoryH('alba');fadeCard(null,false);
-     setTimeout(()=>{STORYH=null;setStoryH(realHour());vGoalUI()},3500)},3200)}),1500)},1400)},5200)}
+    setTimeout(()=>{for(const [n,x,y,h] of ASM.save){n.x=x;n.y=y;n.h=h}ycam.z=ASM.z;ASM=null;if(QM){QM.x=cx+170;QM.y=cy+20;QM.follow=true}storyNextDay();setStoryH('alba');fadeCard(null,false);
+     setTimeout(()=>{storyHEnd();vGoalUI()},3500)},3200)}),1500)},1400)},5200)}
 // durant l'assemblea: tothom mira qui parla (i en Quim també); quan parla el narrador, tots miren en Quim
 function asmUpd(dt){if(!ASM)return;const ln=DLG&&DLG.lines[DLG.i],sp=ln?ln[0]:'narr',who=id=>id==='quim'?QM:NPCS.find(o=>o.id===id);const tg=sp==='narr'?QM:who(sp)||QM;
  for(const [n] of ASM.save){const g=n===tg?QM:tg;if(!g)continue;n.h+=adiff(n.h,Math.atan2(g.y-n.y,g.x-n.x))*Math.min(1,dt*4);n.g=0}
@@ -19689,8 +19695,8 @@ function nightPass(after){const setH=setStoryH;
  setTimeout(()=>{setH('noche');for(const d of dogs)d.yt=0;},5200);
  setTimeout(()=>{let f=$('nightFade');if(!f){f=document.createElement('div');f.id='nightFade';document.body.appendChild(f)}f.innerHTML=`<p>${t('h.night.1')}</p>`;
   requestAnimationFrame(()=>f.classList.add('on'));
-  setTimeout(()=>{setH('alba');for(const d of dogs)d.yt=0;f.classList.remove('on');
-   setTimeout(()=>{storyCap(t('h.night.2'),5);setTimeout(()=>{STORYH=null;setH(realHour());if(after)after()},3500)},1400)},3200)},9500)}
+  setTimeout(()=>{storyNextDay();setH('alba');for(const d of dogs)d.yt=0;f.classList.remove('on');
+   setTimeout(()=>{storyCap(t('h.night.2'),5);setTimeout(()=>{storyHEnd();if(after)after()},3500)},1400)},3200)},9500)}
 function pracStop(){PRAC=null;FGT=null;PB=null;DRH=null;document.body.classList.remove('nodogs');const e=$('pracUI');if(e)e.hidden=true;const mn=NPCS.find(n=>n.id==='max');if(mn&&!(MXO&&MXO.on&&MXO.mode==='max')){mn.x=2860;mn.y=520}}
 const pracCanEnd=()=>!!PRAC&&PRAC.out&&(!PRAC.teach||PRAC.step>=3);
 const inPrado=o=>{const z=VZ.prado;return o.x>z[0]&&o.x<z[2]&&o.y>z[1]&&o.y<z[3]};
