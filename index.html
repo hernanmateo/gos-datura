@@ -3488,7 +3488,7 @@ const I18N_ES=/*ES-INICIO*/{
  "h.paran.1":"Ruta oficial: del Pirineo a Barcelona, a pie. Ocho etapas. Ya lo he anunciado a todo el mundo: ahora no podemos echarnos atrás.",
  "h.paran.2":"Yo este camino ya lo había hecho. Con mi padre, y sin anunciarlo a nadie.",
  "h.paran.3":"He trazado la ruta con el dron, al centímetro. Si nos perdemos, al menos sabremos exactamente dónde.",
- "h.pbonaigua.0":"El puerto de la Bonaigua, de noche. Hace frío, y entre los pinos hay más de un par de ojos.",
+ "h.pbonaigua.0":"El puerto de la Bonaigua. Nieva, y el viento levanta la nieve. Entre los pinos hay más de un par de ojos.",
  "h.pbonaigua.1":"Hoy no es un lobo: son tres. El mastín irá a por el grande. Los otros los tenemos que aguantar nosotros.",
  "h.pbonaigua.2":"¿Puedo hacer directo? Muy bajito.",
  "h.pbonaigua.3":"Hazlo. Pero si ves unos ojos, grita.",
@@ -6981,7 +6981,7 @@ const I18N_ES=/*ES-INICIO*/{
  "h.pcampr.4":"En el puesto del queso, una niña pregunta si las ovejas también van a la escuela. Quim le dice que sí: hoy tienen geografía.",
  "h.pcerdanya.3":"Antes este tren cruzaba la frontera cada día, hasta Francia. Ahora para en Puigcerdà. Las ovejas, en cambio, todavía no han encontrado ninguna frontera.",
  "h.ppallars.4":"A la orilla del río, unos almadieros atan las barcas para pasar la noche. Uno dice que el lobo hace como ellos: baja a beber cuando ya no hay nadie.",
- "h.pbonaigua.4":"Neus llega con una linterna y un mastín grande como un ternero. No dice nada. Solo señala los pinos, y apaga la luz.",
+ "h.pbonaigua.4":"Neus llega con un mastín grande como un ternero. No dice nada. Solo señala los pinos y se pone la capucha: viene tormenta.",
  "h.parago.4":"Ah. Aquí no hay cobertura. Pues la publicación, mañana. Hoy solo miro.",
  "h.pnavarra.3":"En Roncesvalles hay peregrinos que hacen el camino hacia el otro lado. Uno me ha preguntado adónde íbamos. Al mar, le he dicho. «Yo también», me ha dicho, «pero al otro».",
  "h.phond.5":"Las ovejas de Martina, las del Cabo de Creus, son las primeras en bajar hasta el agua. Ellas ya habían visto el mar: en la otra punta.",
@@ -7018,7 +7018,9 @@ const I18N_ES=/*ES-INICIO*/{
  "ig.a4":"Las vías pecuarias son de todos, pero muchas están cortadas con vallas. Hoy hemos reabierto una con el Ayuntamiento. Pequeñas victorias.",
  "ig.a5":"Hoy nada de fotos bonitas: reunión con pastores sobre el precio de la carne. Me he quedado callada y he escuchado. Primera vez.",
  "ig.j0":"Día duro. Tan duro que he tenido que hacer una parada técnica en un spa. Por el rebaño, eh.",
- "h.pcerdanya.4":"Aquí hay dos vías: el tren que sube y el que baja. Pasaremos por partes: un grupo cruza la primera, espera quieto entre las vías y, cuando pase el otro tren, adelante."}/*ES-FIN*/;
+ "h.pcerdanya.4":"Aquí hay dos vías: el tren que sube y el que baja. Pasaremos por partes: un grupo cruza la primera, espera quieto entre las vías y, cuando pase el otro tren, adelante.",
+ "h.ppallars.5":"La Noguera baja fuerte. Todas por el puente: si una oveja se mete en el agua, la corriente se la lleva.",
+ "h.pcampr.5":"Cuidado con los callejones de arriba: no tienen salida. Si el rebaño se mete, tendrás que sacarlo marcha atrás."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7874,6 +7876,7 @@ function updSheep(dt){
   s.st=Math.max(0,s.st-dt*.13*(s.cd||1));
   s.vx+=ax*dt;s.vy+=ay*dt;
   const damp=Math.exp(-dt*(st<.05?1.5:.8));s.vx*=damp;s.vy*=damp;
+  if(L.graze&&!s.inPen){if(s.nib>0){s.nib-=dt;if(st>.22)s.nib=0;s.vx*=.82;s.vy*=.82}else if(st<.14&&Math.random()<dt*.35){for(const o of obs)if(o.kind==='tree'&&Math.abs(o.x-s.x)<o.cr+40&&Math.abs(o.y-s.y)<o.cr+40){s.nib=rnd(1.8,3.6);break}}}
   const mx=(16+st*88+(s.fol||0)*(L.prac?28:9))*s.sp*(s.wet>0?.6:1)+(s.wet>0?60:0);let sp=Math.hypot(s.vx,s.vy);if(sp>mx){s.vx*=mx/sp;s.vy*=mx/sp;sp=mx}
   const px0=s.x,py0=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;
   if(sp>4)s.h+=adiff(s.h,Math.atan2(s.vy,s.vx))*Math.min(1,dt*6);
@@ -10962,7 +10965,7 @@ function shepAuto(s,dt){if(s.path.length||s.drawing||s.call||CONC||L.prac||L.esc
   // si encara és davant o al costat del ramat, primer el vora per fora (no hi passa pel mig)
   if(sp>-F.r*.4&&Math.hypot(s.x-F.cx,s.y-F.cy)<F.r+260)s.auto={x:F.cx+px*side*(F.r+170)-ux*F.r*.4,y:F.cy+py*side*(F.r+170)-uy*F.r*.4};
   else{const q=Math.max(-back,sp);s.auto={x:F.cx+ux*q,y:F.cy+uy*q}}   // mai no recula: si ja és prou enrere, s'hi queda alineat i avança quan el ramat avança
-  s.auto.x=clamp(s.auto.x,BX0+60,BX1-60);s.auto.y=clamp(s.auto.y,BY0+60,BY1-60);if(!s.autoSaid&&playIdle()&&hint.classList.contains('off')){s.autoSaid=1;toast(t('shep.auto'),3)}}
+  s.auto.x=clamp(s.auto.x,BX0+60,BX1-60);s.auto.y=clamp(s.auto.y,BY0+60,BY1-60);if(!s.autoSaid&&playIdle()&&hint.classList.contains('off')){s.autoSaid=1;let n=0;try{n=+localStorage.getItem('gos.shauto')||0;localStorage.setItem('gos.shauto',n+1)}catch(e){}if(n<2)toast(t('shep.auto'),3)}}
  return Math.hypot(s.auto.x-s.x,s.auto.y-s.y)>45?s.auto:null}
 function updShep(dt){if(!SH)return;const s=SH,ox=s.x,oy=s.y;let tx=null,ty=null;const au=shepAuto(s,dt);
  if(s.path.length){let p=s.path[0];while(s.path.length>1&&Math.hypot(p.x-s.x,p.y-s.y)<16){s.path.shift();p=s.path[0]}
@@ -19087,9 +19090,20 @@ const PIR=[
 const PIR_FL=[40,55,75,95,120,150,180,215,250,280,300];
 // quants gossos portes a cada etapa de la travessia (comptant el que et deixen)
 // com canvien alguns paisatges per a la travessia: la Cerdanya amb dues vies (anada i tornada) i Camprodon amb el Ter, el pont de pedra i carrerons
+const noWolves=o=>{o.haz={...(o.haz||{}),lobos:false};return o};
+// cada etapa ensenya una cosa nova: les quatre primeres, sense llops (el primer llop arriba al Pallars)
 const PIR_MOD={
- cerdanya:o=>{o.tren={...o.tren,dir:1,cada:[24,34],primero:12};o.tren2={...o.tren,x:o.tren.x+300,dir:-1,cada:[24,34],primero:19};return o},
- campr:o=>{o.river={ctrl:[[700,-80],[690,250],[725,560],[722,900],[700,1250],[715,1700]],w:118,bridge:{x0:650,y0:865,x1:790,y1:937},stone:1};
+ empo:o=>{noWolves(o);o.houses=[...(o.houses||[]),
+   {x:330,y:150,w:110,h:90,kind:'casa',roof:'#b5532e'},{x:470,y:140,w:100,h:85,kind:'casa',roof:'#a8492a'},{x:615,y:170,w:150,h:120,kind:'esglesia',roof:'#bf5a33',plaza:1},
+   {x:330,y:525,w:110,h:90,kind:'casa',roof:'#9e4a2c'},{x:480,y:545,w:120,h:95,kind:'casa',roof:'#b5532e'},{x:615,y:565,w:90,h:80,kind:'casa',roof:'#a8492a'}];
+  o.paved=[...(o.paved||[]),[250,240,690,465]];return o},
+ creus:o=>{noWolves(o);o.trees={...o.trees,kind:'shrub',n:95,c:['#3c4a30','#6e7d58','rgba(176,150,214,.6)']};o.graze=1;return o},
+ pallars:o=>{o.river={ctrl:[[1180,-80],[1165,200],[1195,420],[1180,585],[1160,800],[1195,1100],[1175,1400],[1185,1700]],w:110,bridge:{x0:1110,y0:545,x1:1250,y1:625}};o.haz={...(o.haz||{}),corriente:true};return o},
+ bonaigua:o=>{const s=SEASON;SEASON='hivern';try{o=seasonize(o)||o}catch(e){}SEASON=s;o.leaves=0;o.noche=false;o.haz={...(o.haz||{}),tormenta:{llega:150}};return o},
+ arago:o=>{o.cliffs=[...(o.cliffs||[]),{points:[[700,1525],[1000,1515],[1300,1528],[1650,1518]],lado:1}];return o},
+ navarra:o=>{o.fog=true;return o},
+ cerdanya:o=>{noWolves(o);o.tren={...o.tren,dir:1,cada:[24,34],primero:12};o.tren2={...o.tren,x:o.tren.x+300,dir:-1,cada:[24,34],primero:19};return o},
+ campr:o=>{noWolves(o);o.river={ctrl:[[700,-80],[690,250],[725,560],[722,900],[700,1250],[715,1700]],w:118,bridge:{x0:650,y0:865,x1:790,y1:937},stone:1};
   o.houses=[
    {x:1295,y:330,w:100,h:110,kind:'casa',roof:'#a8492a'},{x:1470,y:330,w:110,h:120,kind:'casa',roof:'#b5532e'},{x:1590,y:332,w:110,h:115,kind:'casa',roof:'#a8492a'},{x:1765,y:335,w:100,h:110,kind:'casa',roof:'#9e4a2c'},
    {x:1380,y:205,w:130,h:90,kind:'casa',roof:'#b5532e'},{x:1680,y:205,w:120,h:90,kind:'casa',roof:'#a8492a'},{x:1495,y:175,w:100,h:80,kind:'casa',roof:'#a8492a'},
@@ -19100,7 +19114,7 @@ const PIR_MOD={
   o.desc=o.desc;return o}};
 const PIR_DOGS=[2,2,3,3,3,4,4,4,4,4];
 for(const p of PIR){GEO[p.id]=p.geo;if(p.sh)SHEP_OF[p.id]=p.sh;if(p.lend)LEND[p.id]=p.lend;RSCN[p.id]='p'+p.id}
-Object.assign(SCN,{pempo:['narr','vera','quim','max','narr'],pcreus:['narr','vera','quim','quim','narr'],pcampr:['narr','max','vera','quim','narr'],pcerdanya:['narr','max','quim','max','quim'],ppallars:['narr','vera','quim','max','narr'],
+Object.assign(SCN,{pempo:['narr','vera','quim','max','narr'],pcreus:['narr','vera','quim','quim','narr'],pcampr:['narr','max','vera','quim','narr','quim'],pcerdanya:['narr','max','quim','max','quim'],ppallars:['narr','vera','quim','max','narr','quim'],
  pbonaigua:['narr','quim','vera','quim','narr'],parago:['narr','max','quim','vera','vera'],pnavarra:['narr','vera','quim','max'],phond:['narr','quim','max','vera','quim','narr'],pbcn:['narr','vera','max','quim','narr','quim','quim'],fin2:['narr','quim','vera','quim'],mon:['quim','max','quim','vera','narr']});
 // cada etapa es comporta com un capítol d'un sol paisatge
 let PIRC=null;function pirStages(){if(PIRC&&PIRC.n===LEVELS.length)return PIRC.R;const R=[];
