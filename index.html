@@ -16702,6 +16702,7 @@ let NFEWAc=null;const nfeWA=()=>NFEWAc||(NFEWAc=(()=>{const P=(skin,cloth,hair,h
 const nfeTauX=(tx,tw)=>[0,1,2,3,4,5].map(k=>tx+tw/2+(k-2.5)*24);
 function nfeSeat(id,x,y,up){const n=+id[1],tx=x-96,tw=160,ty=y-66,th=34;if(n===0)return [tx-15-(up?6:0),ty+th/2-(up?10:2)];if(n===7)return [tx+tw+15+(up?6:0),ty+th/2-(up?10:2)];return [nfeTauX(tx,tw)[n-1],up?ty-32:ty-14]}
 // els vuit nens de la taula: els dos primers, rossos; la tercera, morena; la penúltima, rosseta
+const NFEPRES=['tijan','kawa'];
 const NFETAU=[['#e8c870',0],['#f0d488',0],['#2a1a10',1],['#7a4a22',0],['#efd080',1],['#3a2618',0],['#a8682a',1],['#1a1210',0]];
 const nfeDev=()=>['lluquet','rovello','llucifer','satanas'].concat(NFESIN.map(s=>s[0]));
 function nfeWCast(sc){const o=[];for(const s of NFE.L)if(s.sc===sc&&s.w!=='narr'&&s.w!=='all'&&s.w!=='quim'&&nfeWA()[s.w]&&!o.includes(s.w))o.push(s.w);if(s0(sc,'jl'))for(const k of ['jun','lev'])if(!o.includes(k))o.push(k);if(/^e/.test(sc)||!o.length)for(const k of ['jun','lev','tijan','kawa','p1','p2'])if(!o.includes(k))o.push(k);if(/^k/.test(sc))for(const k of nfeDev())if(!o.includes(k)&&(sc==='k2'||nfeDev().indexOf(k)<4))o.push(k);return o}
@@ -16714,8 +16715,8 @@ function nfeWEl(){if($('nfeW'))return;const d=document.createElement('div');d.id
 function nfeWStart(i0){nfeWEl();initAudio();const L2=nfeSteps('it');const s=L2[i0]?L2[i0].stop:0,S=nfeStopPts()[s];
  NFE={world:1,i:i0-1,m:'it',L:L2,st:0,clap:0,song:null,stop:s,walk:null,pos:{x:S[0],y:S[1],h:-Math.PI/2},z0:ycam.z,lt:performance.now()};
  $('nfeWJes').querySelector('b').textContent=t('nfe.jes');$('nfeWClap').querySelector('b').textContent=t('nfe.clapB');$('nfeWGo').querySelector('b').textContent=t('nfe.wGo');$('nfeWOut').querySelector('b').textContent=t('nfe.wOut');
- $('nfeW').classList.add('on');if(QM){QM.path=[];QM.goal=null;QM.follow=true;QM.x=S[0]+38;QM.y=S[1]+92}ycam.z=Math.max(1.25,Math.min(1.7,ycam.z));nfeNext()}
-function nfeWEnd(early){if(!NFE||!NFE.world)return;$('nfeW').classList.remove('on');if($('nfeScr'))$('nfeScr').classList.remove('on');NFE=null;if(QM){QM.v=0;QM.g=0;QM.follow=true}if(!early)try{toast(t('nfe.after'),4)}catch(e){}}
+ $('nfeW').classList.add('on');if(QM){QM.path=[];QM.goal=null;QM.follow=true;QM.x=S[0]+38;QM.y=S[1]+92}ycam.z=1.9;nfeNext()}
+function nfeWEnd(early){if(!NFE||!NFE.world)return;$('nfeW').classList.remove('on');if($('nfeScr'))$('nfeScr').classList.remove('on');try{if(NFE.z0)ycam.z=NFE.z0}catch(e){}CAMLOOK=null;NFE=null;if(QM){QM.v=0;QM.g=0;QM.follow=true}if(!early)try{toast(t('nfe.after'),4)}catch(e){}}
 // cada fotograma, des del dibuix del món
 function nfeWTick(tm){const N=NFE,now=performance.now(),dt=Math.min(.05,(now-N.lt)/1000);
  // al menú d'inici la processó s'espera
@@ -16734,22 +16735,28 @@ function nfeWSmall(tm,N,S,one,sing,who){const P=nfeStopPts()[1];if(!P)return;con
   if(cs&&j===0&&who==='mestra'){ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.arc(x,y-17,4.5,0,TAU);ctx.fill();ctx.fillStyle='#2a1a0e';for(let d=-1;d<=1;d++){ctx.beginPath();ctx.arc(x+d*2,y-17,.8,0,TAU);ctx.fill()}}}}
 function nfeWDraw(tm){const N=NFE;nfeWTick(tm);if(!NFE)return;const S=N.L[Math.min(N.i,N.L.length-1)],p=N.pos,now=performance.now(),who=S.w,dt=Math.min(.05,(now-(N.lt2||now))/1000);N.lt2=now;
  const one=(x,y,a,A,sc,g)=>{ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-x,-y);drawPerson(x,y,a,A,g,false);ctx.restore()};
- const NA=26,NK=10;if(!N.ag){N.ag=[];for(let i=0;i<NA;i++){const r=srnd(i*11+5);N.ag.push({x:p.x+(r()-.5)*120,y:p.y+(r()-.5)*90,h:-Math.PI/2,g:0,sp:68+r()*14,ph:r()*6,jit:r()})}}
- const dance=!N.walk&&N.dance&&now-N.dance<7000,sc0=N.walk?(N.L[N.i+1]?N.L[N.i+1].sc:S.sc):S.sc,cast=nfeWCast(sc0).slice(0,NK),n=cast.length,clap=N.clap&&now-N.clap<2600,down=N.down||(N.fall&&now-N.fall<1800),sing=N.song&&now-N.song<6000;
+ const NA=28,NK=12;if(!N.ag){N.ag=[];for(let i=0;i<NA;i++){const r=srnd(i*11+5);N.ag.push({x:p.x+(r()-.5)*120,y:p.y+(r()-.5)*90,h:-Math.PI/2,g:0,sp:68+r()*14,ph:r()*6,jit:r()})}}
+ if(!N.walk&&!N.inside){const tab=S.sc==='pt'||S.sc==='cm',cy=S.loc==='kas'?p.y-75:tab?p.y-30:p.y-10;CAMLOOK={x:p.x-(tab?16:0),y:cy-6,a:0,f:2.2};if(QM)QM.follow=false}else if(CAMLOOK){CAMLOOK=null;if(QM)QM.follow=true}
+ // els presentadors (Tijan i Kawa) no fan moure ningú: si una escena només és d'ells, els nens es queden on eren; ells passen al davant dels nens, de cara al públic
+ let cast0=nfeWCast(N.walk?(N.L[N.i+1]?N.L[N.i+1].sc:S.sc):S.sc).filter(k=>!NFEPRES.includes(k));if(!N.walk&&S.loc!=='kas'){N.lc=N.lc||{};if(cast0.length)N.lc[S.loc]=cast0;else cast0=N.lc[S.loc]||cast0}
+ // la colla de la taula es queda asseguda mentre en Jun i en Lev fan la seva escena al davant
+ if(!N.walk&&S.sc==='cm')cast0=cast0.concat(['t0','t1','t2','t3','t4','t5','t6','t7'].filter(k=>!cast0.includes(k)))
+ const dance=!N.walk&&N.dance&&now-N.dance<7000,sc0=N.walk?(N.L[N.i+1]?N.L[N.i+1].sc:S.sc):S.sc,cast=S.loc==='kas'&&!N.walk?nfeWCast(sc0).slice(0,NK):cast0.slice(0,NK-2).concat(NFEPRES),n=cast.length,clap=N.clap&&now-N.clap<2600,down=N.down||(N.fall&&now-N.fall<1800),sing=N.song&&now-N.song<6000;
  // on ha d'anar cadascú: caminant, cadascú pel seu tros de carrer (la fila es doblega a les cantonades); aturats, els actors en filera i el públic en rotllana
  N.ag.forEach((a,i)=>{let tx,ty,face=null;const kid=i<NK;
   if(!N.walk&&S.loc==='kas'){// el públic fa rotllana per l'oest, el sud i l'est (els nens, al davant); la banda nord és del pedestal
    const ix0=CONVR[0]+CONVW+8,ix1=CONVR[2]-CONVW-8,iy1=CONVR[3]-CONVW-8,ya=p.y-50,ring=(u,inset)=>{const Lw=iy1-ya,Ls=ix1-ix0,Lt=2*Lw+Ls;let s=u*Lt;if(s<Lw)return [ix0+inset,ya+s];s-=Lw;if(s<Ls)return [ix0+s,iy1-inset];s-=Ls;return [ix1-inset,iy1-s]};
    const [rx,ry]=kid?ring((i+.5)/NK*.9+.05,22):ring((i-NK+.5)/(NA-NK),0);tx=rx;ty=ry;face=Math.atan2(p.y-30-ty,p.x-tx)}
   else if(N.walk){const row=kid?Math.floor(i/2):Math.floor((i-NK)/3),back=kid?row*17:NK/2*17+24+row*17,side=kid?(i%2?1:-1)*10:((i-NK)%3-1)*14,q=nfeWAt(N.walk.P,N.walk.u-back-a.jit*6),sw=Math.sin(tm*1.3+a.ph)*3;tx=q.x-Math.sin(q.h)*(side+sw);ty=q.y+Math.cos(q.h)*(side+sw)}
-  else if(kid&&i<n&&S.sc==='pt'&&/^t\d$/.test(cast[i])){const q=nfeSeat(cast[i],p.x,p.y,cast[i]===who);tx=q[0];ty=q[1];face=cast[i]==='t0'?0:cast[i]==='t7'?Math.PI:Math.PI/2}
+  else if(kid&&i<n&&/^t\d$/.test(cast[i])){const q=nfeSeat(cast[i],p.x,p.y,cast[i]===who);tx=q[0];ty=q[1];face=cast[i]==='t0'?0:cast[i]==='t7'?Math.PI:Math.PI/2}
   // al casal, els grans de la processó es queden en filera al darrere dels petits (que ja hi esperaven: nfeWSmall)
+  else if(kid&&i<n&&NFEPRES.includes(cast[i])){const j=NFEPRES.indexOf(cast[i]),talk=who===cast[i]||who==='all',fy=S.sc==='cs'?p.y+30:S.sc==='pt'?p.y-6:p.y+12;if(talk){tx=p.x+(j?10:-10);ty=fy+10}else{tx=p.x+(j?1:-1)*44;ty=fy-2}face=Math.PI/2}
   else if(kid&&S.sc==='cs'){tx=p.x+(i-(NK-1)/2)*21;ty=p.y+8;face=Math.PI/2}
-  else if(kid&&i<n){tx=p.x+(i-(n-1)/2)*Math.min(24,150/Math.max(1,n));ty=p.y-14;face=Math.PI/2;if(dance||sing){tx+=Math.sin(tm*4+i)*5}}
+  else if(kid&&i<n){const m=cast.filter(k=>!NFEPRES.includes(k)&&!/^t\d$/.test(k)).length||n;tx=p.x+(i-(m-1)/2)*Math.min(24,150/Math.max(1,m));ty=p.y-14;face=Math.PI/2;if(dance||sing){tx+=Math.sin(tm*4+i)*5}}
   else if(kid&&dance){const m=NK-n,j=i-n;tx=p.x+(j-(m-1)/2)*22+Math.sin(tm*4+i)*6;ty=p.y-40;face=Math.PI/2}
   else{const cs=S.sc==='cs',oy=cs?38:0,k=kid?i-n:i-NK+Math.max(0,NK-n),tot=NA-n,an=Math.PI*.1+k*Math.PI*.8/Math.max(1,tot-1),rr=cs?(k%2?112:96):(kid||k%2?74:92);tx=p.x+Math.cos(an)*rr;ty=p.y+6+oy+Math.sin(an)*rr*.72;face=Math.atan2(p.y-ty,p.x-tx)}
   const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),v=d<2?0:Math.min(d*2.2,a.sp*(N.walk?1.25:1));if(v>0){a.x+=dx/d*v*dt;a.y+=dy/d*v*dt}
-  const wantH=v>8?Math.atan2(dy,dx):face!=null?face:a.h;a.h+=adiff(a.h,wantH)*Math.min(1,dt*6);a.g=v>8?a.g+dt*v/26:a.g*.9;a.v=v;a.kid=kid;a.A=kid?(i<n?nfeWA()[cast[i]]:NFEKA[i%8]):FESTAV[i%FESTAV.length];a.k=kid&&i<n?cast[i]:null;a.sm=!N.walk&&S.sc==='pt'&&kid&&i<n&&/^t\d$/.test(cast[i])&&cast[i]!==who;if(!N.walk&&S.loc==='kas'&&kid){const q=['jun','lev','tijan','kawa'][i];a.A=q?nfeWA()[q]:NFEKA[i%8];a.k=q||null}});
+  const wantH=v>8?Math.atan2(dy,dx):face!=null?face:a.h;a.h+=adiff(a.h,wantH)*Math.min(1,dt*6);a.g=v>8?a.g+dt*v/26:a.g*.9;a.v=v;a.kid=kid;a.A=kid?(i<n?nfeWA()[cast[i]]:NFEKA[i%8]):FESTAV[i%FESTAV.length];a.k=kid&&i<n?cast[i]:null;a.sm=!N.walk&&kid&&i<n&&/^t\d$/.test(cast[i])&&cast[i]!==who;if(!N.walk&&S.loc==='kas'&&kid){const q=['jun','lev','tijan','kawa'][i];a.A=q?nfeWA()[q]:NFEKA[i%8];a.k=q||null}});
  if(!N.walk&&S.loc==='kas')nfeKasActors(tm,p,S,who,down,dt);
  try{nfeWSmall(tm,N,S,one,sing,who)}catch(e){}
  // el públic, de darrere cap endavant
