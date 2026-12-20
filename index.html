@@ -7233,7 +7233,7 @@ function resize(){const r0=cv.getBoundingClientRect();vw=DRONE?innerWidth:Math.r
  else{RW=vw;RH=vh;RCX=vw/2;RCY=vh/2;HG=null;cv.style.width='';cv.style.height='';cv.style.transform='';dpr=Math.min(window.devicePixelRatio||1,2);
   // a l'ordinador la pantalla és molt més gran que la del mòbil: es limita el nombre de píxels perquè vagi igual de fi
   // sense targeta gràfica (el navegador ho dibuixa tot amb el processador): menys píxels perquè no vagi a batzegades
-  const cap=NOGPU()?9e5:2.4e6,px=vw*vh*dpr*dpr;if(px>cap)dpr=Math.max(NOGPU()?.7:1,Math.sqrt(cap/(vw*vh)))}
+  const cap=NOGPU()?6.5e5:2.4e6,px=vw*vh*dpr*dpr;if(px>cap)dpr=Math.max(NOGPU()?.6:1,Math.sqrt(cap/(vw*vh)))}
  cv.width=Math.round(RW*dpr);cv.height=Math.round(RH*dpr)}
 let NOGPU_=null;function NOGPU(){if(NOGPU_==null){try{const c=document.createElement('canvas');NOGPU_=!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){NOGPU_=false}}return NOGPU_}
 // pantalla → lienzo y lienzo → pantalla
@@ -7247,6 +7247,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)reMeasure(
 setInterval(()=>{if(document.hidden)return;const r=cv.getBoundingClientRect(),w=DRONE?innerWidth:Math.round(r.width)||innerWidth,h=DRONE?innerHeight:Math.round(r.height)||innerHeight;if(w!==vw||h!==vh)resize()},1000);
 addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));resize();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// sense targeta gràfica: es treuen els adorns que més costen de dibuixar (herba que es mou, raigs de sol, ràfegues, fum…)
+const LITE=reduce||(()=>{try{const c=document.createElement('canvas');return !(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}})();
 
 const W=2400,H=1600,TAU=Math.PI*2;
 // exterior: alrededor del campo de juego (W×H) hay una franja de OX px por la que también se camina, cerrada por un muro final
@@ -7302,9 +7304,9 @@ let POBB=null;
 const pobAtt=()=>[[DUMP,BRDOOR],[FERZ,FERDOOR],[CONZ,CONDOOR]].concat(typeof TURZ!=='undefined'&&typeof TURDOOR!=='undefined'?[[TURZ,TURDOOR]]:[]);
 function pobAttFix(){if(!POBB||!POBB.att)return;pobAtt().forEach(([z,p],i)=>{const o=POBB.att[i];if(o){p.x=z[0]+o[0];p.y=z[1]+o[1]}})}
 function pobLamps(A){try{const L=A.filter(q=>Array.isArray(q)&&q.length>=2).map(q=>[+q[0],+q[1]]);VLAMPS0.splice(0,VLAMPS0.length,...L.map(q=>q.slice()));VLAMPS.splice(0,VLAMPS.length,...L.map(q=>q.slice()));VLFX=null;VSOL=null}catch(e){}}
-function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={lamps:(()=>{try{return VLAMPS0.map(l=>l.slice())}catch(e){return null}})(),att:pobAtt().map(([z,p])=>[p.x-z[0],p.y-z[1]]),vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],v[4],v[5]||0,v[6]||null]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y}}}
+function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={lamps:(()=>{try{return VLAMPS0.map(l=>l.slice())}catch(e){return null}})(),att:pobAtt().map(([z,p])=>[p.x-z[0],p.y-z[1]]),vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],v[4],v[5]||0,v[6]||null]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y},mol:{x:MOLP.x,y:MOLP.y}}}
 function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q];VHOUSES[i][4]=v[4];VHOUSES[i][5]=v[5];VHOUSES[i][6]=v[6]});
- VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);POBPEN=null;POBDECO=null;if(POBB.lamps)pobLamps(POBB.lamps);pobAttFix()}
+ VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);if(POBB.mol)Object.assign(MOLP,POBB.mol);BOSCTR=null;POBPEN=null;POBDECO=null;if(POBB.lamps)pobLamps(POBB.lamps);pobAttFix()}
 // l'admin: com quedaria el poble amb aquests canvis (sense desar res), buit de gent
 async function admPreview(j,items){pobBase();pobReset();pobApply(j||{});if(items)admItems(items);YARD=null;if(yardOn){yardOn=false}enterYard();await new Promise(r=>setTimeout(r,300));return admSnap(1)}
 function pobApply(j){pobBase();
@@ -7317,6 +7319,7 @@ function pobApply(j){pobBase();
  for(const i in j.paths||{}){const v=j.paths[i];if(Array.isArray(v)&&(v.length>1||!v.length)&&+i<=VPATHS.length+20){while(VPATHS.length<+i)VPATHS.push([]);VPATHS[+i]=v.map(p=>p[2]===1?[p[0],p[1],1]:p.slice(0,2))}}
  if(Array.isArray(j.river)&&j.river.length>2)VRIVER.splice(0,VRIVER.length,...j.river.map(p=>p.slice(0,2)));
  {const XZ=admXZ();for(const k in j.xz||{}){const v=j.xz[k];if(XZ[k]&&Array.isArray(v)&&v.length===4)XZ[k].splice(0,4,...v)}}
+ if(j.mol&&typeof j.mol.x==='number'){MOLP.x=j.mol.x;MOLP.y=j.mol.y;BOSCTR=null}
  if(j.lake&&typeof j.lake.x==='number'){LAKE.x=j.lake.x;LAKE.y=j.lake.y;LAKEPIER.x=j.lake.x;LAKEPIER.y=j.lake.y+LAKE.ry+18}
  if(Array.isArray(j.pen)&&j.pen.length===4)POBPEN=j.pen.slice();POBDECO=j.deco||null;
  if(Array.isArray(j.lamps))pobLamps(j.lamps);
@@ -7718,7 +7721,7 @@ let CHIMS=[];
 // fum de les xemeneies: bufarelles que pugen, creixen, s'esvaeixen i el vent se les emporta. A l'hivern fumegen totes les cases; la resta de l'any, només algunes (es cuina, es fa foc al vespre)
 // es fa foc a casa de mitja tardor a mitja primavera; a l'estiu, cap xemeneia fumeja
 function fireK(d){d=d==null?gDay():d;const se=gSeaOf(d),k=(d%GSEAL)/GSEAL;return se==='hivern'?1:se==='tardor'?(k<.5?0:(k-.5)*2):se==='primavera'?(k<.5?1-k*2:0):0}
-function drawChimSmoke(t){if(!CHIMS.length||reduce)return;const dd=gDay(),hr=gHour(),eve=hr>=18||hr<9,fk=L&&L.casa&&GCK?fireK(dd):(L.season==='hivern'?1:0),p0=fk>=1?1:fk*(eve?.85:.5);if(p0<=0)return;
+function drawChimSmoke(t){if(!CHIMS.length||LITE)return;const dd=gDay(),hr=gHour(),eve=hr>=18||hr<9,fk=L&&L.casa&&GCK?fireK(dd):(L.season==='hivern'?1:0),p0=fk>=1?1:fk*(eve?.85:.5);if(p0<=0)return;
  const vx=Math.cos(-.65),vy=Math.sin(-.65),vw=RW/cam.s,vh=RH/cam.s;
  for(const c of CHIMS){if(c.vi>=0&&typeof polEmptyH==='function'&&polEmptyH(c.vi))continue;if(Math.abs(c.x-cam.x)>vw/2+120||Math.abs(c.y-cam.y)>vh/2+160)continue;if(srnd(c.sd*13+dd*7)()>p0)continue;const ph=(c.sd%97)/97;
   for(let i=0;i<7;i++){const a=((t*.22+ph+i/7)%1),d=a*70,wob=Math.sin(t*1.3+i*1.7+ph*9)*(3+a*8),x=c.x+vx*d-vy*wob,y=c.y+vy*d+vx*wob-a*14,r=3+a*14,al=.6*(1-a)*Math.min(1,a*6);
@@ -9255,7 +9258,7 @@ function drawLight(t){if(!HL)return;const a=HL.sun,cx=RW/2-Math.cos(a)*Math.max(
  ctx.globalCompositeOperation='screen';let g=ctx.createLinearGradient(cx,cy,ex,ey);g.addColorStop(0,`rgba(${HL.wash},${HL.wa})`);g.addColorStop(.5,`rgba(${HL.wash},0)`);ctx.fillStyle=g;ctx.fillRect(0,0,RW,RH);
  ctx.globalCompositeOperation='multiply';g=ctx.createLinearGradient(cx,cy,ex,ey);g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,`rgba(${HL.shade},${HL.sa*2.2})`);ctx.fillStyle=g;ctx.fillRect(0,0,RW,RH);
  // rayos de sol: haces diagonales que respiran y se desplazan muy despacio
- if(!reduce&&HL.rays>0){ctx.globalCompositeOperation='screen';const L2=Math.hypot(RW,RH)*1.3,ang=a+Math.PI/2;
+ if(!LITE&&HL.rays>0){ctx.globalCompositeOperation='screen';const L2=Math.hypot(RW,RH)*1.3,ang=a+Math.PI/2;
   for(const r of rays){const k=HL.rays*r.a*(.55+.45*Math.sin(t*r.f+r.ph));if(k<.005)continue;const off=(r.o+Math.sin(t*.03+r.ph)*.05)*Math.hypot(RW,RH),w=r.w*Math.max(RW,RH);
    ctx.save();ctx.translate(cx+Math.cos(a+Math.PI/2)*off,cy+Math.sin(a+Math.PI/2)*off);ctx.rotate(a-Math.PI/2);
    const gl=ctx.createLinearGradient(0,0,0,L2);gl.addColorStop(0,`rgba(${HL.ray},${k})`);gl.addColorStop(.55,`rgba(${HL.ray},${k*.45})`);gl.addColorStop(1,`rgba(${HL.ray},0)`);ctx.fillStyle=gl;
@@ -9283,7 +9286,7 @@ function tramSnd(){if(!AC)return;const on=L&&L.tram&&soundOn&&(phase==='play'||p
  const n=AC.currentTime,k=on?TRAMS.g:0;TRAMA.g.gain.setTargetAtTime(k*k*.55,n,.25);TRAMA.hg.gain.setTargetAtTime(Math.max(0,k-.5)*1.4,n,.3);TRAMA.bp.frequency.setTargetAtTime(380+k*520,n,.3);TRAMA.hi.frequency.setTargetAtTime(1200+k*900+Math.sin(T*2.3)*160,n,.2)}
 function windAt(x,y,t){let b=.28*Math.sin(t*1.5+x*.006+y*.003)+.12*Math.sin(t*2.7+y*.011);const c=Math.cos(.5),s=Math.sin(.5),u=c*x-s*y;
  for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=.9*Math.exp(-d*d*2)}return b}
-function drawTufts(t){if(reduce||cam.s<.32||L.snow)return;const a=toWorld(0,0),b=toWorld(vw,vh),x0=Math.floor(Math.min(a.x,b.x)/64)-1,x1=Math.ceil(Math.max(a.x,b.x)/64),y0=Math.floor(Math.min(a.y,b.y)/64)-1,y1=Math.ceil(Math.max(a.y,b.y)/64);
+function drawTufts(t){if(LITE||cam.s<.32||L.snow)return;const a=toWorld(0,0),b=toWorld(vw,vh),x0=Math.floor(Math.min(a.x,b.x)/64)-1,x1=Math.ceil(Math.max(a.x,b.x)/64),y0=Math.floor(Math.min(a.y,b.y)/64)-1,y1=Math.ceil(Math.max(a.y,b.y)/64);
  if((x1-x0)*(y1-y0)>2600)return;const G=L.grass?L.ground:L.ground,al=Math.min(1,(cam.s-.32)/.25);
  ctx.globalAlpha=.9*al;ctx.lineWidth=1.9;ctx.lineCap='round';const flw=[];
  for(const col of [0,1]){ctx.strokeStyle=col?G.grass[1]:G.grass[0];ctx.beginPath();
@@ -10021,7 +10024,7 @@ function draw(t){
  ctx.drawImage(trail,-TM,-TM-OT,W+2*TM,H+2*TM+OT);
  drawTufts(t);drawPerch(t);
  // gusts of wind over the grass
- if(!reduce&&L.gust){const GC=L.tram?`rgba(255,248,230,${(.06+TRAMS.g*.2).toFixed(3)})`:L.gust;ctx.save();ctx.rotate(gustA());for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,GC);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
+ if(!LITE&&L.gust){const GC=L.tram?`rgba(255,248,230,${(.06+TRAMS.g*.2).toFixed(3)})`:L.gust;ctx.save();ctx.rotate(gustA());for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,GC);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
  // al acabar se ve el dibujo que ha trazado el rebaño, sin oscurecer el campo (el mapa ya llega hasta el borde)
  if(endK>0){ctx.globalAlpha=endK;ctx.drawImage(paint,0,0,W,H);ctx.globalAlpha=1}
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -14680,7 +14683,7 @@ function wxIcon(k,night){const sun=night?`<path d="M15 4a7 7 0 1 0 5 12A8 8 0 0 
 // pluja, neu i boira al poble
 function drawWx(t){if(!(L&&L.casa)||VIS)return;const {k}=wxNow();if(k==='sol'||k==='nuvol')return;const vw=RW/cam.s,vh=RH/cam.s,x0=cam.x-vw/2,y0=cam.y-vh/2,g=ctx;
  if(k==='boira'){g.fillStyle='rgba(225,228,232,.28)';g.fillRect(x0,y0,vw,vh);return}
- const n=reduce?0:k==='neu'?140:k==='tempesta'?220:160;g.save();
+ const n=reduce?0:(k==='neu'?140:k==='tempesta'?220:160)*(LITE?.4:1);g.save();
  if(k==='neu'){g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const a=srnd(i*7+1),sx=a()*vw,sy=a()*vh,sp=18+a()*20,x=x0+((sx+Math.sin(t*.8+i)*14+t*6)%vw+vw)%vw,y=y0+((sy+t*sp)%vh);g.beginPath();g.arc(x,y,1.6+a()*1.6,0,TAU);g.fill()}}
  else{g.strokeStyle='rgba(200,215,235,.45)';g.lineWidth=1.3;g.beginPath();for(let i=0;i<n;i++){const a=srnd(i*7+1),sx=a()*vw,sy=a()*vh,sp=420+a()*200,x=x0+((sx-t*60)%vw+vw)%vw,y=y0+((sy+t*sp)%vh);g.moveTo(x,y);g.lineTo(x-5,y+16)}g.stroke();
   g.fillStyle='rgba(40,50,70,.12)';g.fillRect(x0,y0,vw,vh);if(k==='tempesta'&&Math.sin(t*.7)>.995){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x0,y0,vw,vh)}}
@@ -14697,7 +14700,7 @@ function bolToday(){const d=gDay();if(BOLDAY===d&&BOLT)return BOLT;BOLDAY=d;cons
 let BOSCTR=null;function boscTrees(){if(BOSCTR)return BOSCTR;const r=srnd(9031),Z=VZ.bosc,o=[];
  for(let y=Z[1]+30;y<Z[3]-10;y+=64)for(let x=Z[0]+30;x<Z[2]-10;x+=66){const px=x+(r()-.5)*44,py=y+(r()-.5)*40,kd=boscK(px);
   if(r()>.28+.72*kd||!boscFree(px,py,26))continue;
-  if(inLake(px,py,70)||Math.hypot(px-1080,py-2500)<90||Math.hypot(px-2050,py-2000)<135||Math.hypot(px-BOSCSIGN.x,py-BOSCSIGN.y)<80)continue;
+  if(inLake(px,py,70)||Math.hypot(px-1080,py-2500)<90||Math.hypot(px-MOLP.x,py-MOLP.y)<135||Math.hypot(px-BOSCSIGN.x,py-BOSCSIGN.y)<80)continue;
   const sp=r(),k=sp<.45?'pi':sp<.8?'roure':'faig';o.push({x:px,y:py,k,R:(k==='pi'?30:38)+r()*14,s:r()})}
  o.sort((a,b)=>a.y-b.y);return BOSCTR=o}
 // només els arbres que es veuen (el bosc és gran)
@@ -19650,7 +19653,7 @@ function drawFar(t){const P=L&&L.farP;if(!P)return;const {x,y}=P;ctx.save();if(L
  ctx.fillStyle='#f4f1ea';ctx.beginPath();ctx.arc(x,y,26,0,TAU);ctx.fill();ctx.strokeStyle='#b8382c';ctx.lineWidth=7;ctx.beginPath();ctx.arc(x,y,20,0,TAU);ctx.stroke();
  ctx.fillStyle='#2e2a28';ctx.beginPath();ctx.arc(x,y,15,0,TAU);ctx.fill();ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(x,y,10,0,TAU);ctx.fill();ctx.fillStyle='#b8382c';ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();
  // el feix, cap al mar
- if(!reduce){const a=t*.9;ctx.globalCompositeOperation='lighter';for(const s of [0,Math.PI]){const aa=a+s,g=ctx.createRadialGradient(x,y,8,x,y,520);g.addColorStop(0,'rgba(255,240,190,.32)');g.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,520,aa-.12,aa+.12);ctx.closePath();ctx.fill()}}
+ if(!LITE){const a=t*.9;ctx.globalCompositeOperation='lighter';for(const s of [0,Math.PI]){const aa=a+s,g=ctx.createRadialGradient(x,y,8,x,y,520);g.addColorStop(0,'rgba(255,240,190,.32)');g.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,520,aa-.12,aa+.12);ctx.closePath();ctx.fill()}}
  ctx.restore()}
 function drawSeaFoam(t){if(!L||!L.sea)return;const y0=cam.y-1400,y1=cam.y+1400;ctx.save();if(L.sea.east){ctx.translate(W,0);ctx.scale(-1,1)}ctx.lineCap='round';ctx.lineJoin='round';
  const big=L.sea.pal==='can'?1.5:1;for(const [o,a,w,sp] of [[4,.6,3.5,1],[34,.32,2.5,.8],[78,.18,2,.62]]){ctx.strokeStyle=`rgba(240,250,250,${a})`;ctx.lineWidth=w;
