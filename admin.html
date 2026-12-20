@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atura · Admin</title>
+<style>
+:root{--bg:#17130f;--pan:#231c16;--pan2:#2d241c;--ink:#f5ebd9;--mut:rgba(245,235,217,.62);--acc:#efbb5c;--bad:#ff9a7a;--ok:#9fe07a;--line:rgba(245,235,217,.12)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Outfit,system-ui,-apple-system,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer;font-weight:600}
+button:hover{border-color:rgba(245,235,217,.35)}
+button[aria-pressed=true],button.on{background:var(--acc);color:#2a1c0e;border-color:transparent}
+button.pri{background:var(--acc);color:#2a1c0e;border-color:transparent}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;background:#16110d;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+textarea{resize:vertical;min-height:54px}
+label{display:block;font-size:12px;color:var(--mut);margin:7px 0 2px}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--pan);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0 8px 0 0;white-space:nowrap}
+header nav{display:flex;gap:6px}
+header nav button{padding:6px 12px}
+header .sp{flex:1}
+#status{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.wrap{display:grid;grid-template-columns:250px 1fr 300px;min-height:0}
+aside{background:var(--pan);overflow:auto;padding:10px;min-height:0}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line)}
+h2{font-size:12px;margin:14px 0 6px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+h2:first-child{margin-top:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);margin:4px 0}.chk input{width:auto}
+.cap{margin:2px 0}
+.cap>button{width:100%;text-align:left;background:transparent;border:0;padding:6px 4px;font-size:13px;display:flex;justify-content:space-between;color:var(--ink)}
+.cap>button small{color:var(--mut);font-weight:400}
+.cap ul{list-style:none;margin:0 0 6px;padding:0}
+.cap li{padding:5px 8px 5px 14px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:7px}
+.cap li:hover{background:var(--pan2)}
+.cap li.cur{background:rgba(239,187,92,.18);color:var(--acc)}
+.cap li i{width:10px;height:10px;border-radius:3px;flex:none}
+.cap li em{font-style:normal;font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(239,187,92,.2);color:var(--acc);margin-left:auto}
+.cap li b{font-weight:400;flex:none;font-size:10px;color:var(--acc)}
+main{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+#tools{display:flex;gap:5px;flex-wrap:wrap;padding:8px;background:var(--pan);border-bottom:1px solid var(--line)}
+#tools button{padding:6px 9px;font-size:13px}
+#tools .sep{width:1px;background:var(--line);margin:0 3px}
+#topts{display:flex;gap:5px;flex-wrap:wrap;padding:6px 8px;background:#1d1712;border-bottom:1px solid var(--line);min-height:40px;align-items:center;font-size:12px;color:var(--mut)}
+#topts button{padding:4px 9px;font-size:12px}
+#topts input[type=color]{width:34px;height:26px;padding:0;border:0;background:none}
+#cvw{position:relative;flex:1;min-height:0;overflow:hidden;background:#0f0c09}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
+#zoom button{width:38px;height:38px;padding:0;font-size:18px;background:rgba(35,28,22,.9)}
+#coords{position:absolute;left:10px;bottom:10px;font-size:12px;background:rgba(35,28,22,.85);padding:4px 8px;border-radius:8px;color:var(--mut)}
+#help{font-size:12px;color:var(--mut);margin-top:4px}
+#issues div{font-size:12px;margin:3px 0}
+#issues .bad{color:var(--bad)}#issues .ok{color:var(--ok)}
+.note{font-size:12px;color:var(--mut);background:#1b1511;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0}
+.note.warn{border-color:rgba(239,187,92,.45);color:var(--ink)}
+.soon{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut);font-size:15px;text-align:center;padding:30px}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--pan2);color:var(--mut)}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#2d241c;border:1px solid rgba(239,187,92,.5);padding:8px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}#left{max-height:22vh;border:0}#right{max-height:34vh;border:0}header h1{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Atura · Admin</h1>
+ <nav id="tabs">
+  <button type="button" data-tab="lv" aria-pressed="true">Nivells</button>
+  <button type="button" data-tab="poble" aria-pressed="false">Poble</button>
+  <button type="button" data-tab="hist" aria-pressed="false">Història</button>
+ </nav>
+ <span class="sp"></span>
+ <span id="status"></span>
+</header>
+
+<div class="wrap" id="pLv">
+ <aside id="left">
+  <div class="row"><button type="button" id="bNew">Nivell nou</button><button type="button" id="bOpenFile">Obre fitxer</button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <input id="q" type="search" placeholder="Busca un nivell…" style="margin-top:8px">
+  <div id="list" style="margin-top:6px"></div>
+ </aside>
+
+ <main>
+  <div id="tools">
+   <button type="button" data-t="sel" title="V">Selecciona</button>
+   <span class="sep"></span>
+   <button type="button" data-t="muro" title="M">Mur</button>
+   <button type="button" data-t="barranco">Barranc</button>
+   <button type="button" data-t="rio">Riu</button>
+   <button type="button" data-t="puente">Pont</button>
+   <button type="button" data-t="estanque">Bassa</button>
+   <button type="button" data-t="casa" title="C">Casa</button>
+   <button type="button" data-t="calle">Empedrat</button>
+   <button type="button" data-t="camino">Camí</button>
+   <button type="button" data-t="salida">Sortida</button>
+   <button type="button" data-t="corral">Corral</button>
+   <button type="button" data-t="tren">Tren</button>
+   <span class="sep"></span>
+   <button type="button" id="bUndo" title="Cmd+Z">Desfés</button>
+   <button type="button" id="bRedo" title="Cmd+Shift+Z">Refés</button>
+  </div>
+  <div id="topts"></div>
+  <div id="cvw"><canvas id="cv"></canvas>
+   <div id="coords"></div>
+   <div id="zoom"><button type="button" id="zIn" aria-label="Apropa">+</button><button type="button" id="zOut" aria-label="Allunya">−</button><button type="button" id="zFit" aria-label="Encaixa" style="font-size:12px">Tot</button></div>
+  </div>
+ </main>
+
+ <aside id="right">
+  <div id="selBox"></div>
+  <h2>Nivell</h2>
+  <div id="lvInfo"></div>
+  <label for="fName">Nom</label><input id="fName">
+  <label for="fGoal">Objectiu</label><input id="fGoal">
+  <label for="fDesc">Descripció</label><textarea id="fDesc"></textarea>
+  <label for="fLook">Aspecte (colors, arbres, música)</label><select id="fLook"></select>
+
+  <h2>Perills</h2>
+  <div class="grid2">
+   <div><label for="fWolf">Llops (màx.)</label><input id="fWolf" type="number" min="0" max="6"></div>
+   <div><label for="fWolfT">Primer llop (s)</label><input id="fWolfT" type="number" min="5" max="600"></div>
+   <div><label for="fWolfC">Cada (s)</label><input id="fWolfC" type="number" min="10" max="600"></div>
+   <div><label for="fStorm">Tempesta (s, 0 = no)</label><input id="fStorm" type="number" min="0" max="900"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="fCur"> Corrent al riu</label>
+
+  <h2>Opcions</h2>
+  <div id="flags"></div>
+
+  <h2>Comprova i desa</h2>
+  <div class="row"><button type="button" id="bCheck">Comprova</button><button type="button" id="bTest" class="pri">Prova al joc</button></div>
+  <div id="issues"></div>
+  <div class="row" style="margin-top:8px"><button type="button" id="bSave" class="pri">Desa</button><button type="button" id="bDown">Descarrega</button></div>
+  <div id="saveNote" class="note"></div>
+  <label class="chk"><input type="checkbox" id="fPlayMine"> Al joc d'aquest aparell, juga amb els meus canvis</label>
+  <div class="row" style="margin-top:6px"><button type="button" id="bExport">Exporta tots els canvis</button></div>
+
+  <h2>Avançat</h2>
+  <p class="note">Tot el nivell en JSON: aquí hi ha també el tren, el trànsit, la policia, la premsa… Edita'l i toca «Aplica».</p>
+  <textarea id="fJson" style="min-height:160px;font:12px/1.35 ui-monospace,Menlo,monospace"></textarea>
+  <div class="row" style="margin-top:6px"><button type="button" id="bJsonLoad">Mostra el JSON</button><button type="button" id="bJsonApply">Aplica</button></div>
+ </aside>
+</div>
+
+<div class="soon" id="pPoble" hidden>Poble: aquí podràs moure els edificis i llocs del poble i veure qui viu on. Ho farem després dels nivells.</div>
+<div class="soon" id="pHist" hidden>Història: aquí veuràs l'arbre de la història, com es bifurca i què necessita cada tros per desbloquejar-se (escola, casal, comissaria, qui governa…). Ho farem després.</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d');
+let BASE='../niveles/',INDEX=null,TRAV={},LOOKS=[];
+let lv=null,file=null,isNew=false,tool='sel',sel=null,hover=null,drag=null,draft=null,dirty=false;
+let wallType='stone',houseKind='casa',roofCol='#b5532e',penType='wood';
+let undo=[],redo=[];
+const view={s:.4,x:0,y:0};
+const W=()=>lv&&lv.size?lv.size[0]:2400,H=()=>lv&&lv.size?lv.size[1]:1600;
+const r5=v=>Math.round(v/5)*5;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function status(){$('status').textContent=lv?`${file||'(nou)'}${dirty?' · canvis sense desar':''}`:''}
+
+// ---------- canvis guardats en aquest aparell ----------
+function admGet(){try{return JSON.parse(localStorage.getItem('gos.adm')||'{}')}catch(e){return {}}}
+function admSet(o){try{localStorage.setItem('gos.adm',JSON.stringify(o))}catch(e){toast('No hi cap més: exporta els canvis')}}
+function keepLocal(){if(!lv||!file)return;const o=admGet();o.lv=o.lv||{};o.lv[file]=lv;if(isNew){o.nous=o.nous||{};o.nous[file]=o.nous[file]||capSel()}admSet(o)}
+
+// ---------- càrrega ----------
+async function boot(){
+ for(const b of ['../niveles/','niveles/']){try{const r=await fetch(b+'indice.json',{cache:'no-store'});if(r.ok){BASE=b;INDEX=await r.json();break}}catch(e){}}
+ if(!INDEX){$('list').innerHTML='<p class="note warn">No trobo els nivells. Obre l\'admin des del servidor del joc.</p>';return}
+ // quins nivells fa servir la travessia (el joc els retoca amb codi)
+ try{const t=await (await fetch('index.html',{cache:'no-store'})).text();for(const m of t.matchAll(/\{id:'(\w+)',f:'([^']+\.json)'/g))TRAV[m[2]]=m[1]}catch(e){}
+ const caps=INDEX.capitulos;LOOKS=caps.map(c=>({n:c.nombre+(c.pais?' · '+c.pais:''),f:c.niveles[0]})).filter(x=>x.f);
+ $('fLook').innerHTML='<option value="">(el que té ara)</option>'+LOOKS.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('');
+ $('fPlayMine').checked=!!admGet().on;
+ renderList();
+ const last=localStorage.getItem('gos.adm.last');if(last&&findCap(last))openLevel(last);else blank();
+ saveNote()}
+function findCap(f){return INDEX.capitulos.find(c=>c.niveles.includes(f))||(admGet().nous||{})[f]&&{nombre:'Nous'}}
+function renderList(){const q=($('q').value||'').toLowerCase().trim(),res=INDEX.resumen||{},A=admGet(),mine=A.lv||{};let h='';
+ const caps=INDEX.capitulos.map((c,i)=>({...c,i}));const nous=Object.keys(A.nous||{}).filter(f=>!INDEX.capitulos.some(c=>c.niveles.includes(f)));
+ if(nous.length)caps.unshift({nombre:'Nous (en aquest aparell)',niveles:nous,i:-1});
+ for(const c of caps){const L=c.niveles.filter(f=>!q||f.includes(q)||((res[f]&&res[f].name)||'').toLowerCase().includes(q)||(mine[f]&&(mine[f].name||'').toLowerCase().includes(q)));if(!L.length)continue;
+  const open=q||c.niveles.includes(file)||c.i===-1;
+  h+=`<div class="cap"><button type="button" data-cap="${c.i}">${esc(c.nombre)} <small>${esc(c.pais||'')} · ${c.niveles.length}</small></button><ul ${open?'':'hidden'}>`+
+   L.map(f=>{const n=(mine[f]&&mine[f].name)||(res[f]&&res[f].name)||f,sw=(res[f]&&res[f].swatch&&res[f].swatch[0])||'#5b8836';
+    return `<li data-f="${esc(f)}" class="${f===file?'cur':''}"><i style="background:${sw}"></i>${esc(n)}${mine[f]?'<b>●</b>':''}${TRAV[f]?'<em>travessia</em>':''}</li>`}).join('')+'</ul></div>'}
+ $('list').innerHTML=h||'<p class="note">Cap nivell amb aquest nom.</p>'}
+$('list').onclick=e=>{const li=e.target.closest('li[data-f]');if(li){if(dirty&&!confirm('Hi ha canvis sense desar en aquest nivell. Vols canviar igualment? (Es queden guardats en aquest aparell.)'))return;openLevel(li.dataset.f);return}
+ const b=e.target.closest('button[data-cap]');if(b){const u=b.nextElementSibling;u.hidden=!u.hidden}};
+$('q').oninput=renderList;
+async function openLevel(f){const mine=(admGet().lv||{})[f];let j=mine;
+ if(!j){try{j=await (await fetch(BASE+f,{cache:'no-store'})).json()}catch(e){toast('No puc obrir '+f);return}}
+ file=f;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f));setLevel(j);dirty=false;localStorage.setItem('gos.adm.last',f);renderList();status();
+ if(mine)toast('Obert amb els teus canvis guardats en aquest aparell')}
+function blank(){file=null;isNew=true;setLevel({format:'gos-datura-nivel',version:1,id:'nivell-nou',name:'Nivell nou',goal:'Porta el ramat al corral',desc:'',size:[2400,1600],start:[330,800],
+ pen:{rect:[1900,670,2210,930],gate:'left',gateRange:[735,865],type:'wood'},walls:[],route:[[330,800],[1740,800],[1900,800]],
+ look:LOOKS0||{swatch:['#5b8836','#88ae54','#e8d9a0'],ground:{base:'#5b8836'}},sound:SOUND0||{wind:.2,music:{chords:[[50,57,62,66]],scale:[62,64,66,69,71,74],brightness:1100}},peligros:{}});dirty=false;status()}
+let LOOKS0=null,SOUND0=null;
+function setLevel(j){lv=JSON.parse(JSON.stringify(j));norm();undo=[];redo=[];sel=null;draft=null;fillForm();fit();check(true);draw();btns()}
+function norm(){lv.walls=lv.walls||[];lv.route=lv.route||[];lv.peligros=lv.peligros||{};lv.look=lv.look||{};lv.sound=lv.sound||{};if(!lv.size)lv.size=[2400,1600]}
+$('bNew').onclick=()=>{if(dirty&&!confirm('Hi ha canvis sense desar. Comencem un nivell nou igualment?'))return;blank();renderList()};
+$('bOpenFile').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.format!=='gos-datura-nivel')throw 0;file=f.name;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f.name));setLevel(j);dirty=true;status()}catch(e){toast('Aquest fitxer no és un nivell')}$('file').value=''};
+
+// ---------- formulari del nivell ----------
+const FLAGS=[['noche','De nit'],['mercat','Mercat a la plaça'],['noPath','Sense camí de terra'],['noShep','Sense en Quim'],['gran','Ramat gran'],['nervios','Ovelles nervioses'],['passera','Passera'],['dosCorrals','Dos corrals'],['look.asfalto','Asfalt (ciutat)']];
+function fillForm(){$('fName').value=lv.name||'';$('fGoal').value=lv.goal||'';$('fDesc').value=lv.desc||'';$('fLook').value='';
+ const p=lv.peligros||{};$('fWolf').value=p.lobos?p.lobos.max||0:0;$('fWolfT').value=p.lobos?p.lobos.primero||50:50;$('fWolfC').value=p.lobos?p.lobos.cada||70:70;$('fStorm').value=p.tormenta?p.tormenta.llega||0:0;$('fCur').checked=p.corriente!==false&&!!lv.river;
+ $('flags').innerHTML=FLAGS.map(([k,n])=>`<label class="chk"><input type="checkbox" data-flag="${k}" ${getK(k)?'checked':''}> ${n}</label>`).join('');
+ const tv=TRAV[file];$('lvInfo').innerHTML=(file?`<p class="note">Fitxer: <b>${esc(file)}</b>${findCap(file)?' · '+esc(findCap(file).nombre):''}</p>`:'')+
+  (tv?`<p class="note warn">Aquest nivell surt a la travessia («${esc(tv)}»). Allà el joc hi afegeix canvis fets amb codi (cases, pont, vent…), que aquí no es veuen. Digues-me si vols que passin a l'editor.</p>`:'')+
+  (isNew?`<label for="fCap">Capítol on va</label><select id="fCap">${INDEX.capitulos.map((c,i)=>`<option value="${i}">${esc(c.nombre)}</option>`).join('')}</select>`:'');
+ if(isNew&&$('fCap')){const v=(admGet().nous||{})[file];$('fCap').value=v!=null?v:INDEX.capitulos.length-1;$('fCap').onchange=()=>{changed()}}}
+const capSel=()=>{const e=$('fCap');return e?+e.value:INDEX.capitulos.length-1};
+function getK(k){if(k.startsWith('look.'))return !!(lv.look||{})[k.slice(5)];return !!lv[k]}
+function setK(k,v){if(k.startsWith('look.')){if(v)lv.look[k.slice(5)]=true;else delete lv.look[k.slice(5)];return}if(v)lv[k]=true;else delete lv[k]}
+$('flags').onchange=e=>{const c=e.target.closest('[data-flag]');if(!c)return;snap();setK(c.dataset.flag,c.checked);changed()};
+for(const id of ['fName','fGoal','fDesc'])$(id).addEventListener('change',()=>{snap();lv[{fName:'name',fGoal:'goal',fDesc:'desc'}[id]]=$(id).value;if(id==='fName'&&isNew&&!file)lv.id=slug(lv.name);changed()});
+for(const id of ['fWolf','fWolfT','fWolfC','fStorm','fCur'])$(id).addEventListener('change',()=>{snap();const p=lv.peligros=lv.peligros||{},wm=+$('fWolf').value||0,st=+$('fStorm').value||0;
+ if(wm>0)p.lobos={primero:+$('fWolfT').value||50,cada:+$('fWolfC').value||70,max:wm};else delete p.lobos;
+ if(st>0)p.tormenta={...(p.tormenta||{}),llega:st};else delete p.tormenta;if(lv.river)p.corriente=$('fCur').checked;else delete p.corriente;changed()});
+$('fLook').onchange=async()=>{const x=LOOKS[$('fLook').value];if(!x)return;try{const j=await (await fetch(BASE+x.f)).json();snap();const keep=lv.look&&lv.look.asfalto;lv.look=JSON.parse(JSON.stringify(j.look));if(keep)lv.look.asfalto=true;lv.sound=JSON.parse(JSON.stringify(j.sound));changed()}catch(e){}};
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'nivell';
+
+// ---------- desfer ----------
+function snap(){undo.push(JSON.stringify(lv));if(undo.length>200)undo.shift();redo=[];btns()}
+function changed(){dirty=true;keepLocal();check(true);draw();status();btns();if(sel)selPanel()}
+function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(lv));lv=JSON.parse(undo.pop());norm();sel=null;fillForm();changed()}
+function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(lv));lv=JSON.parse(redo.pop());norm();sel=null;fillForm();changed()}
+function btns(){$('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length}
+$('bUndo').onclick=doUndo;$('bRedo').onclick=doRedo;
+
+// ---------- vista ----------
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
+function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const s=Math.min(r.width/(W()+120),r.height/(H()+120));view.s=s;view.x=(r.width-W()*s)/2;view.y=(r.height-H()*s)/2;draw()}
+const toW=(cx,cy)=>[(cx-view.x)/view.s,(cy-view.y)/view.s];
+function evW(e){const r=cv.getBoundingClientRect();return toW(e.clientX-r.left,e.clientY-r.top)}
+function zoomAt(k,cx,cy){const [wx,wy]=toW(cx,cy);view.s=Math.max(.05,Math.min(4,view.s*k));view.x=cx-wx*view.s;view.y=cy-wy*view.s;draw()}
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.shiftKey&&e.deltaMode)zoomAt(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);
+ else if(e.ctrlKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);else{view.x-=e.deltaX;view.y-=e.deltaY;draw()}},{passive:false});
+$('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2)};$('zOut').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2)};$('zFit').onclick=fit;
+addEventListener('resize',resize);
+
+// ---------- eines ----------
+const HELP={sel:'Toca un element per triar-lo. Arrossega\'l per moure\'l, o arrossega els punts blancs. Doble clic en una línia afegeix un punt; doble clic en un punt el treu. Espai + arrossegar (o dos dits) mou el mapa.',
+ muro:'Clica per posar punts; doble clic o Intro per acabar. Deixa forats perquè passin les ovelles (mínim 150).',barranco:'Clica per posar punts; doble clic per acabar. Després, a la dreta, tria cap a quin costat és el buit.',
+ rio:'Clica punts de punta a punta del mapa; doble clic per acabar. Només hi ha un riu.',puente:'Arrossega un rectangle sobre el riu. Ha de quedar recte amb el camí.',estanque:'Clica al centre i arrossega per la mida.',
+ casa:'Arrossega un rectangle. Tria abans el tipus i el color del teulat.',calle:'Arrossega un rectangle d\'empedrat (carrer o plaça).',camino:'Clica des de la sortida fins a la porta del corral; doble clic per acabar.',
+ salida:'Clica on comencen les ovelles.',corral:'Arrossega el corral. Després tria el costat de la porta.',tren:'Clica on passa la via (vertical); on cliques, és el pas a nivell.'};
+function setTool(t){tool=t;draft=null;for(const b of document.querySelectorAll('#tools [data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===t));topts();draw()}
+function topts(){let h=`<span>${HELP[tool]||''}</span>`;
+ if(tool==='muro')h=WT.map(([k,n])=>`<button type="button" data-wt="${k}" aria-pressed="${wallType===k}">${n}</button>`).join('')+`<span>${HELP.muro}</span>`;
+ if(tool==='casa')h=HK.map(([k,n])=>`<button type="button" data-hk="${k}" aria-pressed="${houseKind===k}">${n}</button>`).join('')+`<input type="color" id="roofC" value="${roofCol}" title="Teulat"><span>${HELP.casa}</span>`;
+ if(tool==='corral')h=PT.map(([k,n])=>`<button type="button" data-pt="${k}" aria-pressed="${penType===k}">${n}</button>`).join('')+`<span>${HELP.corral}</span>`;
+ $('topts').innerHTML=h;const rc=$('roofC');if(rc)rc.oninput=()=>roofCol=rc.value}
+const WT=[['stone','Pedra'],['wood','Fusta'],['rail','Tanca'],['rock','Roca'],['police','Policia']];
+const HK=[['casa','Casa'],['esglesia','Església'],['font','Font'],['paller','Paller'],['caseta','Caseta'],['rasca','Gratacel'],['templo','Temple'],['pagoda','Pagoda'],['piramide','Piràmide']];
+const PT=[['wood','Fusta'],['stone','Pedra'],['rail','Tanca'],['police','Policia']];
+$('tools').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)};
+$('topts').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wt)wallType=b.dataset.wt;if(b.dataset.hk)houseKind=b.dataset.hk;if(b.dataset.pt)penType=b.dataset.pt;topts()};
+
+// ---------- geometria ----------
+function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return [Math.hypot(px-a[0]-dx*t,py-a[1]-dy*t),t]}
+function polyD(p,pts){let m=1e9,k=-1;for(let i=0;i<pts.length-1;i++){const d=segD(p[0],p[1],pts[i],pts[i+1])[0];if(d<m){m=d;k=i}}return [m,k]}
+function cat(c,n){if(c.length<3)return c.slice();const o=[];for(let i=0;i<c.length-1;i++){const p0=c[Math.max(0,i-1)],p1=c[i],p2=c[i+1],p3=c[Math.min(c.length-1,i+2)];for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3);o.push([f(0),f(1)])}}o.push(c[c.length-1]);return o}
+const inR=(p,r,m)=>p[0]>r[0]-(m||0)&&p[0]<r[2]+(m||0)&&p[1]>r[1]-(m||0)&&p[1]<r[3]+(m||0);
+const hRect=h=>[h.x-h.w/2,h.y-h.h/2,h.x+h.w/2,h.y+h.h/2];
+
+// què hi ha en un punt (de dalt a baix, com es dibuixa)
+function hitAt(p){const tol=12/view.s;
+ if(lv.start&&Math.hypot(p[0]-lv.start[0],p[1]-lv.start[1])<60)return {t:'start'};
+ if(lv.tren&&Math.abs(p[0]-lv.tren.x)<20+tol)return {t:'tren'};
+ for(let i=lv.walls.length-1;i>=0;i--)if(polyD(p,lv.walls[i].points)[0]<14+tol)return {t:'wall',i};
+ if(inR(p,lv.pen.rect,10))return {t:'pen'};
+ const B=lv.barrancos||[];for(let i=B.length-1;i>=0;i--)if(polyD(p,B[i].points)[0]<16+tol)return {t:'cliff',i};
+ const Hs=lv.houses||[];for(let i=Hs.length-1;i>=0;i--)if(inR(p,hRect(Hs[i])))return {t:'house',i};
+ if(lv.river&&lv.river.bridge&&inR(p,lv.river.bridge))return {t:'bridge'};
+ const E=lv.empedrado||[];for(let i=E.length-1;i>=0;i--)if(inR(p,E[i]))return {t:'paved',i};
+ if(lv.pond&&Math.hypot(p[0]-lv.pond.center[0],p[1]-lv.pond.center[1])<lv.pond.radius)return {t:'pond'};
+ if(lv.river&&polyD(p,cat(lv.river.points,8))[0]<lv.river.width/2)return {t:'river'};
+ if(lv.route.length>1&&polyD(p,lv.route)[0]<30+tol)return {t:'route'};
+ return null}
+// punts que es poden arrossegar de l'element triat
+function handles(s){if(!s)return [];const o=[],P=(arr,kind)=>arr.forEach((q,k)=>o.push({kind,k,get:()=>q,set:v=>{q[0]=v[0];q[1]=v[1]}}));
+ const R=(r,set)=>{const c=[[0,1],[2,1],[0,3],[2,3]];c.forEach(([a,b],k)=>o.push({kind:'corner',k,get:()=>[r()[a],r()[b]],set:v=>{const q=r().slice();q[a]=v[0];q[b]=v[1];set([Math.min(q[0],q[2]),Math.min(q[1],q[3]),Math.max(q[0],q[2]),Math.max(q[1],q[3])])}}))};
+ if(s.t==='wall')P(lv.walls[s.i].points,'pt');
+ if(s.t==='cliff')P(lv.barrancos[s.i].points,'pt');
+ if(s.t==='river')P(lv.river.points,'pt');
+ if(s.t==='route')P(lv.route,'pt');
+ if(s.t==='house'){const h=lv.houses[s.i];R(()=>hRect(h),q=>{h.x=(q[0]+q[2])/2;h.y=(q[1]+q[3])/2;h.w=Math.max(10,q[2]-q[0]);h.h=Math.max(10,q[3]-q[1])})}
+ if(s.t==='paved'){const i=s.i;R(()=>lv.empedrado[i],q=>{lv.empedrado[i]=q})}
+ if(s.t==='bridge')R(()=>lv.river.bridge,q=>{lv.river.bridge=q});
+ if(s.t==='pen'){R(()=>lv.pen.rect,q=>{if(q[2]-q[0]>=120&&q[3]-q[1]>=120){lv.pen.rect=q;fixGate()}});
+  const P2=lv.pen,gp=k=>{const [x0,y0,x1,y1]=P2.rect,v=P2.gateRange[k];return P2.gate==='left'?[x0,v]:P2.gate==='top'?[v,y0]:[v,y1]};
+  [0,1].forEach(k=>o.push({kind:'gate',k,get:()=>gp(k),set:v=>{const [x0,y0,x1,y1]=P2.rect,a=P2.gate==='left'?Math.max(y0+10,Math.min(y1-10,v[1])):Math.max(x0+10,Math.min(x1-10,v[0]));P2.gateRange[k]=a;P2.gateRange.sort((p,q)=>p-q)}}))}
+ if(s.t==='pond'){const c=lv.pond.center;o.push({kind:'pondR',get:()=>[c[0]+lv.pond.radius,c[1]],set:v=>{lv.pond.radius=r5(Math.max(40,Math.hypot(v[0]-c[0],v[1]-c[1])))}})}
+ if(s.t==='tren')o.push({kind:'paso',get:()=>[lv.tren.x,lv.tren.paso],set:v=>{lv.tren.x=v[0];lv.tren.paso=v[1]}});
+ return o}
+function moveSel(s,dx,dy){const mv=a=>a.forEach(q=>{q[0]+=dx;q[1]+=dy});
+ if(s.t==='wall')mv(lv.walls[s.i].points);if(s.t==='cliff')mv(lv.barrancos[s.i].points);if(s.t==='river'){mv(lv.river.points);if(lv.river.bridge){const b=lv.river.bridge;b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}}
+ if(s.t==='route')mv(lv.route);if(s.t==='house'){lv.houses[s.i].x+=dx;lv.houses[s.i].y+=dy}if(s.t==='paved'){const r=lv.empedrado[s.i];r[0]+=dx;r[2]+=dx;r[1]+=dy;r[3]+=dy}
+ if(s.t==='bridge'){const b=lv.river.bridge;b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}if(s.t==='pen'){const r=lv.pen.rect;r[0]+=dx;r[2]+=dx;r[1]+=dy;r[3]+=dy;const P=lv.pen;if(P.gate==='left'){P.gateRange[0]+=dy;P.gateRange[1]+=dy}else{P.gateRange[0]+=dx;P.gateRange[1]+=dx}}
+ if(s.t==='pond'){lv.pond.center[0]+=dx;lv.pond.center[1]+=dy}if(s.t==='start'){lv.start[0]+=dx;lv.start[1]+=dy}if(s.t==='tren')lv.tren.x+=dx}
+function fixGate(){const P=lv.pen,[x0,y0,x1,y1]=P.rect,w=Math.abs(P.gateRange[1]-P.gateRange[0])||130,c=P.gate==='left'?(y0+y1)/2:(x0+x1)/2,lo=P.gate==='left'?y0:x0,hi=P.gate==='left'?y1:x1;
+ const a=Math.max(lo+10,Math.min(hi-10-w,c-w/2));P.gateRange=[r5(a),r5(a+w)]}
+
+// ---------- ratolí i dits ----------
+const ptrs=new Map();let pan=null,space=false,pinch=null;
+cv.addEventListener('pointerdown',e=>{if(!lv)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size===2){drag=null;const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],s:view.s,x:view.x,y:view.y};return}
+ if(space||e.button===1||e.button===2){pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};return}
+ const p=evW(e),q=[r5(p[0]),r5(p[1])];
+ if(tool==='sel'){const hd=handles(sel).find(h=>{const v=h.get();return Math.hypot(v[0]-p[0],v[1]-p[1])<12/view.s+4});
+  if(hd){if(e.detail>=2&&hd.kind==='pt'){const arr=selPts();if(arr&&arr.length>2){snap();arr.splice(hd.k,1);changed()}return}snap();drag={h:hd,moved:false};return}
+  const hit=hitAt(p);
+  if(e.detail>=2&&hit&&sel&&hit.t===sel.t&&hit.i===sel.i){const arr=selPts();if(arr){const [,k]=polyD(p,arr);if(k>=0){snap();arr.splice(k+1,0,q);changed()}}return}
+  sel=hit;selPanel();draw();if(hit){snap();drag={body:true,last:q,moved:false}}else pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};return}
+ if(tool==='salida'){snap();lv.start=q;if(lv.route.length)lv.route[0]=q.slice();sel={t:'start'};changed();selPanel();return}
+ if(tool==='tren'){snap();lv.tren={x:q[0],paso:q[1],primero:12,len:640,v:400,...(lv.tren||{}),x:q[0],paso:q[1]};sel={t:'tren'};changed();selPanel();return}
+ if(['casa','calle','corral','puente'].includes(tool)){if(tool==='puente'&&!lv.river){toast('Primer dibuixa el riu');return}snap();drag={rect:tool,a:q,b:q};return}
+ if(tool==='estanque'){snap();lv.pond={center:q,radius:60};drag={pond:true};return}
+ if(!draft)draft={tool,pts:[q]};else{const l=draft.pts[draft.pts.length-1];if(Math.hypot(l[0]-q[0],l[1]-q[1])>6)draft.pts.push(q)}
+ if(e.detail>=2)finishDraft();draw()});
+cv.addEventListener('pointermove',e=>{if(!lv)return;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ const p=evW(e),q=[r5(p[0]),r5(p[1])];$('coords').textContent=`${q[0]}, ${q[1]}`;
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=cv.getBoundingClientRect();
+  view.s=Math.max(.05,Math.min(4,pinch.s*d/pinch.d));const wx=(pinch.m[0]-r.left-pinch.x)/pinch.s,wy=(pinch.m[1]-r.top-pinch.y)/pinch.s;view.x=m[0]-r.left-wx*view.s;view.y=m[1]-r.top-wy*view.s;draw();return}
+ if(pan){view.x=pan.vx+e.clientX-pan.x;view.y=pan.vy+e.clientY-pan.y;draw();return}
+ if(drag){drag.moved=true;
+  if(drag.h){drag.h.set(q);draw();return}
+  if(drag.body){const dx=q[0]-drag.last[0],dy=q[1]-drag.last[1];if(dx||dy){moveSel(sel,dx,dy);drag.last=q;draw()}return}
+  if(drag.rect){drag.b=q;draw();return}
+  if(drag.pond){const c=lv.pond.center;lv.pond.radius=r5(Math.max(40,Math.hypot(q[0]-c[0],q[1]-c[1])));draw();return}}
+ if(draft){draft.hover=q;draw();return}
+ const h=tool==='sel'?hitAt(p):null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;draw()}});
+function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(pan){pan=null;return}if(!drag)return;const d=drag;drag=null;
+ if(d.rect){const a=d.a,b=d.b,r=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];if(r[2]-r[0]<15||r[3]-r[1]<15){r[2]=r[0]+(d.rect==='corral'?310:d.rect==='puente'?160:90);r[3]=r[1]+(d.rect==='corral'?260:d.rect==='puente'?95:80)}
+  if(d.rect==='casa'){lv.houses=lv.houses||[];const w=houseKind==='font'?30:r[2]-r[0],hh=houseKind==='font'?30:r[3]-r[1];lv.houses.push({x:(r[0]+r[2])/2,y:(r[1]+r[3])/2,w,h:hh,kind:houseKind,roof:roofCol,...(houseKind==='esglesia'?{plaza:1}:{})});sel={t:'house',i:lv.houses.length-1}}
+  if(d.rect==='calle'){lv.empedrado=lv.empedrado||[];lv.empedrado.push(r);sel={t:'paved',i:lv.empedrado.length-1}}
+  if(d.rect==='corral'){lv.pen={...lv.pen,rect:r,type:penType};fixGate();sel={t:'pen'}}
+  if(d.rect==='puente'){lv.river.bridge=r;sel={t:'bridge'}}}
+ if(d.pond)sel={t:'pond'};
+ if((d.h||d.body)&&!d.moved){undo.pop();btns();selPanel();return}
+ changed();selPanel()}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('contextmenu',e=>e.preventDefault());
+function finishDraft(){if(!draft)return;const pts=draft.pts,t=draft.tool;draft=null;if(pts.length<2){draw();return}snap();
+ if(t==='muro'){lv.walls.push({type:wallType,points:pts});sel={t:'wall',i:lv.walls.length-1}}
+ if(t==='barranco'){lv.barrancos=lv.barrancos||[];lv.barrancos.push({points:pts,lado:1});sel={t:'cliff',i:lv.barrancos.length-1}}
+ if(t==='rio'){lv.river={points:pts,width:(lv.river&&lv.river.width)||120,bridge:lv.river?lv.river.bridge:null};sel={t:'river'};toast('Ara posa-hi el pont')}
+ if(t==='camino'){lv.route=pts;lv.start=pts[0].slice();sel={t:'route'}}
+ changed();selPanel()}
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+ if(e.key===' '){space=true;e.preventDefault()}
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();return}
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'&&sel){e.preventDefault();dup();return}
+ if(e.key==='Enter')finishDraft();if(e.key==='Escape'){draft=null;sel=null;selPanel();draw()}
+ if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();del()}
+ if(!e.metaKey&&!e.ctrlKey){const k={v:'sel',m:'muro',c:'casa'}[e.key.toLowerCase()];if(k)setTool(k)}
+ if(sel&&e.key.startsWith('Arrow')){e.preventDefault();snap();const s=e.shiftKey?25:5;moveSel(sel,e.key==='ArrowLeft'?-s:e.key==='ArrowRight'?s:0,e.key==='ArrowUp'?-s:e.key==='ArrowDown'?s:0);changed()}});
+addEventListener('keyup',e=>{if(e.key===' ')space=false});
+function selPts(){const s=sel;if(!s)return null;return s.t==='wall'?lv.walls[s.i].points:s.t==='cliff'?lv.barrancos[s.i].points:s.t==='river'?lv.river.points:s.t==='route'?lv.route:null}
+function del(){const s=sel;if(!s||['start','pen','route'].includes(s.t))return;snap();
+ if(s.t==='wall')lv.walls.splice(s.i,1);if(s.t==='cliff')lv.barrancos.splice(s.i,1);if(s.t==='house')lv.houses.splice(s.i,1);if(s.t==='paved')lv.empedrado.splice(s.i,1);
+ if(s.t==='river')delete lv.river;if(s.t==='bridge')lv.river.bridge=null;if(s.t==='pond')delete lv.pond;if(s.t==='tren')delete lv.tren;sel=null;changed();selPanel()}
+function dup(){const s=sel;if(!s)return;snap();const off=30;
+ if(s.t==='wall'){lv.walls.push({type:lv.walls[s.i].type,points:lv.walls[s.i].points.map(q=>[q[0]+off,q[1]+off])});sel={t:'wall',i:lv.walls.length-1}}
+ else if(s.t==='house'){const h={...lv.houses[s.i]};h.x+=h.w+10;lv.houses.push(h);sel={t:'house',i:lv.houses.length-1}}
+ else if(s.t==='paved'){const r=lv.empedrado[s.i];lv.empedrado.push([r[0]+off,r[1]+off,r[2]+off,r[3]+off]);sel={t:'paved',i:lv.empedrado.length-1}}
+ else{undo.pop();return}changed();selPanel()}
+
+// ---------- panell de l'element triat ----------
+const TN={wall:'Mur',cliff:'Barranc',house:'Casa',paved:'Empedrat',river:'Riu',bridge:'Pont',pond:'Bassa',route:'Camí',start:'Sortida',pen:'Corral',tren:'Tren'};
+function num(lbl,val,key){return `<div><label>${lbl}</label><input type="number" step="5" data-k="${key}" value="${Math.round(val*10)/10}"></div>`}
+function selPanel(){const s=sel,b=$('selBox');if(!s||!lv){b.innerHTML='';return}let h=`<h2>${TN[s.t]}</h2>`;
+ if(s.t==='wall'){const w=lv.walls[s.i];h+=`<div class="grid4" style="grid-template-columns:repeat(3,1fr)">${WT.map(([k,n])=>`<button type="button" data-set="type" data-v="${k}" aria-pressed="${w.type===k}">${n}</button>`).join('')}</div><p class="note">${w.points.length} punts. Doble clic a la línia per afegir-ne.</p>`}
+ if(s.t==='cliff'){const c=lv.barrancos[s.i];h+=`<button type="button" data-act="flip">Canvia el costat del buit</button><p class="note">${c.points.length} punts.</p>`}
+ if(s.t==='house'){const o=lv.houses[s.i];h+=`<label>Tipus</label><select data-k="kind">${HK.map(([k,n])=>`<option value="${k}" ${o.kind===k?'selected':''}>${n}</option>`).join('')}${HK.some(x=>x[0]===o.kind)?'':`<option selected>${esc(o.kind)}</option>`}</select>
+  <div class="grid2">${num('X (centre)',o.x,'x')}${num('Y (centre)',o.y,'y')}${num('Amplada',o.w,'w')}${num('Alçada',o.h,'h')}</div>
+  <label>Teulat</label><input type="color" data-k="roof" value="${/^#[0-9a-f]{6}$/i.test(o.roof||'')?o.roof:'#b5532e'}" style="height:34px">
+  <label class="chk"><input type="checkbox" data-k="plaza" ${o.plaza?'checked':''}> Amb plaça al davant</label>
+  <div class="row"><button type="button" data-act="front">Davant</button><button type="button" data-act="back">Darrere</button></div>`}
+ if(s.t==='paved'||s.t==='bridge'||s.t==='pen'){const r=s.t==='paved'?lv.empedrado[s.i]:s.t==='bridge'?lv.river.bridge:lv.pen.rect;h+=`<div class="grid2">${num('Esquerra',r[0],'r0')}${num('Dalt',r[1],'r1')}${num('Dreta',r[2],'r2')}${num('Baix',r[3],'r3')}</div>`}
+ if(s.t==='bridge')h+=`<label class="chk"><input type="checkbox" data-k="stone" ${lv.river.stone?'checked':''}> De pedra (si no, de fusta)</label>`;
+ if(s.t==='pen'){const P=lv.pen;h+=`<label>Porta</label><div class="grid4" style="grid-template-columns:repeat(3,1fr)">${[['left','Esquerra'],['top','Dalt'],['bottom','Baix']].map(([k,n])=>`<button type="button" data-set="gate" data-v="${k}" aria-pressed="${P.gate===k}">${n}</button>`).join('')}</div>
+  <div class="grid2">${num('Porta des de',P.gateRange[0],'g0')}${num('Porta fins a',P.gateRange[1],'g1')}</div>
+  <label>Tanca</label><div class="grid4">${PT.map(([k,n])=>`<button type="button" data-set="ptype" data-v="${k}" aria-pressed="${P.type===k}">${n}</button>`).join('')}</div>`}
+ if(s.t==='river')h+=`<div class="grid2">${num('Amplada',lv.river.width,'rw')}</div><p class="note">${lv.river.bridge?'Té pont.':'<b>No té pont</b>: les ovelles no el podran creuar.'}</p>`;
+ if(s.t==='pond')h+=`<div class="grid2">${num('X',lv.pond.center[0],'pc0')}${num('Y',lv.pond.center[1],'pc1')}${num('Radi',lv.pond.radius,'pr')}</div>`;
+ if(s.t==='start')h+=`<div class="grid2">${num('X',lv.start[0],'s0')}${num('Y',lv.start[1],'s1')}</div>`;
+ if(s.t==='tren'){const T=lv.tren;h+=`<div class="grid2">${num('Via (X)',T.x,'tx')}${num('Pas a nivell (Y)',T.paso,'tp')}${num('Primer tren (s)',T.primero||12,'t1')}${num('Llarg del tren',T.len||640,'tl')}${num('Velocitat',T.v||400,'tv')}</div>`}
+ if(s.t==='route')h+=`<p class="note">${lv.route.length} punts, de la sortida al corral.</p>`;
+ const canDel=!['start','pen','route'].includes(s.t),canDup=['wall','house','paved'].includes(s.t);
+ h+=`<div class="row" style="margin-top:8px">${canDup?'<button type="button" data-act="dup">Duplica</button>':''}${canDel?'<button type="button" data-act="del">Esborra</button>':''}</div>`;
+ b.innerHTML=h}
+$('selBox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!sel)return;const s=sel;
+ if(t.dataset.act==='del')return del();if(t.dataset.act==='dup')return dup();snap();
+ if(t.dataset.act==='flip'){const c=lv.barrancos[s.i];c.lado=-(c.lado||1)}
+ if(t.dataset.act==='front'){const o=lv.houses.splice(s.i,1)[0];lv.houses.push(o);sel={t:'house',i:lv.houses.length-1}}
+ if(t.dataset.act==='back'){const o=lv.houses.splice(s.i,1)[0];lv.houses.unshift(o);sel={t:'house',i:0}}
+ if(t.dataset.set==='type')lv.walls[s.i].type=t.dataset.v;
+ if(t.dataset.set==='gate'){lv.pen.gate=t.dataset.v;fixGate()}
+ if(t.dataset.set==='ptype')lv.pen.type=t.dataset.v;
+ changed()});
+$('selBox').addEventListener('change',e=>{const i=e.target.closest('[data-k]');if(!i||!sel)return;const k=i.dataset.k,v=i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value,s=sel;snap();
+ if(s.t==='house'){const o=lv.houses[s.i];if(k==='plaza'){if(v)o.plaza=1;else delete o.plaza}else o[k]=v}
+ if(/^r\d$/.test(k)){const r=s.t==='paved'?lv.empedrado[s.i]:s.t==='bridge'?lv.river.bridge:lv.pen.rect;r[+k[1]]=v;if(s.t==='pen')fixGate()}
+ if(k==='stone'){if(v)lv.river.stone=1;else delete lv.river.stone}
+ if(k==='g0'||k==='g1'){lv.pen.gateRange[k==='g0'?0:1]=v;lv.pen.gateRange.sort((a,b)=>a-b)}
+ if(k==='rw')lv.river.width=Math.max(30,v);if(k==='pc0')lv.pond.center[0]=v;if(k==='pc1')lv.pond.center[1]=v;if(k==='pr')lv.pond.radius=Math.max(30,v);
+ if(k==='s0')lv.start[0]=v;if(k==='s1')lv.start[1]=v;
+ if(k==='tx')lv.tren.x=v;if(k==='tp')lv.tren.paso=v;if(k==='t1')lv.tren.primero=v;if(k==='tl')lv.tren.len=v;if(k==='tv')lv.tren.v=v;
+ changed()});
+
+// ---------- dibuix ----------
+const WC={stone:['#d8d0bc','#8f8672',18],wood:['#a8784a','#5e3f22',9],rail:['#d9b77c','#7a5a30',6],rock:['#8f8f86','#55554e',30],police:['#3a6fd0','#1e3c78',10]};
+function line(pts){g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))}
+function draw(){const d=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0f0c09';g.fillRect(0,0,cv.width,cv.height);if(!lv)return;
+ g.setTransform(view.s*d,0,0,view.s*d,view.x*d,view.y*d);const Wd=W(),Hd=H(),K=lv.look||{},sw=K.swatch||['#5b8836','#88ae54','#e8d9a0'];
+ // fora del camp de joc (el joc s'hi pot caminar), una mica més fosc
+ g.fillStyle='#22301a';g.fillRect(-600,-600,Wd+1200,Hd+1200);
+ g.fillStyle=(K.ground&&K.ground.base)||sw[0];g.fillRect(0,0,Wd,Hd);
+ g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=2/view.s;for(let x=0;x<=Wd;x+=100){g.beginPath();g.moveTo(x,0);g.lineTo(x,Hd);g.stroke()}for(let y=0;y<=Hd;y+=100){g.beginPath();g.moveTo(0,y);g.lineTo(Wd,y);g.stroke()}
+ g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=3/view.s;g.strokeRect(0,0,Wd,Hd);
+ if(lv.mar){g.fillStyle='#2d5f70';g.fillRect(-600,-600,(lv.mar.at||150)+600,Hd+1200)}
+ // camí de terra
+ if(lv.route.length>1&&!lv.noPath){g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(205,175,120,.75)';g.lineWidth=58;line(cat(lv.route,8));g.stroke();g.strokeStyle='rgba(225,200,150,.5)';g.lineWidth=36;line(cat(lv.route,8));g.stroke()}
+ if(lv.pond){g.fillStyle='#4f88a0';g.beginPath();g.arc(lv.pond.center[0],lv.pond.center[1],lv.pond.radius,0,7);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(lv.pond.center[0]-lv.pond.radius*.2,lv.pond.center[1]-lv.pond.radius*.2,lv.pond.radius*.55,0,7);g.fill()}
+ if(lv.river){const pts=cat(lv.river.points,10);g.lineCap='round';g.lineJoin='round';g.strokeStyle='#6a5a3e';g.lineWidth=lv.river.width+14;line(pts);g.stroke();g.strokeStyle='#3d7a90';g.lineWidth=lv.river.width;line(pts);g.stroke();g.strokeStyle='rgba(140,200,215,.35)';g.lineWidth=lv.river.width*.35;line(pts);g.stroke()}
+ for(const r of lv.empedrado||[]){g.fillStyle='#a79a84';g.fillRect(r[0],r[1],r[2]-r[0],r[3]-r[1]);g.fillStyle='rgba(0,0,0,.08)';for(let x=r[0]+6;x<r[2]-6;x+=16)for(let y=r[1]+6;y<r[3]-6;y+=14){g.beginPath();g.ellipse(x+((y/14|0)%2)*8,y,6,5,0,0,7);g.fill()}}
+ if(lv.river&&lv.river.bridge){const b=lv.river.bridge,st=lv.river.stone;g.fillStyle=st?'#b7ad9a':'#9a7a4e';g.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);g.strokeStyle=st?'#857a66':'#5e3f22';g.lineWidth=6;g.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
+ for(const c of lv.barrancos||[]){g.lineCap='round';g.strokeStyle='#7a4a32';g.lineWidth=18;line(c.points);g.stroke();g.strokeStyle='rgba(40,20,10,.7)';g.lineWidth=5;
+  const P=c.points;for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*(c.lado||1),ny=(b[0]-a[0])/l*(c.lado||1);for(let s=15;s<l;s+=34){const x=a[0]+(b[0]-a[0])*s/l,y=a[1]+(b[1]-a[1])*s/l;g.beginPath();g.moveTo(x,y);g.lineTo(x+nx*34,y+ny*34);g.stroke()}}}
+ if(lv.tren){const T=lv.tren;g.strokeStyle='#5a4a3a';g.lineWidth=26;g.beginPath();g.moveTo(T.x,-600);g.lineTo(T.x,Hd+600);g.stroke();g.strokeStyle='#bfbfbf';g.lineWidth=3;for(const o of [-8,8]){g.beginPath();g.moveTo(T.x+o,-600);g.lineTo(T.x+o,Hd+600);g.stroke()}
+  g.fillStyle='#e8d9a0';g.fillRect(T.x-40,T.paso-40,80,80);g.fillStyle='#c33';g.fillRect(T.x-48,T.paso-48,12,12);g.fillRect(T.x+36,T.paso+36,12,12)}
+ // corral
+ {const P=lv.pen,[x0,y0,x1,y1]=P.rect,wc=WC[P.type]||WC.wood;g.fillStyle='rgba(220,190,110,.75)';g.fillRect(x0,y0,x1-x0,y1-y0);g.strokeStyle=wc[0];g.lineWidth=wc[2];g.strokeRect(x0,y0,x1-x0,y1-y0);
+  const [a,b]=P.gateRange;g.strokeStyle='#efbb5c';g.lineWidth=wc[2]+8;g.beginPath();if(P.gate==='left'){g.moveTo(x0,a);g.lineTo(x0,b)}else if(P.gate==='top'){g.moveTo(a,y0);g.lineTo(b,y0)}else{g.moveTo(a,y1);g.lineTo(b,y1)}g.stroke();
+  label('Corral',(x0+x1)/2,(y0+y1)/2)}
+ lv.walls.forEach(w=>{const c=WC[w.type]||WC.stone;g.lineCap='round';g.lineJoin='round';g.strokeStyle=c[1];g.lineWidth=c[2]+4;line(w.points);g.stroke();g.strokeStyle=c[0];g.lineWidth=c[2];line(w.points);g.stroke();
+  if(w.type==='rail'||w.type==='wood'){g.fillStyle=c[1];for(const q of w.points){g.fillRect(q[0]-5,q[1]-5,10,10)}}});
+ (lv.houses||[]).forEach(h=>drawHouse(h));
+ // sortida
+ if(lv.start){const [x,y]=lv.start;g.fillStyle='rgba(246,242,232,.95)';for(let k=0;k<7;k++){const a=k*.9,r=k?26:0;g.beginPath();g.ellipse(x+Math.cos(a)*r,y+Math.sin(a)*r,16,12,0,0,7);g.fill()}label('Sortida',x,y+52)}
+ // selecció i elements sota el ratolí
+ if(hover&&tool==='sel'&&!drag)outline(hover,'rgba(255,255,255,.45)');
+ if(sel)outline(sel,'#efbb5c');
+ for(const h of handles(sel)){const q=h.get(),r=(h.kind==='gate'?9:7)/view.s;g.fillStyle=h.kind==='gate'?'#efbb5c':'#fff';g.strokeStyle='#17130f';g.lineWidth=2.5/view.s;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.stroke()}
+ if(draft){const pts=draft.hover?[...draft.pts,draft.hover]:draft.pts;g.setLineDash([20,12]);g.strokeStyle=draft.tool==='rio'?'#7fc6dd':draft.tool==='barranco'?'#c0603a':draft.tool==='camino'?'#e8d9a0':(WC[wallType]||WC.stone)[0];g.lineWidth=draft.tool==='rio'?40:14;line(pts);g.stroke();g.setLineDash([])}
+ if(drag&&drag.rect){const a=drag.a,b=drag.b;g.setLineDash([16,10]);g.strokeStyle='#efbb5c';g.lineWidth=4/view.s;g.strokeRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));g.setLineDash([])}
+ for(const x of issues.where){g.strokeStyle='#ff6a4a';g.lineWidth=6/view.s;g.beginPath();g.arc(x[0],x[1],40,0,7);g.stroke()}}
+function label(t,x,y){g.font=`700 ${Math.max(16,13/view.s)}px Outfit,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=4/view.s;g.strokeStyle='rgba(23,19,15,.75)';g.strokeText(t,x,y);g.fillStyle='#f5ebd9';g.fillText(t,x,y)}
+function drawHouse(h){const [x0,y0,x1,y1]=hRect(h),w=h.w,hh=h.h;
+ if(h.kind==='font'){g.fillStyle='#8a8172';g.beginPath();g.arc(h.x,h.y,w/2+4,0,7);g.fill();g.fillStyle='#4f9ac0';g.beginPath();g.arc(h.x,h.y,w/2-2,0,7);g.fill();return}
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x0+6,y0+8,w,hh);
+ const c=h.roof||'#b5532e';g.fillStyle=c;g.fillRect(x0,y0,w,hh);g.fillStyle='rgba(0,0,0,.18)';if(w>=hh)g.fillRect(x0,y0+hh/2,w,hh/2);else g.fillRect(x0+w/2,y0,w/2,hh);
+ g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.strokeRect(x0,y0,w,hh);
+ if(h.kind==='esglesia'){const t=Math.min(w,hh)*.42;g.fillStyle='#c76a44';g.fillRect(x1-t-6,y1-t-6,t,t);g.strokeStyle='rgba(0,0,0,.35)';g.beginPath();g.moveTo(x1-t-6,y1-t-6);g.lineTo(x1-6,y1-6);g.moveTo(x1-6,y1-t-6);g.lineTo(x1-t-6,y1-6);g.stroke()}
+ if(h.kind!=='casa'&&h.kind!=='esglesia'){g.font='600 14px system-ui';g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';g.textBaseline='middle';g.fillText((HK.find(x=>x[0]===h.kind)||[0,h.kind])[1],h.x,h.y)}}
+function outline(s,col){g.save();g.strokeStyle=col;g.lineWidth=3/view.s;g.setLineDash([12/view.s,8/view.s]);
+ const pts=s.t==='wall'?lv.walls[s.i].points:s.t==='cliff'?lv.barrancos[s.i].points:s.t==='river'?cat(lv.river.points,8):s.t==='route'?lv.route:null;
+ if(pts){g.lineWidth=(s.t==='river'?6:4)/view.s;line(pts);g.stroke()}
+ const r=s.t==='house'?hRect(lv.houses[s.i]):s.t==='paved'?lv.empedrado[s.i]:s.t==='bridge'?lv.river.bridge:s.t==='pen'?lv.pen.rect:null;if(r)g.strokeRect(r[0]-4,r[1]-4,r[2]-r[0]+8,r[3]-r[1]+8);
+ if(s.t==='pond'){g.beginPath();g.arc(lv.pond.center[0],lv.pond.center[1],lv.pond.radius+6,0,7);g.stroke()}
+ if(s.t==='start'){g.beginPath();g.arc(lv.start[0],lv.start[1],62,0,7);g.stroke()}
+ if(s.t==='tren'){g.strokeRect(lv.tren.x-30,-600,60,H()+1200)}
+ g.restore()}
+
+// ---------- comprovar ----------
+let issues={list:[],where:[]};
+function cross(a,b,c,d){const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)}
+function check(quiet){const L=[],where=[],R=lv.route;
+ if(R.length<2)L.push('Falta el camí (de la sortida a la porta del corral).');
+ const segs=[...lv.walls.flatMap(w=>w.points.slice(1).map((q,i)=>[w.points[i],q])),...(lv.barrancos||[]).flatMap(c=>c.points.slice(1).map((q,i)=>[c.points[i],q]))];
+ for(const h of lv.houses||[]){if(h.kind==='font')continue;const [x0,y0,x1,y1]=hRect(h);segs.push([[x0,y0],[x1,y0]],[[x1,y0],[x1,y1]],[[x1,y1],[x0,y1]],[[x0,y1],[x0,y0]])}
+ for(let i=0;i<R.length-1;i++)for(const s of segs)if(cross(R[i],R[i+1],s[0],s[1])){L.push('El camí travessa un mur, un barranc o una casa.');where.push([(s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2]);break}
+ if(lv.river){const b=lv.river.bridge;if(!b)L.push('El riu no té pont.');else{const rp=cat(lv.river.points,8);for(let i=0;i<R.length-1;i++)for(let k=0;k<rp.length-1;k++)if(cross(R[i],R[i+1],rp[k],rp[k+1])&&!inR(rp[k],b,40)){L.push('El camí creua el riu fora del pont.');where.push(rp[k])}
+  const mid=[(b[0]+b[2])/2,(b[1]+b[3])/2];for(const h of lv.houses||[]){const r=hRect(h);for(const ex of [[b[0]-60,mid[1]],[b[2]+60,mid[1]],[mid[0],b[1]-60],[mid[0],b[3]+60]])if(inR(ex,r)&&!inR(ex,[b[0]-5,b[1]-5,b[2]+5,b[3]+5])){L.push('Hi ha una casa just a la sortida del pont.');where.push(ex)}}}}
+ if(lv.pond)for(const q of cat(R,4))if(Math.hypot(q[0]-lv.pond.center[0],q[1]-lv.pond.center[1])<lv.pond.radius+30){L.push('El camí passa per la bassa.');where.push(q);break}
+ const P=lv.pen,[x0,y0,x1,y1]=P.rect,last=R[R.length-1],gm=(P.gateRange[0]+P.gateRange[1])/2,gp=P.gate==='left'?[x0,gm]:P.gate==='top'?[gm,y0]:[gm,y1];
+ if(last&&Math.hypot(last[0]-gp[0],last[1]-gp[1])>140)L.push('El camí hauria d\'acabar a la porta del corral.');
+ if(R[0]&&lv.start&&Math.hypot(lv.start[0]-R[0][0],lv.start[1]-R[0][1])>80)L.push('El camí hauria de començar a la sortida.');
+ if(Math.abs(P.gateRange[1]-P.gateRange[0])<90)L.push('La porta del corral és massa estreta (mínim 90).');
+ if(x0<20||y0<20||x1>W()-20||y1>H()-20)L.push('El corral surt del mapa.');
+ for(const h of lv.houses||[])if(inR([h.x,h.y],P.rect)){L.push('Hi ha una casa dins del corral.');where.push([h.x,h.y])}
+ issues={list:[...new Set(L)],where};
+ $('issues').innerHTML=issues.list.length?issues.list.map(t=>`<div class="bad">• ${esc(t)}</div>`).join(''):'<div class="ok">Tot bé: es pot jugar.</div>';
+ if(!quiet)draw();return !issues.list.length}
+$('bCheck').onclick=()=>{check(false);toast(issues.list.length?'Hi ha coses a revisar':'Tot bé')};
+
+// ---------- desar ----------
+function out(){const j=JSON.parse(JSON.stringify(lv));for(const k of ['barrancos','houses','empedrado'])if(j[k]&&!j[k].length)delete j[k];if(j.river&&!j.river.bridge)j.river.bridge=null;return j}
+function fileName(){return file||('mio-'+slug(lv.name||'nivell')+'.json')}
+let DIR=null;
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('atura-admin',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=ko})}
+async function dirLoad(){try{const db=await idb();return await new Promise(ok=>{const q=db.transaction('k').objectStore('k').get('dir');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function dirStore(h){try{const db=await idb();db.transaction('k','readwrite').objectStore('k').put(h,'dir')}catch(e){}}
+async function getDir(){if(!window.showDirectoryPicker)return null;if(!DIR)DIR=await dirLoad();
+ if(DIR){try{if(await DIR.queryPermission({mode:'readwrite'})==='granted'||await DIR.requestPermission({mode:'readwrite'})==='granted'){try{await DIR.getFileHandle('indice.json');return DIR}catch(e){}}}catch(e){}}
+ toast('Tria la carpeta «niveles» del projecte');try{const h=await showDirectoryPicker({id:'atura-niveles',mode:'readwrite'});try{await h.getFileHandle('indice.json')}catch(e){toast('Aquesta carpeta no és «niveles»');return null}DIR=h;dirStore(h);return h}catch(e){return null}}
+async function writeF(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close()}
+async function save(){if(!lv)return;check(true);const name=fileName(),j=out();if(isNew&&!file)j.id=slug(j.name||'nivell');const txt=JSON.stringify(j,null,1)+'\n';
+ const dir=await getDir();
+ if(dir){try{await writeF(dir,name,txt);
+   if(isNew){const fh=await dir.getFileHandle('indice.json'),idx=JSON.parse(await (await fh.getFile()).text()),ci=capSel(),c=idx.capitulos[ci];
+    if(!idx.capitulos.some(x=>x.niveles.includes(name))){c.niveles.push(name);if(Array.isArray(idx.niveles)){const prev=c.niveles[c.niveles.length-2],at=prev?idx.niveles.indexOf(prev)+1:idx.niveles.length;idx.niveles.splice(at,0,name)}}
+    idx.resumen=idx.resumen||{};idx.resumen[name]={name:j.name,swatch:(j.look&&j.look.swatch)||['#5b8836','#88ae54','#e8d9a0']};await writeF(dir,'indice.json',JSON.stringify(idx,null,1)+'\n');INDEX=idx;isNew=false}
+   else if(INDEX.resumen&&INDEX.resumen[name]&&INDEX.resumen[name].name!==j.name){const fh=await dir.getFileHandle('indice.json'),idx=JSON.parse(await (await fh.getFile()).text());idx.resumen[name].name=j.name;await writeF(dir,'indice.json',JSON.stringify(idx,null,1)+'\n');INDEX=idx}
+   file=name;dirty=false;const o=admGet();if(o.lv)delete o.lv[name];if(o.nous)delete o.nous[name];admSet(o);localStorage.setItem('gos.adm.last',name);
+   toast('Desat a niveles/'+name);fillForm();renderList();status();saveNote();return}catch(e){toast('No he pogut escriure: '+e.message)}}
+ // sense accés a la carpeta (mòbil, Safari): queda guardat en aquest aparell
+ file=name;keepLocal();dirty=false;renderList();status();toast('Guardat en aquest aparell. Per passar-lo al joc de tothom, exporta els canvis i envia\'ls.');saveNote()}
+function saveNote(){$('saveNote').innerHTML=window.showDirectoryPicker?'«Desa» escriu directament a la carpeta <b>niveles</b> del projecte (el primer cop te la demana). Després digues-m\'ho i ho poso a l\'app.':'En aquest navegador no es pot escriure a la carpeta del projecte: els canvis es guarden en aquest aparell. Fes «Exporta tots els canvis» i envia-me\'ls.'}
+function download(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('bSave').onclick=save;
+$('bDown').onclick=()=>download(fileName(),JSON.stringify(out(),null,1)+'\n');
+$('bExport').onclick=()=>{const o=admGet();if(!o.lv||!Object.keys(o.lv).length){toast('No hi ha canvis guardats en aquest aparell');return}download('atura-canvis-nivells.json',JSON.stringify({format:'atura-canvis',nivells:o.lv,nous:o.nous||{}},null,1))};
+$('fPlayMine').onchange=()=>{const o=admGet();o.on=$('fPlayMine').checked;admSet(o);toast(o.on?'El joc d\'aquest aparell farà servir els teus canvis':'El joc torna als nivells normals')};
+$('bTest').onclick=()=>{check(true);try{localStorage.setItem('gos.probar',JSON.stringify(out()))}catch(e){}open('index.html?probar=1','_blank')};
+$('bJsonLoad').onclick=()=>{$('fJson').value=JSON.stringify(out(),null,1)};
+$('bJsonApply').onclick=()=>{try{const j=JSON.parse($('fJson').value);if(!j.pen||!j.start)throw new Error('falten pen o start');snap();lv=j;norm();sel=null;fillForm();changed();toast('Aplicat')}catch(e){toast('JSON incorrecte: '+e.message)}};
+addEventListener('beforeunload',e=>{if(dirty){keepLocal()}});
+
+// ---------- pestanyes ----------
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));
+ $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';$('pHist').hidden=b.dataset.tab!=='hist';if(b.dataset.tab==='lv')resize()};
+
+setTool('sel');btns();
+requestAnimationFrame(()=>{resize();boot().then(()=>{fit()})});
+</script>
+</body>
+</html>

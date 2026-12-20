@@ -7179,7 +7179,7 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
   walls:segs,route:j.route,ground:K.ground,relief:K.relief||{amp:.45},trees:K.trees,rocks:K.rocks,light:[K.light.warm,K.light.cool,K.light.vignette,K.light.tint],
   shadow:K.shadow,sheepShadow:K.sheepShadow,wool:K.wool,trail:[K.trail.color,K.trail.fade],cloud:K.cloud,gust:K.gust,motes:K.motes,fog:K.fog,snow:K.snow,forest:K.forest||null,tren:j.tren||null,
   wind:j.sound.wind,music:{ch:j.sound.music.chords,sc:j.sound.music.scale,cut:j.sound.music.brightness,style:j.sound.music.style||''}};
- if(j.river){const b=j.river.bridge;o.river={ctrl:j.river.points,w:j.river.width,bridge:{x0:b[0],y0:b[1],x1:b[2],y1:b[3]}}}
+ if(j.river){const b=j.river.bridge;o.river={ctrl:j.river.points,w:j.river.width,bridge:b?{x0:b[0],y0:b[1],x1:b[2],y1:b[3]}:null,stone:j.river.stone?1:0}}
  if(j.pond)o.pond={x:j.pond.center[0],y:j.pond.center[1],r:j.pond.radius};
  o.noche=!!j.noche;
  o.mar=j.mar||null;
@@ -7198,7 +7198,9 @@ async function loadLevels(){
     for(const f of c.niveles){const m=res[f]||{};out.push({file:f,base,name:m.name||f.replace(/\.json$/,''),sw:m.swatch||['#5b8836','#88ae54','#e8d9a0'],data:null})}}
    await fetchLevel(out[0]);return out}catch(e){}}
  throw new Error('sin niveles')}
-async function fetchLevel(e){if(e.data)return e.data;const r=await fetch(e.base+e.file);if(!r.ok)throw new Error(e.file);const j=await r.json();e.data=fromJSON(j);e.data.file=e.file;e.name=e.data.name;e.sw=e.data.sw;return e.data}
+// amb l'admin, en aquest aparell es pot jugar amb els nivells retocats (si s'ha activat)
+function admLv(f){try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');return o&&o.on&&o.lv&&o.lv[f]||null}catch(e){return null}}
+async function fetchLevel(e){if(e.data)return e.data;let j=admLv(e.file);if(!j){const r=await fetch(e.base+e.file);if(!r.ok)throw new Error(e.file);j=await r.json()}e.data=fromJSON(j);e.data.file=e.file;e.name=e.data.name;e.sw=e.data.sw;return e.data}
 let PROG={};try{PROG=JSON.parse(localStorage.getItem('gos.hechos')||'{}')}catch(e){}
 // progreso por nivel: {s: ovejas que llegaron al corral, n: tamaño del rebaño}; se guarda el mejor
 const progOf=f=>{const p=PROG[f];return !p?null:typeof p==='number'?{s:220,n:220}:p};
