@@ -7195,7 +7195,7 @@ const W=2400,H=1600,TAU=Math.PI*2;
 // a EDGE px del borde del mundo; detrás del muro, bosque.
 // OT: marge extra per dalt (al poble el prat comunal queda a dalt i calia més espai per anar-hi a buscar les ovelles)
 const OX=1400,OT=700,XA=-OX,XB=W+OX,YA=-OX-OT,YB=H+OX,WW=W+2*OX,HH=H+2*OX+OT,EDGE=150,AR=WW*HH/(W*H),BX0=XA+EDGE,BX1=XB-EDGE,BY0=YA+EDGE,BY1=YB-EDGE;
-let RNDF=Math.random;const rnd=(a,b)=>a+RNDF()*(b-a);
+let RNDF=Math.random,ADMOCC=false;const rnd=(a,b)=>a+RNDF()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const adiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
 function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;let t=l?((px-x1)*dx+(py-y1)*dy)/l:0;t=clamp(t,0,1);const qx=x1+dx*t,qy=y1+dy*t;return [Math.hypot(px-qx,py-qy),qx,qy]}
@@ -7271,7 +7271,7 @@ function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obL
  for(const k of ['escola','bib','camp','hipica','petanca','gr1','gr2','gr3'])if(S.has(k))P.eqn[k]={ok:1,d0:-60};
  if(S.has('recic'))T.st=Math.max(T.st||0,2);if(S.has('pista'))T.st=4;if(S.has('mol'))HIST.mol={st:9,d:-99,eng:-90};
  if(S.has('golf')){P.golf=-50;P.gfi=1}if(S.has('fa'))P.fa=-200;if(S.has('com'))P.com={ph:'fet',d0:-99};if(S.has('est'))P.est={ph:'fet',d0:-99};
- {const pp=on.find(x=>/^pop\d+$/.test(x));if(pp)P.pop=+pp.slice(3)/100}
+ {const pp=on.find(x=>/^pop\d+$/.test(x));if(pp)P.pop=+pp.slice(3)/100;ADMOCC=S.has('occ')}
  try{vGridDirty()}catch(e){}}
 async function admSnap(empty,items){if(items)admItems(items);if(!yardOn){HORA='dia';try{DAYT=12}catch(e){}if(!KEN)kenLoad();enterYard()}for(let k=0;k<100&&!(yardOn&&L&&L.casa);k++)await new Promise(r=>setTimeout(r,150));if(!yardOn)return null;
  await new Promise(r=>setTimeout(r,600));const k=Math.min(3600/WW,3600/HH),o={w:cv.width,h:cv.height,s:cam.s,x:cam.x,y:cam.y,ox:cam.ox,oy:cam.oy,rx:RCX,ry:RCY,d:dpr};
@@ -17343,10 +17343,10 @@ function luxPool(i){const C=luxPool.c||(luxPool.c={});if(i in C)return C[i];cons
  return C[i]=out}
 // les que es lloguen per dies a través de Niuet (una plataforma inventada): turistes que passen dos o tres dies
 const polRent=i=>{const P=polLoad();if(!polEmptyH(i)||P.pop>.97)return false;const w=HOUSEOF(i);if(w==='mohamed'||w==='vera')return false;const r=srnd(i*31+VSEED)();return r>=.5&&r<.82};
-const turOcc=i=>srnd(Math.floor(gDay()/3)*17+i*5+VSEED)()<(SEASON==='estiu'?.92:gWd()>=5?.8:.5);
+const turOcc=i=>ADMOCC||srnd(Math.floor(gDay()/3)*17+i*5+VSEED)()<(SEASON==='estiu'?.92:gWd()>=5?.8:.5);
 // com de degradat està el poble: herbes, brossa, botigues tapiades, cases en venda
 function polDeg(){if(!polOn())return 0;const P=polLoad();if(P.may!=='ferran')return clamp((.95-P.pop)*1.2,0,.3);return clamp((1-P.pop)*1.1+P.lv*.24,0,1)}
-const segOcc=()=>gWd()>=5||SEASON==='estiu';
+const segOcc=()=>ADMOCC||gWd()>=5||SEASON==='estiu';
 // el que no es pot travessar
 function polSolids(){if(!polOn())return [];const P=polLoad(),o=[];if(P.fa!=null){const [x0,y0,x1,y1]=FERZ;o.push([x0,y0,x1,y0+14],[x0,y0,x0+14,y1],[x1-14,y0,x1,y1],[x0,y1-14,(x0+x1)/2-40,y1],[(x0+x1)/2+40,y1-14,x1,y1])}
  if(P.com&&P.com.ph!=='ruina'||P.re.com)o.push([COMZ[0]+30,COMZ[1]+20,COMZ[2]-30,COMZ[3]-70]);
@@ -17661,12 +17661,26 @@ function polEmptyDraw(t){const night=nightK()>.5;
   if(aband){const r=srnd(i*13+VSEED);if(dg>.3)for(let k=0;k<3+Math.round(dg*6);k++){ctx.fillStyle=r()<.5?'rgba(40,30,24,.55)':'rgba(96,120,60,.5)';ctx.fillRect(-w/2+r()*(w-16),-h/2+r()*(h-12),8+r()*10,6+r()*8)}
    ctx.fillStyle='#5a4a3a';ctx.fillRect(w/2-30,h/2+6,3,22);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(w/2-44,h/2+8,34,16);ctx.fillStyle='#f4efe4';ctx.fillRect(w/2-46,h/2+5,34,15);ctx.fillStyle='#c8302c';ctx.font='700 8px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(polT('pol.sale'),w/2-29,h/2+12.5)}
   if(rent){ctx.fillStyle='#2c3a44';ctx.fillRect(-w/2+44,h/2+4,9,11);ctx.fillStyle='#9fc8d8';ctx.fillRect(-w/2+46,h/2+6,5,3);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-w/2+58,h/2+7,30,12);ctx.fillStyle='#ff7a5c';ctx.fillRect(-w/2+56,h/2+5,30,12);ctx.fillStyle='#fff';ctx.font='700 8px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Niuet',-w/2+71,h/2+11.5);
-   if(tocc){for(const [dx,c] of [[0,'#3a6ea8'],[14,'#d8a030']]){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-w/2+12+dx,h/2+10,11,15);ctx.fillStyle=c;ctx.fillRect(-w/2+10+dx,h/2+8,11,15);ctx.fillStyle='#222';ctx.fillRect(-w/2+14+dx,h/2+5,3,3)}if(night){ctx.fillStyle='rgba(255,214,140,.5)';ctx.fillRect(-w/4,-h/4,w/2,h/2)}}}
+   if(tocc){houseCar(i+100,w/2-34,h/2+22,Math.PI);for(const [dx,c] of [[0,'#3a6ea8'],[14,'#d8a030']]){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-w/2+12+dx,h/2+10,11,15);ctx.fillStyle=c;ctx.fillRect(-w/2+10+dx,h/2+8,11,15);ctx.fillStyle='#222';ctx.fillRect(-w/2+14+dx,h/2+5,3,3)}if(night){ctx.fillStyle='rgba(255,214,140,.5)';ctx.fillRect(-w/4,-h/4,w/2,h/2)}}}
   if(lux){const ps=luxPool(i);if(ps){const [px,py,pw,ph]=ps;ctx.fillStyle='#d8d2c2';ctx.fillRect(px,py,pw,ph);ctx.fillStyle=L.season==='hivern'?'#9aa6b0':'#3fb6d8';ctx.fillRect(px+4,py+4,pw-8,ph-8)}
-   if(occ){ctx.fillStyle='#2a2e36';ctx.fillRect(-w/2+8,h/2+10,34,16);if(ps){ctx.fillStyle='#e8e0cc';ctx.fillRect(ps[0]+6,ps[1]+ps[3]-4,10,18)}}
+   if(occ){houseCar(i,-w/2+30,h/2+22,0);if(ps){ctx.fillStyle='#e8e0cc';ctx.fillRect(ps[0]+6,ps[1]+ps[3]-4,10,18)}}
    else{ctx.fillStyle='#f4efe4';ctx.fillRect(-w/2+6,h/2+8,30,20);ctx.fillStyle='#b5532e';ctx.fillRect(-w/2+6,h/2+8,30,5)}}
   if(occ&&night){ctx.fillStyle='rgba(255,214,140,.5)';ctx.fillRect(-w/4,-h/4,w/2,h/2)}
   ctx.restore()})}
+// un cotxe vist des de dalt (de les segones residències i dels pisos turístics): 4x4, turisme, esportiu o familiar
+const CARC=['#c8302c','#f4f1ea','#20242c','#2f5d9a','#9aa4ae','#d8a030','#3f7a4a','#6a2a3a','#e86a2a'];
+function carTop(x,y,ang,ty,col){const g=ctx,D={suv:[50,25,3],tur:[46,21,5],esp:[46,22,9],fam:[52,23,4]}[ty]||[46,21,5],[l,w,rad]=D;g.save();g.translate(x,y);g.rotate(ang||0);
+ g.fillStyle='rgba(0,0,0,.28)';rr(-l/2+3,-w/2+4,l,w,rad);g.fill();
+ g.fillStyle='#16181c';for(const sx of [-l/2+9,l/2-11])for(const sy of [-w/2-1.5,w/2-2.5])g.fillRect(sx,sy,8,4);
+ g.fillStyle=col;rr(-l/2,-w/2,l,w,rad);g.fill();g.fillStyle='rgba(255,255,255,.14)';rr(-l/2+2,-w/2+1.5,l-4,w*.35,rad*.6);g.fill();
+ const glass='#2a3a48';
+ if(ty==='esp'){g.fillStyle=glass;rr(-4,-w/2+3.5,14,w-7,4);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.fillRect(-l/2+2,-2.5,l-4,1.6);g.fillRect(-l/2+2,1,l-4,1.6);g.fillStyle='#16181c';g.fillRect(-l/2,-w/2+3,3,w-6)}
+ else if(ty==='suv'){g.fillStyle=glass;g.fillRect(4,-w/2+3,6,w-6);g.fillRect(-14,-w/2+3,4,w-6);g.fillStyle=col;g.fillRect(-10,-w/2+3,14,w-6);g.strokeStyle='rgba(20,20,20,.7)';g.lineWidth=1.4;for(const yy of [-w/2+5,w/2-5]){g.beginPath();g.moveTo(-12,yy);g.lineTo(6,yy);g.stroke()}
+  g.fillStyle='#16181c';g.beginPath();g.arc(-l/2-2,0,5,0,TAU);g.fill();g.fillStyle='#55585e';g.beginPath();g.arc(-l/2-2,0,2.2,0,TAU);g.fill()}
+ else if(ty==='fam'){g.fillStyle=glass;g.fillRect(6,-w/2+3,6,w-6);g.fillRect(-20,-w/2+3,4,w-6);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(-16,-w/2+3,22,w-6);g.fillStyle='#3a3a40';g.fillRect(-12,-w/2+2,2,w-4);g.fillRect(-2,-w/2+2,2,w-4)}
+ else{g.fillStyle=glass;g.fillRect(3,-w/2+3,7,w-6);g.fillRect(-13,-w/2+3,5,w-6);g.fillStyle='rgba(0,0,0,.1)';g.fillRect(-8,-w/2+3,11,w-6)}
+ g.fillStyle='#fff6d0';g.fillRect(l/2-2,-w/2+2,2,4);g.fillRect(l/2-2,w/2-6,2,4);g.fillStyle='#c02a20';g.fillRect(-l/2,-w/2+2,2,3);g.fillRect(-l/2,w/2-5,2,3);g.restore()}
+function houseCar(i,x,y,ang){const r=srnd(i*71+VSEED+5),ty=['suv','tur','esp','fam','suv','tur'][(r()*6)|0],c=CARC[(r()*CARC.length)|0];carTop(x,y,ang,ty,c)}
 function polCams(t){const P=polLoad();if(P.lv<2&&!(P.com&&P.com.ph==='fet'))return;VHOUSES.forEach((v,i)=>{if(srnd(i*7+3)()<.35&&P.lv<3)return;const [x,y,w,h,,a]=v;ctx.save();ctx.translate(x,y);ctx.rotate(a||0);ctx.fillStyle='#222';ctx.fillRect(w/2-10,-h/2-4,9,7);ctx.fillStyle=Math.sin(t*3+i)>.5?'#ff3a2a':'#5a1a14';ctx.fillRect(w/2-7,-h/2-2,3,3);ctx.restore()})}
 function polPosters(t){if(!polCamp())return;const P=VZ.plaza;[['ferran',P[0]+30],['montse',P[0]+110]].forEach(([id,x])=>{const y=P[1]+14;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,64,52);ctx.fillStyle='#f4efe4';ctx.fillRect(x,y,64,50);ctx.drawImage(portraitOf(id),x+10,y+3,44,44);ctx.fillStyle='#5a4a3a';ctx.fillRect(x+30,y+50,4,16)})}
 // tot el poble s'enfosqueix quan l'ànim baixa; i l'agent, quan vigila, obre uns ulls grossos i innocents
