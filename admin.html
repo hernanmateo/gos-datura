@@ -719,7 +719,11 @@ async function hsInit(){if(HS.on)return;HS.on=1;$('hList').textContent='Carregan
  await gameFw();
  HS.av=JSON.parse(HS.fw.eval('JSON.stringify(AV)'));HS.ids=Object.keys(HS.av).filter(i=>!/^(exc\d|kid\d|fam\d|mhk|jmk)/.test(i));
  for(const i of HS.ids){try{HS.names[i]=HS.fw.eval('npcName('+JSON.stringify(i)+')')}catch(e){HS.names[i]=i}if(!HS.names[i]||HS.names[i]===i)HS.names[i]=i[0].toUpperCase()+i.slice(1)}
- HS.ids.sort((a,b)=>HS.names[a].localeCompare(HS.names[b]));hsIndex();hsList();hsPick(HS.ids.includes('quim')?'quim':HS.ids[0])}
+ // ordre per importància: primer els protagonistes de la història; després, qui surt més al joc
+ {const PRIO=[/^quim/i,/josep maria/i,/^montse/i,/^octavi/i,/^mohamed/i,/^max\b/i,/^rosa/i,/^vera/i,/^elena/i,/^arnau/i];
+  const sc={};for(const i of HS.ids){const n=HS.names[i]||i,k=PRIO.findIndex(r=>r.test(n));const c=(HS.src.split("'"+i+"'").length-1)+(HS.src.split('"'+i+'"').length-1)+Object.keys(HS.tx).filter(t=>t.includes('.'+i+'.')||t.startsWith(i+'.')).length;sc[i]=(k>=0?1e6-k*1e4:0)+c}
+  HS.ids.sort((a,b)=>sc[b]-sc[a]||HS.names[a].localeCompare(HS.names[b]))}
+ hsIndex();hsList();hsPick(HS.ids.includes('quim')?'quim':HS.ids[0])}
 // qui diu cada frase: escenes (SCN), parelles [qui,'clau'] del codi i frases soltes de cada veí
 function hsIndex(){const D=[],seen=new Set(),src=HS.src,w=HS.fw;/* w.eval = admEval */let SCN={};try{SCN=JSON.parse(w.eval('JSON.stringify(SCN)'))}catch(e){}
  for(const sc in SCN){D.push({t:'Escena «'+sc+'»',lines:SCN[sc].map((who,i)=>({who,k:'h.'+sc+'.'+i}))});SCN[sc].forEach((_,i)=>seen.add('h.'+sc+'.'+i))}
