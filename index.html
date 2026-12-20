@@ -7768,7 +7768,7 @@ function drawCanopy(g=cg,list=obs,clear=list===obs){
 
 /* ---------- audio ---------- */
 const MUSV=2;   // volumen de la música (antes .75: casi no se oía)
-let AC=null,master=null,revIn=null,musBus=null,padLP=null,windLvl=null,waterG=null,soundOn=localStorage.getItem('gos.sound')!=='0',musicOn=localStorage.getItem('gos.music')!=='0';
+let AC=null,master=null,revIn=null,musBus=null,padLP=null,windLvl=null,waterG=null,crowdG=null,soundOn=localStorage.getItem('gos.sound')!=='0',musicOn=localStorage.getItem('gos.music')!=='0';
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function initAudio(){
  if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
@@ -7793,6 +7793,15 @@ function initAudio(){
  const ws=AC.createBufferSource();ws.buffer=wb;ws.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.5;
  const l3=AC.createOscillator(),l3g=AC.createGain();l3.frequency.value=.3;l3g.gain.value=350;l3.connect(l3g).connect(bp.frequency);
  waterG=AC.createGain();waterG.gain.value=0;ws.connect(bp).connect(waterG).connect(master);ws.start();l3.start();
+ // el rebombori de la gent: vuit veus que xerren alhora, amb síl·labes, pauses i rialles curtes
+ {const sr=AC.sampleRate,len=Math.floor(sr*7),cb=AC.createBuffer(1,len,sr),cd=cb.getChannelData(0),VW=[[730,1090],[270,2290],[530,1840],[570,840],[440,1020],[300,870],[660,1700],[490,1350]];
+  const res=(f,q)=>{const w=2*Math.PI*f/sr,r=Math.exp(-Math.PI*f/q/sr);return {a1:2*r*Math.cos(w),a2:-r*r,y1:0,y2:0}};
+  for(let v=0;v<8;v++){let f0=(v%2?190:115)+Math.random()*60,ph=0,env=0,tgt=0,seg=0,F1=res(500,6),F2=res(1500,9),amp=.5+Math.random()*.5;
+   for(let i=0;i<len;i++){if(--seg<=0){const talk=Math.random()<.78;tgt=talk?amp*(.5+Math.random()*.5):0;seg=Math.floor(sr*(talk?.08+Math.random()*.16:.05+Math.random()*.35));if(talk){const V=VW[(Math.random()*VW.length)|0];F1=Object.assign(res(V[0]*(f0>160?1.15:1),6),{y1:F1.y1,y2:F1.y2});F2=Object.assign(res(V[1]*(f0>160?1.12:1),9),{y1:F2.y1,y2:F2.y2})}}
+    env+=(tgt-env)*.004;const fv=f0*(1+.06*Math.sin(i/sr*5+v)+.03*Math.sin(i/sr*1.3*v));ph+=fv/sr;if(ph>1)ph-=1;const src=(ph*2-1)*.6+(Math.random()*2-1)*.25;
+    const y1=src+F1.a1*F1.y1+F1.a2*F1.y2;F1.y2=F1.y1;F1.y1=y1;const y2=src+F2.a1*F2.y1+F2.a2*F2.y2;F2.y2=F2.y1;F2.y1=y2;cd[i]+=(y1*.012+y2*.006)*env}}
+  for(let i=0;i<2000;i++){const k=i/2000;cd[i]*=k;cd[len-1-i]*=k}
+  const cs=AC.createBufferSource();cs.buffer=cb;cs.loop=true;const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=3200;crowdG=AC.createGain();crowdG.gain.value=0;cs.connect(lp2).connect(crowdG).connect(master);try{crowdG.connect(revIn)}catch(e){}cs.start()}
  mNext=AC.currentTime+.3;
  AC.resume().catch(()=>{});
 }
@@ -8037,6 +8046,7 @@ function updSheep(dt){
    if(d.hab==='presion'&&s.bolt>0&&d2<19600)s.bolt=0}
   if(s.gb){const m=matForce(s,dt);ax+=m[0];ay+=m[1];s.fol=0}else if(SH){const [fx,fy]=shepForce(s,dt);ax+=fx;ay+=fy}
   for(const e of EYES){if(e.t>.55)continue;const dx=s.x-e.x,dy=s.y-e.y,d2=dx*dx+dy*dy,R=170;if(d2<R*R){const dd=Math.sqrt(d2)||.01,c=(dx*Math.cos(e.h)+dy*Math.sin(e.h))/dd;if(c>.35){const f=(1-dd/R)*(c-.35)/.65*e.k;ax+=dx/dd*f*520;ay+=dy/dd*f*520;s.st=Math.min(1,s.st+f*dt*1.2)}}}
+  if(GENT&&!s.inPen&&!bolt){const q=gentForce(s,dt);ax+=q[0];ay+=q[1]}
   for(const b of BARKS){if(b.t>.9)continue;const dx=s.x-b.x,dy=s.y-b.y,d2=dx*dx+dy*dy,R=260;if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;ax+=dx/dd*f*720;ay+=dy/dd*f*720;s.st=Math.min(1,s.st+f*dt*.9*(s.fk||1))}}
   // el llop se sent de lluny: com més a prop, més nervioses; s'apinyen i s'allunyen d'on ve (també quan només treu el cap)
   if(wolves.length&&!s.inPen){let nv=0,wx=0,wy=0;for(const w of wolves){if(w.state==='huye')continue;const dd=Math.hypot(s.x-w.x,s.y-w.y),HR=w.state==='asoma'?650:1000;if(dd<HR){const k=Math.pow(1-dd/HR,.7);if(k>nv){nv=k;wx=w.x;wy=w.y}}}
@@ -9946,7 +9956,7 @@ function draw(t){
  if(CONC)concGround(t);if(HIPM)hipmGround(t);
  if(ZN)zonaDraw(t);else{poliDraw(t);semDraw(t)}
  if(MAT.length)matDraw(t);
- if(MERC)mercatDraw(t);
+ if(MERC)mercatDraw(t);if(GENT)gentDraw(t);
  try{escTgDraw(t)}catch(e){}try{drawSeaFoam(t)}catch(e){}try{drawFar(t)}catch(e){}drawSheep(S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
  if(L.casa){fPartDraw(t);if(yardOn)turDraw(t);else if(L.prac){const tt=TUR;TUR=[];turDraw(t);TUR=tt}}
  drawHazards(t);desDraw(t);
@@ -10072,7 +10082,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
    const sc=-Math.abs(rd-(p.r+300))-Rr*.15;if(sc>bs){bs=sc;best={x,y}}}
   if(best){p.x=best.x;p.y=best.y}}}
  if(L.casa)RNDF=seeded('poble-deco');obs.length=0;if(L.pond)obs.push({x:L.pond.x,y:L.pond.y,r:L.pond.r,cr:L.pond.r,kind:'pond'});
- mercatSetup();
+ mercatSetup();gentSetup();
  // palmeres a la vora de l'oasi, en un arc (pel costat obert s'hi arriba a beure)
  if(oasis){const p=L.pond,r0=seeded('oasi'+p.x+p.y),a0=r0()*TAU;for(let k=0;k<7;k++){const a=a0+k*.42+(r0()-.5)*.15,Rr=p.r+42+r0()*46,cr=30+r0()*16;obs.push({x:p.x+Math.cos(a)*Rr,y:p.y+Math.sin(a)*Rr*.92,cr,r:cr*.3,kind:'tree',rot:r0()*TAU})}}
  for(let k=0,n=0;k<3000&&n<L.trees.n;k++){const cr=rnd(24,48),x=rnd(40,W-40),y=rnd(40,H-40);if(free(x,y,cr)){obs.push({x,y,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)});n++}}
@@ -12063,7 +12073,17 @@ function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[
  g.restore();return AVC[ck]=c.toDataURL()}
 // figura vista desde arriba: hombros, brazos, cabeza con pelo o gorra
 // ---------- dia de mercat: parades amb tendal a la plaça, a banda i banda, i el ramat ha de passar pel mig ----------
-let MERC=null;
+let MERC=null,GENT=null;
+// la gent que xerra pels carrers i les places dels pobles i les ciutats: fan rebombori i les ovelles s'hi posen nervioses
+function gentSetup(){GENT=null;if(L.casa||!L.paved||!L.paved.length||(L.houses||[]).length<6)return;const r=seeded('gent'+(L.id||L.name||'')),big=L.houses.length>60,n=big?Math.min(14,6+Math.floor(L.paved.length/6)):3+((r()*2)|0),G=[];
+ const inH=(x,y)=>L.houses.some(o=>x>o.x-o.w/2-34&&x<o.x+o.w/2+34&&y>o.y-o.h/2-34&&y<o.y+o.h/2+34),Pz=L.houses.find(o=>o.plaza);
+ const P=L.paved.filter(q=>(q[2]-q[0])>90&&(q[3]-q[1])>60);if(!P.length)return;
+ for(let k=0;k<400&&G.length<n;k++){let x,y;if(Pz&&!G.length&&k<40){x=Pz.x+(r()-.5)*Pz.w;y=Pz.y+Pz.h/2+70+r()*60}else{const q=P[(r()*P.length)|0];x=q[0]+30+r()*(q[2]-q[0]-60);y=q[1]+30+r()*(q[3]-q[1]-60)}
+  if(!(L.paved.some(q=>x>q[0]+20&&x<q[2]-20&&y>q[1]+20&&y<q[3]-20)))continue;if(inH(x,y))continue;if(PENC&&Math.hypot(x-PENC.x,y-PENC.y)<420)continue;if(START&&Math.hypot(x-START.x,y-START.y)<380)continue;if(G.some(c=>Math.hypot(c.x-x,c.y-y)<380))continue;if(route&&route.length>1){let md=1e9;for(let i=0;i<route.length-1;i++)md=Math.min(md,segDist(x,y,route[i][0]??route[i].x,route[i][1]??route[i].y,route[i+1][0]??route[i+1].x,route[i+1][1]??route[i+1].y)[0]);if(md<110)continue}
+  const m=3+((r()*4)|0),ppl=[];for(let i=0;i<m;i++){const a=i/m*TAU+r()*.4,R=16+m*3;ppl.push({dx:Math.cos(a)*R,dy:Math.sin(a)*R,h:a+Math.PI,a:FESTAV[(r()*FESTAV.length)|0],ph:r()*6})}G.push({x,y,n:m,ppl,R:120+m*10})}
+ GENT=G.length?G:null}
+function gentDraw(tm){for(const c of GENT)for(const p of c.ppl){const tk=Math.sin(tm*2.2+p.ph);drawPerson(c.x+p.dx,c.y+p.dy,p.h+tk*.12,p.a,0,false)}}
+function gentForce(s,dt){let ax=0,ay=0;for(const c of GENT){const dx=s.x-c.x,dy=s.y-c.y,d2=dx*dx+dy*dy;if(d2<c.R*c.R){const dd=Math.sqrt(d2)||.01,f=1-dd/c.R;ax+=dx/dd*f*f*380;ay+=dy/dd*f*f*380;s.st=Math.min(1,s.st+f*dt*.7*(s.fk||1))}}return [ax,ay]}
 function mercatSetup(){MERC=null;if(!L.mercat||!L.paved||!L.paved.length)return;const r=seeded('mercat'+(L.id||'')),S=[];
  const P=L.paved.slice().sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1]))[0],w=64,d=30,st=128;
  // a dalt i a baix, alternades: mai una davant de l'altra, que el carrer quedi transitable
@@ -20515,6 +20535,7 @@ function frameBody(now){
   if(!L.snow&&Math.random()<dt*.06)chirp();
   if(Math.random()<dt*.035&&sheep.length){const s=sheep[(Math.random()*sheep.length)|0];bleat(panOf(s.x),s.sz<.8?1.5:1,.025*volOf(s.x,s.y))}
   let wv=0;if(river){const d=riverD(cam.x,cam.y)[0];wv=clamp(1-d/(700/cam.s*.6),0,1)*.09}waterG.gain.setTargetAtTime(wv,AC.currentTime,.5);
+  if(crowdG){let cv=0;if(GENT&&phase==='play')for(const c of GENT){const d=Math.hypot(c.x-cam.x,c.y-cam.y);cv+=clamp(1-d/(900/cam.s*.7),0,1)*c.n/5}crowdG.gain.setTargetAtTime(Math.min(.55,cv*.32),AC.currentTime,.6)}
   music(dt);
  }
  fadeT+=dt;if(fadeT>.5){fadeT=0;tg.globalCompositeOperation='destination-out';tg.fillStyle=`rgba(0,0,0,${L.trail[1]})`;tg.fillRect(-TM,-TM-OT,W+2*TM,H+2*TM+OT);tg.globalCompositeOperation='source-over'}
