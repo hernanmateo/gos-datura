@@ -202,7 +202,7 @@ function status(){$('status').textContent=lv?`${file||'(nou)'}${dirty?' · canvi
 // ---------- canvis guardats en aquest aparell ----------
 function admGet(){try{return JSON.parse(localStorage.getItem('gos.adm')||'{}')}catch(e){return {}}}
 function admSet(o){try{localStorage.setItem('gos.adm',JSON.stringify(o))}catch(e){toast('No hi cap més: exporta els canvis')}}
-function keepLocal(){if(!lv||!file)return;const o=admGet();o.lv=o.lv||{};o.lv[file]=lv;if(isNew){o.nous=o.nous||{};o.nous[file]=o.nous[file]||capSel()}admSet(o)}
+function keepLocal(){if(!lv||!file)return;const o=admGet();o.lv=o.lv||{};o.lv[file]=lv;if(isNew&&!PROVES.includes(file)){o.nous=o.nous||{};o.nous[file]='p'}admSet(o)}
 
 // ---------- càrrega ----------
 async function boot(){
@@ -213,25 +213,26 @@ async function boot(){
  const caps=INDEX.capitulos;LOOKS=caps.map(c=>({n:c.nombre+(c.pais?' · '+c.pais:''),f:c.niveles[0]})).filter(x=>x.f);
  $('fLook').innerHTML='<option value="">(el que té ara)</option>'+LOOKS.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('');
  $('fPlayMine').checked=!!admGet().on;
- renderList();
+ await provesLoad();renderList();
  const last=localStorage.getItem('gos.adm.last');if(last&&findCap(last))openLevel(last);else blank();
  saveNote()}
-function findCap(f){return INDEX.capitulos.find(c=>c.niveles.includes(f))||(admGet().nous||{})[f]&&{nombre:'Nous'}}
+function findCap(f){return INDEX.capitulos.find(c=>c.niveles.includes(f))||(inProves(f)||(admGet().nous||{})[f])&&{nombre:'Proves'}}
+const inProves=f=>!!f&&f.startsWith('proves/');let PROVES=[],PRES={};
 function renderList(){const q=($('q').value||'').toLowerCase().trim(),res=INDEX.resumen||{},A=admGet(),mine=A.lv||{};let h='';
- const caps=INDEX.capitulos.map((c,i)=>({...c,i}));const nous=Object.keys(A.nous||{}).filter(f=>!INDEX.capitulos.some(c=>c.niveles.includes(f)));
- if(nous.length)caps.unshift({nombre:'Nous (en aquest aparell)',niveles:nous,i:-1});
- for(const c of caps){const L=c.niveles.filter(f=>!q||f.includes(q)||((res[f]&&res[f].name)||'').toLowerCase().includes(q)||(mine[f]&&(mine[f].name||'').toLowerCase().includes(q)));if(!L.length)continue;
+ const caps=INDEX.capitulos.map((c,i)=>({...c,i}));const nous=Object.keys(A.nous||{}).filter(f=>!INDEX.capitulos.some(c=>c.niveles.includes(f))&&!PROVES.includes(f));
+ caps.unshift({nombre:'Proves',pais:'no surten al joc',niveles:[...PROVES,...nous],i:-1});
+ for(const c of caps){const L=c.niveles.filter(f=>!q||f.includes(q)||((res[f]&&res[f].name)||'').toLowerCase().includes(q)||(mine[f]&&(mine[f].name||'').toLowerCase().includes(q)));if(!L.length&&!(c.i===-1&&!q))continue;
   const open=q||c.niveles.includes(file)||c.i===-1;
   h+=`<div class="cap"><button type="button" data-cap="${c.i}">${esc(c.nombre)} <small>${esc(c.pais||'')} · ${c.niveles.length}</small></button><ul ${open?'':'hidden'}>`+
-   L.map(f=>{const n=(mine[f]&&mine[f].name)||(res[f]&&res[f].name)||f,sw=(res[f]&&res[f].swatch&&res[f].swatch[0])||'#5b8836';
-    return `<li data-f="${esc(f)}" class="${f===file?'cur':''}"><i style="background:${sw}"></i>${esc(n)}${mine[f]?'<b>●</b>':''}${TRAV[f]?'<em>travessia</em>':''}</li>`}).join('')+'</ul></div>'}
+   L.map(f=>{const n=(mine[f]&&mine[f].name)||(res[f]&&res[f].name)||PRES[f]||f.replace(/^proves\//,''),sw=(res[f]&&res[f].swatch&&res[f].swatch[0])||'#5b8836';
+    return `<li data-f="${esc(f)}" class="${f===file?'cur':''}"><i style="background:${sw}"></i>${esc(n)}${mine[f]?'<b>●</b>':''}${TRAV[f]?'<em>travessia</em>':''}</li>`}).join('')+(c.i===-1&&!L.length?'<li style="cursor:default;color:var(--mut)">Toca «Nivell nou» i desa: es guarda aquí.</li>':'')+'</ul></div>'}
  $('list').innerHTML=h||'<p class="note">Cap nivell amb aquest nom.</p>'}
 $('list').onclick=e=>{const li=e.target.closest('li[data-f]');if(li){if(dirty&&!confirm('Hi ha canvis sense desar en aquest nivell. Vols canviar igualment? (Es queden guardats en aquest aparell.)'))return;openLevel(li.dataset.f);return}
  const b=e.target.closest('button[data-cap]');if(b){const u=b.nextElementSibling;u.hidden=!u.hidden}};
 $('q').oninput=renderList;
 async function openLevel(f){const mine=(admGet().lv||{})[f];let j=mine;
  if(!j){try{j=await (await fetch(BASE+f,{cache:'no-store'})).json()}catch(e){toast('No puc obrir '+f);return}}
- file=f;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f));setLevel(j);dirty=false;localStorage.setItem('gos.adm.last',f);renderList();status();
+ file=f;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f))&&!PROVES.includes(f);setLevel(j);dirty=false;localStorage.setItem('gos.adm.last',f);renderList();status();
  if(mine)toast('Obert amb els teus canvis guardats en aquest aparell')}
 function blank(){file=null;isNew=true;setLevel({format:'gos-datura-nivel',version:1,id:'nivell-nou',name:'Nivell nou',goal:'Porta el ramat al corral',desc:'',size:[2400,1600],start:[330,800],
  pen:{rect:[1900,670,2210,930],gate:'left',gateRange:[735,865],type:'wood'},walls:[],route:[[330,800],[1740,800],[1900,800]],
@@ -239,7 +240,7 @@ function blank(){file=null;isNew=true;setLevel({format:'gos-datura-nivel',versio
 let LOOKS0=null,SOUND0=null;
 function setLevel(j){lv=JSON.parse(JSON.stringify(j));norm();undo=[];redo=[];sel=null;draft=null;fillForm();fit();check(true);draw();btns()}
 function norm(){lv.walls=lv.walls||[];lv.route=lv.route||[];lv.peligros=lv.peligros||{};lv.look=lv.look||{};lv.sound=lv.sound||{};if(!lv.size)lv.size=[2400,1600]}
-$('bNew').onclick=()=>{if(dirty&&!confirm('Hi ha canvis sense desar. Comencem un nivell nou igualment?'))return;blank();renderList()};
+$('bNew').onclick=()=>{if(dirty&&!confirm('Hi ha canvis sense desar. Comencem un nivell nou igualment?'))return;blank();renderList();toast('Nivell nou: es desarà a Proves')};
 $('bOpenFile').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.format!=='gos-datura-nivel')throw 0;file=f.name;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f.name));setLevel(j);dirty=true;status()}catch(e){toast('Aquest fitxer no és un nivell')}$('file').value=''};
 
@@ -250,8 +251,9 @@ function fillForm(){$('fName').value=lv.name||'';$('fGoal').value=lv.goal||'';$(
  hzForm();$('flags').innerHTML=FLAGS.map(([k,n])=>`<label class="chk"><input type="checkbox" data-flag="${k}" ${getK(k)?'checked':''}> ${n}</label>`).join('');
  const tv=TRAV[file];$('lvInfo').innerHTML=(file?`<p class="note">Fitxer: <b>${esc(file)}</b>${findCap(file)?' · '+esc(findCap(file).nombre):''}</p>`:'')+
   (tv?`<p class="note warn">Aquest nivell surt a la travessia («${esc(tv)}»). Allà el joc hi afegeix canvis fets amb codi (cases, pont, vent…), que aquí no es veuen. Digues-me si vols que passin a l'editor.</p>`:'')+
-  (isNew?`<label for="fCap">Capítol on va</label><select id="fCap">${INDEX.capitulos.map((c,i)=>`<option value="${i}">${esc(c.nombre)}</option>`).join('')}</select>`:'');
- if(isNew&&$('fCap')){const v=(admGet().nous||{})[file];$('fCap').value=v!=null?v:INDEX.capitulos.length-1;$('fCap').onchange=()=>{changed()}}}
+  `<label for="fMove">Carpeta</label><div class="row"><select id="fMove"><option value="p">Proves</option>${INDEX.capitulos.map((c,i)=>`<option value="${i}">${esc(c.nombre)}${c.pais?' · '+esc(c.pais):''}</option>`).join('')}</select><button type="button" id="bMove" style="flex:none">Mou-l'hi</button></div>`+
+  (!file||inProves(file)?'<p class="note">És a <b>Proves</b>: el joc no el mostra. Quan t\'agradi, tria un capítol i toca «Mou-l\'hi».</p>':'');
+ const ci=file?INDEX.capitulos.findIndex(c=>c.niveles.includes(file)):-1;$('fMove').value=ci>=0?ci:'p';$('bMove').onclick=()=>moveTo($('fMove').value)}
 // perills extra (a «peligros» del nivell; la boira i la neu són de l'aspecte)
 const HZ=[['tramuntana','Tramuntana: ràfegues de vent que empenyen el ramat'],['llopsDia','Llops també de dia'],['llopada','Llopada (diversos llops alhora)'],['senglars','Senglars que surten de cop i escampen el ramat'],['pelegrins','Pelegrins amb gos pel camí'],['look.fog','Boira'],['look.snow','Neu']];
 function hzGet(k){if(k.startsWith('look.'))return !!lv.look[k.slice(5)];return !!(lv.peligros||{})[k]}
@@ -550,7 +552,7 @@ $('bCheck').onclick=()=>{check(false);toast(issues.list.length?'Hi ha coses a re
 
 // ---------- desar ----------
 function out(){const j=JSON.parse(JSON.stringify(lv));for(const k of ['barrancos','houses','empedrado'])if(j[k]&&!j[k].length)delete j[k];if(j.river&&!j.river.bridge)j.river.bridge=null;return j}
-function fileName(){return file||('mio-'+slug(lv.name||'nivell')+'.json')}
+function fileName(){return file||('proves/'+slug(lv.name||'nivell')+'.json')}
 let DIR=null;
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('atura-admin',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=ko})}
 async function dirLoad(){try{const db=await idb();return await new Promise(ok=>{const q=db.transaction('k').objectStore('k').get('dir');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
@@ -559,17 +561,41 @@ async function getDir(){if(!window.showDirectoryPicker)return null;if(!DIR)DIR=a
  if(DIR){try{if(await DIR.queryPermission({mode:'readwrite'})==='granted'||await DIR.requestPermission({mode:'readwrite'})==='granted'){try{await DIR.getFileHandle('indice.json');return DIR}catch(e){}}}catch(e){}}
  toast('Tria la carpeta «niveles» del projecte');try{const h=await showDirectoryPicker({id:'atura-niveles',mode:'readwrite'});try{await h.getFileHandle('indice.json')}catch(e){toast('Aquesta carpeta no és «niveles»');return null}DIR=h;dirStore(h);return h}catch(e){return null}}
 async function writeF(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close()}
+async function provesLoad(){PROVES=[];PRES={};try{const r=await fetch(BASE+'proves/llista.json',{cache:'no-store'});if(r.ok){const j=await r.json();PROVES=j.niveles||[];PRES=j.resumen||{}}}catch(e){}}
+// fitxers dins de subcarpetes (proves/…)
+async function subDir(dir,path,create){const ps=path.split('/');let d=dir;for(const p of ps.slice(0,-1))d=await d.getDirectoryHandle(p,{create});return [d,ps[ps.length-1]]}
+async function writeP(dir,path,text){const [d,n]=await subDir(dir,path,true);await writeF(d,n,text)}
+async function readP(dir,path){const [d,n]=await subDir(dir,path,false);return await (await (await d.getFileHandle(n)).getFile()).text()}
+async function delP(dir,path){try{const [d,n]=await subDir(dir,path,false);await d.removeEntry(n)}catch(e){}}
+async function llistaGet(dir){try{return JSON.parse(await readP(dir,'proves/llista.json'))}catch(e){return {niveles:[],resumen:{}}}}
+async function llistaPut(dir,L){await writeP(dir,'proves/llista.json',JSON.stringify(L,null,1)+'\n');PROVES=L.niveles;PRES=L.resumen||{}}
 async function save(){if(!lv)return;check(true);const name=fileName(),j=out();if(isNew&&!file)j.id=slug(j.name||'nivell');const txt=JSON.stringify(j,null,1)+'\n';
  const dir=await getDir();
- if(dir){try{await writeF(dir,name,txt);
-   if(isNew){const fh=await dir.getFileHandle('indice.json'),idx=JSON.parse(await (await fh.getFile()).text()),ci=capSel(),c=idx.capitulos[ci];
-    if(!idx.capitulos.some(x=>x.niveles.includes(name))){c.niveles.push(name);if(Array.isArray(idx.niveles)){const prev=c.niveles[c.niveles.length-2],at=prev?idx.niveles.indexOf(prev)+1:idx.niveles.length;idx.niveles.splice(at,0,name)}}
-    idx.resumen=idx.resumen||{};idx.resumen[name]={name:j.name,swatch:(j.look&&j.look.swatch)||['#5b8836','#88ae54','#e8d9a0']};await writeF(dir,'indice.json',JSON.stringify(idx,null,1)+'\n');INDEX=idx;isNew=false}
+ if(dir){try{await writeP(dir,name,txt);
+   if(inProves(name)){const L=await llistaGet(dir);if(!L.niveles.includes(name))L.niveles.push(name);L.resumen=L.resumen||{};L.resumen[name]=j.name;await llistaPut(dir,L);isNew=false}
    else if(INDEX.resumen&&INDEX.resumen[name]&&INDEX.resumen[name].name!==j.name){const fh=await dir.getFileHandle('indice.json'),idx=JSON.parse(await (await fh.getFile()).text());idx.resumen[name].name=j.name;await writeF(dir,'indice.json',JSON.stringify(idx,null,1)+'\n');INDEX=idx}
    file=name;dirty=false;const o=admGet();if(o.lv)delete o.lv[name];if(o.nous)delete o.nous[name];admSet(o);localStorage.setItem('gos.adm.last',name);
-   toast('Desat a niveles/'+name);fillForm();renderList();status();saveNote();return}catch(e){toast('No he pogut escriure: '+e.message)}}
+   toast('Desat a niveles/'+name);fillForm();renderList();status();saveNote();return true}catch(e){toast('No he pogut escriure: '+e.message)}}
  // sense accés a la carpeta (mòbil, Safari): queda guardat en aquest aparell
- file=name;keepLocal();dirty=false;renderList();status();toast('Guardat en aquest aparell. Per passar-lo al joc de tothom, exporta els canvis i envia\'ls.');saveNote()}
+ file=name;keepLocal();dirty=false;renderList();status();toast('Guardat en aquest aparell. Per passar-lo al joc de tothom, exporta els canvis i envia\'ls.');saveNote();return false}
+// moure un nivell entre Proves i els capítols
+async function moveTo(dest){if(!lv)return;const dir=await getDir();if(!dir){toast('Per moure nivells cal obrir l\'admin amb Chrome a l\'ordinador');return}
+ if(!file||dirty||isNew){if(!await save())return}
+ const src=file,base=src.replace(/^proves\//,''),to=dest==='p'?'proves/'+base:base;
+ const fh=await dir.getFileHandle('indice.json'),idx=JSON.parse(await (await fh.getFile()).text()),L=await llistaGet(dir);
+ const curCi=idx.capitulos.findIndex(c=>c.niveles.includes(src));if(dest!=='p'&&curCi===+dest){toast('Ja és en aquest capítol');return}if(dest==='p'&&inProves(src)){toast('Ja és a Proves');return}
+ if(to!==src&&!inProves(to)&&idx.capitulos.some(c=>c.niveles.includes(to))){toast('Ja hi ha un nivell amb aquest nom de fitxer');return}
+ const txt=await readP(dir,src),j=JSON.parse(txt);
+ // treure'l d'on era
+ if(inProves(src)){L.niveles=L.niveles.filter(f=>f!==src);if(L.resumen)delete L.resumen[src]}
+ else{for(const c of idx.capitulos)c.niveles=c.niveles.filter(f=>f!==src);if(Array.isArray(idx.niveles))idx.niveles=idx.niveles.filter(f=>f!==src);if(dest==='p'&&idx.resumen)delete idx.resumen[src]}
+ // posar-lo on va
+ if(dest==='p'){L.niveles.push(to);L.resumen=L.resumen||{};L.resumen[to]=j.name}
+ else{const c=idx.capitulos[+dest];c.niveles.push(to);if(Array.isArray(idx.niveles)){const prev=c.niveles[c.niveles.length-2],at=prev&&idx.niveles.includes(prev)?idx.niveles.indexOf(prev)+1:idx.niveles.length;idx.niveles.splice(at,0,to)}
+  idx.resumen=idx.resumen||{};idx.resumen[to]={name:j.name,swatch:(j.look&&j.look.swatch)||['#5b8836','#88ae54','#e8d9a0']}}
+ if(to!==src){await writeP(dir,to,txt);await delP(dir,src)}
+ await writeF(dir,'indice.json',JSON.stringify(idx,null,1)+'\n');INDEX=idx;await llistaPut(dir,L);
+ file=to;isNew=false;localStorage.setItem('gos.adm.last',to);fillForm();renderList();status();toast(dest==='p'?'Mogut a Proves':'Mogut a «'+idx.capitulos[+dest].nombre+'»')}
 function saveNote(){$('saveNote').innerHTML=window.showDirectoryPicker?'«Desa» escriu directament a la carpeta <b>niveles</b> del projecte (el primer cop te la demana). Després digues-m\'ho i ho poso a l\'app.':'En aquest navegador no es pot escriure a la carpeta del projecte: els canvis es guarden en aquest aparell. Fes «Exporta tots els canvis» i envia-me\'ls.'}
 function download(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('bSave').onclick=save;
