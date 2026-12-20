@@ -7944,7 +7944,7 @@ function updSheep(dt){
    if(onBridge(s.x,s.y,12)){ax+=dir*150;ay+=(cy-s.y)*2.5;s.st=Math.max(s.st,.28)}
    else{const ex=dir>0?b.x0:b.x1,dx=(s.x-ex)*dir;if(dx<0&&dx>-220&&Math.abs(s.y-cy)<200&&st>.1){const k=1+dx/220;ay+=(cy-s.y)*1.8*k;ax+=dir*60*k}}}
   if(!bolt){const e=60;if(s.x<BX0+e)ax+=(BX0+e-s.x)*6;if(s.x>BX1-e)ax-=(s.x-BX1+e)*6;if(s.y<BY0+e)ay+=(BY0+e-s.y)*6;if(s.y>BY1-e)ay-=(s.y-BY1+e)*6}
-  if(L.tram){const g=gustAt(s.x,s.y);if(g>.12){const k=g*(70+((i*37)%30));ax+=Math.cos(.5)*k+((i*13)%7-3)*g*6;ay-=Math.sin(.5)*k-((i*7)%5-2)*g*6;s.st=Math.max(s.st,.16*g)}}
+  if(L.tram){const g=gustAt(s.x,s.y);if(g>.12){const a=gustA(),k=g*(48+((i*37)%24)),j=((i*13)%7-3)*g*6;ax+=Math.cos(a)*k-Math.sin(a)*j;ay+=Math.sin(a)*k+Math.cos(a)*j;s.st=Math.max(s.st,.14*g)}}
   if(st<.15){if(Math.random()<dt*.6){const w=14*(s.wk||1);s.wx=rnd(-1,1)*w;s.wy=rnd(-1,1)*w}ax+=s.wx;ay+=s.wy}
   s.st=Math.max(0,s.st-dt*.13*(s.cd||1));
   s.vx+=ax*dt;s.vy+=ay*dt;
@@ -9064,7 +9064,9 @@ function tuftAt(ix,iy){const k=ix*100003+iy;let c=tuftC.get(k);if(c)return c;con
  if(x>PEN.x0-8&&x<PEN.x1+8&&y>PEN.y0-8&&y<PEN.y1+8)c.ok=false,c.fl=null;else if(routeDist(x,y)<34)c.ok=false,c.fl=null;else if(river&&riverD(x,y)[0]<river.w/2+18)c.ok=false,c.fl=null;else if(L.pond&&Math.hypot(x-L.pond.x,y-L.pond.y)<L.pond.r+10)c.ok=false,c.fl=null;
  tuftC.set(k,c);return c}
 // només les ràfegues (les franges que passen), de 0 a ~1: la tramuntana del Cap de Creus empeny amb això
-function gustAt(x,y){const u=Math.cos(.5)*x-Math.sin(.5)*y;let b=0;for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=Math.exp(-d*d*2)}return Math.min(1.2,b)}
+// cap on bufa el vent: el de ponent empeny cap a llevant; la tramuntana baixa del nord i empeny cap al sud
+const gustA=()=>L&&L.tram?1.2:-.5;
+function gustAt(x,y){const a=gustA(),u=Math.cos(a)*x+Math.sin(a)*y;let b=0;for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=Math.exp(-d*d*2)}return Math.min(1.2,b)}
 function windAt(x,y,t){let b=.28*Math.sin(t*1.5+x*.006+y*.003)+.12*Math.sin(t*2.7+y*.011);const c=Math.cos(.5),s=Math.sin(.5),u=c*x-s*y;
  for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=.9*Math.exp(-d*d*2)}return b}
 function drawTufts(t){if(reduce||cam.s<.32||L.snow)return;const a=toWorld(0,0),b=toWorld(vw,vh),x0=Math.floor(Math.min(a.x,b.x)/64)-1,x1=Math.ceil(Math.max(a.x,b.x)/64),y0=Math.floor(Math.min(a.y,b.y)/64)-1,y1=Math.ceil(Math.max(a.y,b.y)/64);
@@ -9757,7 +9759,7 @@ function draw(t){
  ctx.drawImage(trail,-TM,-TM-OT,W+2*TM,H+2*TM+OT);
  drawTufts(t);drawPerch(t);
  // gusts of wind over the grass
- if(!reduce&&L.gust){const GC=L.tram?'rgba(255,248,230,.2)':L.gust;ctx.save();ctx.rotate(-.5);for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,GC);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
+ if(!reduce&&L.gust){const GC=L.tram?'rgba(255,248,230,.2)':L.gust;ctx.save();ctx.rotate(gustA());for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,GC);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
  // al acabar se ve el dibujo que ha trazado el rebaño, sin oscurecer el campo (el mapa ya llega hasta el borde)
  if(endK>0){ctx.globalAlpha=endK;ctx.drawImage(paint,0,0,W,H);ctx.globalAlpha=1}
  ctx.lineCap='round';ctx.lineJoin='round';
