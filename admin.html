@@ -1150,7 +1150,7 @@ function grInit(){if(GR.on)return;GR.on=true;
   if(!it.url){try{const u2=await grShot(it,1100);if(u2&&!$('grBig').hidden)$('grBigI').src=u2}catch(er){}}};
  $('grBig').onclick=()=>{$('grBig').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape')$('grBig').hidden=true});grGen(false)}
 // ---------- pestanyes ----------
-$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;try{localStorage.setItem('gos.admtab',b.dataset.tab)}catch(er){}for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));
  $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';if(b.dataset.tab==='poble')requestAnimationFrame(()=>{if(PB.on){pbSize();pbDraw()}else pbInit()});$('pHist').hidden=b.dataset.tab!=='hist';$('pAn').hidden=b.dataset.tab!=='an';$('pStory').hidden=b.dataset.tab!=='story';$('pMj').hidden=b.dataset.tab!=='mj';$('pGr').hidden=b.dataset.tab!=='gr';if(b.dataset.tab==='gr')grInit();if(b.dataset.tab==='mj')mjInit();if(b.dataset.tab==='story')htInit();if(b.dataset.tab==='an')anInit();if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
 
 setTool('sel');btns();
@@ -1330,6 +1330,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pjgo
 function pbOnL(){return [...(PB.on_||[]),'pop'+(PB.pop==null?100:PB.pop)].concat($('pEp')&&$('pEp').value?['ep:'+$('pEp').value]:[]).concat($('pOcc')&&$('pOcc').checked?['occ']:[]).concat($('pHora')&&$('pHora').value?['h:'+$('pHora').value]:[])}
 $('pPop').onchange=()=>{PB.pop=+$('pPop').value;$('pPrev').click()};$('pOcc').onchange=()=>$('pPrev').click();
 $('pEp').onchange=()=>$('pPrev').click();$('pHora').onchange=()=>$('pPrev').click();
+// en refrescar, torna a la pestanya on eres
+{let k=null;try{k=localStorage.getItem('gos.admtab')}catch(e){}const b=k&&k!=='lv'&&document.querySelector(`#tabs [data-tab="${k}"]`);if(b)setTimeout(()=>b.click(),0)}
 </script>
 </body>
 </html>
