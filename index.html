@@ -7223,7 +7223,7 @@ async function loadLevels(){
  // ?probar=1: juega el nivel que manda el editor (guardado en este navegador)
  if(/[?&]probar=1/.test(location.search)){try{const j=JSON.parse(localStorage.getItem('gos.probar'));if(j){CAPS=[{nombre:'Probando',key:'cap.testing',from:0,to:1}];const e={file:'(editor)',base:'',name:j.name,sw:j.look.swatch,data:fromJSON(j)};e.data.file='(editor)';return [e]}}catch(e){}}
  for(const base of ['niveles/','../niveles/']){
-  try{const r=await fetch(base+'indice.json');if(!r.ok)continue;const idx=await r.json();pjLoad(base);
+  try{const r=await fetch(base+'indice.json');if(!r.ok)continue;const idx=await r.json();pjLoad(base);pobLoad(base);
    const caps=idx.capitulos||[{nombre:'Paisajes',key:'cap.default',niveles:idx.niveles}],res=idx.resumen||{},out=[];CAPS=[];
    for(const c of caps){CAPS.push({nombre:c.nombre,key:c.key,zona:c.zona||'casa',pais:c.pais||'',hist:c.historia||null,from:out.length,to:out.length+c.niveles.length});
     for(const f of c.niveles){const m=res[f]||{};out.push({file:f,base,name:m.name||f.replace(/\.json$/,''),sw:m.swatch||['#5b8836','#88ae54','#e8d9a0'],data:null})}}
@@ -7231,6 +7231,12 @@ async function loadLevels(){
    if(PRUEBAS){try{const r2=await fetch(base+'proves/llista.json',{cache:'no-store'});if(r2.ok){const P=await r2.json(),ns=(P.niveles||[]).filter(f=>typeof f==='string');if(ns.length){CAPS.push({nombre:'Proves',key:'cap.proves',zona:'mios',pais:'',hist:null,from:out.length,to:out.length+ns.length});for(const f of ns)out.push({file:f,base,name:(P.resumen||{})[f]||f.replace(/^proves\/|\.json$/g,''),sw:['#8a7a5a','#b5a37a','#e8d9a0'],data:null})}}}catch(e){}}
    await fetchLevel(out[0]);return out}catch(e){}}
  throw new Error('sin niveles')}
+// el poble retocat des de l'admin (niveles/poble.json): llocs (zones) i cases moguts
+async function pobLoad(base){let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.poble)j=o.poble}catch(e){}
+ if(!j){try{const r=await fetch(base+'poble.json');if(r.ok)j=await r.json()}catch(e){}}if(!j)return;
+ for(const k in j.vz||{}){const v=j.vz[k];if(k==='bar'||k==='hort'||!Array.isArray(v)||v.length!==4)continue;if(VZ[k]&&Array.isArray(VZ[k]))VZ[k].splice(0,4,...v);else VZ[k]=v.slice()}
+ for(const i in j.vh||{}){const v=j.vh[i],H=VHOUSES[+i];if(H&&Array.isArray(v))for(let q=0;q<4;q++)if(typeof v[q]==='number')H[q]=v[q]}
+ YARD=null}
 // personatges retocats des de l'admin (niveles/personatges.json): com és cadascú i com canvia en un moment de la història
 let PJ=null,AVB={},PJT=0,PJK={};
 async function pjLoad(base){let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.pj)j=o.pj}catch(e){}
@@ -11890,7 +11896,7 @@ const AVC={};
 let BIGC=null;function bigot(id){pjTick();if(!FEAT.politica)return 0;const now=performance.now();if(!BIGC||now-BIGC.t>1500){BIGC={t:now,m:{}};try{const P=polLoad(),jm=P.may==='ferran'?[.3,.3,.62,1][P.lv]||1:P.party&&P.fa!=null&&!P.shv?.12:0;BIGC.m.ferran=jm;BIGC.m.octavi=1;
   if(P.may==='ferran'||P.party&&!P.shv){const sup=POL_SUP.filter(i=>{try{return polHere(i)}catch(e){return true}}),nf=Math.round(sup.length*polShare());sup.slice(0,nf).forEach(i=>BIGC.m[i]=Math.max(jm,.32)*.75)}}catch(e){}}
  return BIGC.m[id]||0}
-function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[ck])return AVC[ck];if(!AV[id]&&/^(fam|kid)\d/.test(id)){try{const f=famById(id);if(f)AV[id]=/^kid/.test(id)?famLook(f,1,+id.split('_')[1]):famLook(f,0,0)}catch(e){}}if(!AV[id]){const ks=Object.keys(AV).filter(k=>!/^(kid|jmk|mhk)/.test(k));AV[id]=Object.assign({},AV[ks[npcHash(id)%ks.length]])}const FM=bg&&POL_FEM.has(id),A=FM?melA(id):AV[id],c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),C=80;
+function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[ck])return AVC[ck];if(!AV[id]&&/^(fam|kid)\d/.test(id)){try{const f=famById(id);if(f)AV[id]=/^kid/.test(id)?famLook(f,1,+id.split('_')[1]):famLook(f,0,0)}catch(e){}}if(!AV[id]){const ks=Object.keys(AV).filter(k=>!/^(kid|jmk|mhk)/.test(k));AV[id]=Object.assign({},AV[ks[npcHash(id)%ks.length]])}const FM=bg&&POL_FEM.has(id),A0=FM?melA(id):AV[id],A=(A0.hairS==='cap'||A0.hairS==='beret')&&!A0.hatC?{...A0,hatC:A0.hair||'#3a2a1a'}:A0,c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),C=80;
  const E=(x,y,rx,ry,col,a0,a1)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,a0||0,a1===undefined?TAU:a1);g.fill()};
  g.fillStyle=A.bg;g.beginPath();g.arc(C,C,80,0,TAU);g.fill();g.save();g.beginPath();g.arc(C,C,80,0,TAU);g.clip();
  // pelo largo por detrás
@@ -11924,11 +11930,21 @@ function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[
  E(C-15,75,4,4.6,'#2b211c');E(C+15,75,4,4.6,'#2b211c');E(C-13.5,73.5,1.3,1.3,'#fff');E(C+16.5,73.5,1.3,1.3,'#fff')}
  if(A.hairS==='melena'){g.fillStyle=H;g.beginPath();g.moveTo(C-37,60);g.quadraticCurveTo(C-12,36,C+36,50);g.lineTo(C+33,60);g.quadraticCurveTo(C+6,54,C-26,72);g.closePath();g.fill()}
  if(A.old){g.strokeStyle='rgba(120,70,50,.35)';g.lineWidth=1.6;g.beginPath();g.moveTo(C-27,78);g.lineTo(C-22,81);g.moveTo(C+27,78);g.lineTo(C+22,81);g.moveTo(C-12,52);g.lineTo(C+12,52);g.stroke()}
- if(A.glasses){g.strokeStyle=A.glasses;g.lineWidth=3;g.beginPath();g.arc(C-15,75,10,0,TAU);g.moveTo(C+25,75);g.arc(C+15,75,10,0,TAU);g.moveTo(C-5,74);g.lineTo(C+5,74);g.stroke()}
+ if(A.glasses){g.strokeStyle=A.glasses;g.lineWidth=3;g.beginPath();const gs=A.glassS||'';
+  if(gs==='quadrades'){g.rect(C-26,67,21,16);g.rect(C+5,67,21,16)}
+  else if(gs==='mitja'){g.moveTo(C-26,75);g.quadraticCurveTo(C-15,90,C-5,75);g.lineTo(C-26,75);g.moveTo(C+5,75);g.quadraticCurveTo(C+15,90,C+26,75);g.lineTo(C+5,75)}
+  else if(gs==='gat'){for(const s of [-1,1]){g.moveTo(C+s*5,70);g.quadraticCurveTo(C+s*14,66,C+s*29,64);g.quadraticCurveTo(C+s*24,86,C+s*12,84);g.quadraticCurveTo(C+s*5,82,C+s*5,70)}}
+  else{g.arc(C-15,75,10,0,TAU);g.moveTo(C+25,75);g.arc(C+15,75,10,0,TAU)}
+  g.moveTo(C-5,74);g.lineTo(C+5,74);g.stroke()}
  g.fillStyle=shade(A.skin,-.15);g.beginPath();g.moveTo(C,78);g.lineTo(C-5,92);g.lineTo(C+5,92);g.fill();
  if(!A.shady){E(C-22,90,6,4,'rgba(230,110,100,.25)');E(C+22,90,6,4,'rgba(230,110,100,.25)')}
  if(A.beard){E(C,104,30,22,A.beard);E(C,96,20,8,A.beard)}
- if(A.mous){E(C-8,98,10,4.5,A.mous);E(C+8,98,10,4.5,A.mous)}
+ if(A.mous){const ms=A.mousS||'';
+  if(ms==='fi'){g.strokeStyle=A.mous;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(C-14,97);g.quadraticCurveTo(C,93,C+14,97);g.stroke()}
+  else if(ms==='manillar'){E(C-7,97,9,4,A.mous);E(C+7,97,9,4,A.mous);g.strokeStyle=A.mous;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(C-15,97);g.quadraticCurveTo(C-24,96,C-22,88);g.moveTo(C+15,97);g.quadraticCurveTo(C+24,96,C+22,88);g.stroke()}
+  else if(ms==='espes'){E(C-9,99,12,6.5,A.mous);E(C+9,99,12,6.5,A.mous)}
+  else if(ms==='caigut'){E(C-7,97,9,4.5,A.mous);E(C+7,97,9,4.5,A.mous);E(C-15,104,4,8,A.mous);E(C+15,104,4,8,A.mous)}
+  else{E(C-8,98,10,4.5,A.mous);E(C+8,98,10,4.5,A.mous)}}
  if(bg&&!FM){g.strokeStyle=`rgba(38,24,16,${.22+.7*bg})`;g.lineWidth=1.2+2.6*bg;g.lineCap='round';g.beginPath();g.moveTo(C-12-4*bg,96.5);g.quadraticCurveTo(C-6,92.5,C,93.6);g.quadraticCurveTo(C+6,92.5,C+12+4*bg,96.5);g.stroke()}
  g.strokeStyle=A.beard?'#8a5a4a':'#8a4038';g.lineWidth=3;g.beginPath();if(A.shady){g.moveTo(C-9,99);g.quadraticCurveTo(C,98,C+8,97);g.lineTo(C+10,95.5)}else g.arc(C,96,9,.15*Math.PI,.85*Math.PI);g.stroke();
  g.restore();return AVC[ck]=c.toDataURL()}
@@ -11966,10 +11982,10 @@ function drawPerson(x,y,h,A,gait,crook,mus){const sw=Math.sin(gait*2.2);
  if(crook){ctx.strokeStyle='#8a6a42';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-10,13);ctx.lineTo(24,13);ctx.stroke();ctx.beginPath();ctx.arc(24,9,4,Math.PI/2,-Math.PI/2,true);ctx.stroke()}
  ctx.fillStyle=shade(A.cloth,-.15);ctx.beginPath();ctx.ellipse(2+sw*2,11,4.6,3.4,0,0,TAU);ctx.ellipse(2-sw*2,-11,4.6,3.4,0,0,TAU);ctx.fill();
  ctx.fillStyle=A.cloth;ctx.beginPath();ctx.ellipse(-1,0,8,12,0,0,TAU);ctx.fill();if(A.apron){ctx.fillStyle=A.apron;ctx.fillRect(2,-6,4,12)}if(A.vest){ctx.fillStyle=A.vest;ctx.fillRect(-6,-7,5,14)}
- const hs=A.hairS,hc=hs==='beret'||hs==='cap'?A.hatC:hs==='bald'?A.skin:A.hair;
+ const hs=A.hairS,hc=hs==='beret'||hs==='cap'?A.hatC||A.hair:hs==='bald'?A.skin:A.hair;
  if(hs==='long'||hs==='pony'||hs==='melena'){ctx.fillStyle=A.hair;ctx.beginPath();ctx.ellipse(-7,0,hs==='melena'?7.5:6,hs==='melena'?7.5:5,0,0,TAU);ctx.fill()}
  ctx.fillStyle=hc;ctx.beginPath();ctx.arc(1,0,hs==='beret'?9.5:8,0,TAU);ctx.fill();
- if(hs==='cap'){ctx.fillStyle=shade(A.hatC,-.2);ctx.beginPath();ctx.ellipse(8,0,5,6,0,0,TAU);ctx.fill()}
+ if(hs==='cap'){ctx.fillStyle=shade(A.hatC||A.hair,-.2);ctx.beginPath();ctx.ellipse(8,0,5,6,0,0,TAU);ctx.fill()}
  if(hs==='bun'){ctx.fillStyle=shade(A.hair,-.1);ctx.beginPath();ctx.arc(-4,0,4,0,TAU);ctx.fill()}
  if(hs==='bald'){ctx.fillStyle=A.hair;ctx.beginPath();ctx.arc(1,0,8,Math.PI*.6,Math.PI*1.4);ctx.fill()}
  if(mus){ctx.strokeStyle=`rgba(38,24,16,${.3+.65*mus})`;ctx.lineWidth=.8+1.6*mus;ctx.beginPath();ctx.moveTo(9.2,-2.6-1.4*mus);ctx.quadraticCurveTo(10.4,0,9.2,2.6+1.4*mus);ctx.stroke()}
