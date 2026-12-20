@@ -7299,14 +7299,23 @@ async function loadLevels(){
 async function pobLoad(base){if(/[?&]adm=1/.test(location.search))return;let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.poble)j=o.poble}catch(e){}
  if(!j){try{const r=await fetch(base+'poble.json');if(r.ok)j=await r.json()}catch(e){}}if(!j)return;pobApply(j)}
 let POBB=null;
+// equipaments girats a l'admin (90, 180 o 270 graus): el rectangle del lloc ja és el girat (on xoca, on no hi ha arbres);
+// per dibuixar-lo, es torna un moment al rectangle original i es gira el llenç al voltant del centre
+let ZROT={},ROTON=false;const ROTA=[],ROTS=new Set();
+function zArr(k){if(Array.isArray(k))return k;if(Array.isArray(VZ[k]))return VZ[k];try{return admXZ()[k]||null}catch(e){return null}}
+function zDeg(k){if(!ROTON)return 0;if(typeof k==='string')return ZROT[k]||0;for(const q in ZROT)if(ZROT[q]&&zArr(q)===k)return ZROT[q];return 0}
+function zUnrot(R,a){if(a%180===0)return R.slice();const cx=(R[0]+R[2])/2,cy=(R[1]+R[3])/2,hw=(R[3]-R[1])/2,hh=(R[2]-R[0])/2;return [cx-hw,cy-hh,cx+hw,cy+hh]}
+function zr(k,fn){if(!ROTON)return fn();const R=zArr(k);if(!R||ROTS.has(R))return fn();const a=zDeg(k);if(!a)return fn();
+ const o=R.slice(),cx=(o[0]+o[2])/2,cy=(o[1]+o[3])/2,r=a*Math.PI/180;R.splice(0,4,...zUnrot(o,a));ROTS.add(R);ROTA.push(r);ctx.save();ctx.translate(cx,cy);ctx.rotate(r);ctx.translate(-cx,-cy);
+ try{return fn()}finally{ctx.restore();ROTA.pop();ROTS.delete(R);R.splice(0,4,...o)}}
 // desa com era el poble abans de cap canvi (per poder previsualitzar sense acumular)
 // portes que van lligades al seu lloc: si el lloc es mou a l'admin, la porta el segueix
 const pobAtt=()=>[[DUMP,BRDOOR],[FERZ,FERDOOR],[CONZ,CONDOOR]].concat(typeof TURZ!=='undefined'&&typeof TURDOOR!=='undefined'?[[TURZ,TURDOOR]]:[]);
-function pobAttFix(){if(!POBB||!POBB.att)return;pobAtt().forEach(([z,p],i)=>{const o=POBB.att[i];if(o){p.x=z[0]+o[0];p.y=z[1]+o[1]}})}
+function pobAttFix(){if(!POBB||!POBB.att)return;pobAtt().forEach(([z,p],i)=>{const o=POBB.att[i],s=POBB.attS&&POBB.attS[i],a=zDeg(z);if(!o)return;if(a&&s){const dx=o[0]-s[0]/2,dy=o[1]-s[1]/2,r=a*Math.PI/180,cx=(z[0]+z[2])/2,cy=(z[1]+z[3])/2;p.x=cx+dx*Math.cos(r)-dy*Math.sin(r);p.y=cy+dx*Math.sin(r)+dy*Math.cos(r)}else{p.x=z[0]+o[0];p.y=z[1]+o[1]}})}
 function pobLamps(A){try{const L=A.filter(q=>Array.isArray(q)&&q.length>=2).map(q=>[+q[0],+q[1]]);VLAMPS0.splice(0,VLAMPS0.length,...L.map(q=>q.slice()));VLAMPS.splice(0,VLAMPS.length,...L.map(q=>q.slice()));VLFX=null;VSOL=null}catch(e){}}
-function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={lamps:(()=>{try{return VLAMPS0.map(l=>l.slice())}catch(e){return null}})(),att:pobAtt().map(([z,p])=>[p.x-z[0],p.y-z[1]]),vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],v[4],v[5]||0,v[6]||null]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y},mol:{x:MOLP.x,y:MOLP.y}}}
+function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={lamps:(()=>{try{return VLAMPS0.map(l=>l.slice())}catch(e){return null}})(),att:pobAtt().map(([z,p])=>[p.x-z[0],p.y-z[1]]),attS:pobAtt().map(([z])=>[z[2]-z[0],z[3]-z[1]]),vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],v[4],v[5]||0,v[6]||null]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y},mol:{x:MOLP.x,y:MOLP.y}}}
 function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q];VHOUSES[i][4]=v[4];VHOUSES[i][5]=v[5];VHOUSES[i][6]=v[6]});
- VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);if(POBB.mol)Object.assign(MOLP,POBB.mol);BOSCTR=null;POBPEN=null;POBDECO=null;if(POBB.lamps)pobLamps(POBB.lamps);pobAttFix()}
+ VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);if(POBB.mol)Object.assign(MOLP,POBB.mol);BOSCTR=null;POBPEN=null;POBDECO=null;ZROT={};ROTON=false;VSOL=null;if(POBB.lamps)pobLamps(POBB.lamps);pobAttFix()}
 // l'admin: com quedaria el poble amb aquests canvis (sense desar res), buit de gent
 async function admPreview(j,items){pobBase();pobReset();pobApply(j||{});if(items)admItems(items);YARD=null;if(yardOn){yardOn=false}enterYard();await new Promise(r=>setTimeout(r,300));return admSnap(1)}
 function pobApply(j){pobBase();
@@ -7323,6 +7332,7 @@ function pobApply(j){pobBase();
  if(j.lake&&typeof j.lake.x==='number'){LAKE.x=j.lake.x;LAKE.y=j.lake.y;LAKEPIER.x=j.lake.x;LAKEPIER.y=j.lake.y+LAKE.ry+18}
  if(Array.isArray(j.pen)&&j.pen.length===4)POBPEN=j.pen.slice();POBDECO=j.deco||null;
  if(Array.isArray(j.lamps))pobLamps(j.lamps);
+ ZROT={};for(const k in j.zr||{}){const a=(((+j.zr[k]||0)%360)+360)%360;if(a&&a%90===0)ZROT[k]=a}ROTON=Object.keys(ZROT).length>0;VSOL=null;
  pobAttFix();YARD=null}
 let POBPEN=null,POBDECO=null;
 // altres llocs del poble que l'admin pot moure (no són a VZ)
@@ -19649,6 +19659,19 @@ function histEscape(){if(!YARD)return;HPLAY=true;initAudio();const c0={x:cam.x,y
 // tutorial muy guiado de la escapada: un paso cada vez; avanza cuando lo haces
 let LOOK=null,ESCT=null,CAMS=0;
 // l'admin (mateix lloc) obre el joc amagat amb ?adm=1 per dibuixar els retrats i llegir personatges i escenes
+{const W=(f,k)=>function(...a){return zr(k,()=>f.apply(this,a))},WR=f=>function(R,...a){return zr(R,()=>f.call(this,R,...a))};
+ drawCem=W(drawCem,'cem');drawCemLot=W(drawCemLot,'cem');drawPast=W(drawPast,'PASTZ');drawTur=W(drawTur,'TURZ');drawDeix=W(drawDeix,'DUMP');drawRecic=W(drawRecic,'RECZ');drawPista=W(drawPista,'PISZ');
+ drawPet=W(drawPet,'PETZ');drawComZ=W(drawComZ,'com');drawConvent=W(drawConvent,'CONVR');drawCon=W(drawCon,'con');drawCamping=W(drawCamping,'cmp');drawSchool=W(drawSchool,'park');drawHip=W(drawHip,'hip');drawStands=W(drawStands,'camp');drawFerVilla=W(drawFerVilla,'fer');
+ shopBld=WR(shopBld);polBld=WR(polBld);obBuilding=WR(obBuilding);
+ const UP=f=>function(x,y,...a){if(!ROTA.length)return f.call(this,x,y,...a);const r=ROTA.reduce((s,q)=>s+q,0);ctx.save();ctx.translate(x,y);ctx.rotate(-r);ctx.translate(-x,-y);try{return f.call(this,x,y,...a)}finally{ctx.restore()}};
+ drawSign=UP(drawSign);drawSignLock=UP(drawSignLock);
+ vSolids=(f=>{let lastIn=null,lastSig='',out=null;return function(){if(!ROTON)return f();const act=[];for(const k in ZROT){const R=zArr(k);if(R)act.push([R,R.slice(),ZROT[k]])}
+  const sig=JSON.stringify(act.map(q=>[q[1],q[2]]));for(const [R,o,a] of act)R.splice(0,4,...zUnrot(o,a));
+  try{const res=f();if(res!==lastIn||sig!==lastSig||!out){out=res.map(q=>{for(const [R,o,a] of act){const U=zUnrot(o,a),cx=(o[0]+o[2])/2,cy=(o[1]+o[3])/2,rd=a*Math.PI/180,c=Math.cos(rd),s=Math.sin(rd),P=(x,y)=>[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c],inU=(x,y)=>x>=U[0]-30&&x<=U[2]+30&&y>=U[1]-30&&y<=U[3]+30;
+    if(q.r&&inU((q.r[0]+q.r[2])/2,(q.r[1]+q.r[3])/2)){const A=P(q.r[0],q.r[1]),B=P(q.r[2],q.r[3]);return Object.assign({},q,{r:[Math.min(A[0],B[0]),Math.min(A[1],B[1]),Math.max(A[0],B[0]),Math.max(A[1],B[1])]})}
+    if(q.s&&inU((q.s[0]+q.s[2])/2,(q.s[1]+q.s[3])/2)){const A=P(q.s[0],q.s[1]),B=P(q.s[2],q.s[3]);return Object.assign({},q,{s:[A[0],A[1],B[0],B[1]]})}
+    if(q.c&&inU(q.c[0],q.c[1])){const A=P(q.c[0],q.c[1]);return Object.assign({},q,{c:[A[0],A[1],q.c[2]]})}}return q});lastIn=res;lastSig=sig}return out}
+  finally{for(const [R,o] of act)R.splice(0,4,...o)}}})(vSolids)}
 if(/[?&]adm=1/.test(location.search))window.admEval=c=>eval(c);
 const ESC_STEPS=['tut.m','tut.0','tut.s0','tut.1','tut.2','tut.q','tut.b','tut.3','tut.4','tut.s1','tut.s3','tut.s2','tut.5'];
 // lo que tiene que pasar en cada paso (un gesto nuevo, hecho después de que salga el paso)
@@ -19969,22 +19992,22 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
    if(T2.bare){ctx.strokeStyle='#5a4636';ctx.lineWidth=3;for(let k=0;k<6;k++){const a=k*1.05+.3;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*34,py+Math.sin(a)*34);ctx.stroke()}}
    else{ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.arc(px+12,py+14,40,0,TAU);ctx.fill();const g=ctx.createRadialGradient(px-12,py-14,4,px,py,40);g.addColorStop(0,c[1]);g.addColorStop(1,c[0]);ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,40,0,TAU);ctx.fill()}}}
  // ayuntamiento: piedra, tejado, torre del reloj y balcón
- {const x=A[0],y=A[1],w=A[2]-A[0],h=A[3]-A[1];ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+10,y+12,w,h);ctx.fillStyle='#c9bba0';ctx.fillRect(x,y,w,h);roofRect(ctx,x,y,w,h*.62,'#a8492a',true,7);if(win)snowRoof(ctx,x,y,w,h*.62,true);
+ zr('ajunt',()=>{const x=A[0],y=A[1],w=A[2]-A[0],h=A[3]-A[1];ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+10,y+12,w,h);ctx.fillStyle='#c9bba0';ctx.fillRect(x,y,w,h);roofRect(ctx,x,y,w,h*.62,'#a8492a',true,7);if(win)snowRoof(ctx,x,y,w,h*.62,true);
   ctx.fillStyle='#bfb092';ctx.fillRect(x,y+h*.62,w,h*.38);ctx.fillStyle='#8a6a42';ctx.fillRect(x+30,y+h*.62+4,w-60,8);
   const tx=x+w/2-36,ty=y-40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(tx+8,ty+10,72,80);ctx.fillStyle='#d6c9ad';ctx.fillRect(tx,ty,72,80);ctx.fillStyle='#8f3d22';ctx.fillRect(tx-4,ty-6,80,20);if(win){ctx.fillStyle='rgba(246,249,253,.9)';ctx.fillRect(tx-2,ty-4,76,14)}
   ctx.fillStyle=on?'#fff3cf':'#f4efe4';ctx.beginPath();ctx.arc(tx+36,ty+40,18,0,TAU);ctx.fill();const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)/12*TAU,mn=d.getMinutes()/60*TAU;ctx.strokeStyle='#3a2c22';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(tx+36,ty+40);ctx.lineTo(tx+36+Math.sin(hr)*9,ty+40-Math.cos(hr)*9);ctx.moveTo(tx+36,ty+40);ctx.lineTo(tx+36+Math.sin(mn)*14,ty+40-Math.cos(mn)*14);ctx.stroke();
   ctx.fillStyle='#5a3a24';ctx.fillRect(x+w/2-22,y+h-6,44,16);for(const fx of [x+w/2-60,x+w/2+50]){ctx.fillStyle='#c94a3a';ctx.fillRect(fx,y+h-4,10,16);ctx.fillStyle='#f2c14e';ctx.fillRect(fx,y+h-4,10,5)}
-  drawSign(x+w/2,y+h+40,t2('v.place.ajunt'),1)}
+  drawSign(x+w/2,y+h+40,t2('v.place.ajunt'),1)});
  // tiendas: piensos, juguetes y la veterinaria
  shopBld(VZ.shop,'#9e4a2c','#4f8a4a',t2('v.place.feed'),'feed',t);shopBld(VZ.toys,'#b5532e','#d9a441',t2('v.place.toys'),'toys',t);shopBld(VZ.vet,'#999','#3f9a63',t2('yard.vet'),'vet',t);drawCem(t);shopBld(VZ.roba,'#7a4a6a','#6a7ab8',t2('v.place.roba'),'roba',t);
  // campo de concurso del pueblo: valla blanca, banderines, círculo, pleta y cuatro torres de focos
- {const [x0,y0,x1,y1]=Cp,up=campUp();ctx.save();if(up){ctx.translate(0,y0+y1);ctx.scale(1,-1)}ctx.fillStyle=win?'rgba(255,255,255,.25)':'rgba(150,190,90,.25)';ctx.fillRect(x0,y0,x1-x0,y1-y0);const fc=win?'#7a5a3a':'#f2eee6',gx=(x0+x1)/2;ctx.strokeStyle=fc;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(gx-46,y1);ctx.lineTo(x0,y1);ctx.lineTo(x0,y0);ctx.lineTo(x1,y0);ctx.lineTo(x1,y1);ctx.lineTo(gx+46,y1);ctx.stroke();
+ zr('camp',()=>{const [x0,y0,x1,y1]=Cp,up=campUp();ctx.save();if(up){ctx.translate(0,y0+y1);ctx.scale(1,-1)}ctx.fillStyle=win?'rgba(255,255,255,.25)':'rgba(150,190,90,.25)';ctx.fillRect(x0,y0,x1-x0,y1-y0);const fc=win?'#7a5a3a':'#f2eee6',gx=(x0+x1)/2;ctx.strokeStyle=fc;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(gx-46,y1);ctx.lineTo(x0,y1);ctx.lineTo(x0,y0);ctx.lineTo(x1,y0);ctx.lineTo(x1,y1);ctx.lineTo(gx+46,y1);ctx.stroke();
   ctx.fillStyle=fc;for(let x=x0;x<=x1;x+=40){ctx.fillRect(x-3,y0-3,6,6);if(Math.abs(x-gx)>46)ctx.fillRect(x-3,y1-3,6,6)}
   // l'entrada: terra trepitjada, dos pals de fusta i el travesser amb banderetes
   ctx.fillStyle='rgba(205,180,130,.55)';ctx.beginPath();ctx.ellipse(gx,y1+4,52,20,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-50,y1-2,8,12);ctx.fillRect(gx+46,y1-2,8,12);ctx.fillStyle='#7a5532';ctx.fillRect(gx-54,y1-8,9,14);ctx.fillRect(gx+45,y1-8,9,14);ctx.fillStyle='#8a6440';ctx.fillRect(gx-56,y1-14,112,7);ctx.fillStyle='#d8483a';for(let k=0;k<7;k++){ctx.beginPath();ctx.moveTo(gx-48+k*16,y1-7);ctx.lineTo(gx-40+k*16,y1-7);ctx.lineTo(gx-44+k*16,y1+1);ctx.closePath();ctx.fill()}for(let y=y0;y<=y1;y+=40){ctx.fillRect(x0-3,y-3,6,6);ctx.fillRect(x1-3,y-3,6,6)}
   for(let k=0;k<6;k++){const fx2=x0+90+k*70,fl=k%2?'#f2eee6':'#d8483a';for(const fy2 of [y1-120,y1-60]){ctx.strokeStyle='#5a4a3a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx2,fy2);ctx.lineTo(fx2,fy2-16);ctx.stroke();ctx.fillStyle=fl;ctx.beginPath();ctx.moveTo(fx2,fy2-16);ctx.lineTo(fx2+12,fy2-12);ctx.lineTo(fx2,fy2-8);ctx.fill()}}
   ctx.setLineDash([8,6]);ctx.strokeStyle='rgba(255,250,230,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x0+150,y0+140,64,0,TAU);ctx.stroke();ctx.setLineDash([]);
-  fenceRect([x1-170,y0+60,x1-50,y0+180]);ctx.restore();const cx=(x0+x1)/2,cy=(y0+y1)/2,sy=up?y0-28:y1+28;for(const [mx,my] of CAMPM())mast(mx,my,cx,cy,on,1);if(FEAT.fil&&!HIST.met&&(HIST.s||0)<=1)drawSignLock(cx,sy,t2('v.place.camp'));else drawSign(cx,sy,t2('v.place.camp'),1)}
+  fenceRect([x1-170,y0+60,x1-50,y0+180]);ctx.restore();const cx=(x0+x1)/2,cy=(y0+y1)/2,sy=up?y0-28:y1+28;for(const [mx,my] of CAMPM())mast(mx,my,cx,cy,on,1);if(FEAT.fil&&!HIST.met&&(HIST.s||0)<=1)drawSignLock(cx,sy,t2('v.place.camp'));else drawSign(cx,sy,t2('v.place.camp'),1)});
  // la granja de en Max: nave con placas solares, silo, tractor eléctrico, campos en hileras perfectas y un enjambre de drones
  if(!mxBuilt())mxSite(t);else {const [x0,y0,x1,y1]=M;ctx.fillStyle='rgba(120,150,70,.35)';ctx.fillRect(x0+20,y0+240,x1-x0-20,y1-y0-250);ctx.strokeStyle=win?'rgba(255,255,255,.7)':'rgba(70,110,40,.55)';ctx.lineWidth=5;for(let y=y0+256;y<y1-10;y+=18){ctx.beginPath();ctx.moveTo(x0+34,y);ctx.lineTo(x1-14,y);ctx.stroke()}
   ctx.strokeStyle='#c6ccd2';ctx.lineWidth=3;ctx.strokeRect(x0+20,y0+240,x1-x0-20,y1-y0-250);
