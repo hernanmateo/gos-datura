@@ -67,6 +67,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #pR{border-left:1px solid var(--line);overflow:auto;padding:12px}#pWho div{font-size:13px;padding:3px 6px;border-radius:8px;cursor:pointer}#pWho div:hover{background:var(--pan2)}
 .wrapH{display:grid;grid-template-columns:230px 1fr 440px;min-height:0;height:100%}
 .wrapH>*{overflow:auto;padding:12px;min-height:0}
+#aL{border-right:1px solid var(--line)}
+.wrapT{display:grid;grid-template-columns:340px 1fr;min-height:0;height:100%}.wrapT>*{overflow:auto;padding:12px;min-height:0}#tL{border-right:1px solid var(--line)}
+#tList div{padding:4px 8px;border-radius:8px;cursor:pointer;font-size:13px}#tList div:hover{background:var(--pan2)}#tList div.cur{background:rgba(239,187,92,.18);color:var(--acc)}#tList div.br{padding-left:22px;color:var(--mut)}#tList div.br.cur{color:var(--acc)}
+.tFase{margin:10px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+#tM{max-width:980px}#tM h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 6px}
+.tRel{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px}.tLk{margin:0 6px 6px 0;padding:5px 10px;font-size:13px}
+.tBr{display:inline-block;background:rgba(239,187,92,.15);color:var(--acc);border-radius:8px;padding:4px 10px;margin:0 0 6px}
+.tDlg p{margin:0 0 6px;font-size:14px;line-height:1.4}#aR{border-left:1px solid var(--line)}
+#aList div{padding:5px 8px;border-radius:9px;cursor:pointer;font-size:13px}#aList div:hover{background:var(--pan2)}#aList div.cur{background:rgba(239,187,92,.18);color:var(--acc)}
+.aG{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;margin:6px 0}
+.aG .f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+#aM input[type=color]{width:44px!important;height:28px;padding:0;border:0;background:none;flex:none}#aForm .row>*{flex:none}
+.aCard{display:grid;grid-template-columns:96px 1fr;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.aCard img{width:96px;height:96px;background:#4a6a30;border-radius:10px}.aCard>.row{grid-column:1/-1}
+.aPics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.aPics figure{margin:0;text-align:center}.aPics img{width:100%;border-radius:50%;background:#2a221b}.aPics figcaption{font-size:11px;color:var(--mut)}
 #hL{border-right:1px solid var(--line)}#hR{border-left:1px solid var(--line)}
 #hList div{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:9px;cursor:pointer;font-size:13px}
 #hList div:hover{background:var(--pan2)}#hList div.cur{background:rgba(239,187,92,.18);color:var(--acc)}
@@ -94,7 +108,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
  <nav id="tabs">
   <button type="button" data-tab="lv" aria-pressed="true">Nivells</button>
   <button type="button" data-tab="poble" aria-pressed="false">Poble</button>
-  <button type="button" data-tab="hist" aria-pressed="false">Història</button>
+  <button type="button" data-tab="story" aria-pressed="false">Història</button>
+  <button type="button" data-tab="hist" aria-pressed="false">Personatges</button>
+  <button type="button" data-tab="an" aria-pressed="false">Animals</button>
  </nav>
  <span class="sp"></span>
  <span id="status"></span>
@@ -176,22 +192,35 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 </div>
 
 <div class="wrapP" id="pPoble" hidden>
- <main id="pM"><div id="pTop"><span class="note" style="margin:0;padding:6px 10px">Arrossega un lloc o una casa per moure'l. Arrossega la cantonada de baix a la dreta per fer-lo més gran o més petit. Roda o dos dits: zoom. Espai + arrossegar: moure el mapa.</span></div><canvas id="pCv"></canvas>
+ <main id="pM"><div id="pTop"><label class="chk" style="margin:0 8px 0 0;white-space:nowrap"><input type="checkbox" id="pEd"> Camins i riu</label><span class="note" style="margin:0;padding:6px 10px">Arrossega un lloc o una casa per moure'l. Arrossega la cantonada de baix a la dreta per fer-lo més gran o més petit. Roda o dos dits: zoom. Espai + arrossegar: moure el mapa.</span></div><canvas id="pCv"></canvas>
   <div id="pZoom"><button type="button" data-pz="in">+</button><button type="button" data-pz="out">−</button><button type="button" data-pz="fit">Tot</button></div></main>
  <aside id="pR"><h2>Seleccionat</h2><div id="pSel"><p class="note">Toca un lloc o una casa.</p></div>
+  <h2>Què es veu a la foto</h2><p class="note" style="margin:0 0 6px">Coses que no hi són des del principi. Encén i apaga per veure-les (no canvia el joc). Després toca «Previsualitza».</p><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button type="button" id="pItAll">Tot</button><button type="button" id="pItNone">Res</button></div><div id="pIt" style="columns:2;font-size:12px"></div>
   <h2>Qui viu on</h2><div id="pWho"></div>
-  <h2>Desar</h2><div class="row"><button type="button" class="pri" id="pSave">Desa</button><button type="button" id="pPlay">Juga amb els meus canvis</button></div><div class="row" style="margin-top:6px"><button type="button" id="pUndo">Desfés</button><button type="button" id="pReset">Torna-ho tot com era</button></div>
-  <p class="note">«Desa» escriu <b>poble.json</b> a la carpeta <b>niveles</b>. Moure llocs pot deixar coses mal posades (camins, decorats): prova-ho al joc. Els veïns van als llocs nous sols.</p></aside>
+  <h2>Desar</h2><div class="row"><button type="button" id="pPrev">Previsualitza</button><button type="button" class="pri" id="pSave">Desa</button><button type="button" id="pPlay">Juga amb els meus canvis</button></div><div class="row" style="margin-top:6px"><button type="button" id="pUndo">Desfés</button><button type="button" id="pReset">Torna-ho tot com era</button></div>
+  <p class="note"><b>Previsualitza</b>: torna a fer la foto del poble buit amb els teus canvis, sense desar res. <b>Desa</b>: escriu <b>poble.json</b> a la carpeta <b>niveles</b> (és el que val per a tothom). <b>Juga amb els meus canvis</b>: obre el joc en aquest navegador amb els canvis, sense escriure cap fitxer.</p></aside>
 </div>
 <div class="wrapH" id="pHist" hidden>
  <aside id="hL"><input id="hQ" placeholder="Busca un personatge…"><div id="hList"></div></aside>
  <main id="hM">
   <div id="hHead"><img id="hImg" alt=""><div><h2 id="hName" style="margin:0 0 4px;font-size:18px;color:var(--ink);text-transform:none;letter-spacing:0"></h2><textarea id="hDesc" rows="3" style="width:100%;margin:0 0 8px;font-size:13px" placeholder="Qui és, què fa, com és…"></textarea><div id="hModes" class="row" style="justify-content:flex-start"></div><p class="note" id="hModeNote" style="margin-top:8px"></p></div></div>
+  <div id="hRel" class="note" style="margin-top:10px"></div>
   <div id="hForm"></div>
   <div class="row" style="margin-top:12px"><button type="button" class="pri" id="hSave">Desa</button><button type="button" id="hPlay">Juga amb els meus canvis</button><button type="button" id="hReset">Treu els canvis d'aquest personatge</button></div>
   <p class="note" id="hSaveNote">«Desa» escriu <b>personatges.json</b> a la carpeta <b>niveles</b>. Els canvis també queden en aquest navegador per provar-los al joc.</p>
  </main>
  <aside id="hR"><h2>Diàlegs</h2><input id="hDq" placeholder="Busca en tots els diàlegs…"><div id="hDlg"></div></aside>
+</div>
+<div class="wrapT" id="pStory" hidden>
+ <aside id="tL"><input id="tQ" placeholder="Busca a la història (persona, lloc, nivell…)"><div id="tList"></div></aside>
+ <main id="tM"></main>
+</div>
+<div class="wrapH" id="pAn" hidden>
+ <aside id="aL"><input id="aQ" placeholder="Busca una raça…"><div id="aList"></div></aside>
+ <main id="aM"><div id="aHead"></div><div id="aForm"></div>
+  <div class="row" style="margin-top:12px"><button type="button" class="pri" id="aSave">Desa</button><button type="button" id="aPlay">Juga amb els meus canvis</button><button type="button" id="aReset">Treu els canvis d'aquesta raça</button></div>
+  <p class="note">«Desa» escriu <b>animals.json</b> a la carpeta <b>niveles</b>. «Juga amb els meus canvis» obre el joc en aquest navegador amb els canvis, sense escriure cap fitxer.</p></main>
+ <aside id="aR"><h2>Variants</h2><div id="aVar"></div></aside>
 </div>
 <iframe id="hFr" title="joc" style="position:absolute;width:10px;height:10px;left:-50px;top:-50px;border:0" aria-hidden="true"></iframe>
 <div id="toast"></div>
@@ -307,7 +336,7 @@ $('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.25,r.width/2,r
 addEventListener('resize',resize);
 
 // ---------- eines ----------
-const HELP={sel:'Toca un element per triar-lo. Arrossega\'l per moure\'l, o arrossega els punts blancs. Doble clic en una línia afegeix un punt; doble clic en un punt el treu. Espai + arrossegar (o dos dits) mou el mapa.',
+const HELP={sel:'Toca un element per triar-lo. Arrossega\'l per moure\'l, o arrossega els punts blancs. Per afegir un punt al mig d\'un tram, arrossega el «+» groc que hi ha al mig (o fes doble clic a la línia); doble clic en un punt el treu. Espai + arrossegar (o dos dits) mou el mapa.',
  muro:'Toca el mapa punt a punt per dibuixar el mur. Quan acabis, toca «Fet» (o Intro). Deixa forats perquè passin les ovelles (mínim 150).',barranco:'Toca el mapa punt a punt i, per acabar, «Fet». Després, a la dreta, tria cap a quin costat és el buit.',
  rio:'Toca punts d\'una punta a l\'altra del mapa i, per acabar, «Fet». Només hi ha un riu.',puente:'Arrossega un rectangle sobre el riu. Ha de quedar recte amb el camí.',estanque:'Clica al centre i arrossega per la mida.',
  casa:'Arrossega al mapa per fer el rectangle de la casa (o toca un cop i surt de mida normal). Queda posada en deixar anar.',calle:'Arrossega al mapa per fer el rectangle d\'empedrat. Queda posat en deixar anar.',camino:'Toca punts des de la sortida fins a la porta del corral i, per acabar, «Fet». El camí d\'abans se substitueix.',
@@ -362,6 +391,7 @@ function handles(s){if(!s)return [];const o=[],P=(arr,kind)=>arr.forEach((q,k)=>
   const P2=lv.pen,gp=k=>{const [x0,y0,x1,y1]=P2.rect,v=P2.gateRange[k];return P2.gate==='left'?[x0,v]:P2.gate==='top'?[v,y0]:[v,y1]};
   [0,1].forEach(k=>o.push({kind:'gate',k,get:()=>gp(k),set:v=>{const [x0,y0,x1,y1]=P2.rect,a=P2.gate==='left'?Math.max(y0+10,Math.min(y1-10,v[1])):Math.max(x0+10,Math.min(x1-10,v[0]));P2.gateRange[k]=a;P2.gateRange.sort((p,q)=>p-q)}}))}
  if(s.t==='pond'){const c=lv.pond.center;o.push({kind:'pondR',get:()=>[c[0]+lv.pond.radius,c[1]],set:v=>{lv.pond.radius=r5(Math.max(40,Math.hypot(v[0]-c[0],v[1]-c[1])))}})}
+ {const arr=selPts();if(arr)for(let k=0;k<arr.length-1;k++){const a=arr[k],b=arr[k+1];o.push({kind:'mid',k,get:()=>[(a[0]+b[0])/2,(a[1]+b[1])/2],set:()=>{}})}}
  if(s.t==='tren')o.push({kind:'paso',get:()=>[lv.tren.x,lv.tren.paso],set:v=>{lv.tren.x=v[0];lv.tren.paso=v[1]}});
  return o}
 function moveSel(s,dx,dy){const mv=a=>a.forEach(q=>{q[0]+=dx;q[1]+=dy});
@@ -379,6 +409,7 @@ cv.addEventListener('pointerdown',e=>{if(!lv)return;cv.setPointerCapture(e.point
  if(space||e.button===1||e.button===2){pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};return}
  const p=evW(e),q=[r5(p[0]),r5(p[1])];
  if(tool==='sel'){const hd=handles(sel).find(h=>{const v=h.get();return Math.hypot(v[0]-p[0],v[1]-p[1])<12/view.s+4});
+  if(hd&&hd.kind==='mid'){const arr=selPts();snap();const q=[r5(p[0]),r5(p[1])];arr.splice(hd.k+1,0,q);changed();drag={h:{kind:'pt',k:hd.k+1,get:()=>q,set:v=>{q[0]=v[0];q[1]=v[1]}},moved:false};return}
   if(hd){if(e.detail>=2&&hd.kind==='pt'){const arr=selPts();if(arr&&arr.length>2){snap();arr.splice(hd.k,1);changed()}return}snap();drag={h:hd,moved:false};return}
   const hit=hitAt(p);
   if(e.detail>=2&&hit&&sel&&hit.t===sel.t&&hit.i===sel.i){const arr=selPts();if(arr){const [,k]=polyD(p,arr);if(k>=0){snap();arr.splice(k+1,0,q);changed()}}return}
@@ -523,7 +554,7 @@ function draw(){const d=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.fillSt
  // selecció i elements sota el ratolí
  if(hover&&tool==='sel'&&!drag)outline(hover,'rgba(255,255,255,.45)');
  if(sel)outline(sel,'#efbb5c');
- for(const h of handles(sel)){const q=h.get(),r=(h.kind==='gate'?9:7)/view.s;g.fillStyle=h.kind==='gate'?'#efbb5c':'#fff';g.strokeStyle='#17130f';g.lineWidth=2.5/view.s;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.stroke()}
+ for(const h of handles(sel)){const q=h.get();if(h.kind==='mid'){const r=5/view.s;g.fillStyle='rgba(239,187,92,.85)';g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.strokeStyle='#17130f';g.lineWidth=1.6/view.s;g.beginPath();g.moveTo(q[0]-r*.6,q[1]);g.lineTo(q[0]+r*.6,q[1]);g.moveTo(q[0],q[1]-r*.6);g.lineTo(q[0],q[1]+r*.6);g.stroke();continue}const r=(h.kind==='gate'?9:7)/view.s;g.fillStyle=h.kind==='gate'?'#efbb5c':'#fff';g.strokeStyle='#17130f';g.lineWidth=2.5/view.s;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.stroke()}
  if(draft){const pts=draft.hover?[...draft.pts,draft.hover]:draft.pts;g.setLineDash([20,12]);g.strokeStyle=draft.tool==='rio'?'#7fc6dd':draft.tool==='barranco'?'#c0603a':draft.tool==='camino'?'#e8d9a0':(WC[wallType]||WC.stone)[0];g.lineWidth=draft.tool==='rio'?40:14;line(pts);g.stroke();g.setLineDash([])}
  if(drag&&drag.rect){const a=drag.a,b=drag.b;g.setLineDash([16,10]);g.strokeStyle='#efbb5c';g.lineWidth=4/view.s;g.strokeRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));g.setLineDash([])}
  for(const x of issues.where){g.strokeStyle='#ff6a4a';g.lineWidth=6/view.s;g.beginPath();g.arc(x[0],x[1],40,0,7);g.stroke()}}
@@ -648,7 +679,10 @@ function hsIndex(){const D=[],seen=new Set(),src=HS.src,w=HS.fw;/* w.eval = admE
  const re=/\[((?:\s*\[\s*'[\w]+'\s*,\s*'[\w.]+'\s*\]\s*,?)+)\s*\]/g;let m;const groups=new Map();
  while((m=re.exec(src))){const ls=[...m[1].matchAll(/\[\s*'([\w]+)'\s*,\s*'([\w.]+)'\s*\]/g)].map(x=>({who:x[1],k:x[2]})).filter(l=>!seen.has(l.k));if(!ls.length)continue;const key=ls.map(l=>l.k).join();if(groups.has(key))continue;groups.set(key,1);ls.forEach(l=>seen.add(l.k));D.push({t:'Conversa',lines:ls})}
  // frases soltes: branques id==='x' … add('pref.')
- const pools={};for(const line of src.split('\n')){const ids=[...line.matchAll(/id===?'(\w+)'/g)].map(x=>x[1]);if(!ids.length)continue;for(const a of line.matchAll(/add\(([^)]*)\)/g))for(const p of a[1].matchAll(/'([\w.]+\.)'/g))for(const id of ids)(pools[id]=pools[id]||new Set()).add(p[1])}
+ const pools={},IDS=new Set(HS.ids),PFX=new Set(Object.keys(HS.tx).map(k=>{const m=k.match(/^(.*\.)\d+$/);return m&&m[1]}).filter(Boolean)),hasK=p=>PFX.has(p);
+ for(const line of src.split('\n')){for(const m2 of line.matchAll(/\[\s*'(\w+)'\s*,\s*'([\w.]+\.)'\s*\+/g))if(IDS.has(m2[1]))(pools[m2[1]]=pools[m2[1]]||new Set()).add(m2[2]);const ids=[...line.matchAll(/(?<![.\w])id===?'(\w+)'/g)].map(x=>x[1]);if(ids.length)for(const a of line.matchAll(/add\(([^)]*)\)/g))for(const p of a[1].matchAll(/'([\w.]+\.)'/g))for(const id of ids)(pools[id]=pools[id]||new Set()).add(p[1]);
+  // també: una línia on surt un sol personatge entre cometes i prefixos de frases (p. ex. 'agent' … 'v.agq.')
+  const q=[...new Set([...line.matchAll(/'(\w+)'/g)].map(x=>x[1]).filter(x=>IDS.has(x)))];if(q.length===1){for(const p of line.matchAll(/'([a-z][\w.]*\.)'/g))if(p[1].split('.').length>=2&&hasK(p[1]))(pools[q[0]]=pools[q[0]]||new Set()).add(p[1])}}
  for(const id of HS.ids)for(const k of Object.keys(HS.tx))if(k.startsWith('v.'+id+'.')){const p='v.'+id+'.';(pools[id]=pools[id]||new Set()).add(p)}
  for(const id in pools)for(const p of pools[id]){const ks=Object.keys(HS.tx).filter(k=>k.startsWith(p)&&/^\d+$/.test(k.slice(p.length))&&!seen.has(k));if(!ks.length)continue;ks.forEach(k=>seen.add(k));D.push({t:'Frases soltes ('+p.replace(/\.$/,'')+')',lines:ks.map(k=>({who:id,k}))})}
  // la resta de frases de diàleg del diccionari: no se sap qui les diu, però es poden buscar
@@ -659,7 +693,13 @@ function hsCount(id){if(!HS.dl)return [0,0];if(!HS.cnt){HS.cnt={};for(const g of
 function hsAv(id,mode){const b={...HS.av[id],...(HS.pj.av[id]||{})};if(mode==='base')return b;const m=HS.pj.mom[mode];return {...b,...(m&&m.av||{})}}
 function hsPortrait(id,A){const w=HS.fw;if(!w)return '';try{w.eval('PJ=null');return w.eval(`(()=>{const id=${JSON.stringify(id)},o=AV[id];AV[id]=${JSON.stringify(A)};for(const c in AVC)if(c===id||c.startsWith(id+'#'))delete AVC[c];delete MELA[id];const u=portraitOf(id);AV[id]=o;for(const c in AVC)if(c===id||c.startsWith(id+'#'))delete AVC[c];delete MELA[id];return u})()`)}catch(e){return ''}}
 function hsList(){const q=$('hQ').value.toLowerCase();$('hList').innerHTML=HS.ids.filter(i=>!q||HS.names[i].toLowerCase().includes(q)||i.includes(q)).map(i=>{if(!HS.img[i])HS.img[i]=hsPortrait(i,hsAv(i,'base'));const ch=HS.pj.av[i]||HS.pj.mom.some(m=>m.id===i);const nd=hsCount(i);return `<div data-id="${i}" class="${i===HS.cur?'cur':''}"><img src="${HS.img[i]}" alt="">${esc(HS.names[i])}${ch?' <b style="color:var(--acc)">•</b>':''}<small style="margin-left:auto;color:var(--mut)" title="diàlegs · frases">${nd[0]} · ${nd[1]}</small></div>`}).join('')}
-function hsPick(id){HS.cur=id;HS.mode='base';hsList();hsShow();hsDlg()}
+function hsPick(id){HS.cur=id;HS.mode='base';hsList();hsShow();hsDlg();hsRel()}
+function hsRel(){const id=HS.cur,nm=HS.names[id]||id,H=HOMEOF[id];let o='';
+ if(H!=null)o+=`<p style="margin:0 0 4px"><b>Casa ${H+1}:</b> ${esc((HOUSEH[H]||[]).join(' '))}</p>`;
+ const pl=Object.keys(ZPJ).filter(k=>ZPJ[k].includes(nm));if(pl.length)o+=`<p style="margin:0 0 4px"><b>Llocs:</b> ${pl.map(k=>esc(ZN[k]||k)+' ('+esc(ZPJ[k])+')').join(' · ')}</p>`;
+ const sc=(HS.dl||[]).filter(g=>!g.other&&g.lines.some(l=>l.who===id));if(sc.length)o+=`<p style="margin:0"><b>Escenes i missions (${sc.length}):</b> ${sc.map(g=>esc(g.t)).join(' · ')}</p>`;
+ $('hRel').innerHTML=o||'Sense casa ni lloc fix.';htFor(n=>(n.who||[]).includes(id)).then(L=>{if(HS.cur!==id||!L.length)return;$('hRel').insertAdjacentHTML('beforeend',`<p style="margin:6px 0 0"><b>A la història (${L.length}):</b> ${L.map(n=>`<a href="#" data-ht="${esc(n.id)}">${esc(n.t)}</a>`).join(' · ')}</p>`)})}
+$('hRel').onclick=e=>{const a=e.target.closest('[data-ht]');if(a){e.preventDefault();htGo(a.dataset.ht)}};
 function hsShow(){const id=HS.cur;if(!id)return;$('hName').textContent=HS.names[id];
  const moms=HS.pj.mom.map((m,i)=>[m,i]).filter(([m])=>m.id===id);
  $('hModes').innerHTML=`<button type="button" data-m="base" class="${HS.mode==='base'?'cur':''}">Sempre</button>`+moms.map(([m,i])=>`<button type="button" data-m="${i}" class="${HS.mode===i?'cur':''}">${esc((WHEN.find(w=>w[0]===m.when)||[0,m.when])[1])}</button>`).join('')+`<button type="button" data-m="add">+ Moment de la història</button>`;
@@ -674,11 +714,12 @@ function hsShow(){const id=HS.cur;if(!id)return;$('hName').textContent=HS.names[
   else if(t==='b')c=`<input type="checkbox" data-b="${k}" ${v?'checked':''} style="width:auto">`;
   else c=`<input type="range" min="0" max="1" step=".1" data-r="${k}" value="${+v||0}">`;
   return `<label class="f${chg?' chg':''}">${n}${c}</label>`}).join('')}
-function hsSet(k,v){const id=HS.cur,B={...HS.av[id]};if(HS.mode==='base'){const o=HS.pj.av[id]=HS.pj.av[id]||{};if(JSON.stringify(v)===JSON.stringify(B[k]))delete o[k];else o[k]=v;if(!Object.keys(o).length)delete HS.pj.av[id]}
+function hsSet(k,v,soft){const id=HS.cur,B={...HS.av[id]};if(HS.mode==='base'){const o=HS.pj.av[id]=HS.pj.av[id]||{};if(JSON.stringify(v)===JSON.stringify(B[k]))delete o[k];else o[k]=v;if(!Object.keys(o).length)delete HS.pj.av[id]}
  else{const m=HS.pj.mom[HS.mode];m.av=m.av||{};const b=hsAv(id,'base');if(JSON.stringify(v)===JSON.stringify(b[k]))delete m.av[k];else m.av[k]=v}
- pjSaveLocal();delete HS.img[id];hsShow();hsList()}
-$('hForm').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)hsSet(t.dataset.k,t.value);else if(t.dataset.r)hsSet(t.dataset.r,+t.value||0)});
-$('hForm').addEventListener('change',e=>{const t=e.target;if(t.dataset.o)hsSet(t.dataset.o,t.checked?(t.nextElementSibling.value||'#3a2a1a'):undefined);else if(t.dataset.b)hsSet(t.dataset.b,t.checked?1:undefined);else if(t.dataset.k&&t.tagName==='SELECT')hsSet(t.dataset.k,t.value)});
+ pjSaveLocal();delete HS.img[id];if(soft){$('hImg').src=hsPortrait(id,hsAv(id,HS.mode));return}hsShow();hsList()}
+// mentre llisques no es refà el formulari (si no, es perd el control); en deixar-lo anar, sí
+$('hForm').addEventListener('input',e=>{const t=e.target;if(t.tagName==='SELECT')return;if(t.dataset.k)hsSet(t.dataset.k,t.value,1);else if(t.dataset.r)hsSet(t.dataset.r,+t.value||0,1)});
+$('hForm').addEventListener('change',e=>{const t=e.target;if((t.type==='color'||t.type==='range')&&(t.dataset.k||t.dataset.r)){hsShow();hsList();return}if(t.dataset.o)hsSet(t.dataset.o,t.checked?(t.nextElementSibling.value||'#3a2a1a'):undefined);else if(t.dataset.b)hsSet(t.dataset.b,t.checked?1:undefined);else if(t.dataset.k&&t.tagName==='SELECT')hsSet(t.dataset.k,t.value)});
 $('hModes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='add'){HS.pj.mom.push({id:HS.cur,when:'jm',av:{}});HS.mode=HS.pj.mom.length-1;pjSaveLocal()}else HS.mode=b.dataset.m==='base'?'base':+b.dataset.m;hsShow();hsList()};
 $('hModeNote').addEventListener('change',e=>{if(e.target.id==='hWhen'){HS.pj.mom[HS.mode].when=e.target.value;pjSaveLocal();hsShow()}});
 $('hModeNote').addEventListener('click',e=>{if(e.target.id==='hDelM'){HS.pj.mom.splice(HS.mode,1);HS.mode='base';pjSaveLocal();hsShow();hsList()}});
@@ -695,16 +736,38 @@ $('hDq').oninput=hsDlg;
 $('hDesc').oninput=()=>{const id=HS.cur;if(!id)return;HS.pj.desc=HS.pj.desc||{};const v=$('hDesc').value.trim();if(!v||v===PJDESC[id])delete HS.pj.desc[id];else HS.pj.desc[id]=v;pjSaveLocal()};
 
 // ---------- Poble: el mapa del poble, amb els llocs i les cases, per moure'ls ----------
-const ZN={prado:'Prat comunal',pup:'Cadells',fair:'Fira',shop:'Botiga',toys:'Joguines',vet:'Veterinari',roba:'Roba',cem:'Cementiri',hortMax:'Hort (màxim)',pesca:'Pesca',hort:'Hort',plaza:'Plaça',ajunt:'Ajuntament',camp:'Camp de concurs',max:'Casa d\'en Max',granja:'Granja',granjaW:'Camí de la granja',gal:'Galliner',tur:'Turisme rural',kd:'Casa i jardí',deix:'Deixalleria',bosc:'Bosc',com:'Comissaria (després: escola de pastors, biblioteca o centre de dia)',fer:'Can Riera (casa de l\'Octavi)',park:'Parc',esc:'Escola',bib:'Biblioteca',con:'Consultori',hip:'Hípica',cmp:'Càmping'};
+const ZN={prado:'Prat comunal',pup:'Cadells',fair:'Fira',shop:'Botiga',toys:'Joguines',vet:'Veterinari',roba:'Roba',cem:'Cementiri',hortMax:'Hort (màxim)',pesca:'Pesca',hort:'Hort',plaza:'Plaça',ajunt:'Ajuntament',camp:'Camp de concurs',max:'Casa d\'en Max',granja:'Granja',granjaW:'Camí de la granja',gal:'Galliner',tur:'Turisme rural',kd:'Gossera (tancat dels gossos)',deix:'Deixalleria',bosc:'Bosc',com:'Comissaria',fer:'Can Riera',park:'Parc',esc:'Escola',bib:'Biblioteca',con:'Consultori',hip:'Hípica',cmp:'Càmping'};
+const ZNL={com:'Comissaria. Quan cau el règim es pot convertir en escola de pastors, biblioteca o centre de dia.',fer:'Can Riera: la casa de cap de setmana de l\'Octavi. Quan en Josep Maria perd, l\'Octavi marxa, la posa a la venda i la compra la Vera (enderroca els murs i fa un hort a la piscina).',hortMax:'L\'hort d\'en Max',kd:'La teva casa i el jardí',granjaW:'El camí que va a la granja'};
+// qui hi ha a cada lloc (qui el porta o hi treballa, i qui hi va sovint)
+const ZPJ={shop:'Pep (la botiga de pinso)',vet:'Rosa (veterinària)',toys:'Nuri',roba:'Nuri',pup:'Jaume (els cadells)',fair:'Paradistes de la fira, Dolors',plaza:'Montse, veïns, festes',ajunt:'Montse (alcaldessa), Mohamed (agutzil); Josep Maria si governa',bar:'Ramon',pesca:'Ramon (pescador)',max:'Max',hortMax:'Max',granja:'Quim, Max',granjaW:'Quim',gal:'Rosa (el terreny és seu; te\'l cedeix al final)',hort:'Rosa (el terreny és seu; te\'l cedeix al final)',tur:'Txell',hip:'Gemma',cmp:'Carla',esc:'Bernat (mestre), nens de la Laia i del Mohamed',bib:'Fina (bibliotecària)',con:'Elena (metgessa)',com:'Agent Roca; després, si és escola de pastors, Pau (becari)',fer:'Octavi; després, Vera',deix:'Mohamed',bosc:'Jaume (llenya i bolets)',kd:'Quim',prado:'Quim, el ramat',camp:'Concursos (jurat i pastors)',cem:'Visites de Tots Sants',park:'Famílies i nens'};
+// qui viu a cada casa al llarg de la història (número de casa = índex + 1)
+const HOMEOF={ramon:0,dolors:1,montse:2,txell:3,pep:5,nuri:10,jaume:11,rosa:12,vera:15,mohamed:16,edu:18,ferran:18,carla:19};
+const HBYE='Si el poble es buida i marxa (comiat amb maletes): queda tancada, en venda, i pot acabar de segona residència amb piscina.';
+const HOUSEH={0:['Ramon (el bar del seu avi)',HBYE],1:['Dolors',HBYE],2:['Montse, l\'alcaldessa. No marxa mai.'],3:['Txell (la masia de turisme rural és a part)',HBYE],5:['Pep (la botiga de pinso)',HBYE],10:['Nuri (la botiga de joguines)',HBYE],11:['Jaume',HBYE],12:['Rosa',HBYE],
+ 15:['Al principi: buida.','A mitja història s\'hi instal·la la Vera.','Si la Vera marxa durant el règim: buida. Quan l\'Octavi ven Can Riera, la Vera la compra.'],
+ 16:['Al principi: buida.','Hi entren en Mohamed (l\'agutzil), la Fàtima i els quatre fills.','Si retallen la plaça d\'agutzil, marxen: buida, segona residència o família nova.'],
+ 18:['Edu','A baix, la ferreteria d\'en Josep Maria (amb la Remei, en Pol i la Berta).',HBYE]};
+for(const i of [4,6,7,9,14,17])HOUSEH[i]=['Una família del poble (dels veïns dissenyats, es tria en començar).','Si el poble es buida, marxa amb comiat.','Després: segona residència amb piscina, o una família nova si hi ha escola.'];
+for(const i of [8,13])HOUSEH[i]=['Al principi: buida, en venda.','Quan obre l\'escola hi pot entrar una família nova (la primera, en Carles i l\'Anna, porta l\'AFA).','Si el poble es buida: segona residència (gent de ciutat els caps de setmana).'];
+const XZN={JARZ:'Jardí de casa',PASTZ:'Pleta del ramat',PETZ:'Petanca',PISZ:'Pista (on era la deixalleria)',RECZ:'Punt de reciclatge',DUMP:'Abocador',TURZ:'Porta del turisme rural',CONVR:'Església i convent',BOSC0:'Bosc clar (bolets fàcils)',BARZ0:'Terrassa del bar',PATIN:'Pati de l\'escola',HARN:'Pista de la hípica',pen:'Corral de casa (ovelles)'};
+for(const k in XZN)ZN['x:'+k]=XZN[k];ZN['x:pen']=XZN.pen;
 const PB={on:0,base:null,vz:{},vh:{},who:{},paths:[],river:[],sel:null,view:{x:0,y:0,s:.2},drag:null,undo:[],ov:{vz:{},vh:{}}};
 async function gameFw(){if(HS.fw)return HS.fw;const fr=$('hFr');if(!fr.src||!fr.src.includes('adm=1')){fr.src='index.html?adm=1';await new Promise(r=>fr.onload=r)}const w=fr.contentWindow;
  for(let k=0;k<80;k++){try{if(w.admEval&&w.admEval('typeof AV')==='object')break}catch(e){}await new Promise(r=>setTimeout(r,150))}HS.fw={eval:c=>w.admEval(c)};try{HS.fw.eval('PJ=null')}catch(e){}return HS.fw}
 async function pbInit(){if(PB.on)return;PB.on=1;const fw=await gameFw();
  const d=JSON.parse(fw.eval(`JSON.stringify({vz:Object.fromEntries(Object.keys(VZ).filter(k=>k!=='bar'&&Array.isArray(VZ[k])&&VZ[k].length===4).map(k=>[k,VZ[k]])),vh:VHOUSES.map(h=>h.slice(0,4)),who:NAMEDH,paths:VPATHS,river:VRIVER,chx:CHX})`));
+ try{const x=JSON.parse(fw.eval('JSON.stringify({xz:admXZ(),lake:{x:LAKE.x,y:LAKE.y,rx:LAKE.rx,ry:LAKE.ry},mol:MOLP})'));for(const k in x.xz)d.vz['x:'+k]=x.xz[k];d.lake=x.lake;d.mol=x.mol}catch(e){}
+ try{const r=await fetch(BASE+'casa.json',{cache:'no-store'});if(r.ok){const c=await r.json();if(c.pen&&c.pen.rect)d.vz['x:pen']=c.pen.rect.slice()}}catch(e){}
  PB.base=JSON.parse(JSON.stringify(d));try{const r=await fetch(BASE+'poble.json',{cache:'no-store'});if(r.ok)PB.ov=await r.json()}catch(e){}const A=admGet();if(A.poble)PB.ov=A.poble;PB.ov.vz=PB.ov.vz||{};PB.ov.vh=PB.ov.vh||{};
  // què és cada lloc ara (amb els canvis)
  PB.vz={};for(const k in d.vz)PB.vz[k]=(PB.ov.vz[k]||d.vz[k]).slice();PB.vh=d.vh.map((v,i)=>(PB.ov.vh[i]||v).slice());PB.who=d.who;PB.paths=d.paths;PB.river=d.river;PB.chx=d.chx;
- pbFit();pbWho();pbDraw()}
+ for(const k in PB.ov.xz||{})if(PB.vz['x:'+k])PB.vz['x:'+k]=PB.ov.xz[k].slice();if(PB.ov.pen)PB.vz['x:pen']=PB.ov.pen.slice();
+ PB.paths=PB.paths.map((P,i)=>(PB.ov.paths&&PB.ov.paths[i]||P).map(p=>p.slice()));if(PB.ov.river)PB.river=PB.ov.river.map(p=>p.slice());PB.lake=d.lake;PB.mol=d.mol;
+ pbFit();pbWho();pbDraw();pbPhoto()}
+// la foto del poble de veritat, dibuixada pel joc, de fons
+function pbItems(){$('pIt').innerHTML=PB.its.map(([k,n])=>`<label class="chk" style="display:block;margin:2px 0"><input type="checkbox" data-it="${k}" ${PB.on_.has(k)?'checked':''}> ${esc(n)}</label>`).join('')}
+async function pbPhoto(){$('pTop').querySelector('.note').textContent='Fent la foto del poble…';if(!PB.its){try{PB.its=JSON.parse(HS.fw.eval('JSON.stringify(ADMIT)'))}catch(e){PB.its=[]}PB.on_=new Set(PB.its.map(x=>x[0]));pbItems()}try{const o=await HS.fw.eval('admPreview('+JSON.stringify(PB.ov||{})+','+JSON.stringify([...PB.on_])+')');if(o&&o.url){const i=new Image();i.onload=()=>{PB.img=i;PB.imgR=[o.x,o.y,o.w,o.h];pbDraw()};i.src=o.url}}catch(e){}
+ $('pTop').querySelector('.note').textContent='Arrossega un lloc o una casa per moure\'l; la cantonada de baix a la dreta canvia la mida. «Camins i riu»: arrossega els punts, doble clic a la línia afegeix un punt, selecciona\'l i prem Supr per treure\'l. Roda: zoom. Espai + arrossegar: moure el mapa.'}
 const pcv=$('pCv'),pg=pcv.getContext('2d');
 function pbSize(){const r=pcv.getBoundingClientRect(),dp=devicePixelRatio||1;pcv.width=r.width*dp;pcv.height=r.height*dp}
 function pbBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k in PB.vz){const z=PB.vz[k];x0=Math.min(x0,z[0]);y0=Math.min(y0,z[1]);x1=Math.max(x1,z[2]);y1=Math.max(y1,z[3])}return [x0-200,y0-200,x1+200,y1+200]}
@@ -713,14 +776,22 @@ const pbW=(e)=>{const r=pcv.getBoundingClientRect();return [(e.clientX-r.left-PB
 const hrect=v=>[v[0]-v[2]/2,v[1]-v[3]/2,v[0]+v[2]/2,v[1]+v[3]/2];
 function pbOwner(i){return Object.keys(PB.who).filter(k=>PB.who[k]===i).map(k=>HS.names[k]||k[0].toUpperCase()+k.slice(1))}
 function pbDraw(){if(!PB.base)return;const dp=devicePixelRatio||1,V=PB.view,g=pg;g.setTransform(1,0,0,1,0,0);g.fillStyle='#3d5a2a';g.fillRect(0,0,pcv.width,pcv.height);g.setTransform(V.s*dp,0,0,V.s*dp,V.x*dp,V.y*dp);
+ if(PB.img){const [x,y,w,hh]=PB.imgR;g.drawImage(PB.img,x,y,w,hh)}
+ const ED=$('pEd').checked;g.globalAlpha=PB.img?(ED?.75:.35):1;
  g.strokeStyle='#4f8fb0';g.lineWidth=90;g.lineCap='round';g.lineJoin='round';g.beginPath();PB.river.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
- g.strokeStyle='#c9b48a';g.lineWidth=34;for(const P of PB.paths){g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
+ g.strokeStyle='#c9b48a';g.lineWidth=34;for(const P of PB.paths){g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}g.globalAlpha=1;
+ if(ED){const r=11/V.s;const pt=(p,s,c)=>{g.fillStyle=s?'#efbb5c':c;g.strokeStyle='#111';g.lineWidth=1.5/V.s;g.beginPath();g.arc(p[0],p[1],s?r*1.4:r,0,6.29);g.fill();g.stroke()};
+  const mid=L=>{for(let j=0;j<L.length-1;j++){const a=L[j],b=L[j+1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,r2=7/V.s;g.fillStyle='rgba(239,187,92,.9)';g.beginPath();g.arc(x,y,r2,0,6.29);g.fill();g.strokeStyle='#111';g.lineWidth=1.6/V.s;g.beginPath();g.moveTo(x-r2*.6,y);g.lineTo(x+r2*.6,y);g.moveTo(x,y-r2*.6);g.lineTo(x,y+r2*.6);g.stroke()}};mid(PB.river);PB.paths.forEach(mid);
+  PB.river.forEach((p,j)=>pt(p,PB.pt&&PB.pt.r&&PB.pt.j===j,'#8fd0ff'));PB.paths.forEach((P,i)=>P.forEach((p,j)=>pt(p,PB.pt&&!PB.pt.r&&PB.pt.i===i&&PB.pt.j===j,'#f4e2b8')))}
+ if(PB.lake){g.strokeStyle='rgba(143,208,255,.9)';g.lineWidth=2/V.s;g.beginPath();g.ellipse(PB.lake.x,PB.lake.y,PB.lake.rx,PB.lake.ry,0,0,6.29);g.stroke()}
  const fs=13/V.s;g.font=`600 ${fs}px Outfit,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
  const ks=Object.keys(PB.vz).sort((a,b)=>{const A=PB.vz[a],B=PB.vz[b];return (B[2]-B[0])*(B[3]-B[1])-(A[2]-A[0])*(A[3]-A[1])});
- ks.forEach((k,i)=>{const z=PB.vz[k],sel=PB.sel&&PB.sel.t==='z'&&PB.sel.k===k,ch=JSON.stringify(z)!==JSON.stringify(PB.base.vz[k]);g.fillStyle=`hsla(${(i*47)%360},45%,55%,${sel?.38:.18})`;g.fillRect(z[0],z[1],z[2]-z[0],z[3]-z[1]);g.strokeStyle=sel?'#efbb5c':ch?'#f0a060':'rgba(255,255,255,.45)';g.lineWidth=(sel?3:1.5)/V.s;g.strokeRect(z[0],z[1],z[2]-z[0],z[3]-z[1]);
+ ks.forEach((k,i)=>{const z=PB.vz[k],sel=PB.sel&&PB.sel.t==='z'&&PB.sel.k===k,ch=JSON.stringify(z)!==JSON.stringify(PB.base.vz[k]);g.fillStyle=`hsla(${(i*47)%360},45%,55%,${sel?.3:PB.img?.06:.18})`;g.fillRect(z[0],z[1],z[2]-z[0],z[3]-z[1]);g.strokeStyle=sel?'#efbb5c':ch?'#f0a060':'rgba(255,255,255,.45)';g.lineWidth=(sel?3:1.5)/V.s;g.strokeRect(z[0],z[1],z[2]-z[0],z[3]-z[1]);
   g.fillStyle='#fff';g.fillText(ZN[k]||k,(z[0]+z[2])/2,z[1]+fs*1.1);if(sel){g.fillStyle='#efbb5c';g.fillRect(z[2]-10/V.s,z[3]-10/V.s,20/V.s,20/V.s)}});
- g.fillStyle='#9a4a2e';g.fillRect(PB.chx-70,545-95,140,190);g.fillStyle='#fff';g.fillText('Església',PB.chx,545);
- PB.vh.forEach((v,i)=>{const [x0,y0,x1,y1]=hrect(v),sel=PB.sel&&PB.sel.t==='h'&&PB.sel.i===i;g.fillStyle=sel?'#e07a4a':'#b5532e';g.fillRect(x0,y0,x1-x0,y1-y0);g.strokeStyle=sel?'#efbb5c':'rgba(0,0,0,.35)';g.lineWidth=(sel?3:1)/V.s;g.strokeRect(x0,y0,x1-x0,y1-y0);
+ if(!PB.img){g.fillStyle='#9a4a2e';g.fillRect(PB.chx-70,545-95,140,190);g.fillStyle='#fff';g.fillText('Església',PB.chx,545)}
+ if(PB.lake){g.fillStyle='#fff';g.fillText('Llac (pesca)',PB.lake.x,PB.lake.y)}if(PB.mol){g.fillStyle='#fff';g.fillText('Molí de vent',PB.mol.x,PB.mol.y-60)}
+ {const z=PB.vz['x:JARZ'];if(z){g.fillStyle='#fff';g.fillText('Casa d\'en Quim',(z[0]+z[2])/2,z[1]-40)}}
+ PB.vh.forEach((v,i)=>{const [x0,y0,x1,y1]=hrect(v),sel=PB.sel&&PB.sel.t==='h'&&PB.sel.i===i;g.fillStyle=sel?'rgba(224,122,74,.6)':PB.img?'rgba(181,83,46,.12)':'#b5532e';g.fillRect(x0,y0,x1-x0,y1-y0);g.strokeStyle=sel?'#efbb5c':'rgba(0,0,0,.35)';g.lineWidth=(sel?3:1)/V.s;g.strokeRect(x0,y0,x1-x0,y1-y0);
   const o=pbOwner(i);g.fillStyle='#fff';g.fillText(o.length?o.join(', '):'casa '+(i+1),v[0],v[1]);if(sel){g.fillStyle='#efbb5c';g.fillRect(x1-10/V.s,y1-10/V.s,20/V.s,20/V.s)}});
  pbSel()}
 function pbHit(p){const V=PB.view,t=14/V.s;
@@ -729,34 +800,161 @@ function pbHit(p){const V=PB.view,t=14/V.s;
  const ks=Object.keys(PB.vz).filter(k=>{const z=PB.vz[k];return p[0]>z[0]&&p[0]<z[2]&&p[1]>z[1]&&p[1]<z[3]}).sort((a,b)=>{const A=PB.vz[a],B=PB.vz[b];return (A[2]-A[0])*(A[3]-A[1])-(B[2]-B[0])*(B[3]-B[1])});
  return ks.length?{t:'z',k:ks[0]}:null}
 let pbSpace=false;addEventListener('keydown',e=>{if(e.code==='Space'&&!$('pPoble').hidden&&e.target===document.body){pbSpace=true;e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='Space')pbSpace=false});
+function pbPt(p){const t=16/PB.view.s;for(let j=0;j<PB.river.length;j++){const q=PB.river[j];if(Math.hypot(q[0]-p[0],q[1]-p[1])<t)return {r:1,j}}for(let i=0;i<PB.paths.length;i++)for(let j=0;j<PB.paths[i].length;j++){const q=PB.paths[i][j];if(Math.hypot(q[0]-p[0],q[1]-p[1])<t)return {i,j}}return null}
+function pbSeg(p){const t=24/PB.view.s;const near=(L,cb)=>{for(let j=0;j<L.length-1;j++){const a=L[j],b=L[j+1],dx=b[0]-a[0],dy=b[1]-a[1],u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(a[0]+dx*u-p[0],a[1]+dy*u-p[1])<t){cb(j+1);return 1}}return 0};
+ if(near(PB.river,j=>PB.river.splice(j,0,[Math.round(p[0]),Math.round(p[1])])))return 1;for(const P of PB.paths)if(near(P,j=>P.splice(j,0,[Math.round(p[0]),Math.round(p[1])])))return 1;return 0}
+pcv.addEventListener('dblclick',e=>{if(!$('pEd').checked)return;PB.undo.push(pbSnapS());if(pbSeg(pbW(e))){pbStore();pbDraw()}});
+addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!$('pPoble').hidden&&PB.pt&&e.target===document.body){const s=PB.pt,L=s.r?PB.river:PB.paths[s.i];if(L.length>2){PB.undo.push(pbSnapS());L.splice(s.j,1);PB.pt=null;pbStore();pbDraw()}e.preventDefault()}});
+function pbSnapS(){return JSON.stringify({vz:PB.vz,vh:PB.vh,paths:PB.paths,river:PB.river})}
 pcv.addEventListener('pointerdown',e=>{pcv.setPointerCapture(e.pointerId);const p=pbW(e);if(pbSpace||e.button===1){PB.drag={pan:1,sx:e.clientX,sy:e.clientY,vx:PB.view.x,vy:PB.view.y};return}
+ if($('pEd').checked){const tm=12/PB.view.s,mh=(L,r,i)=>{for(let j=0;j<L.length-1;j++){const a=L[j],b=L[j+1];if(Math.hypot((a[0]+b[0])/2-p[0],(a[1]+b[1])/2-p[1])<tm){PB.undo.push(pbSnapS());L.splice(j+1,0,[Math.round(p[0]),Math.round(p[1])]);const q={r,i,j:j+1};PB.pt=q;PB.drag={pt:q};pbDraw();return 1}}return 0};
+  if(mh(PB.river,1,0))return;for(let i=0;i<PB.paths.length;i++)if(mh(PB.paths[i],0,i))return;const q=pbPt(p);if(q){PB.undo.push(pbSnapS());PB.pt=q;PB.drag={pt:q};pbDraw();return}PB.pt=null}
  const hit=pbHit(p);if(!hit){PB.sel=null;PB.drag={pan:1,sx:e.clientX,sy:e.clientY,vx:PB.view.x,vy:PB.view.y};pbDraw();return}
- PB.undo.push(JSON.stringify({vz:PB.vz,vh:PB.vh}));if(PB.undo.length>60)PB.undo.shift();PB.sel={t:hit.t,k:hit.k,i:hit.i};PB.drag={hit,p0:p,orig:JSON.stringify(hit.t==='h'?PB.vh[hit.i]:PB.vz[hit.k])};pbDraw()});
-pcv.addEventListener('pointermove',e=>{const D=PB.drag;if(!D)return;if(D.pan){PB.view.x=D.vx+e.clientX-D.sx;PB.view.y=D.vy+e.clientY-D.sy;pbDraw();return}
+ PB.undo.push(pbSnapS());if(PB.undo.length>60)PB.undo.shift();PB.sel={t:hit.t,k:hit.k,i:hit.i};PB.drag={hit,p0:p,orig:JSON.stringify(hit.t==='h'?PB.vh[hit.i]:PB.vz[hit.k])};pbDraw()});
+pcv.addEventListener('pointermove',e=>{const D=PB.drag;if(!D){try{const H=pbHit(pbW(e));pcv.title=!H?'':H.t==='h'?'Casa '+(H.i+1)+(HOUSEH[H.i]?'\n'+HOUSEH[H.i].join('\n'):''):(ZNL[H.k]||ZN[H.k]||H.k)+(ZPJ[H.k]?'\nHi surten: '+ZPJ[H.k]:'')}catch(_){}return}if(D.pan){PB.view.x=D.vx+e.clientX-D.sx;PB.view.y=D.vy+e.clientY-D.sy;pbDraw();return}
+ if(D.pt){const p=pbW(e),L=D.pt.r?PB.river:PB.paths[D.pt.i];L[D.pt.j]=[Math.round(p[0]),Math.round(p[1])];pbDraw();return}
  const p=pbW(e),dx=Math.round(p[0]-D.p0[0]),dy=Math.round(p[1]-D.p0[1]),o=JSON.parse(D.orig),H=D.hit;
  if(H.t==='h'){const v=PB.vh[H.i];if(H.c){v[2]=Math.max(40,o[2]+dx);v[3]=Math.max(40,o[3]+dy);v[0]=o[0]+(v[2]-o[2])/2;v[1]=o[1]+(v[3]-o[3])/2}else{v[0]=o[0]+dx;v[1]=o[1]+dy}}
  else{const z=PB.vz[H.k];if(H.c){z[2]=Math.max(o[0]+60,o[2]+dx);z[3]=Math.max(o[1]+60,o[3]+dy)}else{z[0]=o[0]+dx;z[1]=o[1]+dy;z[2]=o[2]+dx;z[3]=o[3]+dy}}pbDraw()});
 pcv.addEventListener('pointerup',()=>{if(PB.drag&&!PB.drag.pan)pbStore();PB.drag=null});
 pcv.addEventListener('wheel',e=>{e.preventDefault();const r=pcv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=Math.exp(-e.deltaY*.0015),s=Math.min(3,Math.max(.03,PB.view.s*f));PB.view.x=mx-(mx-PB.view.x)*s/PB.view.s;PB.view.y=my-(my-PB.view.y)*s/PB.view.s;PB.view.s=s;pbDraw()},{passive:false});
 $('pZoom').onclick=e=>{const b=e.target.closest('[data-pz]');if(!b)return;if(b.dataset.pz==='fit')pbFit();else{const f=b.dataset.pz==='in'?1.3:1/1.3,r=pcv.getBoundingClientRect(),mx=r.width/2,my=r.height/2,s=PB.view.s*f;PB.view.x=mx-(mx-PB.view.x)*f;PB.view.y=my-(my-PB.view.y)*f;PB.view.s=s}pbDraw()};
-function pbStore(){const ov={vz:{},vh:{}};for(const k in PB.vz)if(JSON.stringify(PB.vz[k])!==JSON.stringify(PB.base.vz[k]))ov.vz[k]=PB.vz[k].slice();PB.vh.forEach((v,i)=>{if(JSON.stringify(v)!==JSON.stringify(PB.base.vh[i]))ov.vh[i]=v.slice()});PB.ov=ov;const A=admGet();A.poble=ov;admSet(A)}
+function pbStore(){const ov={vz:{},vh:{},xz:{},paths:{}};for(const k in PB.vz)if(JSON.stringify(PB.vz[k])!==JSON.stringify(PB.base.vz[k])){if(k==='x:pen')ov.pen=PB.vz[k].slice();else if(k.startsWith('x:'))ov.xz[k.slice(2)]=PB.vz[k].slice();else ov.vz[k]=PB.vz[k].slice()}
+ PB.paths.forEach((P,i)=>{if(JSON.stringify(P)!==JSON.stringify(PB.base.paths[i]))ov.paths[i]=P.map(p=>p.slice())});if(JSON.stringify(PB.river)!==JSON.stringify(PB.base.river))ov.river=PB.river.map(p=>p.slice());PB.vh.forEach((v,i)=>{if(JSON.stringify(v)!==JSON.stringify(PB.base.vh[i]))ov.vh[i]=v.slice()});PB.ov=ov;const A=admGet();A.poble=ov;admSet(A)}
 function pbSel(){const s=PB.sel;if(!s){$('pSel').innerHTML='<p class="note">Toca un lloc o una casa.</p>';return}
- const v=s.t==='h'?PB.vh[s.i]:PB.vz[s.k],L=s.t==='h'?['Centre X','Centre Y','Ample','Alt']:['Esquerra','Dalt','Dreta','Baix'],nm=s.t==='h'?('Casa '+(s.i+1)+(pbOwner(s.i).length?' · '+pbOwner(s.i).join(', '):'')):(ZN[s.k]||s.k);
- $('pSel').innerHTML=`<p style="margin:0 0 6px;font-weight:600">${esc(nm)}</p><div class="grid2">${v.map((n,q)=>`<div><label>${L[q]}</label><input type="number" step="5" data-pq="${q}" value="${Math.round(n)}"></div>`).join('')}</div>`+(s.t==='z'?`<p class="note">Clau al codi: <b>${esc(s.k)}</b></p>`:'')}
+ const v=s.t==='h'?PB.vh[s.i]:PB.vz[s.k],L=s.t==='h'?['Centre X','Centre Y','Ample','Alt']:['Esquerra','Dalt','Dreta','Baix'],nm=s.t==='h'?('Casa '+(s.i+1)+(pbOwner(s.i).length?' · '+pbOwner(s.i).join(', '):'')):(ZNL[s.k]||ZN[s.k]||s.k);
+ $('pSel').innerHTML=`<p style="margin:0 0 6px;font-weight:600">${esc(nm)}</p>`+(s.t==='h'&&HOUSEH[s.i]?`<p style="margin:0 0 4px"><b>Qui hi viu al llarg de la història:</b></p><ol style="margin:0 0 8px;padding-left:18px;font-size:13px">${HOUSEH[s.i].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')+`<div class="grid2">${v.map((n,q)=>`<div><label>${L[q]}</label><input type="number" step="5" data-pq="${q}" value="${Math.round(n)}"></div>`).join('')}</div>`+(s.t==='z'&&ZPJ[s.k]?`<p style="margin:8px 0 0"><b>Personatges:</b> ${esc(ZPJ[s.k])}</p>`:'')+(s.t==='z'?`<p class="note">Clau al codi: <b>${esc(s.k)}</b></p><div id="pHt"></div>`:'');if(s.t==='z')htFor(n=>(n.places||[]).includes(s.k)).then(L=>{const e=$('pHt');if(e&&L.length)e.innerHTML=`<p style="margin:6px 0 0"><b>A la història:</b> ${L.map(n=>`<a href="#" data-ht="${esc(n.id)}">${esc(n.t)}</a>`).join(' · ')}</p>`})}
+$('pSel').addEventListener('click',e=>{const a=e.target.closest('[data-ht]');if(a){e.preventDefault();htGo(a.dataset.ht)}});
 $('pSel').addEventListener('change',e=>{const i=e.target.dataset.pq;if(i==null||!PB.sel)return;PB.undo.push(JSON.stringify({vz:PB.vz,vh:PB.vh}));const v=PB.sel.t==='h'?PB.vh[PB.sel.i]:PB.vz[PB.sel.k];v[+i]=+e.target.value;pbStore();pbDraw()});
 function pbWho(){const rows=Object.keys(PB.who).map(k=>[HS.names[k]||k[0].toUpperCase()+k.slice(1),PB.who[k]]).sort((a,b)=>a[0].localeCompare(b[0]));$('pWho').innerHTML=rows.map(([n,i])=>`<div data-ph="${i}">${esc(n)} · casa ${i+1}</div>`).join('')}
 $('pWho').onclick=e=>{const d=e.target.closest('[data-ph]');if(!d)return;PB.sel={t:'h',i:+d.dataset.ph};const v=PB.vh[PB.sel.i],r=pcv.getBoundingClientRect();PB.view.s=Math.max(PB.view.s,.35);PB.view.x=r.width/2-v[0]*PB.view.s;PB.view.y=r.height/2-v[1]*PB.view.s;pbDraw()};
-$('pUndo').onclick=()=>{const u=PB.undo.pop();if(!u)return;const o=JSON.parse(u);PB.vz=o.vz;PB.vh=o.vh;pbStore();pbDraw()};
-$('pReset').onclick=()=>{if(!confirm('Tornem tot el poble a com era?'))return;PB.undo.push(JSON.stringify({vz:PB.vz,vh:PB.vh}));PB.vz=JSON.parse(JSON.stringify(PB.base.vz));PB.vh=JSON.parse(JSON.stringify(PB.base.vh));pbStore();pbDraw()};
+$('pPrev').onclick=async()=>{const b=$('pPrev');b.disabled=true;b.textContent='Fent la foto…';try{const o=await HS.fw.eval('admPreview('+JSON.stringify(PB.ov||{})+','+JSON.stringify([...(PB.on_||[])])+')');if(o&&o.url){const i=new Image();i.onload=()=>{PB.img=i;PB.imgR=[o.x,o.y,o.w,o.h];pbDraw();toast('Així quedaria el poble (encara no s\'ha desat res)')};i.src=o.url}}catch(e){toast('No s\'ha pogut previsualitzar')}b.disabled=false;b.textContent='Previsualitza'};
+$('pIt').onchange=e=>{const k=e.target.dataset.it;if(!k)return;if(e.target.checked)PB.on_.add(k);else PB.on_.delete(k)};
+$('pItAll').onclick=()=>{PB.on_=new Set(PB.its.map(x=>x[0]));pbItems();$('pPrev').click()};$('pItNone').onclick=()=>{PB.on_=new Set();pbItems();$('pPrev').click()};
+$('pUndo').onclick=()=>{const u=PB.undo.pop();if(!u)return;const o=JSON.parse(u);PB.vz=o.vz;PB.vh=o.vh;if(o.paths)PB.paths=o.paths;if(o.river)PB.river=o.river;pbStore();pbDraw()};
+$('pReset').onclick=()=>{if(!confirm('Tornem tot el poble a com era?'))return;PB.undo.push(pbSnapS());PB.vz=JSON.parse(JSON.stringify(PB.base.vz));PB.vh=JSON.parse(JSON.stringify(PB.base.vh));PB.paths=JSON.parse(JSON.stringify(PB.base.paths));PB.river=JSON.parse(JSON.stringify(PB.base.river));pbStore();pbDraw()};
 $('pPlay').onclick=()=>{const A=admGet();A.on=true;A.poble=PB.ov;admSet(A);window.open('index.html','_blank')};
 $('pSave').onclick=async()=>{const txt=JSON.stringify(PB.ov,null,1)+'\n';try{const dir=await getDir();if(dir){await writeF(dir,'poble.json',txt);toast('Desat a niveles/poble.json');return}}catch(e){}download('poble.json',txt);toast('Descarregat poble.json: posa\'l a la carpeta niveles')};
 addEventListener('resize',()=>{if(!$('pPoble').hidden){pbSize();pbDraw()}});
 // ---------- pestanyes ----------
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));
- $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';if(b.dataset.tab==='poble')requestAnimationFrame(()=>{if(PB.on){pbSize();pbDraw()}else pbInit()});$('pHist').hidden=b.dataset.tab!=='hist';if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
+ $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';if(b.dataset.tab==='poble')requestAnimationFrame(()=>{if(PB.on){pbSize();pbDraw()}else pbInit()});$('pHist').hidden=b.dataset.tab!=='hist';$('pAn').hidden=b.dataset.tab!=='an';$('pStory').hidden=b.dataset.tab!=='story';if(b.dataset.tab==='story')htInit();if(b.dataset.tab==='an')anInit();if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
 
 setTool('sel');btns();
 requestAnimationFrame(()=>{resize();boot().then(()=>{fit()})});
+
+// ---------- Animals: races de gossos i d'ovelles, amb les seves variants (es desen a animals.json) ----------
+const AN={on:0,base:null,ov:{gos:{},ovella:{}},cur:null,kind:'gos',t:0};
+const EARN=[[0,'Caigudes'],[1,'Doblegades'],[2,'Dretes']],TRN=[['pa','Taca a l\'ull'],['bl','Lista blanca al front'],['sp','Pigues'],['te','Orella trencada'],['ey','Un ull blau'],['eh','Orelles diferents de les de la raça']];
+const TEXN=[['rizo','Arrissada'],['rastas','Rastes'],['liso','Llisa']],SEARN=[['cae','Caigudes'],['lado','De costat']],HORNN=[[0,'Sense banyes'],[1,'Banyes petites'],[2,'Banyes grans']];
+async function anInit(){if(AN.on)return;AN.on=1;$('aList').textContent='Carregant…';const fw=await gameFw();
+ AN.base=JSON.parse(fw.eval(`(()=>{const B=ANB||{br:BREEDS,ear:EAR,hairy:HAIRY,sb:SB};return JSON.stringify({br:B.br,ear:B.ear,hairy:B.hairy,sb:B.sb,trp:TRP0,
+  names:Object.fromEntries(B.br.map(b=>[b.id,[bName(b),bOrig(b),habN(b),t('habd.'+b.hab)]])),sbn:Object.fromEntries(Object.keys(B.sb).map(k=>[k,t('sb.'+k)])),stat:STATN.map(k=>t('stat.'+k))})})()`));
+ try{const r=await fetch(BASE+'animals.json',{cache:'no-store'});if(r.ok)AN.ov=await r.json()}catch(e){}const A=admGet();if(A.an)AN.ov=A.an;AN.ov.gos=AN.ov.gos||{};AN.ov.ovella=AN.ov.ovella||{};
+ AN.cur=AN.base.br[0].id;anList();anShow()}
+const anB=id=>AN.base.br.find(b=>b.id===id);
+// el gos tal com queda: base + canvis
+function anDog(id){const B=anB(id),o=AN.ov.gos[id]||{};return {coats:o.coats||B.coats,st:o.st||B.st,size:o.size!=null?o.size:B.size,preu:o.preu!=null?o.preu:B.preu,pes:o.pes!=null?o.pes:B.pes,ear:o.ear!=null?o.ear:(AN.base.ear[id]||0),hairy:o.hairy!=null?o.hairy:(AN.base.hairy[id]||0),tp:{...AN.base.trp,...(o.tp||{})}}}
+function anSheep(id){return AN.ov.ovella[id]||AN.base.sb[id]}
+function anSetDog(k,v){const id=AN.cur,B=anB(id),o=AN.ov.gos[id]=AN.ov.gos[id]||{};const b0={coats:B.coats,st:B.st,size:B.size,preu:B.preu,pes:B.pes,ear:AN.base.ear[id]||0,hairy:AN.base.hairy[id]||0}[k];
+ if(k!=='tp'&&JSON.stringify(v)===JSON.stringify(b0))delete o[k];else o[k]=v;if(k==='tp'){for(const q in o.tp)if(o.tp[q]===AN.base.trp[q])delete o.tp[q];if(!Object.keys(o.tp).length)delete o.tp}if(!Object.keys(o).length)delete AN.ov.gos[id];anStore()}
+function anSetSheep(vs){const id=AN.cur;if(JSON.stringify(vs)===JSON.stringify(AN.base.sb[id]))delete AN.ov.ovella[id];else AN.ov.ovella[id]=vs;anStore()}
+function anStore(){const A=admGet();A.an=AN.ov;admSet(A)}
+function anList(){const q=($('aQ').value||'').toLowerCase(),it=(kind,id,nm)=>`<div data-ak="${kind}" data-id="${id}" class="${AN.kind===kind&&AN.cur===id?'cur':''}">${esc(nm)}${(kind==='gos'?AN.ov.gos[id]:AN.ov.ovella[id])?' <b style="color:var(--acc)">•</b>':''}</div>`;
+ $('aList').innerHTML='<h2>Gossos</h2>'+AN.base.br.filter(b=>!q||AN.base.names[b.id][0].toLowerCase().includes(q)).map(b=>it('gos',b.id,AN.base.names[b.id][0]+(b.fam==='p'?' · guarda':''))).join('')+
+  '<h2>Ovelles</h2>'+Object.keys(AN.base.sb).filter(k=>!q||(AN.base.sbn[k]||k).toLowerCase().includes(q)).map(k=>it('ovella',k,AN.base.sbn[k]||k)).join('')}
+const rng=(a,k,v,mn,mx,st,lab,fmt)=>`<div class="f"><span>${lab} <b data-v="${a}${k}">${fmt?fmt(v):v}</b></span><input type="range" data-${a}="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>`;
+function anShow(){const id=AN.cur;if(AN.kind==='gos'){const B=anB(id),N=AN.base.names[id],D=anDog(id);
+  $('aHead').innerHTML=`<h2 style="margin:0;color:var(--ink);text-transform:none;letter-spacing:0;font-size:18px">${esc(N[0])}</h2><p class="note" style="margin:4px 0">${esc(N[1])} · ${B.fam==='p'?'Gos de guarda':'Gos d\'atura'} · Habilitat: <b>${esc(N[2])}</b>. ${esc(N[3])}</p>`;
+  let f='<h2>Com és la raça</h2><div class="aG">'+rng('d','size',D.size,.6,1.8,.02,'Mida',v=>(+v).toFixed(2))+rng('d','hairy',D.hairy,0,1,.05,'Pèl llarg',v=>Math.round(v*100)+'%')+
+   `<div class="f"><span>Orelles</span><select data-d="ear">${EARN.map(([v,n])=>`<option value="${v}" ${D.ear==v?'selected':''}>${n}</option>`).join('')}</select></div><div class="f"><span>Preu</span><input type="number" data-d="preu" value="${D.preu}" step="50"></div><div class="f"><span>Pes</span><input data-d="pes" value="${esc(D.pes)}"></div></div>`;
+  f+='<h2>Estadístiques (1 a 10)</h2><div class="aG">'+D.st.map((v,i)=>rng('s',i,v,1,10,1,AN.base.stat[i])).join('')+'</div>';
+  f+='<h2>Capes (colors)</h2><p class="note">Cada capa és una variant de color de la raça: el color principal i el clar (pit, potes, morro).</p>'+D.coats.map((c,i)=>`<div class="row" style="justify-content:flex-start;margin:4px 0">Capa ${i+1}: <input type="color" data-c="${i}" data-q="0" value="${c[0]}"> <input type="color" data-c="${i}" data-q="1" value="${c[1]}"> ${D.coats.length>1?`<button type="button" data-cdel="${i}">Treu</button>`:''}</div>`).join('')+'<button type="button" id="aCoatAdd">+ Capa</button>';
+  f+='<h2>Què fa diferents els gossos de la raça</h2><p class="note">Cada gos neix amb trets propis. Aquí tries com de sovint surt cada tret en aquesta raça (només afecta els gossos nous).</p><div class="aG">'+TRN.map(([k,n])=>rng('t',k,Math.round(D.tp[k]*100),0,100,1,n,v=>v+'%')).join('')+'</div>';
+  $('aForm').innerHTML=f}
+ else{const vs=anSheep(id);$('aHead').innerHTML=`<h2 style="margin:0;color:var(--ink);text-transform:none;letter-spacing:0;font-size:18px">${esc(AN.base.sbn[id]||id)}</h2><p class="note" style="margin:4px 0">Raça d'ovella. Cada variant és un aspecte possible; el percentatge diu quantes del ramat en surten així.</p>`;
+  $('aForm').innerHTML=vs.map((v,i)=>{const w=v.wool||['#e9e1d0','#f6f1e6'];return `<div class="aCard" data-vi="${i}"><img data-vimg="${i}" alt=""><div class="aG">
+   ${rng('o','p',Math.round(v.p*100),1,100,1,'Quantes',x=>x+'%')}${rng('o','L',v.L,.8,1.3,.02,'Llargada',x=>(+x).toFixed(2))}${rng('o','W',v.W,.75,1.25,.02,'Amplada',x=>(+x).toFixed(2))}
+   <div class="f"><span>Llana</span><div class="row" style="justify-content:flex-start"><input type="color" data-o="wool0" value="${w[0]}"><input type="color" data-o="wool1" value="${w[1]}"></div></div>
+   <div class="f"><span>Tipus de llana</span><select data-o="tex">${TEXN.map(([a,b])=>`<option value="${a}" ${v.tex===a?'selected':''}>${b}</option>`).join('')}</select></div>
+   <div class="f"><span>Cara</span><input type="color" data-o="face" value="${v.face||'#e8e0d2'}"></div>
+   <div class="f"><span><label><input type="checkbox" data-oc="spots" ${v.spots?'checked':''}> Pigues a la cara</label></span><input type="color" data-o="spots" value="${v.spots||'#4a3a2e'}"></div>
+   <div class="f"><span><label><input type="checkbox" data-oc="muzzle" ${v.muzzle?'checked':''}> Morro d'un altre color</label></span><input type="color" data-o="muzzle" value="${v.muzzle||'#e9e2d4'}"></div>
+   <div class="f"><span>Orelles</span><select data-o="ear">${SEARN.map(([a,b])=>`<option value="${a}" ${v.ear===a?'selected':''}>${b}</option>`).join('')}</select></div>
+   <div class="f"><span>Banyes</span><select data-o="horn">${HORNN.map(([a,b])=>`<option value="${a}" ${(v.horn||0)==a?'selected':''}>${b}</option>`).join('')}</select></div></div>
+   <div class="row" style="justify-content:flex-start"><button type="button" data-vdup="${i}">Duplica</button>${vs.length>1?`<button type="button" data-vdel="${i}">Treu</button>`:''}</div></div>`}).join('')+'<button type="button" id="aVarAdd">+ Variant</button>'}
+ anPrev()}
+// les imatges, fetes pel joc amb els canvis aplicats
+function anPrev(){clearTimeout(AN.t);AN.t=setTimeout(()=>{const fw=HS.fw;if(!fw)return;try{fw.eval('anApply('+JSON.stringify(AN.ov)+')')}catch(e){}const id=AN.cur;
+ if(AN.kind==='gos'){const D=anDog(id);let h='';D.coats.forEach((c,ci)=>{h+=`<p class="note" style="margin:8px 0 4px">Capa ${ci+1}</p><div class="aPics">`;for(let s=0;s<6;s++){const st=s===4?'cachorro':s===5?'veterano':'adult';
+   const u=fw.eval(`portrait({id:'adm${ci}_${s}',b:${JSON.stringify(id)},n:'V${s}',c:${ci}},'${st}')`);h+=`<figure><img src="${u}" alt=""><figcaption>${s===4?'Cadell':s===5?'Gran':'Gos '+(s+1)}</figcaption></figure>`}h+='</div>'});
+  $('aVar').innerHTML='<p class="note">Gossos d\'exemple: cadascun neix amb els seus trets (orelles, taques, lista, pigues…).</p>'+h}
+ else{const vs=anSheep(id);vs.forEach((v,i)=>{const im=document.querySelector(`[data-vimg="${i}"]`);if(im)im.src=fw.eval('ramVarImg('+JSON.stringify(v)+')')});
+  $('aVar').innerHTML=`<p class="note">Com es veu al mercat i al ramat:</p><img src="${fw.eval('(RIC.clear(),ramIcon('+JSON.stringify(id)+'))')}" style="width:160px;border-radius:12px;background:#4a6a30" alt="">`+vs.map(v=>`<figure style="display:inline-block;margin:6px"><img src="${fw.eval('ramVarImg('+JSON.stringify(v)+')')}" style="width:96px;background:#4a6a30;border-radius:10px" alt=""><figcaption class="note">${Math.round(v.p*100)}%</figcaption></figure>`).join('')}},120)}
+$('aList').onclick=e=>{const d=e.target.closest('[data-id]');if(!d)return;AN.kind=d.dataset.ak;AN.cur=d.dataset.id;anList();anShow()};
+$('aQ').oninput=anList;
+$('aForm').addEventListener('input',e=>{const t=e.target,id=AN.cur;
+ if(AN.kind==='gos'){const D=anDog(id);
+  if(t.dataset.d){const k=t.dataset.d,v=k==='pes'?t.value:+t.value;anSetDog(k,v)}
+  else if(t.dataset.s!=null){const st=D.st.slice();st[+t.dataset.s]=+t.value;anSetDog('st',st)}
+  else if(t.dataset.c!=null){const cs=D.coats.map(c=>c.slice());cs[+t.dataset.c][+t.dataset.q]=t.value;anSetDog('coats',cs)}
+  else if(t.dataset.t){const tp={...(AN.ov.gos[id]&&AN.ov.gos[id].tp||{})};tp[t.dataset.t]=+t.value/100;anSetDog('tp',tp)}}
+ else{const card=t.closest('[data-vi]');if(!card)return;const i=+card.dataset.vi,vs=JSON.parse(JSON.stringify(anSheep(id))),v=vs[i],k=t.dataset.o;
+  if(k==='p')v.p=+t.value/100;else if(k==='L'||k==='W')v[k]=+t.value;else if(k==='wool0'||k==='wool1'){v.wool=(v.wool||['#e9e1d0','#f6f1e6']).slice();v.wool[k==='wool0'?0:1]=t.value}
+  else if(k==='horn')v.horn=+t.value||0;else if(k==='spots'||k==='muzzle'){const cb=card.querySelector(`[data-oc="${k}"]`);if(cb)cb.checked=true;v[k]=t.value}else if(k)v[k]=t.value;
+  else if(t.dataset.oc){if(t.checked)v[t.dataset.oc]=card.querySelector(`[data-o="${t.dataset.oc}"]`).value;else delete v[t.dataset.oc]}anSetSheep(vs)}
+ const b=t.dataset.d||t.dataset.s||t.dataset.t||t.dataset.o,lab=document.querySelector(`[data-v="${t.dataset.d?'d'+t.dataset.d:t.dataset.s!=null?'s'+t.dataset.s:t.dataset.t?'t'+t.dataset.t:'o'+t.dataset.o}"]`);
+ if(lab&&t.type==='range')lab.textContent=t.dataset.t||t.dataset.o==='p'?t.value+'%':t.dataset.d==='hairy'?Math.round(t.value*100)+'%':t.value;anList();anPrev()});
+$('aForm').addEventListener('click',e=>{const t=e.target,id=AN.cur;
+ if(t.id==='aCoatAdd'){const D=anDog(id);anSetDog('coats',D.coats.concat([D.coats[D.coats.length-1].slice()]));anShow()}
+ else if(t.dataset.cdel!=null){const D=anDog(id),cs=D.coats.slice();cs.splice(+t.dataset.cdel,1);anSetDog('coats',cs);anShow()}
+ else if(t.id==='aVarAdd'||t.dataset.vdup!=null){const vs=JSON.parse(JSON.stringify(anSheep(id))),src=vs[t.dataset.vdup!=null?+t.dataset.vdup:vs.length-1];vs.push({...src,p:.1});anSetSheep(vs);anShow()}
+ else if(t.dataset.vdel!=null){const vs=JSON.parse(JSON.stringify(anSheep(id)));vs.splice(+t.dataset.vdel,1);anSetSheep(vs);anShow()}});
+$('aSave').onclick=async()=>{const txt=JSON.stringify(AN.ov,null,1)+'\n';try{const dir=await getDir();if(dir){await writeF(dir,'animals.json',txt);toast('Desat a niveles/animals.json');return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='animals.json';a.click();toast('Descarregat animals.json: posa\'l a la carpeta niveles')};
+$('aPlay').onclick=()=>{const A=admGet();A.on=true;A.an=AN.ov;admSet(A);window.open('index.html','_blank')};
+$('aReset').onclick=()=>{const id=AN.cur;if(AN.kind==='gos')delete AN.ov.gos[id];else delete AN.ov.ovella[id];anStore();anList();anShow()};
+
+// ---------- Història: tota la història en ordre, amb els enllaços a personatges, nivells, llocs i escenes ----------
+const HT={on:0,n:[],by:{},prev:{},cur:null,tx:{},q:''};
+async function htInit(){if(HT.on)return;HT.on=1;$('tList').textContent='Carregant…';
+ try{const r=await fetch(BASE+'historia.json',{cache:'no-store'});HT.n=(await r.json()).nodes||[]}catch(e){$('tList').textContent='No trobo niveles/historia.json';return}
+ try{HT.tx=await (await fetch(BASE+'idiomas/ca.json',{cache:'no-store'})).json()}catch(e){}
+ for(const n of HT.n){HT.by[n.id]=n;for(const x of n.next||[])(HT.prev[x]=HT.prev[x]||[]).push(n.id)}
+ try{await gameFw();if(!HS.names||!Object.keys(HS.names).length)HS.names=JSON.parse(HS.fw.eval('JSON.stringify(Object.fromEntries(Object.keys(AV).map(k=>[k,npcName(k)])))'))}catch(e){HS.names=HS.names||{}}
+ HT.cur=HT.n[0]&&HT.n[0].id;htList();htShow()}
+const htName=w=>w==='narr'?'Narrador':(HS.names&&HS.names[w])||w;
+function htList(){const q=HT.q.toLowerCase();let cap=-1,fase='',h='';
+ for(const n of HT.n){const txt=(n.t+' '+n.what+' '+n.when+' '+(n.who||[]).map(htName).join(' ')+' '+(n.levels||[]).join(' ')+' '+(n.places||[]).map(k=>ZN[k]||k).join(' ')).toLowerCase();if(q&&!txt.includes(q))continue;
+  if(n.cap!==cap){cap=n.cap;h+=`<h2>${cap?'Capítol '+cap:'Fora de la història'}</h2>`;fase=''}
+  if(n.fase!==fase){fase=n.fase;h+=`<p class="tFase">${esc(fase)}</p>`}
+  h+=`<div data-n="${esc(n.id)}" class="${n.id===HT.cur?'cur':''} ${n.branch?'br':''}">${n.branch?'<i>↳</i> ':''}${esc(n.t)}</div>`}
+ $('tList').innerHTML=h||'<p class="note">Res amb aquest text.</p>';const c=$('tList').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}
+function htShow(){const n=HT.by[HT.cur];if(!n){$('tM').innerHTML='';return}
+ const L=(a,f)=>a&&a.length?a.map(f).join(''):'<span class="note">—</span>';
+ const lines=[];for(const p of n.keys||[]){const ks=Object.keys(HT.tx).filter(k=>k.startsWith(p)).sort((a,b)=>{const x=a.slice(p.length),y=b.slice(p.length);return (+x-+y)||x.localeCompare(y)});for(const k of ks.slice(0,40))lines.push([k,HT.tx[k]])}
+ // qui diu cada frase, si l'admin ja ho sap (pestanya Personatges)
+ const who={};for(const g of HS.dl||[])for(const l of g.lines)who[l.k]=l.who;
+ $('tM').innerHTML=`<p class="note" style="margin:0">Capítol ${n.cap||'—'} · ${esc(n.fase||'')}</p><h2 style="margin:4px 0 8px;color:var(--ink);text-transform:none;letter-spacing:0;font-size:20px">${esc(n.t)}</h2>
+  ${n.branch?`<p class="tBr">Branca: ${esc(n.branch)}</p>`:''}
+  <p><b>Quan:</b> ${esc(n.when||'')}</p><p><b>Què passa:</b> ${esc(n.what||'')}</p>
+  <div class="tRel"><div><h3>Personatges</h3>${L(n.who,w=>`<button type="button" class="tLk" data-go="who" data-v="${esc(w)}">${esc(htName(w))}</button>`)}</div>
+  <div><h3>Nivells</h3>${L(n.levels,f=>`<button type="button" class="tLk" data-go="lv" data-v="${esc(f)}">${esc(f.replace(/\.json$/,''))}</button>`)}</div>
+  <div><h3>Llocs del poble</h3>${L(n.places,k=>`<button type="button" class="tLk" data-go="pl" data-v="${esc(k)}">${esc(ZN[k]||k)}</button>`)}</div>
+  <div><h3>Ve de</h3>${L(HT.prev[n.id],x=>`<button type="button" class="tLk" data-go="n" data-v="${esc(x)}">← ${esc((HT.by[x]||{}).t||x)}</button>`)}</div>
+  <div><h3>Porta a</h3>${L(n.next,x=>`<button type="button" class="tLk" data-go="n" data-v="${esc(x)}">→ ${esc((HT.by[x]||{}).t||x)}</button>`)}</div></div>
+  <h3>Diàlegs (${lines.length})</h3><div class="tDlg">${lines.map(([k,s])=>`<p>${who[k]?`<b>${esc(htName(who[k]))}:</b> `:''}${esc(s)} <small class="note">${esc(k)}</small></p>`).join('')||'<p class="note">Sense text.</p>'}</div>`}
+$('tList').onclick=e=>{const d=e.target.closest('[data-n]');if(!d)return;HT.cur=d.dataset.n;htList();htShow()};
+$('tQ').oninput=()=>{HT.q=$('tQ').value.trim();htList()};
+const goTab=k=>document.querySelector(`#tabs [data-tab="${k}"]`).click();
+$('tM').addEventListener('click',async e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.v,g=b.dataset.go;
+ if(g==='n'){HT.cur=v;htList();htShow();return}
+ if(g==='who'){if(v==='narr')return;goTab('hist');await hsInit();for(let i=0;i<60&&!HS.dl;i++)await new Promise(r=>setTimeout(r,200));if(HS.av&&HS.av[v])hsPick(v);else toast('Aquest personatge no té fitxa');return}
+ if(g==='lv'){goTab('lv');try{openLevel(v)}catch(_){toast('No trobo el nivell')}return}
+ if(g==='pl'){goTab('poble');for(let i=0;i<60&&!PB.base;i++)await new Promise(r=>setTimeout(r,200));if(PB.vz[v]){PB.sel={t:'z',k:v};const z=PB.vz[v],r=pcv.getBoundingClientRect(),s=Math.min(r.width/(z[2]-z[0]+1200),r.height/(z[3]-z[1]+1200));PB.view={s,x:r.width/2-(z[0]+z[2])/2*s,y:r.height/2-(z[1]+z[3])/2*s};pbDraw()}}});
+// escenes de la història on surt algú o que passen en un lloc
+async function htFor(f){if(!HT.on){try{const r=await fetch(BASE+'historia.json',{cache:'no-store'});HT.n=(await r.json()).nodes||[];for(const n of HT.n)HT.by[n.id]=n}catch(e){}}return HT.n.filter(f)}
+function htGo(id){goTab('story');htInit().then(()=>{HT.cur=id;htList();htShow()})}
 </script>
 </body>
 </html>

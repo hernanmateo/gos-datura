@@ -1022,6 +1022,10 @@ body.fnlUI #yardUI,body.fnlUI #yHint,body.fnlUI .y-dogs,body.fnlUI #otaPill{opac
 </div>
 
 <script>
+// a l'admin (?adm=1) el joc treballa amb una còpia de la partida en memòria: res del que hi passi no es desa
+if(/[?&]adm=1/.test(location.search)){const m=new Map();try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);m.set(k,window.localStorage.getItem(k))}}catch(e){}
+ const F={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};
+ try{Object.defineProperty(window,'localStorage',{value:F,configurable:true})}catch(e){}}
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -7223,7 +7227,7 @@ async function loadLevels(){
  // ?probar=1: juega el nivel que manda el editor (guardado en este navegador)
  if(/[?&]probar=1/.test(location.search)){try{const j=JSON.parse(localStorage.getItem('gos.probar'));if(j){CAPS=[{nombre:'Probando',key:'cap.testing',from:0,to:1}];const e={file:'(editor)',base:'',name:j.name,sw:j.look.swatch,data:fromJSON(j)};e.data.file='(editor)';return [e]}}catch(e){}}
  for(const base of ['niveles/','../niveles/']){
-  try{const r=await fetch(base+'indice.json');if(!r.ok)continue;const idx=await r.json();pjLoad(base);pobLoad(base);
+  try{const r=await fetch(base+'indice.json');if(!r.ok)continue;const idx=await r.json();pjLoad(base);pobLoad(base);anLoad(base);
    const caps=idx.capitulos||[{nombre:'Paisajes',key:'cap.default',niveles:idx.niveles}],res=idx.resumen||{},out=[];CAPS=[];
    for(const c of caps){CAPS.push({nombre:c.nombre,key:c.key,zona:c.zona||'casa',pais:c.pais||'',hist:c.historia||null,from:out.length,to:out.length+c.niveles.length});
     for(const f of c.niveles){const m=res[f]||{};out.push({file:f,base,name:m.name||f.replace(/\.json$/,''),sw:m.swatch||['#5b8836','#88ae54','#e8d9a0'],data:null})}}
@@ -7233,10 +7237,46 @@ async function loadLevels(){
  throw new Error('sin niveles')}
 // el poble retocat des de l'admin (niveles/poble.json): llocs (zones) i cases moguts
 async function pobLoad(base){let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.poble)j=o.poble}catch(e){}
- if(!j){try{const r=await fetch(base+'poble.json');if(r.ok)j=await r.json()}catch(e){}}if(!j)return;
+ if(!j){try{const r=await fetch(base+'poble.json');if(r.ok)j=await r.json()}catch(e){}}if(!j)return;pobApply(j)}
+let POBB=null;
+// desa com era el poble abans de cap canvi (per poder previsualitzar sense acumular)
+function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={vz:c(VZ),vh:VHOUSES.map(v=>v.slice(0,4)),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y}}}
+function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q]});
+ VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);POBPEN=null}
+// l'admin: com quedaria el poble amb aquests canvis (sense desar res), buit de gent
+async function admPreview(j,items){pobBase();pobReset();pobApply(j||{});if(items)admItems(items);YARD=null;if(yardOn){yardOn=false}enterYard();await new Promise(r=>setTimeout(r,300));return admSnap(1)}
+function pobApply(j){pobBase();
  for(const k in j.vz||{}){const v=j.vz[k];if(k==='bar'||k==='hort'||!Array.isArray(v)||v.length!==4)continue;if(VZ[k]&&Array.isArray(VZ[k]))VZ[k].splice(0,4,...v);else VZ[k]=v.slice()}
  for(const i in j.vh||{}){const v=j.vh[i],H=VHOUSES[+i];if(H&&Array.isArray(v))for(let q=0;q<4;q++)if(typeof v[q]==='number')H[q]=v[q]}
+ for(const i in j.paths||{}){const v=j.paths[i];if(VPATHS[+i]&&Array.isArray(v)&&v.length>1)VPATHS[+i]=v.map(p=>p.slice(0,2))}
+ if(Array.isArray(j.river)&&j.river.length>2)VRIVER.splice(0,VRIVER.length,...j.river.map(p=>p.slice(0,2)));
+ {const XZ=admXZ();for(const k in j.xz||{}){const v=j.xz[k];if(XZ[k]&&Array.isArray(v)&&v.length===4)XZ[k].splice(0,4,...v)}}
+ if(j.lake&&typeof j.lake.x==='number'){LAKE.x=j.lake.x;LAKE.y=j.lake.y;LAKEPIER.x=j.lake.x;LAKEPIER.y=j.lake.y+LAKE.ry+18}
+ if(Array.isArray(j.pen)&&j.pen.length===4)POBPEN=j.pen.slice();
  YARD=null}
+let POBPEN=null;
+// altres llocs del poble que l'admin pot moure (no són a VZ)
+function admXZ(){return {JARZ,PASTZ,PETZ,PISZ,RECZ,DUMP,TURZ,CONVR,BOSC0,BARZ0,PATIN,HARN}}
+// l'admin fa una foto del poble sencer (de dia, a vista d'ocell) per editar-lo a sobre
+// tot el que pot arribar a existir al poble: l'admin ho encén i ho apaga per veure-ho
+const ADMIT=[['mx','Casa d\'en Max'],['granja','Granja i ramat gran'],['jar','Jardí de casa'],['hort','Hort'],['gal','Galliner'],['casal','Casal'],['glorieta','Glorieta de ball'],['parc','Parc'],['monument','Monument'],
+ ['escola','Escola'],['bib','Biblioteca'],['camp','Càmping'],['hipica','Hípica'],['petanca','Petanca'],['gr1','Graderies 1'],['gr2','Graderies 2'],['gr3','Graderies 3'],['recic','Punt de reciclatge'],['pista','Pista (on era la deixalleria)'],
+ ['mol','Molí de vent'],['golf','Camp de golf'],['fa','Can Riera (casa de l\'Octavi)'],['com','Comissaria'],['est','Estàtua d\'en Josep Maria']];
+let ADMS0=null;
+function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obLoad(),Fi=finLoad(),T=FEAT.town?twLoad():{};
+ if(!ADMS0)ADMS0={P:c(P),O:c(O),F:c(Fi),T:c(T),H:c(HIST)};const rs=(o,b)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,c(b))};rs(P,ADMS0.P);rs(O,ADMS0.O);rs(Fi,ADMS0.F);rs(T,ADMS0.T);rs(HIST,ADMS0.H);
+ if(!on)return;const S=new Set(on);P.eqn=P.eqn||{};P.re=P.re||{};O.done=O.done||{};
+ if(S.has('mx')){HIST.s=Math.max(HIST.s||0,1);HIST.mxB=null}if(S.has('granja'))HIST.s=Math.max(HIST.s||0,5);if(S.has('jar')){HIST.fin=1;HIST.vr={...(HIST.vr||{}),jar:1}}
+ for(const k of ['hort','gal'])if(S.has(k))Fi[k]=1;for(const k of ['casal','glorieta','parc','monument'])if(S.has(k))O.done[k]=-30;
+ for(const k of ['escola','bib','camp','hipica','petanca','gr1','gr2','gr3'])if(S.has(k))P.eqn[k]={ok:1,d0:-60};
+ if(S.has('recic'))T.st=Math.max(T.st||0,2);if(S.has('pista'))T.st=4;if(S.has('mol'))HIST.mol={st:9,d:-99,eng:-90};
+ if(S.has('golf')){P.golf=-50;P.gfi=1}if(S.has('fa'))P.fa=-200;if(S.has('com'))P.com={ph:'fet',d0:-99};if(S.has('est'))P.est={ph:'fet',d0:-99};
+ try{vGridDirty()}catch(e){}}
+async function admSnap(empty,items){if(items)admItems(items);if(!yardOn){HORA='dia';try{DAYT=12}catch(e){}if(!KEN)kenLoad();enterYard()}for(let k=0;k<100&&!(yardOn&&L&&L.casa);k++)await new Promise(r=>setTimeout(r,150));if(!yardOn)return null;
+ await new Promise(r=>setTimeout(r,600));const k=Math.min(3600/WW,3600/HH),o={w:cv.width,h:cv.height,s:cam.s,x:cam.x,y:cam.y,ox:cam.ox,oy:cam.oy,rx:RCX,ry:RCY,d:dpr};
+ cv.width=Math.round(WW*k);cv.height=Math.round(HH*k);dpr=1;cam.s=k;cam.ox=cam.oy=0;RCX=cv.width/2;RCY=cv.height/2;cam.x=XA+WW/2;cam.y=YA+HH/2;
+ let url=null;const sv=[sheep,dogs,NPCS.slice(),SH];if(empty){sheep=[];dogs=[];NPCS.length=0;SH=null}try{draw(performance.now()/1000);url=cv.toDataURL('image/jpeg',.82)}catch(e){}if(empty){sheep=sv[0];dogs=sv[1];NPCS.push(...sv[2]);SH=sv[3]}
+ cv.width=o.w;cv.height=o.h;cam.s=o.s;cam.x=o.x;cam.y=o.y;cam.ox=o.ox;cam.oy=o.oy;RCX=o.rx;RCY=o.ry;dpr=o.d;return {url,x:XA,y:YA,w:WW,h:HH}}
 // personatges retocats des de l'admin (niveles/personatges.json): com és cadascú i com canvia en un moment de la història
 let PJ=null,AVB={},PJT=0,PJK={};
 async function pjLoad(base){let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.pj)j=o.pj}catch(e){}
@@ -8338,8 +8378,20 @@ function lentIntro(then,g0){const g=g0||(HSTORY&&lentDog()),seen=(HIST.lseen||''
 // en la misma raza. Se ven en su retrato y también desde el dron.
 const EAR={border:1,atura:0,kelpie:2,pirineu:1,aussie:1,alemany:2,huntaway:0,barbut:0,corgi:2,carea:2,basc:2,mallorqui:1};
 const HAIRY={barbut:1,pirineu:1,atura:1,muntanya:.6,kuvasz:.5,alabai:.2,maremma:.5};
-function traitsOf(o){if(o.t)return o.t;const r=seeded('t'+(o.id||o.fid||'')+o.b+o.n),e0=EAR[o.b]||0,sh=r()<.25?(r()<.5?-1:1):0;
- o.t={ear:clamp(e0+sh,0,2),pa:r()<.22?1+((r()*2)|0):0,bl:r()<.45?1:0,ms:Math.round((.88+r()*.3)*100)/100,te:r()<.08?1:0,sp:r()<.2?1:0,ey:r()<.05?1:0};return o.t}
+// probabilitats dels trets per raça (l'admin les pot canviar): taca a l'ull, lista blanca, pigues, orella trencada, ull blau, orella diferent
+const TRP0={pa:.22,bl:.45,sp:.2,te:.08,ey:.05,eh:.25},TRP={};
+function traitsOf(o){if(o.t)return o.t;const r=seeded('t'+(o.id||o.fid||'')+o.b+o.n),P={...TRP0,...(TRP[o.b]||{})},e0=EAR[o.b]||0,sh=r()<P.eh?(r()<.5?-1:1):0;
+ o.t={ear:clamp(e0+sh,0,2),pa:r()<P.pa?1+((r()*2)|0):0,bl:r()<P.bl?1:0,ms:Math.round((.88+r()*.3)*100)/100,te:r()<P.te?1:0,sp:r()<P.sp?1:0,ey:r()<P.ey?1:0};return o.t}
+// ---------- animals.json (de l'admin): races de gossos i d'ovelles retocades ----------
+let ANB=null;
+async function anLoad(base){let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.an)j=o.an}catch(e){}
+ if(!j){try{const r=await fetch(base+'animals.json');if(r.ok)j=await r.json()}catch(e){}}if(j)anApply(j)}
+function anApply(j){if(!ANB)ANB={br:JSON.parse(JSON.stringify(BREEDS)),ear:{...EAR},hairy:{...HAIRY},sb:JSON.parse(JSON.stringify(SB))};
+ for(const b of ANB.br)Object.assign(BR[b.id],JSON.parse(JSON.stringify(b)));Object.assign(EAR,ANB.ear);for(const k in HAIRY)delete HAIRY[k];Object.assign(HAIRY,ANB.hairy);for(const k in TRP)delete TRP[k];for(const k in ANB.sb)SB[k]=JSON.parse(JSON.stringify(ANB.sb[k]));
+ const G=j&&j.gos||{},O=j&&j.ovella||{};
+ for(const id in G){const B=BR[id],o=G[id];if(!B)continue;for(const k of ['coats','st','size','preu','pes'])if(o[k]!=null)B[k]=JSON.parse(JSON.stringify(o[k]));if(o.ear!=null)EAR[id]=o.ear;if(o.hairy!=null)HAIRY[id]=o.hairy;if(o.tp)TRP[id]={...o.tp}}
+ for(const id in O)if(Array.isArray(O[id])&&O[id].length)SB[id]=JSON.parse(JSON.stringify(O[id]));
+ PIC.clear();try{RIC.clear()}catch(e){}}
 const PIC=new Map();
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.round(clamp(k<0?x*(1+k):x+(255-x)*k,0,255));return '#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1)};
 const lum=hex=>{const n=parseInt(hex.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
@@ -10509,7 +10561,7 @@ let last=performance.now();
 let YARD=null,yardOn=false,yardSmoke=[];
 const yardScale=()=>{const z=L.casa.zona;return Math.min(RW/((z[2]-z[0])*.82),RH*(RW<RH?.36:.44)/(z[3]-z[1]))};
 function yardData(){if(YARD)return Promise.resolve(YARD);const base=(LEVELS[0]&&LEVELS[0].base)||'../niveles/';
- return fetch(base+'casa.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{jarWalls(j);YARD={file:'(casa)',base,data:villageData(fromJSON(j))};YARD.data.casa=j.casa;jarShift(YARD.data);return YARD})}
+ return fetch(base+'casa.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(POBPEN&&j.pen)j.pen.rect=POBPEN.slice();jarWalls(j);YARD={file:'(casa)',base,data:villageData(fromJSON(j))};YARD.data.casa=j.casa;jarShift(YARD.data);return YARD})}
 // amb el jardí, els gossos viuen a la perrera gran (a sota del camí): el foc, els llits, els cuencos i la caseta hi baixen KDY;
 // el que hi havia davant de casa (entre la casa i el camí) queda per al jardí
 const KDY=455,JARZ=[880,700,1560,990];
@@ -11935,7 +11987,14 @@ function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[
  else{g.strokeStyle=A.brow||shade(H,-.25);g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(C-22,64);g.lineTo(C-9,62);g.moveTo(C+9,62);g.lineTo(C+22,64);g.stroke();
  E(C-15,75,4,4.6,'#2b211c');E(C+15,75,4,4.6,'#2b211c');E(C-13.5,73.5,1.3,1.3,'#fff');E(C+16.5,73.5,1.3,1.3,'#fff')}
  if(A.hairS==='melena'){g.fillStyle=H;g.beginPath();g.moveTo(C-37,60);g.quadraticCurveTo(C-12,36,C+36,50);g.lineTo(C+33,60);g.quadraticCurveTo(C+6,54,C-26,72);g.closePath();g.fill()}
- if(A.old){g.strokeStyle='rgba(120,70,50,.35)';g.lineWidth=1.6;g.beginPath();g.moveTo(C-27,78);g.lineTo(C-22,81);g.moveTo(C+27,78);g.lineTo(C+22,81);g.moveTo(C-12,52);g.lineTo(C+12,52);g.stroke()}
+ // l'edat: com més gran, més arrugues (pates de gall, front, bosses, solcs al costat de la boca), taques i cabells blancs a les temples
+ if(A.old){const o=Math.min(1,+A.old||.5),ln=(a2,w)=>{g.strokeStyle=`rgba(110,62,44,${a2})`;g.lineWidth=w};g.lineCap='round';
+  ln(.25+o*.3,1.4+o*.6);g.beginPath();for(const s of [-1,1]){g.moveTo(C+s*27,77);g.lineTo(C+s*22,80);if(o>.35){g.moveTo(C+s*28,73);g.lineTo(C+s*23,74.5);g.moveTo(C+s*27,81.5);g.lineTo(C+s*22,83)}}g.stroke();
+  ln(.2+o*.25,1.4);g.beginPath();g.moveTo(C-12,52);g.quadraticCurveTo(C,50,C+12,52);if(o>.3){g.moveTo(C-15,57);g.quadraticCurveTo(C,55,C+15,57)}if(o>.6){g.moveTo(C-9,47.5);g.quadraticCurveTo(C,46.5,C+9,47.5)}g.stroke();
+  if(o>.25){ln(.18+o*.25,1.5);g.beginPath();for(const s of [-1,1]){g.moveTo(C+s*21,82.5);g.quadraticCurveTo(C+s*15,86,C+s*9,82.5)}g.stroke()}
+  if(o>.4){ln(.2+o*.25,1.6);g.beginPath();for(const s of [-1,1]){g.moveTo(C+s*9,90);g.quadraticCurveTo(C+s*14,97,C+s*12,104)}g.stroke()}
+  if(o>.65){g.fillStyle='rgba(120,80,50,.22)';for(const [x,y,r] of [[C-24,58,2.2],[C+20,55,1.8],[C+26,90,2]]){g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}}
+  if(o>.45&&A.hairS!=='bald'&&A.hairS!=='cap'&&A.hairS!=='beret'){g.fillStyle=`rgba(232,230,224,${(o-.45)*1.1})`;E(C-30,66,4.5,9,g.fillStyle);E(C+30,66,4.5,9,g.fillStyle)}}
  if(A.glasses){g.strokeStyle=A.glasses;g.lineWidth=3;g.beginPath();const gs=A.glassS||'';
   if(gs==='quadrades'){g.rect(C-26,67,21,16);g.rect(C+5,67,21,16)}
   else if(gs==='mitja'){g.moveTo(C-26,75);g.quadraticCurveTo(C-15,90,C-5,75);g.lineTo(C-26,75);g.moveTo(C+5,75);g.quadraticCurveTo(C+15,90,C+26,75);g.lineTo(C+5,75)}
@@ -18694,16 +18753,18 @@ function farmAct(k,x){if(k==='adg'){const [id,f]=String(x).split('.');adOrder(+i
  return true}
 // la icona d'una raça, vista des de dalt
 const RIC=new Map();
+function ramVarImg(v){const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d');g.scale(2,2);ramOne(g,v,24,28,-.25,1.5);return c.toDataURL()}
 function ramIcon(b){if(RIC.has(b))return RIC.get(b);const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d');g.scale(2,2);
- const vs=SB[b]||SB.ripollesa;const one=(v,x,y,r,k)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(k,k);const w=v.wool||['#e9e1d0','#f6f1e6'],a=12*v.L,bb=9*v.W;
+ const vs=SB[b]||SB.ripollesa,one=(v,x,y,r,k)=>ramOne(g,v,x,y,r,k);
+ if(vs[1])one(vs[1],22,18,-.5,.85);one(vs[0],22,34,-.15,1.05);
+ const u=c.toDataURL();RIC.set(b,u);return u}
+function ramOne(g,v,x,y,r,k){{g.save();g.translate(x,y);g.rotate(r);g.scale(k,k);const w=v.wool||['#e9e1d0','#f6f1e6'],a=12*v.L,bb=9*v.W;
   g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(1.5,2.5,a,bb,0,0,TAU);g.fill();g.fillStyle=shade(w[0],-.14);g.beginPath();g.ellipse(0,0,a,bb,0,0,TAU);g.fill();g.fillStyle=w[0];g.beginPath();g.ellipse(-.4,-.5,a*.92,bb*.88,0,0,TAU);g.fill();
   g.fillStyle=w[1];g.globalAlpha=.8;g.beginPath();g.ellipse(-a*.15,-bb*.25,a*.6,bb*.55,0,0,TAU);g.fill();g.globalAlpha=1;
   const hx=a+4;if(v.horn){g.strokeStyle='#c2ae8a';g.lineWidth=v.horn>1?2.2:1.5;g.lineCap='round';for(const s of [-1,1]){g.beginPath();g.arc(hx-1.5,s*3.6,v.horn>1?3.4:2.2,0,TAU);g.stroke()}}
   g.fillStyle=shade(v.face,-.12);for(const s of [-1,1]){g.beginPath();if(v.ear==='cae')g.ellipse(hx-1,s*4.6,3.2,1.5,s*.5,0,TAU);else g.ellipse(hx-2,s*5.4,3.4,1.4,s*.15,0,TAU);g.fill()}
   g.fillStyle=v.face;g.beginPath();g.ellipse(hx+1,0,5.6,4.2,0,0,TAU);g.fill();if(v.muzzle){g.fillStyle=v.muzzle;g.beginPath();g.ellipse(hx+5,0,1.8,2.4,0,0,TAU);g.fill()}
-  if(v.spots){g.fillStyle=v.spots;for(const [x,y2] of [[hx,-1.4],[hx+2.6,1.4],[hx-1.2,1.8],[hx+3.4,-1.6]]){g.beginPath();g.arc(x,y2,.9,0,TAU);g.fill()}}g.restore()};
- if(vs[1])one(vs[1],22,18,-.5,.85);one(vs[0],22,34,-.15,1.05);
- const u=c.toDataURL();RIC.set(b,u);return u}
+  if(v.spots){g.fillStyle=v.spots;for(const [x,y2] of [[hx,-1.4],[hx+2.6,1.4],[hx-1.2,1.8],[hx+3.4,-1.6]]){g.beginPath();g.arc(x,y2,.9,0,TAU);g.fill()}}g.restore()}}
 function ramCap(b){const p=Object.keys(RBREED).find(k=>RBREED[k]===b);return CAPS.find(c=>c.pais===p)}
 function ramFrom(b){if(b==='ripollesa')return t('ram.home');if(b==='xisqueta')return t('ram.pir');const c=ramCap(b);return c?capName(c):''}
 function ramLock(b){if(b==='xisqueta')return t('ram.lockPir');const c=ramCap(b);return t('ram.lock',{p:c?capName(c):''})}
@@ -20339,7 +20400,7 @@ function drawRails1(g,J){const x=J.x,y0=YA,y1=YB,py=J.paso;
  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x-50,py-48,100,100);g.fillStyle='#9a8462';g.fillRect(x-48,py-50,96,100);
  g.strokeStyle='rgba(70,50,30,.45)';g.lineWidth=1.5;for(let y=py-50;y<=py+50;y+=12.5){g.beginPath();g.moveTo(x-48,y);g.lineTo(x+48,y);g.stroke()}
  for(const rx of [x-15,x+15]){g.fillStyle='#8d9399';g.fillRect(rx-2,py-50,4.5,100);g.fillStyle='#e9ecee';g.fillRect(rx-.6,py-50,1.4,100)}}
-function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2))||0;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 // barreras y luces del paso, y el tren
 function drawTren(t){if(TRENS.length>1){trenEach(()=>drawTren1(t));return}drawTren1(t)}
 function drawTren1(t){const T=TREN;if(!T)return;const x=T.x,py=T.paso,k=T.k,on=trenRinging(),blink=Math.sin(t*TAU*1.8)>0;
