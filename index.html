@@ -7206,12 +7206,24 @@ async function loadLevels(){
  // ?probar=1: juega el nivel que manda el editor (guardado en este navegador)
  if(/[?&]probar=1/.test(location.search)){try{const j=JSON.parse(localStorage.getItem('gos.probar'));if(j){CAPS=[{nombre:'Probando',key:'cap.testing',from:0,to:1}];const e={file:'(editor)',base:'',name:j.name,sw:j.look.swatch,data:fromJSON(j)};e.data.file='(editor)';return [e]}}catch(e){}}
  for(const base of ['niveles/','../niveles/']){
-  try{const r=await fetch(base+'indice.json');if(!r.ok)continue;const idx=await r.json();
+  try{const r=await fetch(base+'indice.json');if(!r.ok)continue;const idx=await r.json();pjLoad(base);
    const caps=idx.capitulos||[{nombre:'Paisajes',key:'cap.default',niveles:idx.niveles}],res=idx.resumen||{},out=[];CAPS=[];
    for(const c of caps){CAPS.push({nombre:c.nombre,key:c.key,zona:c.zona||'casa',pais:c.pais||'',hist:c.historia||null,from:out.length,to:out.length+c.niveles.length});
     for(const f of c.niveles){const m=res[f]||{};out.push({file:f,base,name:m.name||f.replace(/\.json$/,''),sw:m.swatch||['#5b8836','#88ae54','#e8d9a0'],data:null})}}
    await fetchLevel(out[0]);return out}catch(e){}}
  throw new Error('sin niveles')}
+// personatges retocats des de l'admin (niveles/personatges.json): com és cadascú i com canvia en un moment de la història
+let PJ=null,AVB={},PJT=0,PJK={};
+async function pjLoad(base){let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.pj)j=o.pj}catch(e){}
+ if(!j){try{const r=await fetch(base+'personatges.json');if(r.ok)j=await r.json()}catch(e){}}if(j&&(j.av||j.mom))PJ={av:j.av||{},mom:j.mom||[]}}
+// moments: jm (governa en Josep Maria), camp (campanya de la dreta dura), rec (després, quan torna la Montse), i les estacions
+function pjCond(w){let P=null;try{P=polOn()?polLoad():null}catch(e){}
+ if(w==='jm')return !!P&&P.may==='ferran';if(w==='camp')return !!P&&!!P.party&&P.may!=='ferran'&&!P.shv;if(w==='rec')return !!P&&!!P.shv&&P.may!=='ferran';
+ if(['primavera','estiu','tardor','hivern'].includes(w))return SEASON===w;if(w==='nit')return typeof HORA!=='undefined'&&HORA==='nit';return false}
+function pjTick(){if(!PJ)return;const now=performance.now();if(now-PJT<1500)return;PJT=now;
+ const ids=new Set([...Object.keys(PJ.av),...PJ.mom.map(m=>m.id)]);
+ for(const id of ids){if(!(id in AVB))AVB[id]=AV[id]?{...AV[id]}:null;if(!AVB[id])continue;let o={...AVB[id],...(PJ.av[id]||{})};for(const m of PJ.mom)if(m.id===id&&pjCond(m.when))Object.assign(o,m.av||{});
+  const k=JSON.stringify(o);if(PJK[id]===k)continue;PJK[id]=k;AV[id]=o;delete MELA[id];for(const c in AVC)if(c===id||c.startsWith(id+'#'))delete AVC[c]}}
 // amb l'admin, en aquest aparell es pot jugar amb els nivells retocats (si s'ha activat)
 function admLv(f){try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');return o&&o.on&&o.lv&&o.lv[f]||null}catch(e){return null}}
 async function fetchLevel(e){if(e.data)return e.data;let j=admLv(e.file);if(!j){const r=await fetch(e.base+e.file);if(!r.ok)throw new Error(e.file);j=await r.json()}e.data=fromJSON(j);e.data.file=e.file;e.name=e.data.name;e.sw=e.data.sw;return e.data}
@@ -11850,8 +11862,8 @@ const AV={eng1:{bg:'#dfe6ea',skin:'#e8b996',cloth:'#f0a020',hairS:'beret',hatC:'
 const AVC={};
 // el bigotet d'en Josep Maria: fi i gairebé invisible quan comença, cada cop més evident com més mana; quan torna la democràcia, se l'afaita.
 // Els veïns que el voten mentre governa també en porten un de fi; quan deixen de votar-lo, desapareix. (Mai els nens; en Mohamed no és a la llista.)
-let BIGC=null;function bigot(id){if(!FEAT.politica)return 0;const now=performance.now();if(!BIGC||now-BIGC.t>1500){BIGC={t:now,m:{}};try{const P=polLoad(),jm=P.may==='ferran'?[.3,.3,.62,1][P.lv]||1:P.party&&P.fa!=null&&!P.shv?.12:0;BIGC.m.ferran=jm;BIGC.m.octavi=1;
-  if(P.may==='ferran'){const sup=POL_SUP.filter(i=>{try{return polHere(i)}catch(e){return true}}),nf=Math.round(sup.length*polShare());sup.slice(0,nf).forEach(i=>BIGC.m[i]=jm*.75)}}catch(e){}}
+let BIGC=null;function bigot(id){pjTick();if(!FEAT.politica)return 0;const now=performance.now();if(!BIGC||now-BIGC.t>1500){BIGC={t:now,m:{}};try{const P=polLoad(),jm=P.may==='ferran'?[.3,.3,.62,1][P.lv]||1:P.party&&P.fa!=null&&!P.shv?.12:0;BIGC.m.ferran=jm;BIGC.m.octavi=1;
+  if(P.may==='ferran'||P.party&&!P.shv){const sup=POL_SUP.filter(i=>{try{return polHere(i)}catch(e){return true}}),nf=Math.round(sup.length*polShare());sup.slice(0,nf).forEach(i=>BIGC.m[i]=Math.max(jm,.32)*.75)}}catch(e){}}
  return BIGC.m[id]||0}
 function portraitOf(id){const bg=bigot(id),ck=bg?id+'#'+bg.toFixed(2):id;if(AVC[ck])return AVC[ck];if(!AV[id]&&/^(fam|kid)\d/.test(id)){try{const f=famById(id);if(f)AV[id]=/^kid/.test(id)?famLook(f,1,+id.split('_')[1]):famLook(f,0,0)}catch(e){}}if(!AV[id]){const ks=Object.keys(AV).filter(k=>!/^(kid|jmk|mhk)/.test(k));AV[id]=Object.assign({},AV[ks[npcHash(id)%ks.length]])}const FM=bg&&POL_FEM.has(id),A=FM?melA(id):AV[id],c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),C=80;
  const E=(x,y,rx,ry,col,a0,a1)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,a0||0,a1===undefined?TAU:a1);g.fill()};
@@ -17588,8 +17600,8 @@ function polTalk(n){if(!polOn())return false;if(ovniTalk(n))return true;if(n.id=
  const rd=gDay(),rk=rd%GSEAL,rs=gSeaOf(rd),recQ=rs==='hivern'&&rk<=11||rs==='tardor'&&rk===GSEAL-1,recJ=rs==='primavera'&&rk>=2&&rk<=9;
  if(!nwEsc()&&(recQ&&FEAT.quines||recJ&&FEAT.sgj)&&['ramon','dolors','remei','rosa','pep','jaume','nuri','montse'].includes(id)&&Math.random()<.55)add(recQ?'v.recq.':'v.recj.');
  else if(id==='ramon'&&(P.may==='ferran'&&P.lv>=2&&Math.random()<.5||P.may!=='ferran'&&P.shv&&Math.random()<.35)){add(P.may==='ferran'?'v.rbF.':'v.rbS.')}
- else if(P.may==='ferran'&&P.lv>=1&&id!=='ferran'&&id!=='octavi'&&bigot(id)&&Math.random()<.4)add('v.supA.');
- else if(id==='montse'&&P.may==='ferran'&&P.lv>=1&&Math.random()<.35)add('v.moI.');
+ else if((P.may==='ferran'||P.party&&!P.shv)&&id!=='ferran'&&id!=='octavi'&&bigot(id)&&Math.random()<.4)add('v.supA.');
+ else if(id==='montse'&&(P.may==='ferran'||P.party&&!P.shv)&&Math.random()<.35)add('v.moI.');
  else if(id==='ferran'){if(P.may!=='ferran'&&P.shv&&Math.random()<.4)add('v.jmS.');else if(P.may==='ferran')add('pf.f'+P.lv+'.');else if(P.party||P.fa!=null&&gDay()>=P.fa+VILLA_D)add('v.ferran.');else add('v.jm0.');if(P.est&&P.est.ph==='ruina')add('v.jmr.')}
  else if(id==='jaume'&&FEAT.jardi&&n.x>VZ.pup[0]-40&&n.x<VZ.pup[2]+40&&n.y>VZ.pup[1]-40&&n.y<VZ.pup[3]+40&&Math.random()<.75)add('v.jaumeg.');
  else if(id==='octavi'){if(FEAT.metge&&Math.random()<.5)add(['v.octR0.','v.octR1.','v.octR2.','v.octR3.'][conLv()]);if(P.oct)add('v.oct2.');else{add('v.octavi.');if(P.may==='ferran')add('v.oct3.')}}
@@ -19224,6 +19236,8 @@ function histEscape(){if(!YARD)return;HPLAY=true;initAudio();const c0={x:cam.x,y
  LOOK.t=1e9;card('h.escEmpty',()=>{if(!LOOK)return;LOOK.i=1;LOOK.t=1e9;card('h.escGoal',()=>{if(LOOK)LOOK.t=.5})})}
 // tutorial muy guiado de la escapada: un paso cada vez; avanza cuando lo haces
 let LOOK=null,ESCT=null,CAMS=0;
+// l'admin (mateix lloc) obre el joc amagat amb ?adm=1 per dibuixar els retrats i llegir personatges i escenes
+if(/[?&]adm=1/.test(location.search))window.admEval=c=>eval(c);
 const ESC_STEPS=['tut.m','tut.0','tut.s0','tut.1','tut.2','tut.q','tut.b','tut.3','tut.4','tut.s1','tut.s3','tut.s2','tut.5'];
 // lo que tiene que pasar en cada paso (un gesto nuevo, hecho después de que salga el paso)
 const ESC_EV=[null,'call','draw','menu','rodea','quieto','ladra','camina',null,'send','bark','dbl',null];

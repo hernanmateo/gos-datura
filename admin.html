@@ -61,6 +61,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #issues .bad{color:var(--bad)}#issues .ok{color:var(--ok)}
 .note{font-size:12px;color:var(--mut);background:#1b1511;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0}
 .note.warn{border-color:rgba(239,187,92,.45);color:var(--ink)}
+.wrapH{display:grid;grid-template-columns:230px 1fr 440px;min-height:0;height:100%}
+.wrapH>*{overflow:auto;padding:12px;min-height:0}
+#hL{border-right:1px solid var(--line)}#hR{border-left:1px solid var(--line)}
+#hList div{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:9px;cursor:pointer;font-size:13px}
+#hList div:hover{background:var(--pan2)}#hList div.cur{background:rgba(239,187,92,.18);color:var(--acc)}
+#hList img{width:34px;height:34px;border-radius:50%}
+#hHead{display:flex;gap:16px;align-items:center}#hImg{width:150px;height:150px;border-radius:50%;flex:none;background:#2a221b}
+#hForm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin-top:12px}
+#hForm .f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+#hForm .f .row{flex-wrap:nowrap}#hForm input[type=color]{width:44px;height:28px;padding:0;border:0;background:none;flex:none}
+#hForm .f.chg{color:var(--acc)}
+#hModes button.cur{background:var(--acc);color:#1a140f}
+.dl{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;background:#1b1511;font-size:13px}
+.dl h4{margin:0 0 6px;font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.dl p{margin:4px 0;line-height:1.35;color:var(--mut)}.dl p b{color:var(--ink);font-weight:600}.dl p.me{color:var(--ink)}.dl p.me b{color:var(--acc)}
+.dl small{color:#7d6f62;font-size:10px}
 .soon{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut);font-size:15px;text-align:center;padding:30px}
 .pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--pan2);color:var(--mut)}
 #toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#2d241c;border:1px solid rgba(239,187,92,.5);padding:8px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
@@ -155,7 +171,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 </div>
 
 <div class="soon" id="pPoble" hidden>Poble: aquí podràs moure els edificis i llocs del poble i veure qui viu on. Ho farem després dels nivells.</div>
-<div class="soon" id="pHist" hidden>Història: aquí veuràs l'arbre de la història, com es bifurca i què necessita cada tros per desbloquejar-se (escola, casal, comissaria, qui governa…). Ho farem després.</div>
+<div class="wrapH" id="pHist" hidden>
+ <aside id="hL"><input id="hQ" placeholder="Busca un personatge…"><div id="hList"></div></aside>
+ <main id="hM">
+  <div id="hHead"><img id="hImg" alt=""><div><h2 id="hName" style="margin:0 0 4px;font-size:18px;color:var(--ink);text-transform:none;letter-spacing:0"></h2><div id="hModes" class="row" style="justify-content:flex-start"></div><p class="note" id="hModeNote" style="margin-top:8px"></p></div></div>
+  <div id="hForm"></div>
+  <div class="row" style="margin-top:12px"><button type="button" class="pri" id="hSave">Desa</button><button type="button" id="hPlay">Juga amb els meus canvis</button><button type="button" id="hReset">Treu els canvis d'aquest personatge</button></div>
+  <p class="note" id="hSaveNote">«Desa» escriu <b>personatges.json</b> a la carpeta <b>niveles</b>. Els canvis també queden en aquest navegador per provar-los al joc.</p>
+ </main>
+ <aside id="hR"><h2>Diàlegs</h2><input id="hDq" placeholder="Busca en tots els diàlegs…"><div id="hDlg"></div></aside>
+</div>
+<iframe id="hFr" title="joc" style="position:absolute;width:10px;height:10px;left:-50px;top:-50px;border:0" aria-hidden="true"></iframe>
 <div id="toast"></div>
 
 <script>
@@ -555,9 +581,71 @@ $('bJsonLoad').onclick=()=>{$('fJson').value=JSON.stringify(out(),null,1)};
 $('bJsonApply').onclick=()=>{try{const j=JSON.parse($('fJson').value);if(!j.pen||!j.start)throw new Error('falten pen o start');snap();lv=j;norm();sel=null;fillForm();changed();toast('Aplicat')}catch(e){toast('JSON incorrecte: '+e.message)}};
 addEventListener('beforeunload',e=>{if(dirty){keepLocal()}});
 
+
+// ---------- Història: personatges, com són, com canvien en un moment, i tot el que diuen ----------
+const HS={on:0,fw:null,ids:[],names:{},av:{},pj:{av:{},mom:[]},cur:null,mode:'base',tx:{},src:'',dl:null,img:{}};
+const WHEN=[['jm','Quan governa en Josep Maria'],['camp','Durant la campanya de la dreta dura'],['rec','Quan torna la Montse (després)'],['primavera','A la primavera'],['estiu','A l\'estiu'],['tardor','A la tardor'],['hivern','A l\'hivern'],['nit','De nit']];
+const HAIRS=[['short','Curt'],['long','Llarg'],['melena','Llarg amb serrell'],['bob','Mitja melena'],['pony','Cua'],['bun','Monyo'],['quiff','Tupè'],['bald','Calb'],['beret','Boina'],['cap','Gorra']];
+const FLD=[['bg','Fons','c'],['skin','Pell','c'],['cloth','Roba','c'],['hair','Cabell','c'],['hairS','Pentinat','s'],['hatC','Barret','c'],['beard','Barba','o'],['mous','Bigoti','o'],['glasses','Ulleres','o'],['earring','Arracades','o'],['vest','Armilla','o'],['apron','Davantal','o'],['shades','Ulleres de sol','b'],['old','Edat (arrugues)','r']];
+function pjSaveLocal(){const o=admGet();o.pj=HS.pj;admSet(o)}
+function hsLoadLocal(){const o=admGet();if(o.pj)HS.pj=o.pj}
+async function hsInit(){if(HS.on)return;HS.on=1;$('hList').textContent='Carregant…';
+ try{const r=await fetch(BASE+'personatges.json');if(r.ok)HS.pj=await r.json()}catch(e){}hsLoadLocal();HS.pj.av=HS.pj.av||{};HS.pj.mom=HS.pj.mom||[];
+ const [src,tx]=await Promise.all([fetch('index.html').then(r=>r.text()),fetch(BASE+'idiomas/ca.json').then(r=>r.json())]);HS.src=src;HS.tx=tx;
+ const fr=$('hFr');fr.src='index.html?adm=1';await new Promise(r=>fr.onload=r);const w=fr.contentWindow;
+ for(let k=0;k<80;k++){try{if(w.admEval&&w.admEval('typeof AV')==='object')break}catch(e){}await new Promise(r=>setTimeout(r,150))}
+ HS.fw={eval:c=>w.admEval(c)};try{HS.fw.eval('PJ=null')}catch(e){}
+ HS.av=JSON.parse(HS.fw.eval('JSON.stringify(AV)'));HS.ids=Object.keys(HS.av).filter(i=>!/^(exc\d|kid\d|fam\d|mhk|jmk)/.test(i));
+ for(const i of HS.ids){try{HS.names[i]=HS.fw.eval('npcName('+JSON.stringify(i)+')')}catch(e){HS.names[i]=i}if(!HS.names[i]||HS.names[i]===i)HS.names[i]=i[0].toUpperCase()+i.slice(1)}
+ HS.ids.sort((a,b)=>HS.names[a].localeCompare(HS.names[b]));hsIndex();hsList();hsPick(HS.ids.includes('quim')?'quim':HS.ids[0])}
+// qui diu cada frase: escenes (SCN), parelles [qui,'clau'] del codi i frases soltes de cada veí
+function hsIndex(){const D=[],seen=new Set(),src=HS.src,w=HS.fw;/* w.eval = admEval */let SCN={};try{SCN=JSON.parse(w.eval('JSON.stringify(SCN)'))}catch(e){}
+ for(const sc in SCN){D.push({t:'Escena «'+sc+'»',lines:SCN[sc].map((who,i)=>({who,k:'h.'+sc+'.'+i}))});SCN[sc].forEach((_,i)=>seen.add('h.'+sc+'.'+i))}
+ // diàlegs escrits al codi com [['ferran','clau'],['quim','clau2'],…]
+ const re=/dialogLines\(\[((?:\[\s*'[\w]+'\s*,\s*'[\w.]+'\s*\]\s*,?\s*)+)\]/g;let m;const groups=new Map();
+ while((m=re.exec(src))){const ls=[...m[1].matchAll(/\[\s*'([\w]+)'\s*,\s*'([\w.]+)'\s*\]/g)].map(x=>({who:x[1],k:x[2]})).filter(l=>!seen.has(l.k));if(!ls.length)continue;const key=ls.map(l=>l.k).join();if(groups.has(key))continue;groups.set(key,1);ls.forEach(l=>seen.add(l.k));D.push({t:'Conversa',lines:ls})}
+ // frases soltes: branques id==='x' … add('pref.')
+ const pools={};for(const line of src.split('\n')){const ids=[...line.matchAll(/id===?'(\w+)'/g)].map(x=>x[1]);if(!ids.length)continue;for(const a of line.matchAll(/add\(([^)]*)\)/g))for(const p of a[1].matchAll(/'([\w.]+\.)'/g))for(const id of ids)(pools[id]=pools[id]||new Set()).add(p[1])}
+ for(const id of HS.ids)for(const k of Object.keys(HS.tx))if(k.startsWith('v.'+id+'.')){const p='v.'+id+'.';(pools[id]=pools[id]||new Set()).add(p)}
+ for(const id in pools)for(const p of pools[id]){const ks=Object.keys(HS.tx).filter(k=>k.startsWith(p)&&/^\d+$/.test(k.slice(p.length))&&!seen.has(k));if(!ks.length)continue;ks.forEach(k=>seen.add(k));D.push({t:'Frases soltes ('+p.replace(/\.$/,'')+')',lines:ks.map(k=>({who:id,k}))})}
+ HS.dl=D}
+function hsAv(id,mode){const b={...HS.av[id],...(HS.pj.av[id]||{})};if(mode==='base')return b;const m=HS.pj.mom[mode];return {...b,...(m&&m.av||{})}}
+function hsPortrait(id,A){const w=HS.fw;if(!w)return '';try{w.eval('PJ=null');return w.eval(`(()=>{const id=${JSON.stringify(id)},o=AV[id];AV[id]=${JSON.stringify(A)};for(const c in AVC)if(c===id||c.startsWith(id+'#'))delete AVC[c];delete MELA[id];const u=portraitOf(id);AV[id]=o;for(const c in AVC)if(c===id||c.startsWith(id+'#'))delete AVC[c];delete MELA[id];return u})()`)}catch(e){return ''}}
+function hsList(){const q=$('hQ').value.toLowerCase();$('hList').innerHTML=HS.ids.filter(i=>!q||HS.names[i].toLowerCase().includes(q)||i.includes(q)).map(i=>{if(!HS.img[i])HS.img[i]=hsPortrait(i,hsAv(i,'base'));const ch=HS.pj.av[i]||HS.pj.mom.some(m=>m.id===i);return `<div data-id="${i}" class="${i===HS.cur?'cur':''}"><img src="${HS.img[i]}" alt="">${esc(HS.names[i])}${ch?' <b style="color:var(--acc)">•</b>':''}</div>`}).join('')}
+function hsPick(id){HS.cur=id;HS.mode='base';hsList();hsShow();hsDlg()}
+function hsShow(){const id=HS.cur;if(!id)return;$('hName').textContent=HS.names[id];
+ const moms=HS.pj.mom.map((m,i)=>[m,i]).filter(([m])=>m.id===id);
+ $('hModes').innerHTML=`<button type="button" data-m="base" class="${HS.mode==='base'?'cur':''}">Sempre</button>`+moms.map(([m,i])=>`<button type="button" data-m="${i}" class="${HS.mode===i?'cur':''}">${esc((WHEN.find(w=>w[0]===m.when)||[0,m.when])[1])}</button>`).join('')+`<button type="button" data-m="add">+ Moment de la història</button>`;
+ const A=hsAv(id,HS.mode),B=hsAv(id,'base');$('hImg').src=hsPortrait(id,A);
+ $('hModeNote').innerHTML=HS.mode==='base'?'Així és sempre. Toca «+ Moment de la història» perquè canviï en un moment concret (per exemple, quan governa en Josep Maria).':`Només en aquest moment: <select id="hWhen">${WHEN.map(w=>`<option value="${w[0]}" ${HS.pj.mom[HS.mode].when===w[0]?'selected':''}>${w[1]}</option>`).join('')}</select> Els camps en groc canvien respecte de «Sempre». <button type="button" id="hDelM">Treu aquest moment</button>`;
+ $('hForm').innerHTML=FLD.map(([k,n,t])=>{const v=A[k],chg=HS.mode!=='base'&&JSON.stringify(v)!==JSON.stringify(B[k]);let c;
+  if(t==='c')c=`<input type="color" data-k="${k}" value="${v||'#000000'}">`;
+  else if(t==='o')c=`<div class="row"><input type="checkbox" data-o="${k}" ${v?'checked':''} style="width:auto;flex:none"><input type="color" data-k="${k}" value="${v||'#3a2a1a'}" ${v?'':'disabled'}></div>`;
+  else if(t==='s')c=`<select data-k="${k}">${HAIRS.map(([a,b])=>`<option value="${a}" ${v===a?'selected':''}>${b}</option>`).join('')}</select>`;
+  else if(t==='b')c=`<input type="checkbox" data-b="${k}" ${v?'checked':''} style="width:auto">`;
+  else c=`<input type="range" min="0" max="1" step=".1" data-r="${k}" value="${+v||0}">`;
+  return `<label class="f${chg?' chg':''}">${n}${c}</label>`}).join('')}
+function hsSet(k,v){const id=HS.cur,B={...HS.av[id]};if(HS.mode==='base'){const o=HS.pj.av[id]=HS.pj.av[id]||{};if(JSON.stringify(v)===JSON.stringify(B[k]))delete o[k];else o[k]=v;if(!Object.keys(o).length)delete HS.pj.av[id]}
+ else{const m=HS.pj.mom[HS.mode];m.av=m.av||{};const b=hsAv(id,'base');if(JSON.stringify(v)===JSON.stringify(b[k]))delete m.av[k];else m.av[k]=v}
+ pjSaveLocal();delete HS.img[id];hsShow();hsList()}
+$('hForm').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)hsSet(t.dataset.k,t.value);else if(t.dataset.r)hsSet(t.dataset.r,+t.value||0)});
+$('hForm').addEventListener('change',e=>{const t=e.target;if(t.dataset.o)hsSet(t.dataset.o,t.checked?(t.nextElementSibling.value||'#3a2a1a'):undefined);else if(t.dataset.b)hsSet(t.dataset.b,t.checked?1:undefined);else if(t.dataset.k&&t.tagName==='SELECT')hsSet(t.dataset.k,t.value)});
+$('hModes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='add'){HS.pj.mom.push({id:HS.cur,when:'jm',av:{}});HS.mode=HS.pj.mom.length-1;pjSaveLocal()}else HS.mode=b.dataset.m==='base'?'base':+b.dataset.m;hsShow();hsList()};
+$('hModeNote').addEventListener('change',e=>{if(e.target.id==='hWhen'){HS.pj.mom[HS.mode].when=e.target.value;pjSaveLocal();hsShow()}});
+$('hModeNote').addEventListener('click',e=>{if(e.target.id==='hDelM'){HS.pj.mom.splice(HS.mode,1);HS.mode='base';pjSaveLocal();hsShow();hsList()}});
+$('hList').onclick=e=>{const d=e.target.closest('[data-id]');if(d)hsPick(d.dataset.id)};
+$('hQ').oninput=hsList;
+$('hReset').onclick=()=>{const id=HS.cur;delete HS.pj.av[id];HS.pj.mom=HS.pj.mom.filter(m=>m.id!==id);HS.mode='base';pjSaveLocal();delete HS.img[id];hsShow();hsList();toast('Tornat a com era')};
+$('hPlay').onclick=()=>{const o=admGet();o.on=true;o.pj=HS.pj;admSet(o);window.open('index.html','_blank')};
+$('hSave').onclick=async()=>{const txt=JSON.stringify(HS.pj,null,1)+'\n';try{const dir=await getDir();if(dir){await writeF(dir,'personatges.json',txt);toast('Desat a niveles/personatges.json');return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='personatges.json';a.click();toast('Descarregat personatges.json: posa\'l a la carpeta niveles')};
+function hsDlg(){const q=$('hDq').value.trim().toLowerCase(),id=HS.cur,T=k=>HS.tx[k]||'('+k+')',N=w=>w==='narr'?'Narrador':HS.names[w]||w;if(!HS.dl)return;
+ const L=HS.dl.filter(g=>q?g.lines.some(l=>T(l.k).toLowerCase().includes(q)):g.lines.some(l=>l.who===id));
+ $('hDlg').innerHTML=(q?`<p class="note">${L.length} diàlegs amb «${esc(q)}»</p>`:`<p class="note">${L.length} diàlegs on surt ${esc(HS.names[id]||'')}. Busca a dalt per mirar-ho tot.</p>`)+L.slice(0,200).map(g=>`<div class="dl"><h4>${esc(g.t)}</h4>${g.lines.map(l=>`<p class="${l.who===id?'me':''}"><b>${esc(N(l.who))}:</b> ${esc(T(l.k))} <small>${l.k}</small></p>`).join('')}</div>`).join('')}
+$('hDq').oninput=hsDlg;
 // ---------- pestanyes ----------
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));
- $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';$('pHist').hidden=b.dataset.tab!=='hist';if(b.dataset.tab==='lv')resize()};
+ $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';$('pHist').hidden=b.dataset.tab!=='hist';if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
 
 setTool('sel');btns();
 requestAnimationFrame(()=>{resize();boot().then(()=>{fit()})});
