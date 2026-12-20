@@ -7174,7 +7174,8 @@ const I18N_ES=/*ES-INICIO*/{
  "tro.g.conc":"Concursos de perro pastor",
  "tro.g.hip":"Hípica",
  "tro.g.pq":"Petanca",
- "rio.bee":"¡Bee! ¡Bee!"}/*ES-FIN*/;
+ "rio.bee":"¡Bee! ¡Bee!",
+ "gpu.low":"El navegador no usa la tarjeta gráfica y el juego va con menos calidad. Activa «Usar aceleración gráfica» en la configuración del navegador y vuelve a abrirlo."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -20545,6 +20546,8 @@ function pelUpd(dt){if(!L.pele||phase!=='play'||!L.route)return;
  PEL=PEL.filter(g=>!g.done)}
 function pelFear(s,dt){let fx=0,fy=0;for(const g of PEL){for(const [x,y,R,k,sk] of [[g.x,g.y,120,260,.5],...(g.dog?[[g.dog.x,g.dog.y,g.dog.st==='run'?190:70,g.dog.st==='run'?520:120,g.dog.st==='run'?1.6:.2]]:[])]){
   const dx=s.x-x,dy=s.y-y,d2=dx*dx+dy*dy;if(d2>R*R)continue;const d=Math.sqrt(d2)||.01,f=1-d/R;fx+=dx/d*f*k;fy+=dy/d*f*k;s.st=Math.min(1,s.st+f*dt*sk)}}return [fx,fy]}
+// si el navegador no fa servir la targeta gràfica, el joc va amb menys qualitat: es diu un cop, amb com arreglar-ho
+(function gpuNote(){let n=0;const go=()=>{if(++n>200)return;try{if(!NOGPU())return;if(sessionStorage.getItem('gos.gpu'))return;if((phase==='play'||yardFull)&&!uiBusy()&&!(typeof DLG!=='undefined'&&DLG)){sessionStorage.setItem('gos.gpu','1');toast(t('gpu.low'),9);return}}catch(e){return}setTimeout(go,1500)};setTimeout(go,6000)})();
 function whenFreeHint(k){try{playFree(()=>showHint(t(k),7,true),400)}catch(e){showHint(t(k),7,true)}}
 function drawPel(tm){if(!PEL.length)return;
  for(const g of PEL){const D=g.dog;
