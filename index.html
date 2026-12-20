@@ -19444,10 +19444,12 @@ $('igCard').addEventListener('click',igHide);$('igBack').addEventListener('click
 // en los paisajes de la trashumancia: la Vera espera en su 4x4; de vez en cuando baja, se acerca al rebaño,
 // se graba con el móvil (punto rojo) poniendo cara de cansada, y vuelve al coche
 let VREC=null;
+// ningú camina per l'aigua: el riu (fora del pont), el mar o la bassa
+function wetLine(ax,ay,bx,by){const n=Math.ceil(Math.hypot(bx-ax,by-ay)/24);for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;if(river&&riverD(x,y)[0]<river.w/2+12&&!onBridge(x,y,0))return true;if(seaIn(x,y,20))return true;if(L.pond&&Math.hypot(x-L.pond.x,y-L.pond.y)<L.pond.r+10)return true}return false}
 function veraUpd(dt){if(!HSTORY||!F.n||phase!=='play'){return}if(!VREC||VREC.L!==L){const s0=L.car?{x:L.car.x-70,y:L.car.y-90}:L.start||{x:PENC.x,y:PENC.y};VREC={L,cx:s0.x+70,cy:s0.y+90,x:s0.x+70,y:s0.y+90,st:'car',t:rnd(10,18),h:0,g:0}}
  const V=VREC;V.t-=dt;
  if(L.prensa){const ux=PENC.x-F.cx,uy=PENC.y-F.cy,ul=Math.hypot(ux,uy)||1,tx=F.cx+ux/ul*(F.r+90),ty=F.cy+uy/ul*(F.r+90)+Math.sin(T*.6)*40,dx=tx-V.x,dy=ty-V.y,l=Math.hypot(dx,dy);if(V.st==='car'){V.st='rec';V.x=tx;V.y=ty}if(l>4){const m=Math.min(l,(l>200?160:70)*dt);V.x+=dx/l*m;V.y+=dy/l*m;V.g+=dt*6}V.h=Math.atan2(F.cy-V.y,F.cx-V.x)+Math.sin(T*1.3)*.6;V.t=9;return}
- if(V.st==='car'&&V.t<=0){const a=Math.atan2(V.cy-F.cy,V.cx-F.cx),tx=F.cx+Math.cos(a)*(F.r+70),ty=F.cy+Math.sin(a)*(F.r+70);if(Math.hypot(tx-V.cx,ty-V.cy)<900&&los(V.cx,V.cy,tx,ty)){V.st='out';V.tx=tx;V.ty=ty;V.x=V.cx;V.y=V.cy}else V.t=rnd(6,10)}
+ if(V.st==='car'&&V.t<=0){const a=Math.atan2(V.cy-F.cy,V.cx-F.cx),tx=F.cx+Math.cos(a)*(F.r+70),ty=F.cy+Math.sin(a)*(F.r+70);if(Math.hypot(tx-V.cx,ty-V.cy)<900&&los(V.cx,V.cy,tx,ty)&&!wetLine(V.cx,V.cy,tx,ty)){V.st='out';V.tx=tx;V.ty=ty;V.x=V.cx;V.y=V.cy}else V.t=rnd(6,10)}
  if(V.st==='out'||V.st==='back'){const tx=V.st==='out'?V.tx:V.cx,ty=V.st==='out'?V.ty:V.cy,dx=tx-V.x,dy=ty-V.y,l=Math.hypot(dx,dy);if(l<6){if(V.st==='out'){V.st='rec';V.t=rnd(5,7)}else{V.st='car';V.t=rnd(22,35)}}else{const m=Math.min(l,75*dt);V.x+=dx/l*m;V.y+=dy/l*m;V.h=Math.atan2(dy,dx);V.g+=dt*6}}
  if(V.st==='rec'){V.h+=adiff(V.h,Math.atan2(V.cy-V.y,V.cx-V.x))*Math.min(1,dt*3);if(V.t<=0)V.st='back'}}
 function drawVeraRec(t){const V=VREC;if(!V||V.L!==L||!HSTORY)return;const x=V.cx,y=V.cy;
