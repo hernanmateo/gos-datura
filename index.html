@@ -7175,7 +7175,12 @@ const I18N_ES=/*ES-INICIO*/{
  "tro.g.hip":"Hípica",
  "tro.g.pq":"Petanca",
  "rio.bee":"¡Bee! ¡Bee!",
- "gpu.low":"El navegador no usa la tarjeta gráfica y el juego va con menos calidad. Activa «Usar aceleración gráfica» en la configuración del navegador y vuelve a abrirlo."}/*ES-FIN*/;
+ "gpu.low":"El navegador no usa la tarjeta gráfica y el juego va con menos calidad. Activa «Usar aceleración gráfica» en la configuración del navegador y vuelve a abrirlo.",
+ "ag.dog.0":"Buen perrito... buen perrito... Yo solo pasaba.",
+ "ag.dog.1":"¡Tranquilos, eh! Soy la autoridad. Una autoridad pequeña.",
+ "ag.dog.2":"Vosotros también vigiláis, ¿verdad? ¡Somos colegas!",
+ "ag.dog.3":"Ya me voy, ya me voy. No hace falta hacer informe.",
+ "ag.dog.4":"Qué ladrido más bien hecho. Lo apunto como colaboración ciudadana."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11147,7 +11152,14 @@ function yardPick(d){if(d.vis){visPick(d);return}{const Y=yToy();if(Y.stick.dog=
  else if(ya==='tumbado'){const a=rnd(0,TAU),f=L.casa.fuego,R=rnd(70,150);d.tgt=upL('vet')>=3&&SEASON==='estiu'&&DAYT!=='noche'&&Math.random()<.5?{x:rnd(1405,1475),y:rnd(650,700)+kdyU()}:upL('hogar')>=2&&old>1&&Math.random()<.6?{x:f[0]+rnd(-20,36),y:f[1]-60}:Math.random()<.5?{x:f[0]+Math.cos(a)*R,y:f[1]+Math.sin(a)*R*.7}:yardPt(40);d.yt=rnd(14,30)*(old>1?1.5:1)}
  else if(ya==='cuerda'){const p=free[(Math.random()*free.length)|0];d.pal=p;p.ya='cuerda';p.pal=d;p.yt=d.yt=rnd(7,12);p.tgt=null;p.lie=0}
  else if(ya==='locura'){d.yt=rnd(4,6);d.ca=Math.atan2(d.y-YC().y,d.x-YC().x)}}
-function updYard(d,dt){if(d.job&&adStep(d,dt))return;if(d.hop>0){d.hop-=dt;if(d.hop<=0){d.hop=0;d.yhop=0}}if(d.wet>0&&d.ya!=='piscina'){d.wet=0;d.shake=1.1;for(let k=0;k<10;k++)toySplash(d.x,d.y,.6)}if(yardFull&&yardSel===d&&!(d.mimo>0)){d.pet=Math.max(d.pet||0,.6);petAt={x:d.x,y:d.y+120}}d.yt-=dt;if(d.ate>0)d.ate-=dt;if(d.pet>0)d.pet-=dt;
+// gossos protectors amb el jardí obert: quan passa algú a prop, van a la tanca i el miren; si és l'agent, li borden a la porta
+let AGQ=null;
+function jarVisitor(){const T=performance.now();if(jarVisitor.t&&T-jarVisitor.t<250)return jarVisitor.v;jarVisitor.t=T;let v=null;
+ try{if(!(jarOn()&&jarG().open)||!yardOn)return jarVisitor.v=null;const Z=JARIN,M=240;let bd=1e9;
+  for(const n of NPCS){if((n.only&&!n.only())||n.hide||n.bye&&n.bye.gone)continue;if(n.x>Z[0]-M&&n.x<Z[2]+M&&n.y>Z[1]-M&&n.y<Z[3]+M&&!(n.x>Z[0]&&n.x<Z[2]&&n.y>Z[1]&&n.y<Z[3])){const dx=Math.max(Z[0]-n.x,0,n.x-Z[2]),dy=Math.max(Z[1]-n.y,0,n.y-Z[3]),d=Math.hypot(dx,dy)-(n.id==='agent'?1000:0);if(d<bd){bd=d;v=n}}}}catch(e){}return jarVisitor.v=v}
+function vigPt(v){const Z=JARIN;return {x:clamp(v.x,Z[0]+18,Z[2]-18),y:clamp(v.y,Z[1]+18,Z[3]-18)}}
+function updYard(d,dt){
+ if(d.fam==='p'&&!(d.pet>0)&&!(d.mimo>0)&&d.ya!=='vigila'&&d.stage!=='cachorro'){const v=jarVisitor();if(v&&(v.id==='agent'||d.ya!=='duerme'||Math.random()<dt*.3)){toyDrop(d);d.ya='vigila';d.vg=v;d.pal=null;d.tgt=null;d.yt=40;d.lie=0}}if(d.job&&adStep(d,dt))return;if(d.hop>0){d.hop-=dt;if(d.hop<=0){d.hop=0;d.yhop=0}}if(d.wet>0&&d.ya!=='piscina'){d.wet=0;d.shake=1.1;for(let k=0;k<10;k++)toySplash(d.x,d.y,.6)}if(yardFull&&yardSel===d&&!(d.mimo>0)){d.pet=Math.max(d.pet||0,.6);petAt={x:d.x,y:d.y+120}}d.yt-=dt;if(d.ate>0)d.ate-=dt;if(d.pet>0)d.pet-=dt;
  if(d.yt<=0||(d.pal&&!dogs.includes(d.pal))||(d.ya==='juega'&&d.pal&&d.pal.ya!=='juega')||(d.ya==='cuerda'&&d.pal&&d.pal.ya!=='cuerda')){if(d.ya==='come')d.ate=40;if((d.ya==='juega'||d.ya==='cuerda')&&d.pal&&d.pal.ya===d.ya){d.pal.ya=null;d.pal.yt=0}yardPick(d)}
  let tx=d.x,ty=d.y,want=0,lie=false,look=null,wagS=4,spin=0;const sp=d.spd;
  const go=(p,v)=>{tx=p.x;ty=p.y;want=v};
@@ -11157,6 +11169,12 @@ function updYard(d,dt){if(d.job&&adStep(d,dt))return;if(d.hop>0){d.hop-=dt;if(d.
   case 'come':case 'bebe':{const dd=Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y);if(dd>10)go(d.tgt,70*sp);else{look={x:d.bowl[0],y:d.bowl[1]};d.h+=adiff(d.h,Math.atan2(d.bowl[1]-d.y,d.bowl[0]-d.x))*Math.min(1,dt*4);if(d.sniff<=0)d.sniff=.6;wagS=7;if(d.ya==='bebe')d.pant=Math.max(0,d.pant-dt*.2)}break}
   case 'pasea':{if(Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y)<16){d.tgt=Math.random()<.5?yardPt(0,d.zone):d.tgt;if(Math.random()<.4)d.sniff=rnd(.8,1.6)}go(d.tgt,(45+35*d.act)*sp);break}
   case 'olfatea':{if(Math.hypot(d.tgt.x-d.x,d.tgt.y-d.y)<12){const a=rnd(0,TAU);{const z=d.zone||L.casa.zona;d.tgt={x:clamp(d.x+Math.cos(a)*50,z[0]+20,z[2]-20),y:clamp(d.y+Math.sin(a)*50,z[1]+20,z[3]-20)}};d.sniff=rnd(1,2)}if(d.sniff<=0)go(d.tgt,30*sp);break}
+  case 'vigila':{const v=jarVisitor();if(!v||v!==d.vg){d.yt=0;d.vg=null;break}const P=vigPt(v),dd=Math.hypot(P.x-d.x,P.y-d.y),ag=v.id==='agent';
+   if(dd>14)go(P,(ag?150:95)*sp);else{look={x:v.x,y:v.y};d.h+=adiff(d.h,Math.atan2(v.y-d.y,v.x-d.x))*Math.min(1,dt*5);wagS=ag?0:3;
+    if(ag){d.bk=(d.bk||0)-dt;if(d.bk<=0){d.bk=rnd(.7,1.4);bark(d,2,.55)}
+     // l'agent: somriu, diu una ximpleria i s'aparta un pas, amb una mica de por
+     const T=performance.now()/1000;if(!AGQ||T-AGQ.t0>14){AGQ={s:t('ag.dog.'+Math.floor(Math.random()*5)),t0:T,a:4}}
+     const ux=v.x-P.x,uy=v.y-P.y,ul=Math.hypot(ux,uy)||1;if(ul<150)try{agStep(v,ux/ul*34*dt,uy/ul*34*dt)}catch(e){}}}break}
   case 'mira':{if(d.lookAway<=0){d.lookAway=rnd(1,2.5);d.lookA=d.h+rnd(-1.5,1.5)}wagS=2.5;break}
   case 'mentor':{const m=d.pal;if(m){const a=Math.atan2(d.y-m.y,d.x-m.x),p={x:m.x+Math.cos(a)*24,y:m.y+Math.sin(a)*24};if(Math.hypot(p.x-d.x,p.y-d.y)>10)go(p,70*sp);else{lie=true;wagS=1.2}}break}
   case 'juega':{const p=d.pal;if(!p)break;const dd=Math.hypot(p.x-d.x,p.y-d.y);wagS=16;
@@ -11211,7 +11229,7 @@ function updYard(d,dt){if(d.job&&adStep(d,dt))return;if(d.hop>0){d.hop-=dt;if(d.
  if(d.sniff>0)d.sniff-=dt;if(d.shake>0)d.shake-=dt;if(d.lookAway>0)d.lookAway-=dt;
  if(d.ya==='pasea'&&d.cur<20&&d.shake<=0&&Math.random()<dt*.05)d.shake=.7;
  if(d.mimo>0)d.mimo-=dt;
- d.pose=d.mimo>0?'panza':(d.ya==='duerme'||d.ya==='mentor')&&d.lie>.6&&!(d.pet>0)?(d.ya==='mentor'?'rosca':d.sleepP||'rosca'):d.cur<10&&(d.ya==='mira'||d.pet>0||(yardFull&&yardSel===d))?'sienta':null;
+ d.pose=d.mimo>0?'panza':(d.ya==='duerme'||d.ya==='mentor')&&d.lie>.6&&!(d.pet>0)?(d.ya==='mentor'?'rosca':d.sleepP||'rosca'):d.cur<10&&(d.ya==='mira'||(d.ya==='vigila'&&d.vg&&d.vg.id!=='agent')||d.pet>0||(yardFull&&yardSel===d))?'sienta':null;
  d.mode=d.ya==='juega'||d.ya==='locura'?'orden':'camina';
  const la=d.pet>0?Math.atan2(petAt.y-d.y,petAt.x-d.x):d.lookAway>0?d.lookA:look?Math.atan2(look.y-d.y,look.x-d.x):d.h;d.yaw+=(clamp(adiff(d.h,la),-1.2,1.2)-d.yaw)*Math.min(1,dt*5);
  if(d.say)d.say.t-=dt}
@@ -11347,6 +11365,9 @@ function drawYardNames(t){const px=1/cam.s;ctx.textAlign='center';ctx.textBaseli
   ctx.globalAlpha=a;ctx.font=`600 ${13*px}px Outfit,system-ui,sans-serif`;ctx.lineWidth=3*px;ctx.strokeStyle='rgba(40,22,14,.7)';ctx.fillStyle='#f5ebd9';ctx.strokeText(d.name,d.x,y);ctx.fillText(d.name,d.x,y);
   if(d.say.a){ctx.font=`500 ${11*px}px Outfit,system-ui,sans-serif`;ctx.strokeText(d.say.a,d.x,y+15*px);ctx.fillText(d.say.a,d.x,y+15*px)}
   ctx.fillStyle='#ff7a8a';const hy=d.y-22-((3.5-d.say.t)*8);ctx.globalAlpha=a*Math.max(0,1-(3.5-d.say.t)/2);{const r=6*px;ctx.beginPath();ctx.moveTo(d.x,hy+r*1.2);ctx.bezierCurveTo(d.x-r*2,hy-r*.2,d.x-r*.9,hy-r*1.6,d.x,hy-r*.5);ctx.bezierCurveTo(d.x+r*.9,hy-r*1.6,d.x+r*2,hy-r*.2,d.x,hy+r*1.2);ctx.fill()}}
+ if(AGQ){const T=performance.now()/1000,a=clamp(AGQ.a-(T-AGQ.t0),0,1),g=NPCS.find(n=>n.id==='agent');if(a>0&&g){ctx.globalAlpha=a;ctx.font=`600 ${12*px}px Outfit,system-ui,sans-serif`;const tw=Math.min(260*px,ctx.measureText(AGQ.s).width)+18*px,bh=24*px,bx=g.x-tw/2,by=g.y-58*px;
+  ctx.fillStyle='rgba(255,248,234,.95)';ctx.strokeStyle='rgba(40,22,14,.5)';ctx.lineWidth=1.5*px;ctx.beginPath();ctx.roundRect(bx,by,tw,bh,8*px);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(g.x-5*px,by+bh);ctx.lineTo(g.x,by+bh+7*px);ctx.lineTo(g.x+5*px,by+bh);ctx.fill();
+  ctx.fillStyle='#3a2414';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(AGQ.s,g.x,by+bh/2,260*px);ctx.textBaseline='alphabetic'}}
  ctx.globalAlpha=1}
 // ---------- entrar en casa: el patio a pantalla completa, con zoom; tocas un perro y ves su ficha y lo mimas ----------
 let yardFull=false,yardSel=null,ycam={x:0,y:0,z:1},yPtrs=new Map(),yPinch=null;
