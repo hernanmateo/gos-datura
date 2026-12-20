@@ -103,6 +103,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
    <button type="button" data-t="salida">Sortida</button>
    <button type="button" data-t="corral">Corral</button>
    <button type="button" data-t="tren">Tren</button>
+   <button type="button" data-t="matoll">Matoll</button>
    <span class="sep"></span>
    <button type="button" id="bUndo" title="Cmd+Z">Desfés</button>
    <button type="button" id="bRedo" title="Cmd+Shift+Z">Refés</button>
@@ -130,7 +131,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
    <div><label for="fWolfC">Cada (s)</label><input id="fWolfC" type="number" min="10" max="600"></div>
    <div><label for="fStorm">Tempesta (s, 0 = no)</label><input id="fStorm" type="number" min="0" max="900"></div>
   </div>
-  <label class="chk"><input type="checkbox" id="fCur"> Corrent al riu</label>
+  <label class="chk"><input type="checkbox" id="fCur"> Corrent al riu (s'emporta les ovelles)</label>
+  <div id="hz"></div>
+  <label for="fSea">Mar</label><div class="grid2"><select id="fSea"><option value="">No</option><option value="w">A l'oest (esquerra)</option><option value="e">A l'est (dreta)</option></select><input id="fSeaAt" type="number" step="10" title="Distància de la costa a la vora del mapa"></div>
+  <div class="row" style="margin-top:4px"><label class="chk"><input type="checkbox" id="fSeaFar"> Far</label><label class="chk"><input type="checkbox" id="fSeaSand"> Platja</label><label class="chk"><input type="checkbox" id="fSeaRock"> Roques</label></div>
 
   <h2>Opcions</h2>
   <div id="flags"></div>
@@ -214,14 +218,24 @@ $('bOpenFile').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.format!=='gos-datura-nivel')throw 0;file=f.name;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f.name));setLevel(j);dirty=true;status()}catch(e){toast('Aquest fitxer no és un nivell')}$('file').value=''};
 
 // ---------- formulari del nivell ----------
-const FLAGS=[['noche','De nit'],['mercat','Mercat a la plaça'],['noPath','Sense camí de terra'],['noShep','Sense en Quim'],['gran','Ramat gran'],['nervios','Ovelles nervioses'],['passera','Passera'],['dosCorrals','Dos corrals'],['look.asfalto','Asfalt (ciutat)']];
+const FLAGS=[['pasturar','Les ovelles s\'aturen a pasturar'],['noche','De nit'],['mercat','Mercat a la plaça'],['noPath','Sense camí de terra'],['noShep','Sense en Quim'],['gran','Ramat gran'],['nervios','Ovelles nervioses'],['passera','Passera'],['dosCorrals','Dos corrals'],['look.asfalto','Asfalt (ciutat)']];
 function fillForm(){$('fName').value=lv.name||'';$('fGoal').value=lv.goal||'';$('fDesc').value=lv.desc||'';$('fLook').value='';
  const p=lv.peligros||{};$('fWolf').value=p.lobos?p.lobos.max||0:0;$('fWolfT').value=p.lobos?p.lobos.primero||50:50;$('fWolfC').value=p.lobos?p.lobos.cada||70:70;$('fStorm').value=p.tormenta?p.tormenta.llega||0:0;$('fCur').checked=p.corriente!==false&&!!lv.river;
- $('flags').innerHTML=FLAGS.map(([k,n])=>`<label class="chk"><input type="checkbox" data-flag="${k}" ${getK(k)?'checked':''}> ${n}</label>`).join('');
+ hzForm();$('flags').innerHTML=FLAGS.map(([k,n])=>`<label class="chk"><input type="checkbox" data-flag="${k}" ${getK(k)?'checked':''}> ${n}</label>`).join('');
  const tv=TRAV[file];$('lvInfo').innerHTML=(file?`<p class="note">Fitxer: <b>${esc(file)}</b>${findCap(file)?' · '+esc(findCap(file).nombre):''}</p>`:'')+
   (tv?`<p class="note warn">Aquest nivell surt a la travessia («${esc(tv)}»). Allà el joc hi afegeix canvis fets amb codi (cases, pont, vent…), que aquí no es veuen. Digues-me si vols que passin a l'editor.</p>`:'')+
   (isNew?`<label for="fCap">Capítol on va</label><select id="fCap">${INDEX.capitulos.map((c,i)=>`<option value="${i}">${esc(c.nombre)}</option>`).join('')}</select>`:'');
  if(isNew&&$('fCap')){const v=(admGet().nous||{})[file];$('fCap').value=v!=null?v:INDEX.capitulos.length-1;$('fCap').onchange=()=>{changed()}}}
+// perills extra (a «peligros» del nivell; la boira i la neu són de l'aspecte)
+const HZ=[['tramuntana','Tramuntana: ràfegues de vent que empenyen el ramat'],['llopsDia','Llops també de dia'],['llopada','Llopada (diversos llops alhora)'],['senglars','Senglars que surten de cop i escampen el ramat'],['pelegrins','Pelegrins amb gos pel camí'],['look.fog','Boira'],['look.snow','Neu']];
+function hzGet(k){if(k.startsWith('look.'))return !!lv.look[k.slice(5)];return !!(lv.peligros||{})[k]}
+function hzSet(k,v){if(k.startsWith('look.')){lv.look[k.slice(5)]=!!v;return}const P=lv.peligros=lv.peligros||{};if(!v){delete P[k];return}
+ P[k]=k==='llopada'?{primero:+($('hzN1')&&$('hzN1').value)||40,cada:[55,72],n:+($('hzN')&&$('hzN').value)||3}:k==='senglars'?{primero:30,cada:[38,52]}:true}
+function hzForm(){const P=lv.peligros||{};$('hz').innerHTML=HZ.map(([k,n])=>`<label class="chk"><input type="checkbox" data-hz="${k}" ${hzGet(k)?'checked':''}> ${n}</label>`+
+  (k==='llopada'&&P.llopada?`<div class="grid2" style="margin:0 0 6px 24px"><div><label>Quants llops</label><input id="hzN" type="number" min="2" max="6" value="${P.llopada.n||3}"></div><div><label>Primera (s)</label><input id="hzN1" type="number" min="5" value="${P.llopada.primero||40}"></div></div>`:'')).join('');
+ const m=lv.mar;$('fSea').value=m?(m.east?'e':'w'):'';$('fSeaAt').value=m?m.at||150:150;$('fSeaFar').checked=!!(m&&m.far);$('fSeaSand').checked=!!(m&&m.sand);$('fSeaRock').checked=!!(m&&m.rock)}
+$('hz').addEventListener('change',e=>{const c=e.target.closest('[data-hz]');snap();if(c)hzSet(c.dataset.hz,c.checked);else if(lv.peligros&&lv.peligros.llopada){lv.peligros.llopada.n=+$('hzN').value||3;lv.peligros.llopada.primero=+$('hzN1').value||40}hzForm();changed()});
+for(const id of ['fSea','fSeaAt','fSeaFar','fSeaSand','fSeaRock'])$(id).addEventListener('change',()=>{snap();const v=$('fSea').value;if(!v)delete lv.mar;else lv.mar={at:+$('fSeaAt').value||150,...($('fSeaFar').checked?{far:1}:{}),...($('fSeaSand').checked?{sand:1}:{}),...($('fSeaRock').checked?{rock:1}:{}),...(v==='e'?{east:1}:{})};changed()});
 const capSel=()=>{const e=$('fCap');return e?+e.value:INDEX.capitulos.length-1};
 function getK(k){if(k.startsWith('look.'))return !!(lv.look||{})[k.slice(5)];return !!lv[k]}
 function setK(k,v){if(k.startsWith('look.')){if(v)lv.look[k.slice(5)]=true;else delete lv.look[k.slice(5)];return}if(v)lv[k]=true;else delete lv[k]}
@@ -254,12 +268,13 @@ addEventListener('resize',resize);
 
 // ---------- eines ----------
 const HELP={sel:'Toca un element per triar-lo. Arrossega\'l per moure\'l, o arrossega els punts blancs. Doble clic en una línia afegeix un punt; doble clic en un punt el treu. Espai + arrossegar (o dos dits) mou el mapa.',
- muro:'Clica per posar punts; doble clic o Intro per acabar. Deixa forats perquè passin les ovelles (mínim 150).',barranco:'Clica per posar punts; doble clic per acabar. Després, a la dreta, tria cap a quin costat és el buit.',
- rio:'Clica punts de punta a punta del mapa; doble clic per acabar. Només hi ha un riu.',puente:'Arrossega un rectangle sobre el riu. Ha de quedar recte amb el camí.',estanque:'Clica al centre i arrossega per la mida.',
- casa:'Arrossega un rectangle. Tria abans el tipus i el color del teulat.',calle:'Arrossega un rectangle d\'empedrat (carrer o plaça).',camino:'Clica des de la sortida fins a la porta del corral; doble clic per acabar.',
- salida:'Clica on comencen les ovelles.',corral:'Arrossega el corral. Després tria el costat de la porta.',tren:'Clica on passa la via (vertical); on cliques, és el pas a nivell.'};
+ muro:'Toca el mapa punt a punt per dibuixar el mur. Quan acabis, toca «Fet» (o Intro). Deixa forats perquè passin les ovelles (mínim 150).',barranco:'Toca el mapa punt a punt i, per acabar, «Fet». Després, a la dreta, tria cap a quin costat és el buit.',
+ rio:'Toca punts d\'una punta a l\'altra del mapa i, per acabar, «Fet». Només hi ha un riu.',puente:'Arrossega un rectangle sobre el riu. Ha de quedar recte amb el camí.',estanque:'Clica al centre i arrossega per la mida.',
+ casa:'Arrossega al mapa per fer el rectangle de la casa (o toca un cop i surt de mida normal). Queda posada en deixar anar.',calle:'Arrossega al mapa per fer el rectangle d\'empedrat. Queda posat en deixar anar.',camino:'Toca punts des de la sortida fins a la porta del corral i, per acabar, «Fet». El camí d\'abans se substitueix.',
+ salida:'Clica on comencen les ovelles.',corral:'Arrossega el corral. Després tria el costat de la porta.',tren:'Clica on passa la via (vertical); on cliques, és el pas a nivell.',matoll:'Toca on vols un matoll: les ovelles s\'hi enganxen i un gos les ha de treure.'};
 function setTool(t){tool=t;draft=null;for(const b of document.querySelectorAll('#tools [data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===t));topts();draw()}
-function topts(){let h=`<span>${HELP[tool]||''}</span>`;
+function topts(){if(draft){$('topts').innerHTML=`<button type="button" class="pri" data-fet="1" style="padding:7px 18px;font-size:14px">Fet</button><button type="button" data-cancel="1">Cancel·la</button><span>${draft.pts.length<2?'Toca on va el punt següent.':`${draft.pts.length} punts. Toca per afegir-ne més, o «Fet» per acabar.`}</span>`;return}
+ let h=`<span>${HELP[tool]||''}</span>`;
  if(tool==='muro')h=WT.map(([k,n])=>`<button type="button" data-wt="${k}" aria-pressed="${wallType===k}">${n}</button>`).join('')+`<span>${HELP.muro}</span>`;
  if(tool==='casa')h=HK.map(([k,n])=>`<button type="button" data-hk="${k}" aria-pressed="${houseKind===k}">${n}</button>`).join('')+`<input type="color" id="roofC" value="${roofCol}" title="Teulat"><span>${HELP.casa}</span>`;
  if(tool==='corral')h=PT.map(([k,n])=>`<button type="button" data-pt="${k}" aria-pressed="${penType===k}">${n}</button>`).join('')+`<span>${HELP.corral}</span>`;
@@ -268,7 +283,7 @@ const WT=[['stone','Pedra'],['wood','Fusta'],['rail','Tanca'],['rock','Roca'],['
 const HK=[['casa','Casa'],['esglesia','Església'],['font','Font'],['paller','Paller'],['caseta','Caseta'],['rasca','Gratacel'],['templo','Temple'],['pagoda','Pagoda'],['piramide','Piràmide']];
 const PT=[['wood','Fusta'],['stone','Pedra'],['rail','Tanca'],['police','Policia']];
 $('tools').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)};
-$('topts').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wt)wallType=b.dataset.wt;if(b.dataset.hk)houseKind=b.dataset.hk;if(b.dataset.pt)penType=b.dataset.pt;topts()};
+$('topts').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fet){finishDraft();topts();return}if(b.dataset.cancel){draft=null;topts();draw();return}if(b.dataset.wt)wallType=b.dataset.wt;if(b.dataset.hk)houseKind=b.dataset.hk;if(b.dataset.pt)penType=b.dataset.pt;topts()};
 
 // ---------- geometria ----------
 function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return [Math.hypot(px-a[0]-dx*t,py-a[1]-dy*t),t]}
@@ -280,6 +295,7 @@ const hRect=h=>[h.x-h.w/2,h.y-h.h/2,h.x+h.w/2,h.y+h.h/2];
 // què hi ha en un punt (de dalt a baix, com es dibuixa)
 function hitAt(p){const tol=12/view.s;
  if(lv.start&&Math.hypot(p[0]-lv.start[0],p[1]-lv.start[1])<60)return {t:'start'};
+ for(let i=(lv.matolls||[]).length-1;i>=0;i--){const m=lv.matolls[i];if(Math.hypot(p[0]-m[0],p[1]-m[1])<40)return {t:'mat',i}}
  if(lv.tren&&Math.abs(p[0]-lv.tren.x)<20+tol)return {t:'tren'};
  for(let i=lv.walls.length-1;i>=0;i--)if(polyD(p,lv.walls[i].points)[0]<14+tol)return {t:'wall',i};
  if(inR(p,lv.pen.rect,10))return {t:'pen'};
@@ -311,7 +327,7 @@ function moveSel(s,dx,dy){const mv=a=>a.forEach(q=>{q[0]+=dx;q[1]+=dy});
  if(s.t==='wall')mv(lv.walls[s.i].points);if(s.t==='cliff')mv(lv.barrancos[s.i].points);if(s.t==='river'){mv(lv.river.points);if(lv.river.bridge){const b=lv.river.bridge;b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}}
  if(s.t==='route')mv(lv.route);if(s.t==='house'){lv.houses[s.i].x+=dx;lv.houses[s.i].y+=dy}if(s.t==='paved'){const r=lv.empedrado[s.i];r[0]+=dx;r[2]+=dx;r[1]+=dy;r[3]+=dy}
  if(s.t==='bridge'){const b=lv.river.bridge;b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}if(s.t==='pen'){const r=lv.pen.rect;r[0]+=dx;r[2]+=dx;r[1]+=dy;r[3]+=dy;const P=lv.pen;if(P.gate==='left'){P.gateRange[0]+=dy;P.gateRange[1]+=dy}else{P.gateRange[0]+=dx;P.gateRange[1]+=dx}}
- if(s.t==='pond'){lv.pond.center[0]+=dx;lv.pond.center[1]+=dy}if(s.t==='start'){lv.start[0]+=dx;lv.start[1]+=dy}if(s.t==='tren')lv.tren.x+=dx}
+ if(s.t==='pond'){lv.pond.center[0]+=dx;lv.pond.center[1]+=dy}if(s.t==='mat'){lv.matolls[s.i][0]+=dx;lv.matolls[s.i][1]+=dy}if(s.t==='start'){lv.start[0]+=dx;lv.start[1]+=dy}if(s.t==='tren')lv.tren.x+=dx}
 function fixGate(){const P=lv.pen,[x0,y0,x1,y1]=P.rect,w=Math.abs(P.gateRange[1]-P.gateRange[0])||130,c=P.gate==='left'?(y0+y1)/2:(x0+x1)/2,lo=P.gate==='left'?y0:x0,hi=P.gate==='left'?y1:x1;
  const a=Math.max(lo+10,Math.min(hi-10-w,c-w/2));P.gateRange=[r5(a),r5(a+w)]}
 
@@ -327,11 +343,12 @@ cv.addEventListener('pointerdown',e=>{if(!lv)return;cv.setPointerCapture(e.point
   if(e.detail>=2&&hit&&sel&&hit.t===sel.t&&hit.i===sel.i){const arr=selPts();if(arr){const [,k]=polyD(p,arr);if(k>=0){snap();arr.splice(k+1,0,q);changed()}}return}
   sel=hit;selPanel();draw();if(hit){snap();drag={body:true,last:q,moved:false}}else pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};return}
  if(tool==='salida'){snap();lv.start=q;if(lv.route.length)lv.route[0]=q.slice();sel={t:'start'};changed();selPanel();return}
+ if(tool==='matoll'){snap();lv.matolls=lv.matolls||[];lv.matolls.push([q[0],q[1],8]);sel={t:'mat',i:lv.matolls.length-1};changed();selPanel();return}
  if(tool==='tren'){snap();lv.tren={x:q[0],paso:q[1],primero:12,len:640,v:400,...(lv.tren||{}),x:q[0],paso:q[1]};sel={t:'tren'};changed();selPanel();return}
  if(['casa','calle','corral','puente'].includes(tool)){if(tool==='puente'&&!lv.river){toast('Primer dibuixa el riu');return}snap();drag={rect:tool,a:q,b:q};return}
  if(tool==='estanque'){snap();lv.pond={center:q,radius:60};drag={pond:true};return}
  if(!draft)draft={tool,pts:[q]};else{const l=draft.pts[draft.pts.length-1];if(Math.hypot(l[0]-q[0],l[1]-q[1])>6)draft.pts.push(q)}
- if(e.detail>=2)finishDraft();draw()});
+ if(e.detail>=2)finishDraft();topts();draw()});
 cv.addEventListener('pointermove',e=>{if(!lv)return;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  const p=evW(e),q=[r5(p[0]),r5(p[1])];$('coords').textContent=`${q[0]}, ${q[1]}`;
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=cv.getBoundingClientRect();
@@ -354,7 +371,7 @@ function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(pan){pa
  if((d.h||d.body)&&!d.moved){undo.pop();btns();selPanel();return}
  changed();selPanel()}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('contextmenu',e=>e.preventDefault());
-function finishDraft(){if(!draft)return;const pts=draft.pts,t=draft.tool;draft=null;if(pts.length<2){draw();return}snap();
+function finishDraft(){if(!draft)return;const pts=draft.pts,t=draft.tool;draft=null;topts();if(pts.length<2){draw();return}snap();
  if(t==='muro'){lv.walls.push({type:wallType,points:pts});sel={t:'wall',i:lv.walls.length-1}}
  if(t==='barranco'){lv.barrancos=lv.barrancos||[];lv.barrancos.push({points:pts,lado:1});sel={t:'cliff',i:lv.barrancos.length-1}}
  if(t==='rio'){lv.river={points:pts,width:(lv.river&&lv.river.width)||120,bridge:lv.river?lv.river.bridge:null};sel={t:'river'};toast('Ara posa-hi el pont')}
@@ -365,7 +382,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))retu
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();return}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'&&sel){e.preventDefault();dup();return}
- if(e.key==='Enter')finishDraft();if(e.key==='Escape'){draft=null;sel=null;selPanel();draw()}
+ if(e.key==='Enter')finishDraft();if(e.key==='Escape'){draft=null;sel=null;topts();selPanel();draw()}
  if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();del()}
  if(!e.metaKey&&!e.ctrlKey){const k={v:'sel',m:'muro',c:'casa'}[e.key.toLowerCase()];if(k)setTool(k)}
  if(sel&&e.key.startsWith('Arrow')){e.preventDefault();snap();const s=e.shiftKey?25:5;moveSel(sel,e.key==='ArrowLeft'?-s:e.key==='ArrowRight'?s:0,e.key==='ArrowUp'?-s:e.key==='ArrowDown'?s:0);changed()}});
@@ -373,7 +390,7 @@ addEventListener('keyup',e=>{if(e.key===' ')space=false});
 function selPts(){const s=sel;if(!s)return null;return s.t==='wall'?lv.walls[s.i].points:s.t==='cliff'?lv.barrancos[s.i].points:s.t==='river'?lv.river.points:s.t==='route'?lv.route:null}
 function del(){const s=sel;if(!s||['start','pen','route'].includes(s.t))return;snap();
  if(s.t==='wall')lv.walls.splice(s.i,1);if(s.t==='cliff')lv.barrancos.splice(s.i,1);if(s.t==='house')lv.houses.splice(s.i,1);if(s.t==='paved')lv.empedrado.splice(s.i,1);
- if(s.t==='river')delete lv.river;if(s.t==='bridge')lv.river.bridge=null;if(s.t==='pond')delete lv.pond;if(s.t==='tren')delete lv.tren;sel=null;changed();selPanel()}
+ if(s.t==='river')delete lv.river;if(s.t==='bridge')lv.river.bridge=null;if(s.t==='pond')delete lv.pond;if(s.t==='tren')delete lv.tren;if(s.t==='mat'){lv.matolls.splice(s.i,1);if(!lv.matolls.length)delete lv.matolls}sel=null;changed();selPanel()}
 function dup(){const s=sel;if(!s)return;snap();const off=30;
  if(s.t==='wall'){lv.walls.push({type:lv.walls[s.i].type,points:lv.walls[s.i].points.map(q=>[q[0]+off,q[1]+off])});sel={t:'wall',i:lv.walls.length-1}}
  else if(s.t==='house'){const h={...lv.houses[s.i]};h.x+=h.w+10;lv.houses.push(h);sel={t:'house',i:lv.houses.length-1}}
@@ -381,7 +398,7 @@ function dup(){const s=sel;if(!s)return;snap();const off=30;
  else{undo.pop();return}changed();selPanel()}
 
 // ---------- panell de l'element triat ----------
-const TN={wall:'Mur',cliff:'Barranc',house:'Casa',paved:'Empedrat',river:'Riu',bridge:'Pont',pond:'Bassa',route:'Camí',start:'Sortida',pen:'Corral',tren:'Tren'};
+const TN={mat:'Matoll',wall:'Mur',cliff:'Barranc',house:'Casa',paved:'Empedrat',river:'Riu',bridge:'Pont',pond:'Bassa',route:'Camí',start:'Sortida',pen:'Corral',tren:'Tren'};
 function num(lbl,val,key){return `<div><label>${lbl}</label><input type="number" step="5" data-k="${key}" value="${Math.round(val*10)/10}"></div>`}
 function selPanel(){const s=sel,b=$('selBox');if(!s||!lv){b.innerHTML='';return}let h=`<h2>${TN[s.t]}</h2>`;
  if(s.t==='wall'){const w=lv.walls[s.i];h+=`<div class="grid4" style="grid-template-columns:repeat(3,1fr)">${WT.map(([k,n])=>`<button type="button" data-set="type" data-v="${k}" aria-pressed="${w.type===k}">${n}</button>`).join('')}</div><p class="note">${w.points.length} punts. Doble clic a la línia per afegir-ne.</p>`}
@@ -400,12 +417,15 @@ function selPanel(){const s=sel,b=$('selBox');if(!s||!lv){b.innerHTML='';return}
  if(s.t==='pond')h+=`<div class="grid2">${num('X',lv.pond.center[0],'pc0')}${num('Y',lv.pond.center[1],'pc1')}${num('Radi',lv.pond.radius,'pr')}</div>`;
  if(s.t==='start')h+=`<div class="grid2">${num('X',lv.start[0],'s0')}${num('Y',lv.start[1],'s1')}</div>`;
  if(s.t==='tren'){const T=lv.tren;h+=`<div class="grid2">${num('Via (X)',T.x,'tx')}${num('Pas a nivell (Y)',T.paso,'tp')}${num('Primer tren (s)',T.primero||12,'t1')}${num('Llarg del tren',T.len||640,'tl')}${num('Velocitat',T.v||400,'tv')}</div>`}
+ if(s.t==='mat')h+=`<div class="grid2">${num('X',lv.matolls[s.i][0],'m0')}${num('Y',lv.matolls[s.i][1],'m1')}${num('Quantes ovelles hi caben',lv.matolls[s.i][2]||8,'m2')}</div>`;
  if(s.t==='route')h+=`<p class="note">${lv.route.length} punts, de la sortida al corral.</p>`;
+ if(['wall','cliff','route','river'].includes(s.t))h+=`<button type="button" data-act="smooth" style="width:100%;margin-top:6px">Arrodoneix (fa la línia corba)</button><p class="note">Per fer una corba: dibuixa la forma amb pocs punts i toca «Arrodoneix» un o dos cops. També pots afegir punts amb doble clic a la línia i arrossegar-los.</p>`;
  const canDel=!['start','pen','route'].includes(s.t),canDup=['wall','house','paved'].includes(s.t);
  h+=`<div class="row" style="margin-top:8px">${canDup?'<button type="button" data-act="dup">Duplica</button>':''}${canDel?'<button type="button" data-act="del">Esborra</button>':''}</div>`;
  b.innerHTML=h}
 $('selBox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!sel)return;const s=sel;
  if(t.dataset.act==='del')return del();if(t.dataset.act==='dup')return dup();snap();
+ if(t.dataset.act==='smooth'){const a=selPts();if(a&&a.length>2&&a.length<200){const o=[a[0]];for(let i=0;i<a.length-1;i++){const p=a[i],q=a[i+1];o.push([r5(p[0]*.75+q[0]*.25),r5(p[1]*.75+q[1]*.25)],[r5(p[0]*.25+q[0]*.75),r5(p[1]*.25+q[1]*.75)])}o.push(a[a.length-1]);a.splice(0,a.length,...o.filter((v,i)=>i===0||v[0]!==o[i-1][0]||v[1]!==o[i-1][1]))}else if(a&&a.length===2){const p=a[0],q=a[1],m=[r5((p[0]+q[0])/2+(q[1]-p[1])*.2),r5((p[1]+q[1])/2-(q[0]-p[0])*.2)];a.splice(1,0,m)}}
  if(t.dataset.act==='flip'){const c=lv.barrancos[s.i];c.lado=-(c.lado||1)}
  if(t.dataset.act==='front'){const o=lv.houses.splice(s.i,1)[0];lv.houses.push(o);sel={t:'house',i:lv.houses.length-1}}
  if(t.dataset.act==='back'){const o=lv.houses.splice(s.i,1)[0];lv.houses.unshift(o);sel={t:'house',i:0}}
@@ -419,6 +439,7 @@ $('selBox').addEventListener('change',e=>{const i=e.target.closest('[data-k]');i
  if(k==='stone'){if(v)lv.river.stone=1;else delete lv.river.stone}
  if(k==='g0'||k==='g1'){lv.pen.gateRange[k==='g0'?0:1]=v;lv.pen.gateRange.sort((a,b)=>a-b)}
  if(k==='rw')lv.river.width=Math.max(30,v);if(k==='pc0')lv.pond.center[0]=v;if(k==='pc1')lv.pond.center[1]=v;if(k==='pr')lv.pond.radius=Math.max(30,v);
+ if(k==='m0')lv.matolls[s.i][0]=v;if(k==='m1')lv.matolls[s.i][1]=v;if(k==='m2')lv.matolls[s.i][2]=Math.max(1,v);
  if(k==='s0')lv.start[0]=v;if(k==='s1')lv.start[1]=v;
  if(k==='tx')lv.tren.x=v;if(k==='tp')lv.tren.paso=v;if(k==='t1')lv.tren.primero=v;if(k==='tl')lv.tren.len=v;if(k==='tv')lv.tren.v=v;
  changed()});
@@ -433,7 +454,7 @@ function draw(){const d=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.fillSt
  g.fillStyle=(K.ground&&K.ground.base)||sw[0];g.fillRect(0,0,Wd,Hd);
  g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=2/view.s;for(let x=0;x<=Wd;x+=100){g.beginPath();g.moveTo(x,0);g.lineTo(x,Hd);g.stroke()}for(let y=0;y<=Hd;y+=100){g.beginPath();g.moveTo(0,y);g.lineTo(Wd,y);g.stroke()}
  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=3/view.s;g.strokeRect(0,0,Wd,Hd);
- if(lv.mar){g.fillStyle='#2d5f70';g.fillRect(-600,-600,(lv.mar.at||150)+600,Hd+1200)}
+ if(lv.mar){g.fillStyle='#2d5f70';const at=lv.mar.at||150;if(lv.mar.east)g.fillRect(Wd-at,-600,at+600,Hd+1200);else g.fillRect(-600,-600,at+600,Hd+1200)}
  // camí de terra
  if(lv.route.length>1&&!lv.noPath){g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(205,175,120,.75)';g.lineWidth=58;line(cat(lv.route,8));g.stroke();g.strokeStyle='rgba(225,200,150,.5)';g.lineWidth=36;line(cat(lv.route,8));g.stroke()}
  if(lv.pond){g.fillStyle='#4f88a0';g.beginPath();g.arc(lv.pond.center[0],lv.pond.center[1],lv.pond.radius,0,7);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(lv.pond.center[0]-lv.pond.radius*.2,lv.pond.center[1]-lv.pond.radius*.2,lv.pond.radius*.55,0,7);g.fill()}
@@ -450,6 +471,7 @@ function draw(){const d=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.fillSt
   label('Corral',(x0+x1)/2,(y0+y1)/2)}
  lv.walls.forEach(w=>{const c=WC[w.type]||WC.stone;g.lineCap='round';g.lineJoin='round';g.strokeStyle=c[1];g.lineWidth=c[2]+4;line(w.points);g.stroke();g.strokeStyle=c[0];g.lineWidth=c[2];line(w.points);g.stroke();
   if(w.type==='rail'||w.type==='wood'){g.fillStyle=c[1];for(const q of w.points){g.fillRect(q[0]-5,q[1]-5,10,10)}}});
+ for(const m of lv.matolls||[]){g.fillStyle='#4f6a34';for(let k=0;k<6;k++){const a=k*1.05;g.beginPath();g.arc(m[0]+Math.cos(a)*16,m[1]+Math.sin(a)*13,15,0,7);g.fill()}g.fillStyle='#a33a4a';for(let k=0;k<5;k++){g.beginPath();g.arc(m[0]-14+k*7,m[1]-4+(k%2)*8,3,0,7);g.fill()}}
  (lv.houses||[]).forEach(h=>drawHouse(h));
  // sortida
  if(lv.start){const [x,y]=lv.start;g.fillStyle='rgba(246,242,232,.95)';for(let k=0;k<7;k++){const a=k*.9,r=k?26:0;g.beginPath();g.ellipse(x+Math.cos(a)*r,y+Math.sin(a)*r,16,12,0,0,7);g.fill()}label('Sortida',x,y+52)}
@@ -472,6 +494,7 @@ function outline(s,col){g.save();g.strokeStyle=col;g.lineWidth=3/view.s;g.setLin
  const pts=s.t==='wall'?lv.walls[s.i].points:s.t==='cliff'?lv.barrancos[s.i].points:s.t==='river'?cat(lv.river.points,8):s.t==='route'?lv.route:null;
  if(pts){g.lineWidth=(s.t==='river'?6:4)/view.s;line(pts);g.stroke()}
  const r=s.t==='house'?hRect(lv.houses[s.i]):s.t==='paved'?lv.empedrado[s.i]:s.t==='bridge'?lv.river.bridge:s.t==='pen'?lv.pen.rect:null;if(r)g.strokeRect(r[0]-4,r[1]-4,r[2]-r[0]+8,r[3]-r[1]+8);
+ if(s.t==='mat'){g.beginPath();g.arc(lv.matolls[s.i][0],lv.matolls[s.i][1],40,0,7);g.stroke()}
  if(s.t==='pond'){g.beginPath();g.arc(lv.pond.center[0],lv.pond.center[1],lv.pond.radius+6,0,7);g.stroke()}
  if(s.t==='start'){g.beginPath();g.arc(lv.start[0],lv.start[1],62,0,7);g.stroke()}
  if(s.t==='tren'){g.strokeRect(lv.tren.x-30,-600,60,H()+1200)}

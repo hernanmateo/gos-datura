@@ -7190,6 +7190,8 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
  o.mar=j.mar||null;
  o.cliffs=(j.barrancos||[]).map(b=>({points:b.points,lado:b.lado||1}));o.haz=j.peligros||{};if(typeof HSTORY!=='undefined'&&HSTORY&&FEAT.hpir&&o.haz.lobos)o.haz={...o.haz,lobos:{...o.haz.lobos,max:(PIR.find(p=>p.f.replace('.json','').endsWith(j.id))||{}).wolves||1,primero:Math.max(o.haz.lobos.primero||0,55),cada:Math.max(o.haz.lobos.cada||0,80)}};
  o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0,dir:h.dir||1}));o.paved=j.empedrado||[];o.mercat=!!j.mercat;o.noShep=!!j.noShep;o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
+ // perills que també es poden posar des de l'admin (abans només els feia la travessia amb codi)
+ {const P=j.peligros||{};o.tramJ=!!P.tramuntana;if(P.llopada)o.pack=P.llopada;if(P.senglars)o.boars=P.senglars;o.pele=!!P.pelegrins;o.llopsDia=!!P.llopsDia}if(j.matolls)o.matolls=j.matolls;o.graze=!!j.pasturar;
  return o}
 // el índice trae los capítulos; cada nivel se descarga cuando se juega (y el siguiente se adelanta)
 let CAPS=[];
@@ -9894,7 +9896,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  {let pe=null;try{pe=!ent&&HSTORY&&FEAT.hpir?PIR.find(p=>p.f===LEVELS[i].file):null}catch(e){}if(pe&&PIR_MOD[pe.id])L=PIR_MOD[pe.id](Object.assign({},L))}
  SPR.body=null;START=L.start;PEN=scalePen(L.pen);PENC={x:(PEN.x0+PEN.x1)/2,y:(PEN.y0+PEN.y1)/2};
  walls=[...L.walls,...penWalls(PEN)];route=L.route;HOUSES=L.houses||[];
- {let pe=null;try{pe=!ent&&HSTORY&&FEAT.hpir?PIR.find(p=>p.f===LEVELS[i].file):null}catch(e){}L.sea=(pe&&pe.sea)||L.mar||null;L.tram=!!(pe&&pe.tram);L.tramT=0;TRAMS={g:.25,tg:.25,ph:'calm',t:rnd(2,4)}}   // el mar: el Cap de Creus de la travessia
+ {let pe=null;try{pe=!ent&&HSTORY&&FEAT.hpir?PIR.find(p=>p.f===LEVELS[i].file):null}catch(e){}L.sea=(pe&&pe.sea)||L.mar||null;L.tram=!!(pe&&pe.tram)||!!L.tramJ;L.tramT=0;TRAMS={g:.25,tg:.25,ph:'calm',t:rnd(2,4)}}   // el mar: el Cap de Creus de la travessia
  // las casas chocan como muros (cuatro paredes); se dibujan aparte, con su tejado
  for(const h of HOUSES){const x0=h.x-h.w/2,x1=h.x+h.w/2,y0=h.y-h.h/2,y1=h.y+h.h/2;walls.push([x0,y0,x1,y0,'house'],[x1,y0,x1,y1,'house'],[x1,y1,x0,y1,'house'],[x0,y1,x0,y0,'house'])}
  // un muro o barranco que llega al borde del campo sigue recto hasta el muro final: por fuera no se puede rodear
