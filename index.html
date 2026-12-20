@@ -12378,8 +12378,13 @@ function salTick(){if(!FEAT.metge||typeof VIS!=='undefined'&&VIS||!(L&&L.casa))r
 let BROU=null;const brouAt=()=>({x:MASH.x-60,y:MASX()[3]+46});
 function brouGive(met){const S=salLoad();if(!BROU||BROU.ph==='back')return;S.rec++;salSave();BROU.ph='back';const k=Math.floor(srnd(gDay()*7+3)()*4);
  if(met){DLG=null;dialogLines([['montse','sal.brou.'+k],['quim','sal.brouQ']],()=>{vTalk=null;salHeal()},'pueblo')}else{salHeal();toast(t('sal.brouDoor'),5)}}
-function brouStep(n,dt){if(!BROU||n.id!=='montse')return false;const tg=BROU.ph==='back'?{x:BROU.ox,y:BROU.oy}:brouAt(),dx=tg.x-n.x,dy=tg.y-n.y,D=Math.hypot(dx,dy);
+function brouStep(n,dt){if(!BROU||n.id!=='montse')return false;const fin=BROU.ph==='back'?{x:BROU.ox,y:BROU.oy}:brouAt();
+ // pels carrers i pel pont, com tothom: mai travessant el riu
+ if(BROU.pp!==BROU.ph){BROU.pp=BROU.ph;try{BROU.p=vPath(fin.x,fin.y,n.x,n.y)}catch(e){BROU.p=null}}
+ while(BROU.p&&BROU.p.length>1&&Math.hypot(BROU.p[0].x-n.x,BROU.p[0].y-n.y)<10)BROU.p.shift();
+ const tg=BROU.p&&BROU.p.length?BROU.p[0]:fin,dx=tg.x-n.x,dy=tg.y-n.y,D=Math.hypot(dx,dy);
  if(D>6){n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*4);const sp=Math.min(D,58*dt);n.x+=dx/D*sp;n.y+=dy/D*sp;n.g=(n.g||0)+dt*3}
+ else if(BROU.p&&BROU.p.length>1)BROU.p.shift();
  else{n.g=0;if(BROU.ph==='go')BROU.ph='wait';else if(BROU.ph==='back'){n.h=BROU.oh??n.h;BROU=null;return true}}
  if(BROU&&BROU.ph!=='back'&&QM&&Math.hypot(QM.x-n.x,QM.y-n.y)<90&&!DLG&&!uiBusy()){n.h=Math.atan2(QM.y-n.y,QM.x-n.x);brouGive(true)}
  return true}
