@@ -7330,7 +7330,7 @@ function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k
  VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);if(POBB.mol)Object.assign(MOLP,POBB.mol);BOSCTR=null;POBPEN=null;POBDECO=null;ZROT={};ROTON=false;VSOL=null;if(POBB.lamps)pobLamps(POBB.lamps);pobAttFix()}
 // l'admin: com quedaria el poble amb aquests canvis (sense desar res), buit de gent
 async function admPreview(j,items){pobBase();pobReset();pobApply(j||{});if(items)admItems(items);YARD=null;if(yardOn){yardOn=false}enterYard();await new Promise(r=>setTimeout(r,300));return admSnap(1)}
-function pobApply(j){pobBase();
+function pobApply(j){pobBase();VPST={};for(const i in j.pst||{})if(j.pst[i])VPST[i]=1;
  for(const k in j.vz||{}){const v=j.vz[k];if(k==='bar'||k==='hort'||!Array.isArray(v)||v.length!==4)continue;if(VZ[k]&&Array.isArray(VZ[k]))VZ[k].splice(0,4,...v);else VZ[k]=v.slice()}
  for(const i in j.vh||{}){const v=j.vh[i],H=VHOUSES[+i];if(H&&Array.isArray(v))for(let q=0;q<4;q++)if(typeof v[q]==='number')H[q]=v[q]}
  // el gir de cada casa (en graus, des de l'admin)
@@ -7450,6 +7450,7 @@ function riverT(x,y){let m=1e9,r=[1e9,1,0,x,y];const p=river.pts;for(let i=0;i<p
 function riverAt(s){const p=river.pts,c=river.cum;s=((s%river.len)+river.len)%river.len;let i=1;while(i<c.length-1&&c[i]<s)i++;const a=p[i-1],b=p[i],l=c[i]-c[i-1]||1,t=(s-c[i-1])/l,tx=(b[0]-a[0])/l,ty=(b[1]-a[1])/l;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,tx,ty]}
 
 // caminos del pueblo (pintados en el suelo, como los de los niveles)
+let VPST={};   // camins de pedra (índex → 1), des de l'admin
 const VPATHS=[[[-1400,872],[-1100,866],[-908,830],[-904,700],[-842,671]],
  [[-160,850],[100,858],[400,862],[610,860],[760,900],[830,1050],[1100,1062],[1400,1052],[1700,1040],[2000,1010],[2300,880],[2600,700],[2880,560]],
  [[-180,644],[-110,590],[-30,470],[200,200],[480,150],[720,150],[950,60],[1220,-20],[1340,60]],
@@ -7556,8 +7557,14 @@ function drawGround(){
   track:[[40,'rgba(150,140,100,.3)',6],[18,'rgba(185,175,135,.32)',10]],
   snow:[[56,'rgba(160,175,205,.25)',4],[26,'rgba(140,155,190,.22)',8]]}[G.path];
  if(!L.noPath)for(const [w,c,j] of PS){gg.strokeStyle=c;gg.lineWidth=w;smooth(gg,route,j);gg.stroke()}
- if(L.casa)for(const vp of VPATHS){if(vp.length<2)continue;for(const [w,c,j] of PS){gg.strokeStyle=c;gg.lineWidth=w*.8;smooth(gg,vp,j*.6);gg.stroke()}
-  for(let i=0;i<260;i++){const k=Math.random()*(vp.length-1),a=vp[k|0],b=vp[(k|0)+1],u=k%1;gg.fillStyle=Math.random()<.5?'rgba(120,98,60,.35)':'rgba(235,215,170,.35)';gg.beginPath();gg.arc(a[0]+(b[0]-a[0])*u+rnd(-18,18),a[1]+(b[1]-a[1])*u+rnd(-18,18),rnd(1,3),0,TAU);gg.fill()}}
+ if(L.casa)VPATHS.forEach((vp,vi)=>{if(vp.length<2||!VPST[vi])return;
+  // camí empedrat: vora fosca, base de sauló i llambordes irregulars al llarg
+  for(const [w,c] of [[52,'rgba(70,62,50,.35)'],[44,'#9d927f'],[38,'#b2a690']]){gg.strokeStyle=c;gg.lineWidth=w;smooth(gg,vp,0);gg.stroke()}
+  const sg=[];let tl=0;for(let i=0;i<vp.length-1;i++){const l=Math.hypot(vp[i+1][0]-vp[i][0],vp[i+1][1]-vp[i][1]);sg.push([vp[i],vp[i+1],tl,l]);tl+=l}
+  for(let d=0;d<tl;d+=11){const q=sg.find(z=>d<=z[2]+z[3])||sg[sg.length-1],u=(d-q[2])/(q[3]||1),a=q[0],b=q[1],tx=(b[0]-a[0])/(q[3]||1),ty=(b[1]-a[1])/(q[3]||1),cx=a[0]+(b[0]-a[0])*u,cy=a[1]+(b[1]-a[1])*u,rw=((d/11|0)%2)*5;
+   for(let o=-15+rw;o<=15;o+=10){const x=cx-ty*o+rnd(-1.5,1.5),y=cy+tx*o+rnd(-1.5,1.5),v=rnd(-14,14)|0;gg.fillStyle=`rgb(${150+v},${142+v},${126+v})`;gg.beginPath();gg.ellipse(x,y,rnd(4,5.2),rnd(3.4,4.4),Math.atan2(ty,tx)+rnd(-.4,.4),0,TAU);gg.fill();gg.fillStyle='rgba(255,250,235,.22)';gg.beginPath();gg.ellipse(x-1,y-1.2,2.2,1.4,0,0,TAU);gg.fill()}}});
+ if(L.casa)VPATHS.forEach((vp,vi)=>{if(vp.length<2||VPST[vi])return;for(const [w,c,j] of PS){gg.strokeStyle=c;gg.lineWidth=w*.8;smooth(gg,vp,j*.6);gg.stroke()}
+  for(let i=0;i<260;i++){const k=Math.random()*(vp.length-1),a=vp[k|0],b=vp[(k|0)+1],u=k%1;gg.fillStyle=Math.random()<.5?'rgba(120,98,60,.35)':'rgba(235,215,170,.35)';gg.beginPath();gg.arc(a[0]+(b[0]-a[0])*u+rnd(-18,18),a[1]+(b[1]-a[1])*u+rnd(-18,18),rnd(1,3),0,TAU);gg.fill()}})
  if(G.path==='dirt'&&!L.noPath)for(let i=0;i<500;i++){const k=Math.random()*(route.length-1),a=route[k|0],b=route[(k|0)+1],t=k%1;const x=a[0]+(b[0]-a[0])*t+rnd(-24,24),y=a[1]+(b[1]-a[1])*t+rnd(-24,24);if(river&&riverD(x,y)[0]<river.w/2+4)continue;gg.fillStyle=Math.random()<.5?'rgba(120,100,70,.5)':'rgba(235,220,180,.55)';gg.beginPath();gg.arc(x,y,rnd(1,2.6),0,TAU);gg.fill()}
  if(L.pond){const p=L.pond;gg.beginPath();for(let k=0;k<=48;k++){const a=k/48*TAU,r=p.r*(1+.05*Math.sin(a*3)+.03*Math.sin(a*7));k?gg.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92):gg.moveTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.92)}gg.closePath();
   // gelat només a l'hivern o amb neu; la resta de l'any és aigua (al desert, un oasi amb vora verda)
