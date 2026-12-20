@@ -316,10 +316,13 @@ async function openLevel(f){const mine=(admGet().lv||{})[f];let j=mine;
  if(!j){try{j=await (await fetch(BASE+f,{cache:'no-store'})).json()}catch(e){toast('No puc obrir '+f);return}}
  file=f;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f))&&!PROVES.includes(f);setLevel(j);dirty=false;localStorage.setItem('gos.adm.last',f);renderList();status();
  btns();if(mine)toast('Obert amb els teus canvis guardats en aquest aparell. «Descarta els canvis» el torna a l\'original.')}
-function blank(){file=null;isNew=true;setLevel({format:'gos-datura-nivel',version:1,id:'nivell-nou',name:'Nivell nou',goal:'Porta el ramat al corral',desc:'',size:[2400,1600],start:[330,800],
+async function blank(){await look0();file=null;isNew=true;setLevel({format:'gos-datura-nivel',version:1,id:'nivell-nou',name:'Nivell nou',goal:'Porta el ramat al corral',desc:'',size:[2400,1600],start:[330,800],
  pen:{rect:[1900,670,2210,930],gate:'left',gateRange:[735,865],type:'wood'},walls:[],route:[[330,800],[1740,800],[1900,800]],
  look:LOOKS0||{swatch:['#5b8836','#88ae54','#e8d9a0'],ground:{base:'#5b8836'}},sound:SOUND0||{wind:.2,music:{chords:[[50,57,62,66]],scale:[62,64,66,69,71,74],brightness:1100}},peligros:{}});dirty=false;status()}
 let LOOKS0=null,SOUND0=null;
+// l'aspecte d'un nivell nou: el del primer nivell del Pirineu (llum, terra, arbres, música), perquè el joc el pugui obrir
+async function look0(){if(LOOKS0&&LOOKS0.light)return;try{const j=await (await fetch(BASE+'c01-01-la-primera-tanca.json',{cache:'no-store'})).json();LOOKS0=j.look;SOUND0=j.sound}catch(e){}}
+look0();
 function setLevel(j){lv=JSON.parse(JSON.stringify(j));norm();undo=[];redo=[];sel=null;draft=null;fillForm();fit();check(true);draw();btns()}
 function norm(){lv.walls=lv.walls||[];lv.route=lv.route||[];lv.peligros=lv.peligros||{};lv.look=lv.look||{};lv.sound=lv.sound||{};if(!lv.size)lv.size=[2400,1600]}
 $('bNew').onclick=()=>{if(dirty&&!confirm('Hi ha canvis sense desar. Comencem un nivell nou igualment?'))return;blank();renderList();toast('Nivell nou: es desarà a Proves')};
@@ -725,7 +728,7 @@ $('bSave').onclick=save;
 $('bDown').onclick=()=>download(fileName(),JSON.stringify(out(),null,1)+'\n');
 $('bExport').onclick=()=>{const o=admGet();if(!o.lv||!Object.keys(o.lv).length){toast('No hi ha canvis guardats en aquest aparell');return}download('atura-canvis-nivells.json',JSON.stringify({format:'atura-canvis',nivells:o.lv,nous:o.nous||{}},null,1))};
 $('fPlayMine').onchange=()=>{const o=admGet();o.on=$('fPlayMine').checked;admSet(o);toast(o.on?'El joc d\'aquest aparell farà servir els teus canvis':'El joc torna als nivells normals')};
-$('bTest').onclick=()=>{check(true);try{localStorage.setItem('gos.probar',JSON.stringify(out()))}catch(e){}open('index.html?probar=1','_blank')};
+$('bTest').onclick=async()=>{check(true);const w=open('about:blank','_blank');await look0();const j=out();if(LOOKS0&&(!j.look||!j.look.light||!j.look.ground||!j.look.trees))j.look=Object.assign({},LOOKS0,j.look||{},{light:(j.look&&j.look.light)||LOOKS0.light,ground:(j.look&&j.look.ground&&j.look.ground.grass)?j.look.ground:LOOKS0.ground,trees:(j.look&&j.look.trees&&j.look.trees.c)?j.look.trees:Object.assign({},LOOKS0.trees,(j.look&&j.look.trees)||{})});if(SOUND0&&(!j.sound||!j.sound.music))j.sound=SOUND0;try{localStorage.setItem('gos.probar',JSON.stringify(j))}catch(e){}if(w)w.location='index.html?probar=1';else open('index.html?probar=1','_blank')};
 $('bJsonLoad').onclick=()=>{$('fJson').value=JSON.stringify(out(),null,1)};
 $('bJsonApply').onclick=()=>{try{const j=JSON.parse($('fJson').value);if(!j.pen||!j.start)throw new Error('falten pen o start');snap();lv=j;norm();sel=null;fillForm();changed();toast('Aplicat')}catch(e){toast('JSON incorrecte: '+e.message)}};
 addEventListener('beforeunload',e=>{if(dirty){keepLocal()}});

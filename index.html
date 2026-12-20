@@ -7231,8 +7231,10 @@ function resize(){const r0=cv.getBoundingClientRect();vw=DRONE?innerWidth:Math.r
   dpr=Math.min(window.devicePixelRatio||1,1.25)}
  else{RW=vw;RH=vh;RCX=vw/2;RCY=vh/2;HG=null;cv.style.width='';cv.style.height='';cv.style.transform='';dpr=Math.min(window.devicePixelRatio||1,2);
   // a l'ordinador la pantalla és molt més gran que la del mòbil: es limita el nombre de píxels perquè vagi igual de fi
-  const px=vw*vh*dpr*dpr;if(px>2.4e6)dpr=Math.max(1,Math.sqrt(2.4e6/(vw*vh)))}
+  // sense targeta gràfica (el navegador ho dibuixa tot amb el processador): menys píxels perquè no vagi a batzegades
+  const cap=NOGPU()?9e5:2.4e6,px=vw*vh*dpr*dpr;if(px>cap)dpr=Math.max(NOGPU()?.7:1,Math.sqrt(cap/(vw*vh)))}
  cv.width=Math.round(RW*dpr);cv.height=Math.round(RH*dpr)}
+let NOGPU_=null;function NOGPU(){if(NOGPU_==null){try{const c=document.createElement('canvas');NOGPU_=!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){NOGPU_=false}}return NOGPU_}
 // pantalla → lienzo y lienzo → pantalla
 function toCanvas(sx,sy){if(!HG)return {u:sx-cvR.left,v:sy-cvR.top};const {co,k,cx,cy,a,b}=HG,y=(sy-cy)/(co+(sy-cy)*k),w=1-y*k;return {u:(sx-cx)*w+a,v:y+b}}
 function toScreen(u,v){if(!HG)return {x:u+cvR.left,y:v+cvR.top};const {co,k,cx,cy,a,b}=HG,x=u-a,y=v-b,w=1-y*k;return {x:cx+x/w,y:cy+y*co/w}}
