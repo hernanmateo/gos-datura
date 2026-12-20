@@ -645,12 +645,15 @@ async function hsInit(){if(HS.on)return;HS.on=1;$('hList').textContent='Carregan
 function hsIndex(){const D=[],seen=new Set(),src=HS.src,w=HS.fw;/* w.eval = admEval */let SCN={};try{SCN=JSON.parse(w.eval('JSON.stringify(SCN)'))}catch(e){}
  for(const sc in SCN){D.push({t:'Escena «'+sc+'»',lines:SCN[sc].map((who,i)=>({who,k:'h.'+sc+'.'+i}))});SCN[sc].forEach((_,i)=>seen.add('h.'+sc+'.'+i))}
  // diàlegs escrits al codi com [['ferran','clau'],['quim','clau2'],…]
- const re=/dialogLines\(\[((?:\[\s*'[\w]+'\s*,\s*'[\w.]+'\s*\]\s*,?\s*)+)\]/g;let m;const groups=new Map();
+ const re=/\[((?:\s*\[\s*'[\w]+'\s*,\s*'[\w.]+'\s*\]\s*,?)+)\s*\]/g;let m;const groups=new Map();
  while((m=re.exec(src))){const ls=[...m[1].matchAll(/\[\s*'([\w]+)'\s*,\s*'([\w.]+)'\s*\]/g)].map(x=>({who:x[1],k:x[2]})).filter(l=>!seen.has(l.k));if(!ls.length)continue;const key=ls.map(l=>l.k).join();if(groups.has(key))continue;groups.set(key,1);ls.forEach(l=>seen.add(l.k));D.push({t:'Conversa',lines:ls})}
  // frases soltes: branques id==='x' … add('pref.')
  const pools={};for(const line of src.split('\n')){const ids=[...line.matchAll(/id===?'(\w+)'/g)].map(x=>x[1]);if(!ids.length)continue;for(const a of line.matchAll(/add\(([^)]*)\)/g))for(const p of a[1].matchAll(/'([\w.]+\.)'/g))for(const id of ids)(pools[id]=pools[id]||new Set()).add(p[1])}
  for(const id of HS.ids)for(const k of Object.keys(HS.tx))if(k.startsWith('v.'+id+'.')){const p='v.'+id+'.';(pools[id]=pools[id]||new Set()).add(p)}
  for(const id in pools)for(const p of pools[id]){const ks=Object.keys(HS.tx).filter(k=>k.startsWith(p)&&/^\d+$/.test(k.slice(p.length))&&!seen.has(k));if(!ks.length)continue;ks.forEach(k=>seen.add(k));D.push({t:'Frases soltes ('+p.replace(/\.$/,'')+')',lines:ks.map(k=>({who:id,k}))})}
+ // la resta de frases de diàleg del diccionari: no se sap qui les diu, però es poden buscar
+ const rest={};for(const k of Object.keys(HS.tx)){if(seen.has(k)||!/^(h|v|pf|vr|un\.l|bec\.i|jm|mol|ovni|rt|fin|sal|tur\.r|ig)\./.test(k)||typeof HS.tx[k]!=='string')continue;const p=k.replace(/\.\d+$/,'');(rest[p]=rest[p]||[]).push(k)}
+ for(const p of Object.keys(rest).sort())D.push({t:'Altres frases ('+p+')',lines:rest[p].map(k=>({who:'?',k})),other:1});
  HS.dl=D}
 function hsCount(id){if(!HS.dl)return [0,0];if(!HS.cnt){HS.cnt={};for(const g of HS.dl){const s=new Set();for(const l of g.lines){const c=HS.cnt[l.who]=HS.cnt[l.who]||[0,0];c[1]++;s.add(l.who)}for(const w of s)HS.cnt[w][0]++}}return HS.cnt[id]||[0,0]}
 function hsAv(id,mode){const b={...HS.av[id],...(HS.pj.av[id]||{})};if(mode==='base')return b;const m=HS.pj.mom[mode];return {...b,...(m&&m.av||{})}}
@@ -685,14 +688,14 @@ $('hReset').onclick=()=>{const id=HS.cur;delete HS.pj.av[id];HS.pj.mom=HS.pj.mom
 $('hPlay').onclick=()=>{const o=admGet();o.on=true;o.pj=HS.pj;admSet(o);window.open('index.html','_blank')};
 $('hSave').onclick=async()=>{const txt=JSON.stringify(HS.pj,null,1)+'\n';try{const dir=await getDir();if(dir){await writeF(dir,'personatges.json',txt);toast('Desat a niveles/personatges.json');return}}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='personatges.json';a.click();toast('Descarregat personatges.json: posa\'l a la carpeta niveles')};
-function hsDlg(){const q=$('hDq').value.trim().toLowerCase(),id=HS.cur,T=k=>HS.tx[k]||'('+k+')',N=w=>w==='narr'?'Narrador':HS.names[w]||w;if(!HS.dl)return;
- const L=HS.dl.filter(g=>q?g.lines.some(l=>T(l.k).toLowerCase().includes(q)):g.lines.some(l=>l.who===id));
+function hsDlg(){const q=$('hDq').value.trim().toLowerCase(),id=HS.cur,T=k=>HS.tx[k]||'('+k+')',N=w=>w==='narr'?'Narrador':w==='?'?'—':HS.names[w]||w;if(!HS.dl)return;
+ const L=HS.dl.filter(g=>q?g.lines.some(l=>T(l.k).toLowerCase().includes(q)||l.k.includes(q)):!g.other&&g.lines.some(l=>l.who===id));
  $('hDlg').innerHTML=(q?`<p class="note">${L.length} diàlegs amb «${esc(q)}»</p>`:`<p class="note">${L.length} diàlegs on surt ${esc(HS.names[id]||'')}. Busca a dalt per mirar-ho tot.</p>`)+L.slice(0,200).map(g=>`<div class="dl"><h4>${esc(g.t)}</h4>${g.lines.map(l=>`<p class="${l.who===id?'me':''}"><b>${esc(N(l.who))}:</b> ${esc(T(l.k))} <small>${l.k}</small></p>`).join('')}</div>`).join('')}
 $('hDq').oninput=hsDlg;
 $('hDesc').oninput=()=>{const id=HS.cur;if(!id)return;HS.pj.desc=HS.pj.desc||{};const v=$('hDesc').value.trim();if(!v||v===PJDESC[id])delete HS.pj.desc[id];else HS.pj.desc[id]=v;pjSaveLocal()};
 
 // ---------- Poble: el mapa del poble, amb els llocs i les cases, per moure'ls ----------
-const ZN={prado:'Prat comunal',pup:'Cadells',fair:'Fira',shop:'Botiga',toys:'Joguines',vet:'Veterinari',roba:'Roba',cem:'Cementiri',hortMax:'Hort (màxim)',pesca:'Pesca',hort:'Hort',plaza:'Plaça',ajunt:'Ajuntament',camp:'Camp de concurs',max:'Casa d\'en Max',granja:'Granja',granjaW:'Camí de la granja',gal:'Galliner',tur:'Turisme rural',kd:'Casa i jardí',deix:'Deixalleria',bosc:'Bosc',com:'Comissaria',fer:'Ferreteria',park:'Parc',esc:'Escola',bib:'Biblioteca',con:'Consultori',hip:'Hípica',cmp:'Càmping'};
+const ZN={prado:'Prat comunal',pup:'Cadells',fair:'Fira',shop:'Botiga',toys:'Joguines',vet:'Veterinari',roba:'Roba',cem:'Cementiri',hortMax:'Hort (màxim)',pesca:'Pesca',hort:'Hort',plaza:'Plaça',ajunt:'Ajuntament',camp:'Camp de concurs',max:'Casa d\'en Max',granja:'Granja',granjaW:'Camí de la granja',gal:'Galliner',tur:'Turisme rural',kd:'Casa i jardí',deix:'Deixalleria',bosc:'Bosc',com:'Comissaria (després: escola de pastors, biblioteca o centre de dia)',fer:'Can Riera (casa de l\'Octavi)',park:'Parc',esc:'Escola',bib:'Biblioteca',con:'Consultori',hip:'Hípica',cmp:'Càmping'};
 const PB={on:0,base:null,vz:{},vh:{},who:{},paths:[],river:[],sel:null,view:{x:0,y:0,s:.2},drag:null,undo:[],ov:{vz:{},vh:{}}};
 async function gameFw(){if(HS.fw)return HS.fw;const fr=$('hFr');if(!fr.src||!fr.src.includes('adm=1')){fr.src='index.html?adm=1';await new Promise(r=>fr.onload=r)}const w=fr.contentWindow;
  for(let k=0;k<80;k++){try{if(w.admEval&&w.admEval('typeof AV')==='object')break}catch(e){}await new Promise(r=>setTimeout(r,150))}HS.fw={eval:c=>w.admEval(c)};try{HS.fw.eval('PJ=null')}catch(e){}return HS.fw}
