@@ -9066,7 +9066,15 @@ function tuftAt(ix,iy){const k=ix*100003+iy;let c=tuftC.get(k);if(c)return c;con
 // només les ràfegues (les franges que passen), de 0 a ~1: la tramuntana del Cap de Creus empeny amb això
 // cap on bufa el vent: el de ponent empeny cap a llevant; la tramuntana baixa del nord i empeny cap al sud
 const gustA=()=>L&&L.tram?1.2:-.5;
-function gustAt(x,y){const a=gustA(),u=Math.cos(a)*x+Math.sin(a)*y;let b=0;for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=Math.exp(-d*d*2)}return Math.min(1.2,b)}
+function gustAt(x,y){const a=gustA(),u=Math.cos(a)*x+Math.sin(a)*y;let b=0;for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=Math.exp(-d*d*2)}if(L&&L.tram)return TRAMS.g*(.85+.15*Math.min(1,b));return Math.min(1.2,b)}
+// la tramuntana: vent constant, ràfegues llargues i petites treves entre elles; se sent pujar i baixar
+let TRAMS={g:.25,tg:.25,ph:'calm',t:3},TRAMA=null;
+function tramUpd(dt){const S=TRAMS;S.t-=dt;if(S.t<=0){if(S.ph==='calm'){S.ph='gust';S.t=rnd(7,12);S.tg=rnd(.9,1.15)}else{S.ph='calm';S.t=rnd(2.5,4.5);S.tg=rnd(.22,.32)}}
+ const tg=S.tg+(S.ph==='gust'?.12*Math.sin(T*1.7)+.06*Math.sin(T*4.3):.03*Math.sin(T*1.1));S.g+=(tg-S.g)*Math.min(1,dt*(tg>S.g?.7:1.1));tramSnd()}
+function tramSnd(){if(!AC)return;const on=L&&L.tram&&soundOn&&(phase==='play'||phase==='intro');if(!TRAMA){if(!on)return;try{const len=AC.sampleRate*4,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);let q=0;for(let i=0;i<len;i++){q=q*.9+(Math.random()*2-1)*.3;d[i]=q}
+  const s=AC.createBufferSource();s.buffer=b;s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.7;const hi=AC.createBiquadFilter();hi.type='bandpass';hi.frequency.value=1500;hi.Q.value=3;const hg=AC.createGain();hg.gain.value=0;const g=AC.createGain();g.gain.value=0;
+  s.connect(bp).connect(g);s.connect(hi).connect(hg).connect(g);g.connect(master||AC.destination);s.start();TRAMA={g,hg,bp,hi}}catch(e){return}}
+ const n=AC.currentTime,k=on?TRAMS.g:0;TRAMA.g.gain.setTargetAtTime(k*k*.55,n,.25);TRAMA.hg.gain.setTargetAtTime(Math.max(0,k-.5)*1.4,n,.3);TRAMA.bp.frequency.setTargetAtTime(380+k*520,n,.3);TRAMA.hi.frequency.setTargetAtTime(1200+k*900+Math.sin(T*2.3)*160,n,.2)}
 function windAt(x,y,t){let b=.28*Math.sin(t*1.5+x*.006+y*.003)+.12*Math.sin(t*2.7+y*.011);const c=Math.cos(.5),s=Math.sin(.5),u=c*x-s*y;
  for(const g of gusts){const d=(u-g.p)/g.w;if(d>-1.6&&d<1.6)b+=.9*Math.exp(-d*d*2)}return b}
 function drawTufts(t){if(reduce||cam.s<.32||L.snow)return;const a=toWorld(0,0),b=toWorld(vw,vh),x0=Math.floor(Math.min(a.x,b.x)/64)-1,x1=Math.ceil(Math.max(a.x,b.x)/64),y0=Math.floor(Math.min(a.y,b.y)/64)-1,y1=Math.ceil(Math.max(a.y,b.y)/64);
@@ -9135,7 +9143,8 @@ function updFx(dt){
  for(const f of flakes){f.y+=f.v*dt;f.x+=Math.sin(T*.7+f.ph)*.006*dt+.004*dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}if(f.x>1.02)f.x=-.02}
  for(const m of motes){m.x+=m.vx*dt+Math.sin(T*.5+m.ph)*.003*dt;m.y+=m.vy*dt;if(m.y<-.02){m.y=1.02;m.x=Math.random()}if(m.x<-.02)m.x=1.02;if(m.x>1.02)m.x=-.02}
  for(const s of sparks)s.s+=s.v*dt;
- for(const g of gusts){g.p+=g.v*dt;if(g.p>W+H+600){g.p=rnd(-900,-300);g.w=rnd(220,420)}}
+ for(const g of gusts){g.p+=g.v*dt*(L&&L.tram?1+TRAMS.g*1.6:1);if(g.p>W+H+600){g.p=rnd(-900,-300);g.w=rnd(220,420)}}
+ if(L&&L.tram)tramUpd(dt);else if(TRAMA)tramSnd();
  updLife(dt);
  birdT-=dt;if(!birds&&birdT<=0)spawnBirds();
  if(birds){birds.x+=Math.cos(birds.a)*birds.v*dt;birds.y+=Math.sin(birds.a)*birds.v*dt;birds.life+=dt;if(birds.life>22){birds=null;birdT=rnd(18,40)}}
@@ -9759,7 +9768,7 @@ function draw(t){
  ctx.drawImage(trail,-TM,-TM-OT,W+2*TM,H+2*TM+OT);
  drawTufts(t);drawPerch(t);
  // gusts of wind over the grass
- if(!reduce&&L.gust){const GC=L.tram?'rgba(255,248,230,.2)':L.gust;ctx.save();ctx.rotate(gustA());for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,GC);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
+ if(!reduce&&L.gust){const GC=L.tram?`rgba(255,248,230,${(.06+TRAMS.g*.2).toFixed(3)})`:L.gust;ctx.save();ctx.rotate(gustA());for(const g of gusts){const gr=ctx.createLinearGradient(g.p-g.w,0,g.p+g.w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,GC);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g.p-g.w,-W,g.w*2,W*3)}ctx.restore()}
  // al acabar se ve el dibujo que ha trazado el rebaño, sin oscurecer el campo (el mapa ya llega hasta el borde)
  if(endK>0){ctx.globalAlpha=endK;ctx.drawImage(paint,0,0,W,H);ctx.globalAlpha=1}
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -9876,7 +9885,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  {let pe=null;try{pe=!ent&&HSTORY&&FEAT.hpir?PIR.find(p=>p.f===LEVELS[i].file):null}catch(e){}if(pe&&PIR_MOD[pe.id])L=PIR_MOD[pe.id](Object.assign({},L))}
  SPR.body=null;START=L.start;PEN=scalePen(L.pen);PENC={x:(PEN.x0+PEN.x1)/2,y:(PEN.y0+PEN.y1)/2};
  walls=[...L.walls,...penWalls(PEN)];route=L.route;HOUSES=L.houses||[];
- {let pe=null;try{pe=!ent&&HSTORY&&FEAT.hpir?PIR.find(p=>p.f===LEVELS[i].file):null}catch(e){}L.sea=(pe&&pe.sea)||L.mar||null;L.tram=!!(pe&&pe.tram);L.tramT=0}   // el mar: el Cap de Creus de la travessia
+ {let pe=null;try{pe=!ent&&HSTORY&&FEAT.hpir?PIR.find(p=>p.f===LEVELS[i].file):null}catch(e){}L.sea=(pe&&pe.sea)||L.mar||null;L.tram=!!(pe&&pe.tram);L.tramT=0;TRAMS={g:.25,tg:.25,ph:'calm',t:rnd(2,4)}}   // el mar: el Cap de Creus de la travessia
  // las casas chocan como muros (cuatro paredes); se dibujan aparte, con su tejado
  for(const h of HOUSES){const x0=h.x-h.w/2,x1=h.x+h.w/2,y0=h.y-h.h/2,y1=h.y+h.h/2;walls.push([x0,y0,x1,y0,'house'],[x1,y0,x1,y1,'house'],[x1,y1,x0,y1,'house'],[x0,y1,x0,y0,'house'])}
  // un muro o barranco que llega al borde del campo sigue recto hasta el muro final: por fuera no se puede rodear
@@ -19267,7 +19276,7 @@ const PIR_MOD={
  arago:o=>{o.llopsDia=1;o.walls=o.walls.filter(w=>w[4]!=='rock');o.matolls=[[700,1240,8],[1180,1150,8],[1520,1000,8],[880,860,8],[1380,700,8],[1700,520,8],[1100,420,7]];o.boars={primero:30,cada:[38,52]};o.haz={...(o.haz||{}),lobos:false};o.cliffs=[...(o.cliffs||[]),{points:[[700,1525],[1000,1515],[1300,1528],[1650,1518]],lado:1}];return o},
  navarra:o=>{o.fog=true;o.pele=1;o.walls=[...o.walls,...[[600,250,600,640],[400,600,560,480],[700,1020,1150,1020],[1150,300,1420,300],[1700,640,1700,1060],[1100,1150,1500,1150],[860,700,860,880],[1250,960,1460,960]].map(s=>[...s,'wood'])];return o},
  cerdanya:o=>{noWolves(o);o.tren={...o.tren,dir:1,cada:[24,34],primero:12};o.tren2={...o.tren,x:o.tren.x+300,dir:-1,cada:[24,34],primero:19};return o},
- campr:o=>{noWolves(o);o.river={ctrl:[[700,-80],[690,250],[725,560],[722,900],[700,1250],[715,1700]],w:118,bridge:{x0:650,y0:865,x1:790,y1:937},stone:1};
+ campr:o=>{noWolves(o);o.river={ctrl:[[700,-80],[690,250],[725,560],[722,900],[700,1250],[715,1700]],w:118,bridge:{x0:640,y0:790,x1:800,y1:885},stone:1};
   // carrers rectes i tancats: pont, carrer de baix, carreró amunt, plaça del mercat i, al fons, el corral amb la porta de cara a la plaça
   o.houses=[
    {x:855,y:740,w:110,h:100,kind:'casa',roof:'#a8492a'},{x:980,y:740,w:140,h:100,kind:'casa',roof:'#b5532e'},
@@ -19278,9 +19287,10 @@ const PIR_MOD={
    {x:1330,y:637.5,w:130,h:120,kind:'casa',roof:'#9e4a2c'},{x:1505,y:750,w:222.5,h:165,kind:'esglesia',roof:'#bf5a33',plaza:1},{x:1505,y:625,w:30,h:30,kind:'font'},{x:1670,y:642.5,w:105,h:120,kind:'casa',roof:'#a8492a'},{x:1770,y:635,w:96,h:110,kind:'casa',roof:'#b5532e'},
    {x:1590,y:935,w:85,h:80,kind:'casa',roof:'#b5532e'},{x:1330,y:800,w:110,h:100,kind:'casa',roof:'#b5532e'}];
   o.paved=[[790,790,1135,885],[1050,392,1135,885],[1135,392.5,1825,577.5],[1395,577.5,1617.5,667.5]];
-  o.walls=[...o.walls,[1818,388,1920,358,'stone'],[1822,578,1920,482,'stone']];
+  // el pont de pedra, amb baranes de pedra a banda i banda, de cara al carrer
+  o.walls=[...o.walls,[640,790,800,790,'stone'],[640,885,800,885,'stone'],[1818,388,1920,358,'stone'],[1822,578,1920,482,'stone']];
   o.pen={...o.pen,gate:'left',a:360,b:470};
-  o.route=[[370,1100],[720,900],[1092,838],[1092,480],[1200,480],[1860,450],[2000,420]];
+  o.route=[[370,1100],[400,900],[470,838],[1092,838],[1092,480],[1200,480],[1860,450],[2000,420]];
   o.desc=o.desc;return o}};
 const PIR_DOGS=[2,2,3,3,3,4,4,4,4,4];
 for(const p of PIR){GEO[p.id]=p.geo;if(p.sh)SHEP_OF[p.id]=p.sh;if(p.lend)LEND[p.id]=p.lend;RSCN[p.id]='p'+p.id}
@@ -20194,7 +20204,7 @@ function drawTren1(t){const T=TREN;if(!T)return;const x=T.x,py=T.paso,k=T.k,on=t
 function frame(now){try{frameBody(now)}catch(e){if(frameErr++<5)console.error(e);try{if(AC&&soundOn&&!paused)music(.016)}catch(_){}try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.setLineDash([])}catch(_){}last=now;requestAnimationFrame(frame)}}
 function frameBody(now){
  const dt=Math.min(.033,(now-last)/1000)||.016;last=now;
- if(paused||DLG){if(trenRum&&AC)trenRum.g.gain.setTargetAtTime(0,AC.currentTime,.1);if(DLG&&!paused&&AC&&soundOn)try{music(dt)}catch(_){}if(DLG&&!paused&&CAMLOOK)try{updCam(dt)}catch(_){}draw(T);requestAnimationFrame(frame);return}   // en pausa o con un diálogo abierto, el mundo se queda quieto
+ if(paused||DLG){if(trenRum&&AC)trenRum.g.gain.setTargetAtTime(0,AC.currentTime,.1);if(TRAMA&&AC)TRAMA.g.gain.setTargetAtTime(0,AC.currentTime,.2);if(DLG&&!paused&&AC&&soundOn)try{music(dt)}catch(_){}if(DLG&&!paused&&CAMLOOK)try{updCam(dt)}catch(_){}draw(T);requestAnimationFrame(frame);return}   // en pausa o con un diálogo abierto, el mundo se queda quieto
  T+=dt;
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
  for(const e of EYES)e.t+=dt;if(EYES.length&&EYES[0].t>.7){const tl=EYES.told;EYES=EYES.filter(e=>e.t<=.7);EYES.told=tl}
