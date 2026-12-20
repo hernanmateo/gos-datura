@@ -7424,7 +7424,7 @@ const VPATHS=[[[-1400,872],[-1100,866],[-908,830],[-904,700],[-842,671]],
  [[-160,850],[100,858],[400,862],[610,860],[760,900],[830,1050],[1100,1062],[1400,1052],[1700,1040],[2000,1010],[2300,880],[2600,700],[2880,560]],
  [[-180,644],[-110,590],[-30,470],[200,200],[480,150],[720,150],[950,60],[1220,-20],[1340,60]],
  [[1580,660],[1570,400],[1480,240]],
- [[-620,660],[-600,420],[-455,300],[-455,110],[-560,-150],[-690,-240],[-765,-360],[-780,-462]],
+ [[-620,660],[-600,420],[-455,300],[-455,110],[-560,-150],[-690,-240],[-765,-360],[-780,-600],[-780,-1100],[-840,-1210]],
  [[-390,1040],[-390,1130]]];
 // el pueblo, más allá de la granja: el río con dos puentes, las casas de los vecinos, la iglesia, la plaza y la calle de las tiendas
 const VRIVER=[[700,-1500],[650,-800],[560,-300],[600,150],[660,500],[610,860],[520,1300],[560,1900],[690,2500],[640,3100]];
@@ -7447,7 +7447,7 @@ function free(x,y,m){
  if(L&&L.tren2&&Math.abs(x-L.tren2.x)<m+70)return false;
  if(L&&L.roads)for(const r of L.roads)if(Math.abs((r.eix==='v'?x:y)-r.c)<roadW(r)/2+m+20)return false;   // la carretera, neta
  if(L&&L.casa&&typeof VPATHS!=='undefined')for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<m+40)return false;
- if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.cem,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max,VZ.hort,VZ.hortMax,VZ.granja,VZ.granjaW,VZ.gal,VZ.tur,VZ.pesca,VZ.bar,VZ.hip,CONVR,VZ.deix,BOSC0,VZ.fer,[205,-395,435,50],VZ.esc,VZ.bib,VZ.cmp,[-360,-780,-90,-540],...(typeof standR==='function'?[standR(1),standR(2),standR(3)]:[]),...obLotsAll()].filter(Boolean))if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
+ if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.cem,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max,VZ.hort,VZ.hortMax,VZ.granja,VZ.granjaW,VZ.gal,VZ.tur,VZ.pesca,VZ.bar,VZ.hip,CONVR,VZ.deix,BOSC0,VZ.fer,VZ.com,[205,-395,435,50],VZ.esc,VZ.bib,VZ.cmp,[-360,-780,-90,-540],...(typeof standR==='function'?[standR(1),standR(2),standR(3)]:[]),...obLotsAll()].filter(Boolean))if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+m+10&&Math.abs(y-h.y)<h.h/2+m+10)return false;
  for(const r of (L.paved||[]))if(x>r[0]-m&&x<r[2]+m&&y>r[1]-m&&y<r[3]+m)return false;   // nada de árboles en las calles
  if(Math.hypot(x-START.x,y-START.y)<270)return false;
@@ -10649,7 +10649,7 @@ function devTown(k){if(k.startsWith('sc:')){scnGo(k.slice(3));try{setRender()}ca
  else if(k==='obol'){close();openBolets();return}
  else if(k==='obosc'){close();QM.x=1250;QM.y=2120;QM.path=[];QM.follow=true;return}
  else if(k==='bolf'){const r=srnd(Date.now()%9999),Z=VZ.bosc;BOLT=bolToday();for(const b of BOLS)for(let i=0;i<3;i++)BOLT.push({id:'dev'+b.k+i+Date.now(),k:b.k,x:Z[0]+80+r()*(Z[2]-Z[0]-160),y:Z[1]+80+r()*(Z[3]-Z[1]-160),rev:0,s:1,g:100});toast(t('dt.bol'),2)}
- else if(k==='ogo'){close();if(!L||!L.casa){try{goHome()}catch(e){}}setTimeout(()=>{try{const st=twSt();QM.x=st>=3?-560:(DUMP[0]+DUMP[2])/2;QM.y=st>=3?2300:DUMP[1]-40;QM.follow=true}catch(e){}},L&&L.casa?0:1500);return}
+ else if(k==='ogo'){close();if(!L||!L.casa){try{goHome()}catch(e){}}setTimeout(()=>{try{const st=twSt();const q=st>=3?pisSpot():brOut(70);QM.x=q.x;QM.y=q.y;QM.follow=true}catch(e){}},L&&L.casa?0:1500);return}
  buzz(20);setRender()}
 function devJump(k){const R=storyRegions(),keep={rv:HIST.rv,hid:HIST.hid,lseen:HIST.lseen};let H;
  if(k[0]==='p')H={...DEVPTS[+k.slice(1)][1]};
@@ -12082,7 +12082,7 @@ function backToVillage(then){const sp=L&&L.prac&&PRAC&&PRAC.dr?{x:VZ.max[0]+180,
 // ---------- el pueblo: en Quim se pasea, habla con los vecinos y pasan cosas ----------
 // En casa (a pantalla completa) el único personaje que se mueve es el pastor: tocas el suelo y va andando
 // (busca camino entre muros, casas y árboles). Tocas a un vecino y va a hablar con él; tocas un sitio y va allí.
-Object.assign(VZ,{hortMax:[1090,100,1490,440],pesca:[690,170,930,370],hort:[1090,250,1430,440],plaza:[-620,640,-160,1040],ajunt:[-560,410,-220,600],camp:[-1060,-930,-500,-470],max:[2900,250,3500,760]});Object.defineProperty(VZ,'bar',{get:()=>BARZ(),enumerable:true});
+Object.assign(VZ,{hortMax:[1090,100,1490,440],pesca:[690,170,930,370],hort:[1090,250,1430,440],plaza:[-620,640,-160,1040],ajunt:[-560,410,-220,600],camp:[-1260,2050,-700,2510],max:[2900,250,3500,760]});Object.defineProperty(VZ,'bar',{get:()=>BARZ(),enumerable:true});
 const EXITW={x:-1180,y:870},MEADOW={x:1480,y:120};
 const AV={eng1:{bg:'#dfe6ea',skin:'#e8b996',cloth:'#f0a020',hairS:'beret',hatC:'#f2f2ee',hair:'#4a3a2a'},eng2:{bg:'#e6e2d8',skin:'#c98d66',cloth:'#2e5a8a',hairS:'bob',hair:'#2a2220'},toni:{bg:'#e6dcc8',skin:'#e8b996',cloth:'#4a6a7a',hairS:'beret',hatC:'#2a2a2e',hair:'#c9c9c9',old:.6},edu:{bg:'#cfe0ef',skin:'#b98660',cloth:'#c8402e',hairS:'short',hair:'#3a2a1e'},gemma:{bg:'#e8e0cc',skin:'#efc4a2',cloth:'#2f4a3a',hairS:'bob',hair:'#5a3a22'},carla:{bg:'#f1dfb8',skin:'#f0c7a4',cloth:'#3f7a4a',hairS:'bob',hair:'#a0522d'},
    // cómo es cada uno (retrato y figura vista desde arriba)
@@ -12510,8 +12510,10 @@ const octCarSeq=()=>{try{const P=polLoad();if(!FEAT.metge||!polOn()||P.fa==null|
 // la porta: 0 tancada, 1 oberta
 function octGate(){const s=octCarSeq();if(!s)return 0;const r=(a,b,k)=>clamp((k-a)/(b-a),0,1);
  if(s.ph==='in'){const k=s.k;return k<.3?0:k<.4?r(.3,.4,k):k<.62?1:1-r(.62,.72,k)}if(s.ph==='out'){const k=s.k;return k<.15?r(0,.15,k):k<.6?1:1-r(.6,.75,k)}return 0}
-function octCarPos(){const s=octCarSeq();if(!s)return null;const cx=(FERZ[0]+FERZ[2])/2,y1=FERZ[3],A=[150,260],G=[cx,y1+40],G2=[cx,y1-30],Pk=[cx+92,y1-30];
- const lerp=(a,b,k)=>{const e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,Math.atan2(b[1]-a[1],b[0]-a[0])]};
+let OCTRT=null;function octRoute(A,G){const key=G.join(',');if(OCTRT&&OCTRT.key===key)return OCTRT;let m=[];try{m=vPath(G[0],G[1],A[0],A[1]).map(q=>[q.x,q.y])}catch(e){}const r=[A,...m];if(Math.hypot(r[r.length-1][0]-G[0],r[r.length-1][1]-G[1])>2)r.push(G);const c=[0];for(let i=1;i<r.length;i++)c.push(c[i-1]+Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]));return OCTRT={key,r,c,len:c[c.length-1]||1}}
+function octAlong(R,u){const e=u*u*(3-2*u),d=e*R.len;let i=1;while(i<R.r.length-1&&R.c[i]<d)i++;const a=R.r[i-1],b=R.r[i],l=(R.c[i]-R.c[i-1])||1,f=clamp((d-R.c[i-1])/l,0,1);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])]}
+function octCarPos(){const s=octCarSeq();if(!s)return null;const cx=(FERZ[0]+FERZ[2])/2,y1=FERZ[3],A=[150,260],G=[cx,y1+40],G2=[cx,y1-30],Pk=[cx+92,y1-30],RT=octRoute(A,G);
+ const lerp=(a,b,k)=>{if(a===A&&b===G)return octAlong(RT,k);if(a===G&&b===A){const q=octAlong(RT,1-k);return [q[0],q[1],q[2]+Math.PI]}const e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,Math.atan2(b[1]-a[1],b[0]-a[0])]};
  if(s.ph==='park')return [Pk[0],Pk[1],Math.PI];
  if(s.ph==='in'){const k=s.k;if(k<.3)return lerp(A,G,k/.3);if(k<.4)return [G[0],G[1],-Math.PI/2];if(k<.52)return lerp(G,G2,(k-.4)/.12);if(k<.6){const q=lerp(G2,Pk,(k-.52)/.08);return [q[0],q[1],Math.PI*(k-.52)/.08>.5?Math.PI:-Math.PI/2]}return [Pk[0],Pk[1],Math.PI]}
  const k=s.k;if(k<.15)return [Pk[0],Pk[1],Math.PI];if(k<.25){const q=lerp(Pk,G2,(k-.15)/.1);return [q[0],q[1],0]}if(k<.4)return lerp(G2,G,(k-.25)/.15);if(k<.6)return lerp(G,A,(k-.4)/.2);return null}
@@ -13113,7 +13115,7 @@ function whenFree(fn,ms){const go=()=>{if(yardFull&&!DLG&&!vTalk&&!uiBusy()){try
 const FEAT={rot:1,moli:1,grup:1,metge:1,jardi:1,vida:1,casal:true,camp:1,remei:1,turScr:1,veinsL:1,decay:1,politica:1,hpir:1,bolets:1,town:1,brossa:1,pista:1,fin:1,obres:1,veins:1,cases:1,domOnline:1,reptes:1,fil:1,domContra:1,dronRank:1,festa:1,visites:1,xat:1,qbar:1,dogIcons:1,drJoy:1,salaUp:1,banquet:1,santjoan:1,transh:1,botif:1,nit:1,gall:1,cst:1,srd:1,ina:1,mestres:1,galDoor:1,petanca:1,fany:1,nfe:1,pati:1,hip:1,quines:1,patin:1,sgj:1};
 // amb el jardí: el teu tancat de gossos (amb els seus jocs i comoditats) va on era la gossera; la gossera, on era el cementiri;
 // i el cementiri, a la banda de la deixalleria, a l'esquerra del camí (amb un caminet fins a la porta)
-if(FEAT.jardi){VZ.kd=[890,1095,1575,1445];VZ.pup=[1020,1480,1340,1700];VZ.cem=[-1110,1860,-820,2100];VZ.roba=[150,255,400,425];VPATHS.push([[-602,1880],[-790,1848],[-965,1852]])}
+if(FEAT.jardi){VZ.kd=[890,1095,1575,1445];VZ.pup=[1020,1480,1340,1700];VZ.cem=[-1110,-1030,-820,-790];VZ.roba=[150,255,400,425];VPATHS.push([[-780,-1100],[-965,-1100],[-965,-1040]])}
 
 // ---------- FESTA MAJOR: un dissabte per estació (la tercera setmana). De dia, banderetes; al vespre, llums, sardana a la plaça, la banda i focs. ----------
 // la festa major: un cop l'any, a l'estiu (la tercera setmana)
@@ -14373,8 +14375,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!
 // ---------- la brossa: el cubell de casa, el camió de cada nit i la deixalleria ----------
 // Primer hi ha un sol cubell i una deixalleria que fa pudor. Amb el punt de reciclatge, cinc cubells i un calendari de recollida.
 // la deixalleria, ben apartada: a la cantonada de baix a l'esquerra, tocant a la bardissa del límit del poble
-VZ.deix=[-1240,1790,260,2840];VPATHS.push([[-560,1170],[-525,1450],[-525,1620],[-610,1900],[-770,2200],[-840,2360]]);
-const DUMP=[-1215,2350,-430,2815],RECZ=[-1200,2560,-860,2800],PISZ=[-400,1830,240,2620],BRDOOR={x:-840,y:2360};
+VZ.deix=[-1240,-1770,260,-720];VPATHS.push([[-560,1170],[-525,1450],[-525,1620],[-525,2000],[-525,2600]]);   // aquest camí ara baixa al camp de concurs, Can Riera i la comissaria
+// el carrer del sud: camp de concurs, Can Riera i comissaria
+VPATHS.push([[-980,2520],[-980,2600],[-525,2600],[-140,2600],[250,2600],[250,2500]],[[-140,2600],[-140,2200]]);
+const DUMP=[-1215,-1745,-430,-1280],RECZ=[-1200,-1730,-860,-1490],PISZ=[-400,-1550,240,-760],BRDOOR={x:-840,y:-1290};
+// un punt a fora de la porta de l'abocador (k: distància), cap al costat contrari de l'abocador
+function brOut(k){const cx=(DUMP[0]+DUMP[2])/2,cy=(DUMP[1]+DUMP[3])/2,dx=BRDOOR.x-cx,dy=BRDOOR.y-cy,ax=Math.abs(dx)/(DUMP[2]-DUMP[0]),ay=Math.abs(dy)/(DUMP[3]-DUMP[1]);return ax>ay?{x:BRDOOR.x+Math.sign(dx)*k,y:BRDOOR.y}:{x:BRDOOR.x,y:BRDOOR.y+Math.sign(dy)*k}}
+const pisSpot=()=>({x:PISZ[0]-160,y:(PISZ[1]+PISZ[3])/2+75});
 const BRT=['org','pla','pap','vid','reb'],BRC={org:'#8a5a2b',pla:'#f2c230',pap:'#3d7fd0',vid:'#3f9a4a',reb:'#8b8f94',mix:'#6f7378'},BRR={org:.22,pla:.1,pap:.07,vid:.05,reb:.12};
 // el calendari de recollida porta a porta (de dilluns a diumenge): què passa a recollir el camió aquella nit
 const BRCAL=[['org','reb'],['pla'],['org','pap'],['reb'],['org','pla'],['vid'],[]];
@@ -14404,9 +14411,14 @@ const brSmell=()=>FEAT.brossa&&brFull();
 // el camió: surt de la deixalleria a les onze, fa la volta del poble i torna (quan hi ha punt de reciclatge, va pintat de verd)
 // no travessa mai la plaça ni el convent: els voreja pel carrer empedrat del sud; i durant el festival no passa
 const BRROUTE=[[-900,2480],[-840,2360],[-770,2200],[-610,1900],[-525,1620],[-525,1450],[-560,1170],[-390,1148],[-160,1148],[-160,850],[100,858],[400,862],[610,860],[760,900],[830,1050],[1100,1062],[1400,1052],[1100,1062],[830,1050],[760,900],[610,860],[400,862],[100,858],[-160,850],[-160,1148],[-915,1148],[-390,1148],[-560,1170],[-525,1450],[-525,1620],[-610,1900],[-770,2200],[-840,2360],[-900,2480]];
-const BRLEN=(()=>{let s=0;for(let i=1;i<BRROUTE.length;i++)s+=Math.hypot(BRROUTE[i][0]-BRROUTE[i-1][0],BRROUTE[i][1]-BRROUTE[i-1][1]);return s})();
-function brTruck(){if(!FEAT.brossa)return null;try{if(NFE&&NFE.world)return null}catch(e){}const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;let d=x/1.6*BRLEN;
- for(let i=1;i<BRROUTE.length;i++){const a=BRROUTE[i-1],b=BRROUTE[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const f=d/l;return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}d-=l}return null}
+// la volta pels carrers del poble és fixa; el tros fins a l'abocador es calcula (camins, pont, riu) segons on sigui
+const BRLOOP=BRROUTE.slice(7,27);let BRRT=null;
+function brRoute(){const key=BRDOOR.x+','+BRDOOR.y;if(BRRT&&BRRT.key===key)return BRRT;const V0=BRLOOP[0],o=brOut(70);let mid=[];try{mid=vPath(V0[0],V0[1],o.x,o.y).map(q=>[q.x,q.y])}catch(e){}
+ if(!mid.length)mid=[[V0[0],V0[1]]];const cx=(DUMP[0]+DUMP[2])/2,cy=(DUMP[1]+DUMP[3])/2,inn=[BRDOOR.x+(cx-BRDOOR.x)*.35,BRDOOR.y+(cy-BRDOOR.y)*.35];
+ const out=[inn,[BRDOOR.x,BRDOOR.y],[o.x,o.y],...mid],r=[...out,...BRLOOP,...out.slice().reverse()];let s=0;for(let i=1;i<r.length;i++)s+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return BRRT={key,r,len:s}}
+const BRLEN=0;
+function brTruck(){if(!FEAT.brossa)return null;try{if(NFE&&NFE.world)return null}catch(e){}const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;const RT=brRoute(),R=RT.r;let d=x/1.6*RT.len;
+ for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const f=d/l;return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}d-=l}return null}
 // cada casa del poble treu els seus cubells al vespre; quan el camió hi passa, ja no hi són
 let BRGOT={d:-1,s:new Set()};const brNid=()=>gHour()<12?gDay()-1:gDay();
 function drawTruck(tm){const P=brTruck();if(!P)return;const g=ctx;g.save();g.translate(P.x,P.y);g.rotate(P.h);g.scale(1.6,1.6);
@@ -14570,7 +14582,7 @@ function brCarryDone(){const B=brLoad(),n=B.over;B.over=0;brSave();hap('ok');toa
 // ---- què en diuen els veïns ----
 // la càmera va un moment a mirar allò de què parlen, i torna a poc a poc
 let CAMLOOK=null,CAMBACK=0;function camLook(x,y){if(!yardFull)return;CAMLOOK={x,y,a:0};CAMBACK=2.5}
-function brTalk(id){if(!FEAT.brossa)return null;const st=twSt(),look=()=>{try{if(st>=3)camLook(-560,2300);else camLook((DUMP[0]+DUMP[2])/2,(DUMP[1]+DUMP[3])/2)}catch(e){}};if(brSmell()&&Math.random()<.45){look();return 'br.smell.'+(Math.random()*4|0)}if(Math.random()<.3){look();return 'tw.l.'+st+'.'+(Math.random()*4|0)}return null}
+function brTalk(id){if(!FEAT.brossa)return null;const st=twSt(),look=()=>{try{if(st>=3){const q=pisSpot();camLook(q.x,q.y)}else camLook((DUMP[0]+DUMP[2])/2,(DUMP[1]+DUMP[3])/2)}catch(e){}};if(brSmell()&&Math.random()<.45){look();return 'br.smell.'+(Math.random()*4|0)}if(Math.random()<.3){look();return 'tw.l.'+st+'.'+(Math.random()*4|0)}return null}
 
 // ---------- la baixada: un minijoc senzill a la pista (esquís, bici o trineu segons l'estació) ----------
 const SKIFEE0=5;let SK=null;
@@ -14770,13 +14782,13 @@ const polT=(...a)=>t(...a);
 // Si el finances, fa un partit i es presenta contra la Montse. Cada estació hi ha eleccions (el dia 21).
 // Amb ell baixen els impostos i el manteniment; amb majoria absoluta es retalla la plaça d'agutzil (en Mohamed marxa); si li dones encara més corda,
 // estàtua, comissaria, i el poble es buida i les botigues tanquen. Donar suport a la Montse ho desfà, i en Josep Maria se'n penedeix.
-const FERZ=[-60,-1160,420,-780],FERDOOR={x:180,y:-770},// la comissaria, al costat de Can Riera i amb camí propi (l'Octavi la vol a prop)
-COMZ=[-430,-1130,-130,-920],MOHH=16,VERAH=15,JMH=18;
+const FERZ=[-380,1800,100,2180],FERDOOR={x:-140,y:2190},// la comissaria, al costat de Can Riera i amb camí propi (l'Octavi la vol a prop)
+COMZ=[100,2280,400,2490],MOHH=16,VERAH=15,JMH=18;
 const ESCZ=[-340,-490,-60,-250],BIBZ=[-330,-215,-90,-70];
-VZ.fer=FERZ;VZ.com=COMZ;VZ.esc=ESCZ;VZ.bib=BIBZ;VPATHS.push([[150,230],[150,-120],[180,-770]]);
+VZ.fer=FERZ;VZ.com=COMZ;VZ.esc=ESCZ;VZ.bib=BIBZ;VPATHS.push([[150,230],[150,-120],[180,-770]]);   // ara porta a la pista
 // el camí de l'escola i el parc, just a sobre
 // el parc infantil (gronxadors, tobogan i sorral), a l'altra banda del camí, lluny de l'estadi
-const PARKZ=[222,-690,492,-470],ESCGATE={x:-78,y:-292},ESCYARD=[-300,-306,-100,-268];VZ.park=PARKZ;VPATHS.push([[152,-300],[-62,-300]],[[163,-590],[222,-590]],[[166,-690],[-280,-690],[-280,-915]]);
+const PARKZ=[222,-690,492,-470],ESCGATE={x:-78,y:-292},ESCYARD=[-300,-306,-100,-268];VZ.park=PARKZ;VPATHS.push([[152,-300],[-62,-300]],[[163,-590],[222,-590]],[[166,-690],[100,-690]]);
 // camins d'accés als solars de les obres: surten del camí més proper (així el parc, la glorieta i el monument queden lligats al poble)
 const OBENT={};(()=>{const base=VPATHS.slice();for(const R of LOTC){const cx=(R[0]+R[2])/2,cy=(R[1]+R[3])/2;let b=null;for(const vp of base)for(let i=0;i<vp.length-1;i++){const s=segDist(cx,cy,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1]);if(!b||s[0]<b[0])b=s}if(!b)continue;
  const qx=b[1],qy=b[2],dx=qx-cx,dy=qy-cy,dl=Math.hypot(dx,dy)||1,hw=(R[2]-R[0])/2-6,hh=(R[3]-R[1])/2-6,k=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9);if(k>=1)continue;
@@ -16378,7 +16390,7 @@ function qnArrive(){if(!qnOn()){toast(t('qn.closed'),4.5);return}const org=nwOrg
  qnOpen()}
 // a les entrades del poble: dues bales de palla, una sobre l'altra, amb el cartell de les quines
 // als camins que vénen de fora: el camí ral, el de la deixalleria i el que va a casa d'en Max
-const QNBAL=[[-938,790],[-628,2080],[2815,648]];
+const QNBAL=[[-938,790],[-1000,1760],[2815,648]];
 function qnBales(tm){if(!qnPromo())return;const g=ctx,sn=L.season==='hivern'||L.snow,f=qnFirst()??gDay(),a=(f%GSEAL)+1;
  for(const [x,y] of QNBAL){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-30,y-8,64,30);
   for(const [dx,dy] of [[-30,-4],[2,-4],[-14,-26]]){g.fillStyle='#d8b65e';g.fillRect(x+dx,y+dy,30,22);g.fillStyle='#c49c42';for(let k=1;k<4;k++)g.fillRect(x+dx,y+dy+k*5.5,30,1);g.fillStyle='#8a6a2a';g.fillRect(x+dx+8,y+dy,1.5,22);g.fillRect(x+dx+21,y+dy,1.5,22);if(sn){g.fillStyle='#fbfcfe';g.fillRect(x+dx,y+dy,30,4)}}
