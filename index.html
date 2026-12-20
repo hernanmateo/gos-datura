@@ -5502,7 +5502,7 @@ const I18N_ES=/*ES-INICIO*/{
  "pn.hip.1":"Los caballos tienen más paciencia que las personas, pero también más memoria. Si tratas mal a uno, lo sabrán todos.",
  "pn.hip.2":"Cuesta dinero cada día, pero los fines de semana sube gente a montar y deja dinero. Que cuadren los números ya es cosa mía.",
  "vn.role.gemma":"Lleva la hípica. Dejó la ciudad por unos caballos y dice que salió ganando.",
- "v.gemma.0":"Antes trabajaba en una oficina con vistas al aparcamiento. Ahora tengo vistas a cuatro caballos. Me miran igual de mal, pero son más bonitos.",
+ "v.gemma.0":"Antes trabajaba en una clínica veterinaria de ciudad, con vistas al aparcamiento. Ahora tengo vistas a cuatro caballos. Me miran igual de mal, pero son más bonitos.",
  "v.gemma.1":"Un caballo no salta porque se lo pidas. Salta porque confía en que al otro lado hay suelo.",
  "v.gemma.2":"Max me preguntó si los caballos eran una buena inversión. Le dije que sí, si lo que quieres invertir es tiempo y paciencia.",
  "v.gemma.3":"Los perros pastores y los caballos se entienden con una mirada. Las personas necesitamos una reunión.",
@@ -7200,7 +7200,17 @@ const I18N_ES=/*ES-INICIO*/{
  "pn.shut_shop.2":"Y los del fin de semana traen la compra de la ciudad en el maletero.",
  "pn.shut_vet.0":"El veterinario cierra. Ahora el más cercano está a tres cuartos de hora de curvas.",
  "pn.shut_vet.1":"Lo siento de verdad, Quim. Con cuatro perros en el pueblo no salen las cuentas.",
- "pn.shut_vet.2":"Los perros no hacen vacaciones de fin de semana. Se ponen enfermos cuando se ponen enfermos."}/*ES-FIN*/;
+ "pn.shut_vet.2":"Los perros no hacen vacaciones de fin de semana. Se ponen enfermos cuando se ponen enfermos.",
+ "pn.hip.vet":"Y además es veterinaria. Gemma, la consulta es tuya. Yo ya tengo una edad y muchas ganas de cuidar el huerto.",
+ "pn.hip.vet2":"Por la mañana, la consulta; por la tarde, los caballos. Y si un perro de Quim se hace daño, a cualquier hora.",
+ "v.gemmaV.0":"Tráeme a los perros cuando quieras. Rosa me ha dejado una libreta con la historia de cada perro del pueblo desde hace cuarenta años.",
+ "v.gemmaV.1":"Un perro pastor cansado no se queja. Por eso hay que mirarle las patas cada noche.",
+ "v.rosaJ.0":"Ahora la veterinaria es Gemma. Yo me he jubilado, pero si un perro tose a las tres de la madrugada, todavía me despierto.",
+ "v.rosaJ.1":"Gemma lo hace muy bien. Más rápida que yo, y con unas manos que los perros se dejan hacer de todo.",
+ "v.rosaJ.2":"Cuarenta años poniendo vacunas y ahora mis tomateras son las pacientes mejor cuidadas de la comarca.",
+ "v.rosaJ.3":"Recuerda: agua limpia cada día, para los perros y para ti.",
+ "sgj.gemma.0":"A Gemma le han regalado tantas rosas que ya no puede con ellas. Las lleva a brazadas, tiene un cubo lleno a los pies, y todavía le llegan más.",
+ "sgj.gemma.1":"Me han dado hasta Pep y Jaume. Las pondré en las cuadras: los caballos también tienen derecho a Sant Jordi."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -12759,6 +12769,8 @@ const veraCarR=()=>{const P=VZ.plaza;if(!FEAT.politica||festaOn()||!veraHouse())
 function npcOut(n){if(!veraCarOn())return;for(const z of [veraCarR()]){const m=14;if(n.x>z[0]-m&&n.x<z[2]+m&&n.y>z[1]-m&&n.y<z[3]+m){const d=[n.x-(z[0]-m),(z[2]+m)-n.x,n.y-(z[1]-m),(z[3]+m)-n.y],i=d.indexOf(Math.min(...d));if(i===0)n.x=z[0]-m-1;else if(i===1)n.x=z[2]+m+1;else if(i===2)n.y=z[1]-m-1;else n.y=z[3]+m+1;n.tx=null;n.wt=.5}}}
 // les botigues obren de les 8 del matí a les 8 del vespre; de nit, llums apagats i portes tancades
 const SHOPOWN={shop:'pep',vet:'rosa',toys:'nuri',roba:'nuri',pup:'jaume'};
+// quan arriba la Gemma (amb la hípica) es queda la consulta del veterinari i la Rosa, que ja té una edat, es jubila
+const gemVet=()=>{try{return hipOk()}catch(e){return false}};Object.defineProperty(SHOPOWN,'vet',{get:()=>gemVet()?'gemma':'rosa',enumerable:true});
 // cartell gris quan el lloc és tancat (botigues fora d'hora o sense botiguer, bar tancat pel règim, consultori fora d'hora)
 function signOff(k){try{if(SHOPK.includes(k))return !shopOpenK(k);if(k==='bar')return typeof polClosed==='function'&&polClosed();if(k==='con')return !conOpen()}catch(e){}return false}
 // mentre el poble torna, cada botiga obre quan hi torna qui la porta
@@ -12842,7 +12854,7 @@ let VIST={};try{VIST=JSON.parse(localStorage.getItem('gos.vist')||'{}')||{}}catc
 const vistSave=()=>{try{localStorage.setItem('gos.vist',JSON.stringify(VIST))}catch(e){}};
 const hasT=k=>t(k)!==k;
 // què pot dir algú ara: les frases de sempre (si ja toca a la història), la de l'estació, la del cap de setmana i la de la nit
-function npcLines(id){if(id==='mohamed'&&(ramDay()||eidDay())){const o=[];if(eidDay())o.push('v.mohamed.eid');else for(let j=0;j<8;j++)if(hasT('v.mohamed.ram.'+j))o.push('v.mohamed.ram.'+j);return o}const out=[];if(ramDay()&&hasT('v.'+id+'.ram'))out.push('v.'+id+'.ram');for(let j=0;j<40;j++){const k='v.'+id+'.'+j;if(!hasT(k))break;if((HIST.s||0)>=(VREQ[id+'.'+j]||0))out.push(k)}
+function npcLines(id){if(id==='rosa'&&gemVet()){const o=[];for(let j=0;j<12;j++)if(hasT('v.rosaJ.'+j))o.push('v.rosaJ.'+j);return o}if(id==='mohamed'&&(ramDay()||eidDay())){const o=[];if(eidDay())o.push('v.mohamed.eid');else for(let j=0;j<8;j++)if(hasT('v.mohamed.ram.'+j))o.push('v.mohamed.ram.'+j);return o}const out=[];if(ramDay()&&hasT('v.'+id+'.ram'))out.push('v.'+id+'.ram');for(let j=0;j<40;j++){const k='v.'+id+'.'+j;if(!hasT(k))break;if((HIST.s||0)>=(VREQ[id+'.'+j]||0))out.push(k)}if(id==='gemma')for(let j=0;j<12;j++)if(hasT('v.gemmaV.'+j))out.push('v.gemmaV.'+j);
  const d=gDay(),h=gHour(),se=gSeaOf(d);if(hasT('v.'+id+'.s.'+se))out.push('v.'+id+'.s.'+se);if(turWknd(d)&&hasT('v.'+id+'.wk'))out.push('v.'+id+'.wk');if((h>=20.5||h<6.5)&&hasT('v.'+id+'.nit'))out.push('v.'+id+'.nit');if(festaOn()&&hasT('v.'+id+'.fm'))out.push('v.'+id+'.fm');return out}
 // una frase que encara no t'hagi dit; quan te les ha dit totes, torna a començar (sense repetir la darrera)
 function npcLine(id){const ls=npcLines(id);if(!ls.length)return null;const seen=VIST[id]||[];let fresh=ls.filter(k=>!seen.includes(k));
@@ -15054,7 +15066,7 @@ function polLines(k){const P=polLoad(),R=P.last||{};
   grades:[['narr','pn.gr.0'],['jaume','pn.gr.1']],
   recd:[['narr',['pn.recd.'+(polLoad().recN&&polLoad().recN.length>2?'m':'1'),{n:(polLoad().recN||[]).join(', ')}]]],
   rlv:[['narr','pn.rlv.0'],['montse','pn.rlv.1'],['ferran','pn.rlv.2'],['montse','pn.rlv.3']],
-  hipica:[['narr','pn.hip.0'],['gemma','pn.hip.1'],['montse','pn.hip.2']],
+  hipica:[['narr','pn.hip.0'],['gemma','pn.hip.1'],['rosa','pn.hip.vet'],['gemma','pn.hip.vet2'],['montse','pn.hip.2']],
   petanca:[['narr','pn.pq.0'],['dolors','pn.pq.1'],['jaume','pn.pq.2'],['dolors','pn.pq.3']],
   boom:[['narr','pn.boom.0'],['jaume','pn.boom.1'],['ferran','pn.boom.2'],['montse','pn.boom.3'],['ferran','pn.boom.4']]}[k];
  if(/^afa:/.test(k)){try{return afaLines(k)}catch(e){return null}}
@@ -16772,12 +16784,17 @@ function sgjWorld(tm){if(!sgjOn())return;const g=ctx,P=VZ.plaza,nwA=nwForAfa();
  for(let k=1;k<22;k++){const u=k/22,x=P[0]+10+(P[2]-P[0]-20)*u,y=P[1]+110+Math.sin(u*Math.PI)*16;g.fillStyle=k%3?'#d42a3a':'#f2c14e';g.beginPath();g.arc(x,y,2.6,0,TAU);g.fill();g.fillStyle='#3f7f3f';g.fillRect(x-1,y+2,2,4)}
  // la gent que passeja amb la rosa o el llibre sota el braç
  const cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2;for(let i=0;i<10;i++){const r=srnd(i*7+19),a=tm*.05*(i%2?1:-1)+r()*TAU,rx=150+r()*60,ry=110+r()*50,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry,h=a+(i%2?Math.PI/2:-Math.PI/2);drawPerson(x,y,h,FESTAV[(i*5+2)%FESTAV.length],(tm*1.4+i*.3)%1*.5,false);sgjCarryAt(x,y,h,i%3?'r':'b')}}
+// la Gemma, el dia de Sant Jordi: tot el poble li regala roses i les porta a braçats
+function sgjBouquet(x,y,h){const g=ctx,r=srnd(77),bx=x+Math.cos(h)*10,by=y+Math.sin(h)*10;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(bx+3,by+4,17,13,0,0,TAU);g.fill();
+ g.fillStyle='#3f7f3f';g.beginPath();g.ellipse(bx,by,16,12,0,0,TAU);g.fill();for(let k=0;k<26;k++){const a=r()*TAU,d=Math.sqrt(r())*14;g.fillStyle=k%9===4?'#f2c14e':k%3?'#d42a3a':'#b01c2c';g.beginPath();g.arc(bx+Math.cos(a)*d,by+Math.sin(a)*d*.8,2.7,0,TAU);g.fill()}
+ // i un cubell ple de roses als peus
+ const cx=x-Math.cos(h)*4+Math.cos(h+Math.PI/2)*20,cy=y-Math.sin(h)*4+Math.sin(h+Math.PI/2)*20;g.fillStyle='#8a8f96';g.beginPath();g.arc(cx,cy,10,0,TAU);g.fill();for(let k=0;k<12;k++){const a=r()*TAU,d=Math.sqrt(r())*8;g.fillStyle=k%2?'#d42a3a':'#c0303a';g.beginPath();g.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,2.4,0,TAU);g.fill()}}
 function sgjCarryAt(x,y,h,k){const g=ctx,px=x+Math.cos(h+1.2)*8,py=y+Math.sin(h+1.2)*8;if(k==='r'){g.strokeStyle='#3f7f3f';g.lineWidth=1.3;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(h)*8,py+Math.sin(h)*8);g.stroke();g.fillStyle='#d42a3a';g.beginPath();g.arc(px+Math.cos(h)*9,py+Math.sin(h)*9,3,0,TAU);g.fill()}else{g.save();g.translate(px,py);g.rotate(h);g.fillStyle='#2e6da4';g.fillRect(-4,-3,8,6);g.fillStyle='#f5ebd9';g.fillRect(-4,-3,1.5,6);g.restore()}}
 // el que porten els veïns que n'han rebut
-function sgjCarry(n){if(!sgjDay())return;const G=sgjGifts().to[n.id];if(G)sgjCarryAt(n.x,n.y,n.h||0,G)}
+function sgjCarry(n){if(!sgjDay())return;if(n.id==='gemma'){sgjBouquet(n.x,n.y,n.h||0);return}const G=sgjGifts().to[n.id];if(G)sgjCarryAt(n.x,n.y,n.h||0,G)}
 function sgjTap(w,r){if(!sgjOn()||!yardFull)return false;for(const s of SGJST()){if(w.x>s.x-r&&w.x<s.x+s.w+r&&w.y>s.y-r-30&&w.y<s.y+s.h+r+20){vGo(s.x+s.w/2,s.y+s.h+40,{ev:'sgj'});buzz(8);return true}}return false}
 function sgjArrive(){if(!sgjOn()){toast(t('sgj.closed'),4.5);return}const G=sgjGifts(),org=nwOrg();
- if(!G.met){G.met=1;sgjSave();DLG=null;const L0=[[org,nwForAfa()?'sgj.in.afa':'sgj.in.cas'],['quim','sgj.in.1']];let rm=false;try{rm=pqHere('remei')}catch(e){}if(rm)L0.push(['remei','sgj.in.remei'],['quim','sgj.in.2']);dialogLines(L0,()=>{vTalk=null;sgjOpen()},'pueblo');return}
+ if(!G.met){G.met=1;sgjSave();DLG=null;const L0=[[org,nwForAfa()?'sgj.in.afa':'sgj.in.cas'],['quim','sgj.in.1']];let rm=false;try{rm=pqHere('remei')}catch(e){}if(rm)L0.push(['remei','sgj.in.remei'],['quim','sgj.in.2']);let gm=false;try{gm=pqHere('gemma')}catch(e){}if(gm)L0.push(['narr','sgj.gemma.0'],['gemma','sgj.gemma.1']);dialogLines(L0,()=>{vTalk=null;sgjOpen()},'pueblo');return}
  sgjOpen()}
 let SGJU=null;
 function sgjEl(){if($('sgjScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='sgjScr';
