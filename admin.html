@@ -1064,6 +1064,8 @@ $('pAdd').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PB.addK&&!$('pPoble').hidden)pbAddMode(null)});
 // arbres i roques: seleccionar, moure, treure (Supr) i afegir
 function pbDecDel(d){const D=PB.deco;const ai=D.add.findIndex(a=>a[0]===d[0]&&a[1]===d[1]);if(ai>=0)D.add.splice(ai,1);else D.del.push([d[0],d[1]]);PB.dec=PB.dec.filter(x=>x!==d)}
+// Supr amb un carrer empedrat seleccionat: l'esborra
+addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!$('pPoble').hidden&&!PB.pt&&PB.sel&&PB.sel.t==='z'&&/^x:PAV\d+$/.test(PB.sel.k)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')){e.preventDefault();PB.undo.push(pbSnapS());PB.vz[PB.sel.k]=[0,0,0,0];PB.sel=null;pbStore();pbSel();pbDraw();toast('Carrer esborrat (Cmd+Z el torna). Toca Previsualitza.')}});
 addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!$('pPoble').hidden&&PB.lsel&&e.target===document.body){pbLampDel();e.preventDefault()}});
 function pbLampDel(){if(!PB.lsel)return;PB.undo.push(pbSnapS());PB.lamps=PB.lamps.filter(q=>q!==PB.lsel);PB.lsel=null;pbStore();pbSel();pbDraw()}
 addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!$('pPoble').hidden&&PB.mode!==1&&PB.dsel&&e.target===document.body){PB.undo.push(pbSnapS());pbDecDel(PB.dsel);PB.dsel=null;pbStore();pbDraw();e.preventDefault()}});
