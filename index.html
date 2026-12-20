@@ -14495,14 +14495,14 @@ function brOut(k){const cx=(DUMP[0]+DUMP[2])/2,cy=(DUMP[1]+DUMP[3])/2,dx=BRDOOR.
 const pisSpot=()=>({x:PISZ[0]-160,y:(PISZ[1]+PISZ[3])/2+75});
 const BRT=['org','pla','pap','vid','reb'],BRC={org:'#8a5a2b',pla:'#f2c230',pap:'#3d7fd0',vid:'#3f9a4a',reb:'#8b8f94',mix:'#6f7378'},BRR={org:.22,pla:.1,pap:.07,vid:.05,reb:.12};
 // el calendari de recollida porta a porta (de dilluns a diumenge): què passa a recollir el camió aquella nit
-const BRCAL=[['org','reb'],['pla'],['org','pap'],['reb'],['org','pla'],['vid'],[]];
+const BRCAL=[['org','reb'],['pla'],['org','pap'],['reb'],['org','pla'],[],['vid']];   // el dissabte no hi ha recollida
 const BIN_H={x:1088,y:668},BIN_S={x:1128,y:1032};
 let BRS=null;
 function brLoad(){if(BRS)return BRS;try{BRS=JSON.parse(localStorage.getItem('gos.brossa')||'null')}catch(e){}
  if(!BRS)BRS={lv:{mix:.3},out:{},over:0,t:gDay()+gHour()/24,lc:KEN?KEN.coins:0};return BRS}
 const brSave=()=>{if(VIS||!BRS)return;try{localStorage.setItem('gos.brossa',JSON.stringify(BRS))}catch(e){}};
 const brSep=()=>twSt()>=2,brTypes=()=>brSep()?BRT:['mix'],brCap=k=>k==='mix'?1.4:1;
-const brTonight=d=>brSep()?BRCAL[gWd(d==null?gDay():d)]:['mix'];
+const brTonight=d=>gWd(d==null?gDay():d)===5?[]:brSep()?BRCAL[gWd(d==null?gDay():d)]:['mix'];
 function brPut(k,n){const B=brLoad();if(!brSep())k='mix';const c=brCap(k),v=(B.lv[k]||0)+n;if(v>c){B.over=Math.min(6,(B.over||0)+v-c);B.ot=B.ot||{};B.ot[k]=(B.ot[k]||0)+v-c;B.lv[k]=c}else B.lv[k]=v}
 // on va en Quim a llençar les bosses: amb punt de reciclatge, davant dels contenidors; si no, a la pila de l'abocador
 const brDest=()=>brSep()?{x:RECZ[0]+110,y:RECZ[1]-80}:{x:BRDOOR.x,y:BRDOOR.y+30};
@@ -14528,16 +14528,22 @@ function brRoute(){const key=BRDOOR.x+','+BRDOOR.y+JSON.stringify(ZROT);if(BRRT&
  if(!mid.length)mid=[[V0[0],V0[1]]];const cx=(DUMP[0]+DUMP[2])/2,cy=(DUMP[1]+DUMP[3])/2,inn=zW(BRDOOR.x+(cx-BRDOOR.x)*.35,BRDOOR.y+(cy-BRDOOR.y)*.35),dr=zW(BRDOOR.x,BRDOOR.y),ow=zW(o.x,o.y);
  const out=[inn,dr,ow,...mid],r=[...out,...BRLOOP,...out.slice().reverse()];let s=0;for(let i=1;i<r.length;i++)s+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return BRRT={key,r,len:s}}
 const BRLEN=0;
-function brTruck(){if(!FEAT.brossa)return null;try{if(NFE&&NFE.world)return null}catch(e){}const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;const RT=brRoute(),R=RT.r;let d=x/1.6*RT.len;
+function brTruck(){if(!FEAT.brossa)return null;try{if(NFE&&NFE.world)return null}catch(e){}const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;if(!brTonight(brNid()).length)return null;const RT=brRoute(),R=RT.r;let d=x/1.6*RT.len;
  for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const f=d/l;return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}d-=l}return null}
-// cada casa del poble treu els seus cubells al vespre; quan el camió hi passa, ja no hi són
 let BRGOT={d:-1,s:new Set()};const brNid=()=>gHour()<12?gDay()-1:gDay();
 function drawTruck(tm){const P=brTruck();if(!P)return;const g=ctx;g.save();g.translate(P.x,P.y);g.rotate(P.h);g.scale(1.6,1.6);
  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-30,-15,64,32);const sep=brSep();g.fillStyle=sep?'#3f8a4a':'#8a8f86';g.fillRect(-32,-14,44,28);g.fillStyle='#e9e4d6';g.fillRect(12,-13,18,26);g.fillStyle='#2c3a44';g.fillRect(22,-11,6,22);
  g.fillStyle=Math.sin(tm*10)>0?'#ffb020':'#7a5010';g.fillRect(14,-4,5,8);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1.5;for(let x=-28;x<10;x+=8){g.beginPath();g.moveTo(x,-14);g.lineTo(x,14);g.stroke()}g.restore()
  const d=brNid();if(BRGOT.d!==d){BRGOT={d,s:new Set()}}VHOUSES.forEach((v,i)=>{if(Math.hypot(v[0]-P.x,v[1]+v[3]/2-P.y)<190)BRGOT.s.add(i)})}
-function drawHouseBins(tm){if(!FEAT.brossa)return;const h=gHour();if(!(h>=20.5||h<1.6))return;const d=brNid(),tr=brTruck(),cols=brSep()?brTonight(d).map(k=>BRC[k]):[BRC.mix];if(!cols.length)return;
- VHOUSES.forEach((v,hi)=>{if(BRGOT.d===d&&BRGOT.s.has(hi))return;const x=v[0]+v[2]/2-8-cols.length*14,y=v[1]+v[3]/2+10;cols.forEach((c,i)=>{ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+i*14+2,y+2,12,13);ctx.fillStyle=c;ctx.fillRect(x+i*14,y,12,13);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x+i*14,y,12,3)})})}
+// cada veí treu els cubells que toquen al vespre (cadascú a la seva hora) i els torna a entrar al matí; el camió els buida cap a mitjanit
+function drawHouseBins(tm){if(!FEAT.brossa)return;const h=gHour(),d=brNid(),ks=brTonight(d);if(!ks.length)return;const hh=h<12?h+24:h;if(hh<19.8||hh>33.6)return;
+ if(BRGOT.d!==d)BRGOT={d,s:new Set()};const done=h<12&&h>=.7;
+ VHOUSES.forEach((v,hi)=>{try{if(polEmptyH(hi))return}catch(e){}const r=srnd(hi*53+d*7),tOut=20+r()*2.6,tIn=31+r()*2.4;if(hh<tOut||hh>tIn)return;
+  const emp=done||BRGOT.s.has(hi),n=ks.length,x0=v[0]+v[2]/2-8-n*21,y=v[1]+v[3]/2+8;
+  ks.forEach((k,i)=>{const x=x0+i*21;ctx.save();ctx.translate(x+6,y+15);ctx.scale(1.35,1.35);ctx.translate(-x-6,-y-15);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+2,y+3,13,15);ctx.fillStyle=BRC[k];ctx.fillRect(x,y,13,15);
+   ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x,y+12,13,3);ctx.fillStyle='#222';ctx.fillRect(x+1,y+15,3,2);ctx.fillRect(x+9,y+15,3,2);
+   if(emp){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x+1,y+1,11,3);ctx.save();ctx.translate(x,y);ctx.rotate(-.5);ctx.fillStyle=BRC[k];ctx.fillRect(0,-3,14,3);ctx.restore()}
+   else{ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x-1,y-2,15,3);ctx.fillStyle='#2e2e2a';ctx.beginPath();ctx.ellipse(x+6.5,y-2,4,2,0,0,TAU);ctx.fill()}ctx.restore()})})}
 // els meus cubells: a casa, o al carrer si els he tret; i les bosses que ja no hi caben
 function drawMyBins(tm){if(!FEAT.brossa||VIS)return;const B=brLoad(),ts=brTypes();let ih=0,is=0;
  for(const k of ts){const o=!!B.out[k],P=o?BIN_S:BIN_H,i=o?is++:ih++,x=P.x+i*28-((o?0:ts.length-1)*14),y=P.y,f=clamp((B.lv[k]||0)/brCap(k),0,1);ctx.save();ctx.translate(x,y);ctx.scale(1.3,1.3);ctx.translate(-x,-y);
