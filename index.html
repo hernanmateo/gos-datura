@@ -7387,8 +7387,10 @@ function admDogFrames(b,c,st,n,run){n=n||8;const Lf=lifeOf(b),o={id:'admdog_'+b+
   ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,S,S);ctx.fillStyle=(L&&L.ground&&L.ground.base)||'#5b8836';ctx.fillRect(0,0,S,S);const zz=st==='cachorro'?2:1.7;ctx.translate(S/2,S/2);ctx.scale(zz,zz);ctx.translate(-S/2,-S/2);drawDog0(d,k/n);
   const c2=document.createElement('canvas');c2.width=c2.height=S*2;c2.getContext('2d').drawImage(cv,0,0,S*2,S*2,0,0,S*2,S*2);out.push(c2.toDataURL())}}catch(e){out.push('ERR '+e.message)}finally{yardOn=yo;ctx.restore();if(cv.width!==W0||cv.height!==H0){cv.width=W0;cv.height=H0}}return out}
 async function admGal(j,R,px){const e={file:'(gal)',base:'',name:j.name||'gal',sw:j.look.swatch,data:fromJSON(j)};e.data.file='(gal)';
- try{if(yardOn)yardOn=false;applyLevel(0,e)}catch(er){window.ADMERR=String(er&&er.stack||er);return null}
- for(let k=0;k<3;k++)await new Promise(r=>requestAnimationFrame(()=>r()));
+ // només es dibuixa el terra del tros que surt a la foto (el món sencer són més de 5000 px i trigava molt)
+ const dg0=drawGround;drawGround=function(){gg.save();gg.beginPath();gg.rect(R[0]-120,R[1]-120,R[2]-R[0]+240,R[3]-R[1]+240);gg.clip();try{dg0()}finally{gg.restore()}};
+ try{if(yardOn)yardOn=false;applyLevel(0,e)}catch(er){window.ADMERR=String(er&&er.stack||er);return null}finally{drawGround=dg0}
+ await new Promise(r=>requestAnimationFrame(()=>r()));
  const k=Math.min((px||360)/(R[2]-R[0]),(px||360)/(R[3]-R[1])),o={w:cv.width,h:cv.height,s:cam.s,x:cam.x,y:cam.y,ox:cam.ox,oy:cam.oy,rx:RCX,ry:RCY,d:dpr,rw:RW,rh:RH,vw,vh};
  cv.width=Math.round((R[2]-R[0])*k);cv.height=Math.round((R[3]-R[1])*k);dpr=1;cam.s=k;cam.ox=cam.oy=0;RCX=cv.width/2;RCY=cv.height/2;RW=cv.width;RH=cv.height;vw=cv.width;vh=cv.height;cam.x=(R[0]+R[2])/2;cam.y=(R[1]+R[3])/2;
  let url=null;const sv=[sheep,dogs,SH];sheep=[];dogs=[];SH=null;try{draw(performance.now()/1000);url=cv.toDataURL('image/jpeg',.85)}catch(er){window.ADMERR=String(er&&er.stack||er)}sheep=sv[0];dogs=sv[1];SH=sv[2];
