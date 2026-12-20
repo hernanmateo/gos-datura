@@ -1413,8 +1413,8 @@ const I18N_ES=/*ES-INICIO*/{
  "wolf.howl.joven":"Un lobo joven ronda el rebaño: huye de cualquier perro",
  "wolf.howl.veloz":"¡Un lobo veloz! Entra corriendo, coge una oveja y se va",
  "wolf.howl.alfa":"Aúlla un lobo alfa: solo le asusta un perro de protección, o dos perros juntos",
- "wolf.alfaWarn":"Esta noche puede rondar un lobo alfa: necesitas un perro de protección, o dos perros juntos para asustarlo",
- "wolf.sneakWarn":"Cuidado: aquí hay lobos astutos, que llegan sin aullar",
+ "wolf.alfaWarn":"Esta noche puede rondar un lobo alfa, y no avisa. Si las ovejas se ponen nerviosas, está cerca. Solo lo asusta un perro de protección, o dos perros juntos.",
+ "wolf.sneakWarn":"Cuidado: aquí hay lobos astutos, que llegan sin aullar. Mira las ovejas: si se ponen nerviosas y balan, ronda uno.",
  "aria.back":"Volver",
  "ken.secTeam":"En el equipo · {n} de {max}",
  "ken.secRest":"En casa, listos para trabajar",
@@ -6334,7 +6334,7 @@ const I18N_ES=/*ES-INICIO*/{
  "h.ppallars.3":"El dron lleva cámara térmica. Si se acerca alguno, lo veremos antes de que él nos vea a nosotros.",
  "h.parago.0":"El Pirineo aragonés. Aquí la montaña es roca desnuda: paredes, pedreras y, muy arriba, la Brecha de Rolando, una puerta tallada en la cresta.",
  "h.parago.1":"Dice la leyenda que la abrió un caballero de un golpe de espada. La geología es más aburrida, pero también más cierta.",
- "h.parago.2":"Aquí arriba hay matorrales que las enganchan y jabalíes que salen de golpe. Si se dispersan, hay que volver a juntarlas antes de seguir.",
+ "h.parago.2":"Aquí arriba todo es roca, nieve y glaciares. Sobre el hielo las ovejas resbalan y no frenan, y los perros no pueden girar.",
  "h.parago.3":"Es precioso. Es durísimo. Lo pongo todo en una sola publicación.",
  "h.pnavarra.0":"Navarra, por Roncesvalles. Hayedos enormes y una niebla fina que moja sin llover.",
  "h.pnavarra.1":"Esta niebla es muy romántica, pero en cámara salgo cansada.",
@@ -7077,7 +7077,7 @@ const I18N_ES=/*ES-INICIO*/{
  "boar.hint":"¡Jabalíes! Han cruzado de golpe y el rebaño se ha dispersado. A un perro, elige «Rodea» hasta que vuelva a ser un solo rebaño.",
  "boar.come":"¡Jabalíes!",
  "h.pbonaigua.5":"Cuando salga el lobo, mándale un perro de frente: lo hará huir. Los demás, con el rebaño.",
- "h.parago.5":"Da vueltas con un perro alrededor del rebaño: las que se han dispersado vuelven al grupo. Y antes de pasar junto a un matorral, acerca un perro.",
+ "h.parago.5":"Lleva el rebaño por la roca, bordeando los glaciares. Si entra alguna, no mandes un perro corriendo: espera a que salga y recógela al otro lado.",
  "pol.donAnon":"Las donaciones son anónimas. Pero en un pueblo todo el mundo se conoce, y en el bar se habla: esto es lo que se comenta allí.",
  "pol.donYou":"De ti no sospecha nadie: no sales en la lista. En el pueblo te tienen por alguien que no se mete en política.",
  "rio.tip":"Si aprietas demasiado el rebaño contra el río, las ovejas se empujan entre ellas y las de la orilla caen al agua. Déjales espacio en la ribera.",
@@ -7426,7 +7426,7 @@ function drawGround(){
  gg.globalAlpha=.75;
  for(let i=0;i<G.flowersN*AR;i++){const cx=rnd(XA,XB),cy=rnd(YA,YB);if(routeDist(cx,cy)<40)continue;if(seaIn(cx,cy,40))continue;if(river&&riverD(cx,cy)[0]<river.w/2+20)continue;gg.fillStyle=G.flowers[(Math.random()*G.flowers.length)|0];const n=1+(Math.random()*4|0);for(let k=0;k<n;k++){gg.beginPath();gg.arc(cx+rnd(-9,9),cy+rnd(-9,9),rnd(1.2,2.3),0,TAU);gg.fill()}}
  gg.globalAlpha=1;
- drawRails(gg);drawRoads(gg);
+ drawRails(gg);drawRoads(gg);drawIce(gg);
  gg.fillStyle=G.snowCaps?'rgba(190,170,120,.75)':'rgba(176,150,96,.7)';gg.fillRect(PEN.x0,PEN.y0,PEN.x1-PEN.x0,PEN.y1-PEN.y0);
  gg.lineWidth=1.5;for(let i=0;i<900;i++){const x=rnd(PEN.x0+4,PEN.x1-4),y=rnd(PEN.y0+4,PEN.y1-4),a=rnd(0,TAU);gg.strokeStyle=Math.random()<.5?'rgba(230,205,130,.7)':'rgba(140,112,60,.6)';gg.beginPath();gg.moveTo(x,y);gg.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7);gg.stroke()}
  drawPaved();
@@ -7948,6 +7948,7 @@ function updSheep(dt){
    const m=ss/n*.9;if(m>s.st)s.st+=(m-s.st)*Math.min(1,dt*2.2)}
   if(F.n&&!s.inPen&&!bolt){const gx2=F.cx-s.x,gy2=F.cy-s.y,gd=Math.hypot(gx2,gy2);if(gd>F.r*.8){ax+=gx2/gd*12;ay+=gy2/gd*12}}
   if(bolt){s.bolt-=dt;ax+=s.bx*560;ay+=s.by*560;s.st=Math.max(s.st,.8)}
+  if(wolves.length&&!s.inPen&&!bolt){for(const w of wolves){if(w.state==='huye'||!(w.K&&(w.K.sneak||w.kind==='alfa')))continue;const dx=s.x-w.x,dy=s.y-w.y,d=Math.hypot(dx,dy);if(d<620&&d>1){const k=1-d/620;s.st=Math.min(1,s.st+dt*.35*k);ax+=dx/d*70*k;ay+=dy/d*70*k;if(Math.random()<dt*.5*k)bleat(panOf(s.x),s.sz<.8?1.5:1,.035*volOf(s.x,s.y))}}}
   if(n<3&&F.n&&!s.inPen&&!bolt){const dx=F.cx-s.x,dy=F.cy-s.y,d=Math.hypot(dx,dy)||1;ax+=dx/d*30;ay+=dy/d*30;s.st=Math.min(1,s.st+dt*.04)}
   // s.pm: lo empujada que va por un perro (se olvida en un par de segundos); el perro manda sobre la llamada del pastor
   s.pm=Math.max(0,(s.pm||0)-dt*.22);
@@ -7995,8 +7996,9 @@ function updSheep(dt){
   if(L.tram){const g=gustAt(s.x,s.y);if(g>.12){const a=gustA(),k=g*(48+((i*37)%24)),j=((i*13)%7-3)*g*6;ax+=Math.cos(a)*k-Math.sin(a)*j;ay+=Math.sin(a)*k+Math.cos(a)*j;s.st=Math.max(s.st,.14*g)}}
   if(st<.15){if(Math.random()<dt*.6){const w=14*(s.wk||1);s.wx=rnd(-1,1)*w;s.wy=rnd(-1,1)*w}ax+=s.wx;ay+=s.wy}
   s.st=Math.max(0,s.st-dt*.13*(s.cd||1));
+  const ice=L.ice&&onIce(s.x,s.y);if(ice){ax*=.22;ay*=.22}
   s.vx+=ax*dt;s.vy+=ay*dt;
-  const damp=Math.exp(-dt*(st<.05?1.5:.8));s.vx*=damp;s.vy*=damp;
+  const damp=Math.exp(-dt*(ice?.12:st<.05?1.5:.8));s.vx*=damp;s.vy*=damp;
   if(L.graze&&!s.inPen){if(s.nib>0){s.nib-=dt;if(st>.22)s.nib=0;s.vx*=.82;s.vy*=.82}else if(st<.14&&Math.random()<dt*.35){for(const o of obs)if(o.kind==='tree'&&Math.abs(o.x-s.x)<o.cr+40&&Math.abs(o.y-s.y)<o.cr+40){s.nib=rnd(1.8,3.6);break}}}
   const mx=(16+st*88+(s.fol||0)*(L.prac?28:9))*s.sp*(s.wet>0?.6:1)+(s.wet>0?60:0);let sp=Math.hypot(s.vx,s.vy);if(sp>mx){s.vx*=mx/sp;s.vy*=mx/sp;sp=mx}
   const px0=s.x,py0=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;
@@ -8725,9 +8727,10 @@ function updDog(d,dt){
  if(d.swim)want*=.75;
  const dx=tx-d.x,dy=ty-d.y,dist=Math.hypot(dx,dy);if(dist<(d.order==='libre'?10:4)&&!(d.order==='libre'&&want>8))want=0;
  const hd=Math.atan2(dy,dx);
- if(want>0){const tr=(d.order==='libre'?2.2+2.6/(1+d.cur/110):3+4/(1+d.cur/110))*dt*d.agi;d.h+=clamp(adiff(d.h,hd),-tr,tr);want*=Math.max(.25,Math.cos(clamp(adiff(d.h,hd),-1.5,1.5)))}
+ const dIce=L.ice&&onIce(d.x,d.y);
+ if(want>0){const tr=(d.order==='libre'?2.2+2.6/(1+d.cur/110):3+4/(1+d.cur/110))*dt*d.agi*(dIce?.3:1);d.h+=clamp(adiff(d.h,hd),-tr,tr);want*=Math.max(.25,Math.cos(clamp(adiff(d.h,hd),-1.5,1.5)))}
  else if(F.n&&d.lie>.5){const fx=look?look.x:F.cx,fy=look?look.y:F.cy,da=adiff(d.h,Math.atan2(fy-d.y,fx-d.x));if(!look||Math.abs(da)>1)d.h+=da*Math.min(1,dt*(look?.9:1.3))}
- d.cur+=(want-d.cur)*Math.min(1,dt*(want>d.cur?2.6:4.5)*d.agi*(d.hab==='reflejos'?1.4:1));
+ d.cur+=(want-d.cur)*Math.min(1,dt*(want>d.cur?2.6:4.5)*d.agi*(d.hab==='reflejos'?1.4:1)*(dIce?.25:1));
  d.lx=d.x;d.ly=d.y;d.vx=Math.cos(d.h)*d.cur;d.vy=Math.sin(d.h)*d.cur;d.x+=d.vx*dt;d.y+=d.vy*dt;collide(d,9*Math.min(1.3,d.size||1),true);
  const was=d.swim;d.swim=!!river&&!onBridge(d.x,d.y,0)&&riverD(d.x,d.y)[0]<river.w/2-6;
  if(was&&!d.swim){d.shake=.9;if(AC&&soundOn)bell(1400,panOf(d.x),.0)}
@@ -9320,6 +9323,7 @@ function spawnWolf(pair){let best=null,bs=-1e9;
  // a veces vienen en pareja: el segundo entra por otro lado unos segundos después
  if(!pair&&hazCfg().lobos.max>1&&Math.random()<.45&&wolves.filter(w=>w.state!=='huye').length<2){setTimeout(()=>{if(phase==='play')spawnWolf(true)},rnd(2500,5000));if(!K.sneak)setTimeout(()=>toast(t('wolf.pair'),3.4),3300)}
  if(K.sneak)return;   // el astuto no aúlla: llega sin avisar
+ if(kind==='alfa'){howl(panOf(best.x),.28);return}   // el llop gran no avisa: un udol llunyà i prou; ho noten les ovelles
  howl(panOf(best.x),Math.max(.7,volOf(best.x,best.y)));if(!pair)toast(t(kind==='gris'?'wolf.howl':'wolf.howl.'+kind),3.2)}
 const wolvesOn=()=>MON||!!L.noche||!!L.llopsDia;
 function huntWolf(d,R0){let b=null,bd=R0||650;for(const w of wolves){if(w.state==='huye'||w.state==='asoma')continue;const dd=Math.hypot(w.x-d.x,w.y-d.y);if(dd<bd){bd=dd;b=w}}return b}
@@ -19352,7 +19356,11 @@ const PIR_MOD={
  creus:o=>{noWolves(o);o.trees={...o.trees,kind:'shrub',n:95,c:['#3c4a30','#6e7d58','rgba(176,150,214,.6)']};o.graze=1;return o},
  pallars:o=>{o.river={ctrl:[[1180,-80],[1165,200],[1195,420],[1180,585],[1160,800],[1195,1100],[1175,1400],[1185,1700]],w:110,bridge:{x0:1110,y0:545,x1:1250,y1:625}};o.llopsDia=1;o.pack={primero:38,cada:[55,72],n:3};o.haz={...(o.haz||{}),corriente:true,lobos:{...((o.haz&&o.haz.lobos)||{}),max:1,primero:200,cada:120}};return o},
  bonaigua:o=>{const s=SEASON;SEASON='hivern';try{o=seasonize(o)||o}catch(e){}SEASON=s;o.leaves=0;o.noche=false;o.llopsDia=1;o.walls=[];o.haz={...(o.haz||{}),lobos:{...((o.haz&&o.haz.lobos)||{}),max:1,primero:45,cada:80}};return o},
- arago:o=>{o.llopsDia=1;o.walls=o.walls.filter(w=>w[4]!=='rock');o.matolls=[[700,1240,8],[1180,1150,8],[1520,1000,8],[880,860,8],[1380,700,8],[1700,520,8],[1100,420,7]];o.boars={primero:30,cada:[38,52]};o.haz={...(o.haz||{}),lobos:false};o.cliffs=[...(o.cliffs||[]),{points:[[700,1525],[1000,1515],[1300,1528],[1650,1518]],lado:1}];return o},
+ // la Bretxa de Roland: a baix, als marges, verd; on es juga, roca, neu i glaceres que fan relliscar
+ arago:o=>{o.llopsDia=1;o.walls=o.walls.filter(w=>w[4]!=='rock');o.haz={...(o.haz||{}),lobos:false};
+  o.ground={...o.ground,base:'#8d8f8c',blot:['#9a9c98','#7d807d','#a8aaa6','#6f726f','#e8edf0','#d9e1e6','#b4b6b1'],grass:['rgba(60,62,58,.25)','rgba(235,240,242,.3)'],grassN:2500,flowers:['#ffffff'],flowersN:80,patch:'rgba(230,236,240,.45)'};
+  o.trees={...o.trees,n:6};o.bg='#4f6a38';o.fog=false;
+  o.ice=[{x:1080,y:1170,rx:270,ry:85,a:-.06},{x:1280,y:930,rx:300,ry:75,a:.05},{x:880,y:640,rx:280,ry:100,a:.1},{x:1650,y:430,rx:190,ry:120,a:-.2}];o.cliffs=[...(o.cliffs||[]),{points:[[700,1525],[1000,1515],[1300,1528],[1650,1518]],lado:1}];return o},
  navarra:o=>{noWolves(o);o.fog=true;o.pele=1;o.walls=[...o.walls,...[[600,250,600,640],[400,600,560,480],[700,1020,1150,1020],[1150,300,1420,300],[1700,640,1700,1060],[1100,1150,1500,1150],[860,700,860,880],[1250,960,1460,960]].map(s=>[...s,'wood'])];return o},
  cerdanya:o=>{noWolves(o);o.tren={...o.tren,dir:1,cada:[24,34],primero:12};o.tren2={...o.tren,x:o.tren.x+300,dir:-1,cada:[24,34],primero:19};return o},
  campr:o=>{noWolves(o);o.river={ctrl:[[700,-80],[690,250],[725,560],[722,900],[700,1250],[715,1700]],w:118,bridge:{x0:640,y0:790,x1:800,y1:885},stone:1};
@@ -20278,6 +20286,14 @@ function roadUpd(dt){if(!ROADS.length)return;for(const c of RCARS){if(c.beep>0)c
   if(c.v>120)for(const s of sheep){if(s.inPen||s.bolt>0)continue;const d=al(s);if(d>-40&&d<190&&lt(s)<80){const b=Math.atan2(s.y-c.y,s.x-c.x)+rnd(-.5,.5);s.st=Math.min(1,s.st+.5);s.bolt=rnd(.5,1);s.bx=Math.cos(b);s.by=Math.sin(b)}}
   for(const s of sheep)if(!s.inPen)carPush(c,s,6*s.sz);for(const d of dogs)carPush(c,d,9);if(SH)carPush(c,SH,9)}
  RCARS=RCARS.filter(c=>c.p>-400&&c.p<c.R.len+400)}
+// glaceres: gel blau i lluent; a sobre, ovelles i gossos rellisquen i costa redreçar-los
+function onIce(x,y){for(const e of L.ice){const c=Math.cos(-e.a),s=Math.sin(-e.a),dx=x-e.x,dy=y-e.y,u=dx*c-dy*s,v=dx*s+dy*c;if((u*u)/(e.rx*e.rx)+(v*v)/(e.ry*e.ry)<1)return true}return false}
+function drawIce(g){if(!L.ice)return;for(const e of L.ice){g.save();g.translate(e.x,e.y);g.rotate(e.a);
+  g.fillStyle='rgba(240,246,250,.85)';g.beginPath();g.ellipse(0,0,e.rx+16,e.ry+12,0,0,TAU);g.fill();
+  const gr=g.createLinearGradient(-e.rx,-e.ry,e.rx,e.ry);gr.addColorStop(0,'#cfe6f2');gr.addColorStop(.5,'#a9d0e6');gr.addColorStop(1,'#c4e0ee');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,e.rx,e.ry,0,0,TAU);g.fill();
+  g.strokeStyle='rgba(90,140,170,.45)';g.lineWidth=1.4;for(let k=0;k<9;k++){const x=rnd(-e.rx*.8,e.rx*.8),y=rnd(-e.ry*.6,e.ry*.6);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-40,40),y+rnd(-18,18));g.lineTo(x+rnd(-60,60),y+rnd(-25,25));g.stroke()}
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.lineCap='round';for(let k=0;k<6;k++){const x=rnd(-e.rx*.7,e.rx*.6),y=rnd(-e.ry*.5,e.ry*.4);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(20,50),y-rnd(4,10));g.stroke()}
+  g.restore()}}
 function drawRoads(g){if(!L.roads)return;for(const r of L.roads){const w=roadW(r),v=r.eix==='v',a=v?YA:XA,b=v?YB:XB,R=(p0,q0,p1,q1)=>v?g.fillRect(r.c+q0,p0,q1-q0,p1-p0):g.fillRect(p0,r.c+q0,p1-p0,q1-q0);
   g.fillStyle='rgba(120,100,70,.35)';R(a,-w/2-10,b,w/2+10);g.fillStyle='#55585b';R(a,-w/2,b,w/2);
   for(let i=0;i<(b-a)*w/90;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.07)';const p=rnd(a,b),q=rnd(-w/2,w/2);R(p,q,p+rnd(2,5),q+rnd(2,5))}
