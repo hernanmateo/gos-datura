@@ -8845,7 +8845,8 @@ function updDog(d,dt){
     const ba=Math.atan2(-uy,-ux)+side;let gx=F.cx+Math.cos(ba)*R,gy=F.cy+Math.sin(ba)*R;const pr=(d.x-F.cx)*ux+(d.y-F.cy)*uy;
     if(pr>-F.r*.3){const s=((d.x-F.cx)*-uy+(d.y-F.cy)*ux)>=0?1:-1;gx=F.cx-uy*s*(F.r+220);gy=F.cy+ux*s*(F.r+220)}
     const dd=Math.hypot(gx-d.x,gy-d.y);if(dd>30){tx=gx;ty=gy;lie=false;want=Math.min(120*d.spd,dd*1.2)}}}}
- else if(d.order==='camina'&&!lostWalk(d)){mode='camina';tx=d.x+Math.cos(d.wa)*100;ty=d.y+Math.sin(d.wa)*100;const gapD=F.r>330?Math.sqrt(nd)-(44+d.calm*25):Math.min(Math.sqrt(nd)-(44+d.calm*25),Math.hypot(d.x-F.cx,d.y-F.cy)-(F.r*.95+30));const slow=5+d.ws*69,far=clamp((gapD-160)/220,0,1);want=clamp(gapD*1.6,0,slow+far*(Math.max(slow,140*d.spd)-slow));if(want<6&&F.n)d.h+=adiff(d.h,Math.atan2(F.cy-d.y,F.cx-d.x))*Math.min(1,dt*2)}
+ else if(d.order==='camina'&&!lostWalk(d)){mode='camina';tx=d.x+Math.cos(d.wa)*100;ty=d.y+Math.sin(d.wa)*100;// va al pas que li has dit (també darrere el ramat); només afluixa quan gairebé toca una ovella, per no trepitjar-la
+  const slow=5+d.ws*69,cw=Math.cos(d.wa),sw=Math.sin(d.wa);let nr=1e9;if(nd<1600)for(const s of sheep){const dx=s.x-d.x,dy=s.y-d.y;if(dx*cw+dy*sw<=0)continue;const q=Math.hypot(dx,dy);if(q<nr)nr=q}want=nr<18?0:nr<30?slow*(nr-18)/12:slow;if(want<6&&F.n)d.h+=adiff(d.h,Math.atan2(F.cy-d.y,F.cx-d.x))*Math.min(1,dt*2)}
  else if(d.order==='rodea'){mode='rodea';const ac=Math.atan2(d.y-F.cy,d.x-F.cx),a=ac+d.dir*.5,rr=rayWall(F.cx,F.cy,a,F.r+150);tx=F.cx+Math.cos(a)*rr;ty=F.cy+Math.sin(a)*rr;want=150*d.spd}
  else if(d.fam==='p'&&d.order==='libre'&&hasF){d.lying=false;
   // perro de protección: va con el rebaño por fuera, mirando hacia el peligro; si un lobo se acerca, sale a por él
@@ -8925,7 +8926,7 @@ function updDog(d,dt){
   want*=.5+.5*Math.min(1,d.en*2)}
  // rebaño nervioso cerca: el perro se agacha, aprieta menos y avanza despacio (como un perro de verdad con ovejas asustadas)
  {const near=F.n&&Math.hypot(d.x-F.cx,d.y-F.cy)<F.r+260,nerv=Math.max(ls,near?F.st:0),wantC=(mode==='rodea'||mode==='lrodea'||mode==='acecho'||mode==='recoge'||mode==='camina')&&!d.swim?clamp((nerv-.16)*3.2,0,1):0;
-  d.crouch=(d.crouch||0)+(wantC-(d.crouch||0))*Math.min(1,dt*(wantC>(d.crouch||0)?3:1.5));want*=1-d.crouch*(mode==='recoge'?.3:.5)}
+  d.crouch=(d.crouch||0)+(wantC-(d.crouch||0))*Math.min(1,dt*(wantC>(d.crouch||0)?3:1.5));want*=1-d.crouch*(mode==='recoge'?.3:mode==='camina'?0:.5)}   // amb «camina» s'ajup però manté el pas que li has dit
  d.mode=mode;
  // corriendo por tu trazo entre las ovejas, de vez en cuando suelta un ladrido
  if(mode==='orden'&&d.cur>150&&nd<8100&&Math.random()<dt*.12)bark(d,1,.85);
