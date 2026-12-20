@@ -76,6 +76,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #aL{border-right:1px solid var(--line)}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 #hRel.cut{max-height:96px;overflow:hidden;position:relative}#hRel.cut::after{content:'';position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(transparent,#1b1511)}
+#pGr{height:100%;overflow:auto;padding:12px 16px}#pGr[hidden]{display:none}.gr-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:-12px;background:var(--bg,#1d1a16);padding:8px 0;z-index:2}#grQ{width:260px}.gr-g{display:flex;gap:6px;flex-wrap:wrap}.gr-g button[aria-pressed=true]{background:#f0c060;color:#222}.gr-help{margin:4px 0 12px}
+.gr-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.gr-c{background:rgba(255,255,255,.04);border:1px solid var(--line,#3a342c);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}.gr-c .gr-im{aspect-ratio:4/3;background:#2a2620 center/contain no-repeat;cursor:zoom-in;display:flex;align-items:center;justify-content:center;color:#8a8070;font-size:12px}
+.gr-c .gr-b{padding:8px 10px;display:flex;flex-direction:column;gap:4px}.gr-code{align-self:flex-start;font:600 12px ui-monospace,Menlo,monospace;background:#f0c060;color:#2a2010;border:0;border-radius:6px;padding:3px 7px;cursor:copy}.gr-n{font-size:13px}.gr-k{font-size:11px;opacity:.6}
+#grBig{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;display:flex;align-items:center;justify-content:center;cursor:zoom-out}#grBig[hidden]{display:none}#grBig img{max-width:92vw;max-height:84vh;border-radius:8px;display:block}#grBig p{color:#fff;text-align:center;margin:8px 0 0;font:600 14px system-ui}
 .wrapT{display:grid;grid-template-columns:340px 1fr;min-height:0;height:100%}.wrapT>*{overflow:auto;padding:12px;min-height:0}#tL{border-right:1px solid var(--line)}
 #mM .pjCh,.pjCh{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pjCh button{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;font-size:13px;background:var(--pan2)}.pjCh img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#3a2f25}
 #mL{border-right:1px solid var(--line)}#mList div{padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px}#mList div:hover{background:var(--pan2)}#mList div.cur{background:rgba(239,187,92,.18);color:var(--acc)}#mM{max-width:980px}#mM h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 6px}
@@ -122,6 +126,7 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
   <button type="button" data-tab="hist" aria-pressed="false">Personatges</button>
   <button type="button" data-tab="an" aria-pressed="false">Animals</button>
   <button type="button" data-tab="mj" aria-pressed="false">Minijocs</button>
+  <button type="button" data-tab="gr" aria-pressed="false">Gràfics</button>
  </nav>
  <span class="sp"></span>
  <span id="status"></span>
@@ -254,6 +259,10 @@ Cmd/Ctrl + i −: zoom · Cmd/Ctrl+0: tot el mapa" aria-label="Mà"><svg width="
  <main id="tM"></main>
 </div>
 <div class="wrapT" id="pMj" hidden><aside id="mL"><div id="mList"></div></aside><main id="mM"></main></div>
+<div id="pGr" hidden><div class="gr-top"><input id="grQ" placeholder="Busca per nom o codi…"><div id="grG" class="gr-g"></div><span id="grSt" class="note"></span><button type="button" id="grRe" title="Torna a fer totes les fotos (després de canviar dibuixos)">Torna a fer les fotos</button></div>
+ <p class="note gr-help">Cada element es dibuixa amb el joc mateix. Toca el <b>codi</b> per copiar-lo i digues-me què vols: «millora NIV-ARBRE-PI», «fes més realista POB-CEM»… Toca la foto per veure-la gran.</p>
+ <div id="grL" class="gr-l"></div></div>
+<div id="grBig" hidden><div><img id="grBigI" alt=""><p id="grBigT"></p></div></div>
 <div class="wrapH" id="pAn" hidden>
  <aside id="aL"><input id="aQ" placeholder="Busca una raça…"><div id="aList"></div></aside>
  <main id="aM"><div id="aHead"></div><div id="aForm"></div>
@@ -1036,9 +1045,62 @@ $('pVers')&&$('pVers').addEventListener('click',e=>{const b=e.target.closest('[d
 setTimeout(pvList,0);
 $('pSave').onclick=async()=>{const txt=JSON.stringify(PB.ov,null,1)+'\n';pvAdd(JSON.parse(JSON.stringify(PB.ov)));try{const dir=await getDir();if(dir){const vd=await dir.getDirectoryHandle('versions-poble',{create:true}),st=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');await writeF(vd,'poble-'+st+'.json',txt)}}catch(e){}try{const dir=await getDir();if(dir){await writeF(dir,'poble.json',txt);toast('Desat a niveles/poble.json');return}}catch(e){}download('poble.json',txt);toast('Descarregat poble.json: posa\'l a la carpeta niveles')};
 addEventListener('resize',()=>{if(!$('pPoble').hidden){pbSize();pbDraw()}});
+// ---------- Gràfics: cada element del joc, dibuixat pel joc mateix, amb un codi per poder-ne parlar ----------
+const GR={on:false,items:[],img:{},grp:'tot',q:'',fw:null,run:0};
+const GRG=[['tot','Tot'],['niv','Nivells'],['arb','Arbres i matolls'],['pai','Paisatges'],['pob','Poble'],['cas','Cases del poble']];
+function grLv(o,look){const b=look||LOOKS0;return Object.assign({format:'gos-datura-nivel',version:1,id:'gal',name:'gal',goal:'',desc:'',size:[1900,1500],start:[1840,1440],route:[[1840,1440],[1820,1420]],noPath:true,walls:[],
+ pen:{rect:[1700,1300,1880,1480],gate:'top',gateRange:[1760,1820],type:'wood'},look:look||Object.assign({},b,{trees:Object.assign({},b.trees,{n:0}),rocks:0,cloud:0,fog:false,snow:false}),sound:SOUND0,peligros:{}},o)}
+function grList(){const L=[],R0=[0,0,600,420],add=(grp,code,n,lv,R,k)=>L.push({grp,code,n,lv,R:R||R0,k:k||''});
+ for(const [t,n] of [['wood','Tanca de fusta'],['stone','Mur de pedra'],['rock','Roques (mur)'],['rail','Tanca de ciutat'],['police','Tanca de policia'],['ciment','Mur de ciment']])
+  add('niv','NIV-MUR-'+({wood:'FUSTA',stone:'PEDRA',rock:'ROQUES',rail:'CIUTAT',police:'POLICIA',ciment:'CIMENT'}[t]),n,grLv({walls:[{type:t,points:[[60,150],[300,230],[540,150]]}]}),null,'Eina «Mur», tipus '+t);
+ for(const [t,w,h,n] of [['casa',230,165,'Casa'],['rasca',135,500,'Gratacel'],['paller',120,30,'Paller'],['piramide',175,175,'Piràmide'],['font',30,30,'Font'],['templo',230,230,'Temple'],['pagoda',150,150,'Pagoda'],['esglesia',185,165,'Església'],['esfinx',270,120,'Esfinx'],['sagrada',640,760,'Temple gran (ciutat)'],['caseta',48,40,'Caseta']]){
+  const m=Math.max(70,Math.max(w,h)*.25),x=600,y=560;add('niv','NIV-CASA-'+({casa:'CASA',rasca:'GRATACEL',paller:'PALLER',piramide:'PIRAMIDE',font:'FONT',templo:'TEMPLE',pagoda:'PAGODA',esglesia:'ESGLESIA',esfinx:'ESFINX',sagrada:'TEMPLE-GRAN',caseta:'CASETA'}[t]),n,grLv({houses:[{x,y,w,h,kind:t,roof:t==='casa'?'#a8492a':undefined}]}),[x-w/2-m,y-h/2-m,x+w/2+m,y+h/2+m],'Eina «Casa», tipus '+t)}
+ for(const [t,n] of [['wood','Corral de fusta'],['stone','Corral de pedra'],['rail','Corral de ciutat'],['police','Corral de policia']])
+  add('niv','NIV-CORRAL-'+({wood:'FUSTA',stone:'PEDRA',rail:'CIUTAT',police:'POLICIA'}[t]),n,grLv({pen:{rect:[150,110,450,330],gate:'top',gateRange:[260,340],type:t}}),[70,40,530,400],'Eina «Corral»');
+ add('niv','NIV-RIU','Riu amb pont',grLv({river:{points:[[300,-60],[300,600],[300,1560]],width:110,bridge:[175,170,425,250]}}),[0,0,600,420],'Eines «Riu» i «Pont»');
+ add('niv','NIV-BASSA','Bassa',grLv({pond:{center:[300,210],radius:150}}),null,'Eina «Bassa»');
+ add('niv','NIV-BARRANC','Barranc',grLv({barrancos:[{points:[[40,230],[300,190],[560,240]],lado:1}]}),null,'Eina «Barranc»');
+ add('niv','NIV-EMPEDRAT','Empedrat (carrer)',grLv({empedrado:[[100,90,500,330]]}),null,'Eina «Empedrat»');
+ add('niv','NIV-CARRETERA-1','Carretera d\'un sentit',grLv({carreteres:[{eix:'v',c:300,sentits:1,cotxes:'pocs',dir:1}]}),null,'Eina «Carretera»');
+ add('niv','NIV-CARRETERA-2','Carretera de dos sentits',grLv({carreteres:[{eix:'v',c:300,sentits:2,cotxes:'molts'}]}),null,'Eina «Carretera»');
+ add('niv','NIV-TREN','Via del tren amb pas a nivell',grLv({tren:{x:300,paso:210,primero:999,len:640,v:400}}),null,'Eina «Tren»');
+ add('niv','NIV-FANAL','Fanal',grLv({fanals:[[300,210]]}),[180,90,420,330],'Eina «Fanal»');
+ add('niv','NIV-PARADA','Parada de mercat',grLv({paradetes:[[300,210,0]]}),[150,80,450,340],'Eina «Parada»');
+ add('niv','NIV-GENT','Gent que xerra',grLv({gent:[[300,210,4]]}),[150,80,450,340],'Eina «Gent»');
+ add('niv','NIV-SARDANA','Sardana',grLv({sardana:[[300,210,10]]}),null,'Eina «Sardana»');
+ add('niv','NIV-PUBLIC','Públic darrere la tanca',grLv({walls:[{type:'police',points:[[60,240],[540,240]]}],prensa:[[140,210,1],[200,210,1],[260,210,1],[320,210,1],[380,210,1],[440,210,1]]}),null,'Eina «Públic (tanca)»');
+ for(const [t,n] of TKL){const code=t==='shrub'?'ARB-MATOLL-BAIX':'ARB-'+({round:'FRONDOS',flor:'FLORIT',pine:'PI',palm:'PALMERA',acacia:'ACACIA'}[t]||t.toUpperCase());
+  add('arb',code,n,grLv({arbres:[[300,210,40,t]]}),[180,90,420,330],'Eines «Arbre» (nivells) i Afegir (poble)')}
+ add('arb','ARB-MATOLL-GOLOS','Matoll on mengen les ovelles',grLv({matolls:[[300,210,8]]}),[180,90,420,330],'Eina «Matoll» dels nivells');
+ LOOKS.forEach((o,i)=>add('pai','PAI-'+String(i+1).padStart(2,'0'),o.n,{look:o.f},[0,0,900,630],'Terra, herba i arbres del capítol'));
+ return L.concat(GR.pob||[])}
+async function grFrame(){if(GR.fw)return GR.fw;let fr=$('grFr');if(!fr){fr=document.createElement('iframe');fr.id='grFr';fr.style.cssText='position:fixed;left:0;top:0;width:800px;height:600px;opacity:0;pointer-events:none;z-index:-1;border:0';document.body.appendChild(fr)}
+ fr.src='index.html?adm=1&gal=1';await new Promise(r=>fr.onload=r);for(let k=0;k<60&&!(fr.contentWindow.admEval);k++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,1500));return GR.fw=fr.contentWindow}
+async function grShot(it,px){const w=await grFrame();let lv=it.lv;if(typeof lv.look==='string'){const j=await (await fetch(BASE+lv.look,{cache:'no-store'})).json();lv=grLv({size:[1100,800],start:[1050,760],route:[[1050,760],[1040,740]],pen:{rect:[920,680,1090,790],gate:'top',gateRange:[980,1030],type:'wood'}},Object.assign({},j.look,{cloud:0}))}
+ return w.admEval('admGal')(lv,it.R,px||460)}
+// el poble: una foto sencera i se'n retalla cada lloc i cada casa
+async function grPoble(){const w=await grFrame();const s=await w.admEval('admSnap')(true);if(!s||!s.url)return [];const Z=JSON.parse(w.admEval('JSON.stringify({vz:VZ,xz:admXZ(),h:VHOUSES})'));
+ const im=new Image();im.src=s.url;await im.decode();const k=im.width/s.w,cut=(R,m)=>{const x0=R[0]-m,y0=R[1]-m,x1=R[2]+m,y1=R[3]+m,c=document.createElement('canvas'),sc=Math.min(1,520/((x1-x0)*k));c.width=Math.round((x1-x0)*k*sc);c.height=Math.round((y1-y0)*k*sc);c.getContext('2d').drawImage(im,(x0-s.x)*k,(y0-s.y)*k,(x1-x0)*k,(y1-y0)*k,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)};
+ const out=[];for(const key in Z.vz){if(!ZN[key])continue;const R=Z.vz[key];out.push({grp:'pob',code:'POB-'+key.toUpperCase(),n:ZN[key],url:cut(R,60),k:'Lloc del poble ('+key+')'})}
+ for(const key in Z.xz){if(!XZN[key])continue;const R=Z.xz[key];out.push({grp:'pob',code:'POB-'+key,n:XZN[key],url:cut(R,60),k:'Lloc del poble ('+key+')'})}
+ Z.h.forEach((v,i)=>{const [x,y,w2,h2]=v;out.push({grp:'cas',code:'CASA-'+String(i+1).padStart(2,'0'),n:'Casa '+(i+1)+(HOUSEH&&HOUSEH[i]?' · '+HOUSEH[i][0]:''),url:cut([x-w2/2,y-h2/2,x+w2/2,y+h2/2],70),k:'Casa del poble'})});return out}
+function grDraw(){const q=GR.q.toLowerCase(),list=GR.items.filter(it=>(GR.grp==='tot'||it.grp===GR.grp)&&(!q||(it.code+' '+it.n+' '+it.k).toLowerCase().includes(q)));
+ $('grG').innerHTML=GRG.map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${GR.grp===k}">${n} <span class="gr-k">${k==='tot'?GR.items.length:GR.items.filter(i=>i.grp===k).length}</span></button>`).join('');
+ $('grL').innerHTML=list.map(it=>{const u=it.url||GR.img[it.code];return `<div class="gr-c"><div class="gr-im" data-big="${esc(it.code)}" style="${u?`background-image:url(${u})`:''}">${u?'':'dibuixant…'}</div><div class="gr-b"><button type="button" class="gr-code" data-copy="${esc(it.code)}" title="Copia el codi">${esc(it.code)}</button><span class="gr-n">${esc(it.n)}</span><span class="gr-k">${esc(it.k)}</span></div></div>`}).join('')||'<p class="note">Res no coincideix.</p>'}
+async function grGen(force){const run=++GR.run;if(force){GR.img={};GR.pob=null;GR.fw=null}await look0();GR.items=grList();grDraw();const todo=GR.items.filter(it=>!it.url&&!GR.img[it.code]);let n=0;
+ for(const it of todo){if(run!==GR.run)return;$('grSt').textContent='Dibuixant '+(++n)+' de '+todo.length+'…';try{GR.img[it.code]=await grShot(it)}catch(e){console.warn('gr',it.code,e)}
+  const el=$('grL').querySelector(`[data-big="${CSS.escape(it.code)}"]`);if(el&&GR.img[it.code]){el.style.backgroundImage=`url(${GR.img[it.code]})`;el.textContent=''}}
+ if(!GR.pob){$('grSt').textContent='Fent la foto del poble…';try{GR.pob=await grPoble()}catch(e){console.warn('gr pob',e);GR.pob=[]}if(run!==GR.run)return;GR.items=grList();grDraw()}
+ $('grSt').textContent=GR.items.length+' elements'}
+function grInit(){if(GR.on)return;GR.on=true;
+ $('grQ').oninput=()=>{GR.q=$('grQ').value;grDraw()};$('grG').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;GR.grp=b.dataset.g;grDraw()};$('grRe').onclick=()=>grGen(true);
+ $('grL').onclick=async e=>{const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy)}catch(er){}toast('Codi copiat: '+c.dataset.copy);return}
+  const b=e.target.closest('[data-big]');if(!b)return;const it=GR.items.find(i=>i.code===b.dataset.big);if(!it)return;const u=it.url||GR.img[it.code];if(!u)return;$('grBigI').src=u;$('grBigT').textContent=it.code+' · '+it.n;$('grBig').hidden=false;
+  if(!it.url){try{const u2=await grShot(it,1100);if(u2&&!$('grBig').hidden)$('grBigI').src=u2}catch(er){}}};
+ $('grBig').onclick=()=>{$('grBig').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape')$('grBig').hidden=true});grGen(false)}
 // ---------- pestanyes ----------
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));
- $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';if(b.dataset.tab==='poble')requestAnimationFrame(()=>{if(PB.on){pbSize();pbDraw()}else pbInit()});$('pHist').hidden=b.dataset.tab!=='hist';$('pAn').hidden=b.dataset.tab!=='an';$('pStory').hidden=b.dataset.tab!=='story';$('pMj').hidden=b.dataset.tab!=='mj';if(b.dataset.tab==='mj')mjInit();if(b.dataset.tab==='story')htInit();if(b.dataset.tab==='an')anInit();if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
+ $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';if(b.dataset.tab==='poble')requestAnimationFrame(()=>{if(PB.on){pbSize();pbDraw()}else pbInit()});$('pHist').hidden=b.dataset.tab!=='hist';$('pAn').hidden=b.dataset.tab!=='an';$('pStory').hidden=b.dataset.tab!=='story';$('pMj').hidden=b.dataset.tab!=='mj';$('pGr').hidden=b.dataset.tab!=='gr';if(b.dataset.tab==='gr')grInit();if(b.dataset.tab==='mj')mjInit();if(b.dataset.tab==='story')htInit();if(b.dataset.tab==='an')anInit();if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
 
 setTool('sel');btns();
 requestAnimationFrame(()=>{resize();boot().then(()=>{fit()})});
