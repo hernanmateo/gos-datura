@@ -12339,7 +12339,9 @@ let SAL=null;function salLoad(){if(SAL)return SAL;try{SAL=JSON.parse(localStorag
 const salSave=()=>{if(typeof VIS!=='undefined'&&VIS||!SAL)return;try{localStorage.setItem('gos.salut',JSON.stringify(SAL))}catch(e){}};
 const salAwake=()=>Math.max(0,(GCK.m-salLoad().wk)/60);
 // 0 bé, 1 cansat, 2 refredat, 3 malalt
-const salLv=()=>{if(!FEAT.metge)return 0;const S=salLoad();return S.ill===2?3:S.ill===1?2:salAwake()>=20?1:0};
+// durant la història principal no et poses malalt: això és de la vida del poble, quan s'acaba
+const salStory=()=>{try{return FEAT.fil&&!HIST.fin}catch(e){return false}};
+const salLv=()=>{if(!FEAT.metge||salStory())return 0;const S=salLoad();return S.ill===2?3:S.ill===1?2:salAwake()>=20?1:0};
 const salSpd=()=>[1,.85,.7,.55][salLv()];
 // ---------- la son d'en Quim: a partir de les onze de la nit camina cada cop més a poc a poc; a les quatre, a dormir. Un cafè al bar dona unes hores més ----------
 const nightKey=()=>gHour()<7?gDay()-1:gDay();
@@ -12364,6 +12366,7 @@ const conPrice=()=>conLv()>=3&&conIns()?CONINSV:CONP[conLv()];
 // obert de nou a dues; amb les retallades del segon mandat, la doctora només ve dimarts i dijous
 const conOpen=()=>{const h=gHour();return !festiu()&&h>=9&&h<14&&(conLv()!==2||[1,3].includes(gWd()))};
 function salTick(){if(!FEAT.metge||typeof VIS!=='undefined'&&VIS||!(L&&L.casa))return;const S=salLoad();let ch=0;
+ if(salStory()){if(S.ill||S.told||GCK.m-S.wk>60*12){S.ill=0;S.rec=0;S.told=0;S.wk=GCK.m-60*12;salSave()}return}
  // a l'hivern, amb la casa freda (sense llenya), costa molt menys refredar-se
  const fr=SEASON==='hivern'&&!lleWarm()?1.45:1,a=salAwake()*fr;
  if(a>=30&&S.ill<1){S.ill=1;S.rec=0;ch=fr>1?'sal.cold':'sal.n2'}if(a>=44&&S.ill<2){S.ill=2;S.rec=0;ch='sal.n3'}if(!ch&&a>=20&&!S.ill&&S.told<1)ch='sal.n1';
