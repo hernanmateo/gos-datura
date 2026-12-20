@@ -7273,7 +7273,7 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
  // carreteres: [{eix:'v'|'h', c, sentits:1|2, cotxes:'pocs'|'molts', dir}]
  o.roads=(j.carreteres||[]).map(r=>({eix:r.eix==='h'?'h':'v',c:+r.c,sentits:r.sentits===1?1:2,cotxes:r.cotxes==='molts'?'molts':'pocs',dir:r.dir===-1?-1:1}));
  // perills que també es poden posar des de l'admin (abans només els feia la travessia amb codi)
- {const P=j.peligros||{};o.tramJ=!!P.tramuntana;if(P.llopada)o.pack=P.llopada;if(P.senglars)o.boars=P.senglars;o.pele=!!P.pelegrins;o.llopsDia=!!P.llopsDia}if(j.matolls)o.matolls=j.matolls;o.graze=!!j.pasturar;
+ {const P=j.peligros||{};o.tramJ=!!P.tramuntana;if(P.llopada)o.pack=P.llopada;if(P.senglars)o.boars=P.senglars;o.pele=!!P.pelegrins;o.llopsDia=!!P.llopsDia}if(j.matolls)o.matolls=j.matolls;if(Array.isArray(j.arbres))o.arbres=j.arbres;o.graze=!!j.pasturar;
  return o}
 // el índice trae los capítulos; cada nivel se descarga cuando se juega (y el siguiente se adelanta)
 let CAPS=[];
@@ -7294,8 +7294,8 @@ async function pobLoad(base){if(/[?&]adm=1/.test(location.search))return;let j=n
  if(!j){try{const r=await fetch(base+'poble.json');if(r.ok)j=await r.json()}catch(e){}}if(!j)return;pobApply(j)}
 let POBB=null;
 // desa com era el poble abans de cap canvi (per poder previsualitzar sense acumular)
-function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],0,v[5]||0]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y}}}
-function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q];VHOUSES[i][5]=v[5]});
+function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],v[4],v[5]||0,v[6]||null]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y}}}
+function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q];VHOUSES[i][4]=v[4];VHOUSES[i][5]=v[5];VHOUSES[i][6]=v[6]});
  VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);POBPEN=null;POBDECO=null}
 // l'admin: com quedaria el poble amb aquests canvis (sense desar res), buit de gent
 async function admPreview(j,items){pobBase();pobReset();pobApply(j||{});if(items)admItems(items);YARD=null;if(yardOn){yardOn=false}enterYard();await new Promise(r=>setTimeout(r,300));return admSnap(1)}
@@ -7304,6 +7304,8 @@ function pobApply(j){pobBase();
  for(const i in j.vh||{}){const v=j.vh[i],H=VHOUSES[+i];if(H&&Array.isArray(v))for(let q=0;q<4;q++)if(typeof v[q]==='number')H[q]=v[q]}
  // el gir de cada casa (en graus, des de l'admin)
  for(const i in j.hr||{}){const H=VHOUSES[+i],a=j.hr[i];if(H&&typeof a==='number')H[5]=a*Math.PI/180}
+ for(const i in j.hk||{}){const H=VHOUSES[+i];if(H&&typeof j.hk[i]==='string')H[6]=j.hk[i]}
+ for(const i in j.hc||{}){const H=VHOUSES[+i];if(H&&/^#[0-9a-f]{6}$/i.test(j.hc[i]))H[4]=j.hc[i]}
  for(const i in j.paths||{}){const v=j.paths[i];if(Array.isArray(v)&&(v.length>1||!v.length)&&+i<=VPATHS.length+20){while(VPATHS.length<+i)VPATHS.push([]);VPATHS[+i]=v.map(p=>p[2]===1?[p[0],p[1],1]:p.slice(0,2))}}
  if(Array.isArray(j.river)&&j.river.length>2)VRIVER.splice(0,VRIVER.length,...j.river.map(p=>p.slice(0,2)));
  {const XZ=admXZ();for(const k in j.xz||{}){const v=j.xz[k];if(XZ[k]&&Array.isArray(v)&&v.length===4)XZ[k].splice(0,4,...v)}}
@@ -7340,7 +7342,7 @@ async function admSnap(empty,items){if(items)admItems(items);if(!yardOn){HORA='d
  await new Promise(r=>setTimeout(r,600));const k=Math.min(3600/WW,3600/HH),o={w:cv.width,h:cv.height,s:cam.s,x:cam.x,y:cam.y,ox:cam.ox,oy:cam.oy,rx:RCX,ry:RCY,d:dpr};
  cv.width=Math.round(WW*k);cv.height=Math.round(HH*k);dpr=1;cam.s=k;cam.ox=cam.oy=0;RCX=cv.width/2;RCY=cv.height/2;cam.x=XA+WW/2;cam.y=YA+HH/2;
  let url=null;const sv=[sheep,dogs,NPCS.slice(),SH];if(empty){sheep=[];dogs=[];NPCS.length=0;SH=null}try{draw(performance.now()/1000);url=cv.toDataURL('image/jpeg',.82)}catch(e){console.warn('admSnap',e);window.ADMERR=String(e&&e.stack||e)}if(empty){sheep=sv[0];dogs=sv[1];NPCS.push(...sv[2]);SH=sv[3]}
- const dec=obs.filter(q=>q.kind==='tree'||q.kind==='rock').map(q=>[Math.round(q.x),Math.round(q.y),q.kind,Math.round(q.cr)]).concat(deco.map(q=>[Math.round(q.x),Math.round(q.y),'edge',Math.round(q.cr)]));
+ const dec=obs.filter(q=>q.kind==='tree'||q.kind==='rock').map(q=>[Math.round(q.x),Math.round(q.y),q.kind,Math.round(q.cr)].concat(q.tk?[q.tk]:[])).concat(deco.map(q=>[Math.round(q.x),Math.round(q.y),'edge',Math.round(q.cr)]));
  cv.width=o.w;cv.height=o.h;cam.s=o.s;cam.x=o.x;cam.y=o.y;cam.ox=o.ox;cam.oy=o.oy;RCX=o.rx;RCY=o.ry;dpr=o.d;return {url,x:XA,y:YA,w:WW,h:HH,dec}}
 // personatges retocats des de l'admin (niveles/personatges.json): com és cadascú i com canvia en un moment de la història
 let PJ=null,AVB={},PJT=0,PJK={};
@@ -7420,7 +7422,7 @@ const CHX=-752;const VHOUSES=[[250,545,150,96,'#b5532e',.06],[-985,655,124,100,'
  [-640,1560,150,100,'#b85a36',.1],[-430,1600,100,84,'#c0643a',-.14],[-250,1540,140,96,'#a8492a',.05],[40,1590,130,100,'#c0643a',-.08],[230,1470,100,86,'#b5532e',.16],
  [75,705,120,90,'#9e4a2c',-.06],[250,760,110,90,'#b5532e',.09],[70,990,130,90,'#c0643a',.07],[300,1020,110,90,'#a8492a',-.1],[-105,215,110,84,'#b85a36',.12],[-380,260,120,90,'#a8492a',-.1]];
 function villageData(o){o.river={ctrl:VRIVER,w:96,bridge:{x0:500,y0:830,x1:720,y1:892}};o.xbr=[{x0:470,y0:120,x1:730,y1:182}];
- o.houses=o.houses.concat(VHOUSES.map(([x,y,w,h,roof,a])=>({x,y,w,h,a,kind:'casa',roof,plaza:0})),[{x:CHX,y:545,w:140,h:190,kind:'esglesia',roof:'#9a4a2e',plaza:1}]);
+ o.houses=o.houses.concat(VHOUSES.map(([x,y,w,h,roof,a,k])=>({x,y,w,h,a,kind:k||'casa',roof,plaza:0})),[{x:CHX,y:545,w:140,h:190,kind:'esglesia',roof:'#9a4a2e',plaza:1}]);
  o.paved=(o.paved||[]).concat([[-840,640,-620,702],[-655,640,-620,1118],[-620,640,-160,1040],[-160,640,-32,800],[-940,1118,260,1180],[-470,1170,-220,1255]]);return seasonize(o)}
 const VZ={prado:[1300,-640,2460,240],pup:[910,1130,1320,1370],fair:[1650,1090,2160,1390],shop:[-900,1180,-650,1360],toys:[-470,1250,-220,1430],vet:[-20,1150,230,1330],roba:[700,1460,950,1640],cem:[1020,1470,1340,1700]};
 function free(x,y,m){
@@ -7767,9 +7769,12 @@ function drawCliffs(){
    for(let s2=0;s2<len;s2+=6){const x=x1+ux*s2+nx*rnd(-2,5),y=y1+uy*s2+ny*rnd(-2,5),r=rnd(3.5,7.5),g2=gg.createRadialGradient(x-nx*r*.5,y-ny*r*.5,1,x,y,r);g2.addColorStop(0,'#c4bdaf');g2.addColorStop(1,'#6a6358');gg.fillStyle=g2;gg.beginPath();gg.ellipse(x,y,r,r*.75,rnd(0,3),0,TAU);gg.fill()}}
   // luz en el canto, del lado del prado
   gg.strokeStyle='rgba(255,250,235,.3)';gg.lineWidth=2;gg.lineJoin='round';line(-7);gg.stroke()}}
+// cada arbre pot tenir el seu tipus (des de l'admin): frondós, florit, pi, palmera, acàcia o matoll
+const TKP={round:{kind:'round',c:['#1f4a1a','#4a8a30','rgba(170,210,90,.45)']},flor:{kind:'round',c:['#2a5a1c','#5fa63a','rgba(170,220,100,.6)'],bloom:1},pine:{kind:'pine',c:['#1d3a24','#2b5232','#3d6a40']},palm:{kind:'palm',c:['#4a7a2a','#8ab44c','#a8c860']},acacia:{kind:'acacia',c:['#5a6a28','#8a9a40','rgba(200,200,110,.4)']},shrub:{kind:'shrub',c:['#3c4a30','#6e7d58','rgba(176,150,214,.6)']}};
+let TKC={l:null};function tkT(k){if(TKC.l!==L)TKC={l:L};if(TKC[k])return TKC[k];const B=L.trees||{},P=TKP[k]||TKP.round,deci=P.kind==='round';return TKC[k]={...B,kind:P.kind,c:B.season==='tardor'&&deci&&B.c?B.c:P.c,bloom:P.bloom&&L.season!=='tardor'&&L.season!=='hivern'?1:0,mix:null,bare:deci&&B.bare}}
 function drawCanopy(g=cg,list=obs,clear=list===obs){
- if(clear)g.clearRect(XA,YA,WW,HH);const T=L.trees;let c=T.c;
- for(const o of list){if(o.kind!=='tree')continue;const r=o.cr;if(T.mix)c=T.mix[Math.floor(o.rot*997)%T.mix.length];
+ if(clear)g.clearRect(XA,YA,WW,HH);const T0=L.trees;let c=T0.c;
+ for(const o of list){if(o.kind!=='tree')continue;const r=o.cr,T=o.tk?tkT(o.tk):T0;c=T.c;if(T.mix)c=T.mix[Math.floor(o.rot*997)%T.mix.length];
   if(T.bare){// invierno: ramas desnudas vistas desde arriba, con nieve
    g.strokeStyle='#5a4636';g.lineCap='round';for(let k=0;k<7;k++){const a=o.rot+k*TAU/7+rnd(-.2,.2),L2=r*rnd(.75,1.05);g.lineWidth=r*.09;g.beginPath();g.moveTo(o.x,o.y);const mx=o.x+Math.cos(a)*L2*.55,my=o.y+Math.sin(a)*L2*.55;g.lineTo(mx,my);g.lineTo(o.x+Math.cos(a)*L2,o.y+Math.sin(a)*L2);g.stroke();
     g.lineWidth=r*.04;for(const sd of [-1,1]){g.beginPath();g.moveTo(mx,my);g.lineTo(mx+Math.cos(a+sd*.6)*L2*.4,my+Math.sin(a+sd*.6)*L2*.4);g.stroke()}}
@@ -10140,6 +10145,8 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  if(oasis){const p=L.pond,r0=seeded('oasi'+p.x+p.y),a0=r0()*TAU;for(let k=0;k<7;k++){const a=a0+k*.42+(r0()-.5)*.15,Rr=p.r+42+r0()*46,cr=30+r0()*16;obs.push({x:p.x+Math.cos(a)*Rr,y:p.y+Math.sin(a)*Rr*.92,cr,r:cr*.3,kind:'tree',rot:r0()*TAU})}}
  for(let k=0,n=0;k<3000&&n<L.trees.n;k++){const cr=rnd(24,48),x=rnd(40,W-40),y=rnd(40,H-40);if(free(x,y,cr)){obs.push({x,y,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)});n++}}
  for(let k=0,n=0;k<2000&&n<L.rocks;k++){const r=rnd(8,20),x=rnd(40,W-40),y=rnd(40,H-40);if(free(x,y,r)){obs.push({x,y,cr:r,r,kind:'rock'});n++}}
+ // arbres posats a mà a l'editor, cadascun del seu tipus
+ for(const a of L.arbres||[]){const [x,y,cr,tk]=a,R=cr||40;obs.push({x,y,cr:R,r:R*.3,kind:'tree',rot:(x*7+y*3)%6.28,tk:tk||undefined})}
  // exterior: bosquecillos y piedras (son obstáculos de verdad), y detrás del muro final un bosque cerrado
  const inField=(x,y,m)=>x>-m&&x<W+m&&y>-m&&y<H+m,ringP=()=>{for(;;){const x=rnd(BX0+60,BX1-60),y=rnd(BY0+60,BY1-60);if(!inField(x,y,60))return [x,y]}};
  if(!L.forest){const want=Math.round(L.trees.n*(AR-1)*.55),cl=Array.from({length:10},ringP);
@@ -10169,7 +10176,10 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  RNDF=Math.random;
  // els arbres i les roques del poble que l'admin ha tret, mogut o afegit
  if(L.casa&&POBDECO){const D=POBDECO,near=(o,p)=>Math.hypot(o.x-p[0],o.y-p[1])<18;for(const p of D.del||[]){for(let i=obs.length-1;i>=0;i--)if((obs[i].kind==='tree'||obs[i].kind==='rock')&&near(obs[i],p))obs.splice(i,1);deco=deco.filter(o=>!near(o,p))}
-  for(const a of D.add||[]){const [x,y,k,c]=a,cr=c||(k==='rock'?14:40);obs.push(k==='rock'?{x,y,cr,r:cr,kind:'rock'}:{x,y,cr,r:cr*.3,kind:'tree',rot:(x*7+y*3)%6.28})}}
+  const mk=a=>{const [x,y,k,c,tk]=a,cr=c||(k==='rock'?14:40);return k==='rock'?{x,y,cr,r:cr,kind:'rock'}:{x,y,cr,r:cr*.3,kind:'tree',rot:(x*7+y*3)%6.28,tk:tk||undefined}};
+  // si l'admin ha desat la llista sencera, el poble té exactament aquests arbres i roques (res d'atzar que els mogui)
+  if(Array.isArray(D.all)){for(let i=obs.length-1;i>=0;i--)if(obs[i].kind==='tree'||obs[i].kind==='rock')obs.splice(i,1);for(const a of D.all)obs.push(mk(a))}
+  else for(const a of D.add||[])obs.push(mk(a))}
  drawGround();drawCanopy();drawCanopy(cg,deco);
  levelHUD();
  if(AC){windLvl.gain.setTargetAtTime(L.wind/.22,AC.currentTime,1.5);mChord=0;mNext=AC.currentTime+.5}
