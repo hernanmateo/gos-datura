@@ -923,9 +923,13 @@ const HT={on:0,n:[],by:{},prev:{},cur:null,tx:{},q:''};
 async function htInit(){if(HT.on)return;HT.on=1;$('tList').textContent='Carregant…';
  try{const r=await fetch(BASE+'historia.json',{cache:'no-store'});HT.n=(await r.json()).nodes||[]}catch(e){$('tList').textContent='No trobo niveles/historia.json';return}
  try{HT.tx=await (await fetch(BASE+'idiomas/ca.json',{cache:'no-store'})).json()}catch(e){}
+ try{HT.src=HS.src||await (await fetch('index.html',{cache:'no-store'})).text()}catch(e){HT.src=''}
  for(const n of HT.n){HT.by[n.id]=n;for(const x of n.next||[])(HT.prev[x]=HT.prev[x]||[]).push(n.id)}
  try{await gameFw();if(!HS.names||!Object.keys(HS.names).length)HS.names=JSON.parse(HS.fw.eval('JSON.stringify(Object.fromEntries(Object.keys(AV).map(k=>[k,npcName(k)])))'))}catch(e){HS.names=HS.names||{}}
  HT.cur=HT.n[0]&&HT.n[0].id;htList();htShow()}
+// ordre de les frases: primer on surten al codi del joc (l'ordre en què passen), i dins d'una sèrie, pel número
+function htPos(k){const S=HT.src||'';let i=S.indexOf("'"+k+"'");if(i>=0)return i;const m=k.match(/^(.*\.)(\d+)$/);if(m){i=S.indexOf("'"+m[1]+"'");if(i<0)i=S.indexOf("'"+m[1].replace(/\.$/,''));if(i>=0)return i+ +m[2]/1000}return 1e9}
+function htOrd(a,b){return htPos(a)-htPos(b)||a.localeCompare(b,undefined,{numeric:true})}
 const htName=w=>w==='narr'?'Narrador':(HS.names&&HS.names[w])||w;
 function htList(){const q=HT.q.toLowerCase();let cap=-1,fase='',h='';
  for(const n of HT.n){const txt=(n.t+' '+n.what+' '+n.when+' '+(n.who||[]).map(htName).join(' ')+' '+(n.levels||[]).join(' ')+' '+(n.places||[]).map(k=>ZN[k]||k).join(' ')).toLowerCase();if(q&&!txt.includes(q))continue;
@@ -935,7 +939,7 @@ function htList(){const q=HT.q.toLowerCase();let cap=-1,fase='',h='';
  $('tList').innerHTML=h||'<p class="note">Res amb aquest text.</p>';const c=$('tList').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}
 function htShow(){const n=HT.by[HT.cur];if(!n){$('tM').innerHTML='';return}
  const L=(a,f)=>a&&a.length?a.map(f).join(''):'<span class="note">—</span>';
- const lines=[];for(const p of n.keys||[]){const ks=Object.keys(HT.tx).filter(k=>k.startsWith(p)).sort((a,b)=>{const x=a.slice(p.length),y=b.slice(p.length);return (+x-+y)||x.localeCompare(y)});for(const k of ks.slice(0,40))lines.push([k,HT.tx[k]])}
+ const lines=[];for(const p of n.keys||[]){const ks=Object.keys(HT.tx).filter(k=>k.startsWith(p)).sort(htOrd);for(const k of ks.slice(0,80))lines.push([k,HT.tx[k]])}
  // qui diu cada frase, si l'admin ja ho sap (pestanya Personatges)
  const who={};for(const g of HS.dl||[])for(const l of g.lines)who[l.k]=l.who;
  $('tM').innerHTML=`<p class="note" style="margin:0">Capítol ${n.cap||'—'} · ${esc(n.fase||'')}</p><h2 style="margin:4px 0 8px;color:var(--ink);text-transform:none;letter-spacing:0;font-size:20px">${esc(n.t)}</h2>
