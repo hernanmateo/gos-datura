@@ -7302,7 +7302,7 @@ async function admPreview(j,items){pobBase();pobReset();pobApply(j||{});if(items
 function pobApply(j){pobBase();
  for(const k in j.vz||{}){const v=j.vz[k];if(k==='bar'||k==='hort'||!Array.isArray(v)||v.length!==4)continue;if(VZ[k]&&Array.isArray(VZ[k]))VZ[k].splice(0,4,...v);else VZ[k]=v.slice()}
  for(const i in j.vh||{}){const v=j.vh[i],H=VHOUSES[+i];if(H&&Array.isArray(v))for(let q=0;q<4;q++)if(typeof v[q]==='number')H[q]=v[q]}
- for(const i in j.paths||{}){const v=j.paths[i];if(Array.isArray(v)&&(v.length>1||!v.length)&&+i<=VPATHS.length+20){while(VPATHS.length<+i)VPATHS.push([]);VPATHS[+i]=v.map(p=>p.slice(0,2))}}
+ for(const i in j.paths||{}){const v=j.paths[i];if(Array.isArray(v)&&(v.length>1||!v.length)&&+i<=VPATHS.length+20){while(VPATHS.length<+i)VPATHS.push([]);VPATHS[+i]=v.map(p=>p[2]===1?[p[0],p[1],1]:p.slice(0,2))}}
  if(Array.isArray(j.river)&&j.river.length>2)VRIVER.splice(0,VRIVER.length,...j.river.map(p=>p.slice(0,2)));
  {const XZ=admXZ();for(const k in j.xz||{}){const v=j.xz[k];if(XZ[k]&&Array.isArray(v)&&v.length===4)XZ[k].splice(0,4,...v)}}
  if(j.lake&&typeof j.lake.x==='number'){LAKE.x=j.lake.x;LAKE.y=j.lake.y;LAKEPIER.x=j.lake.x;LAKEPIER.y=j.lake.y+LAKE.ry+18}
@@ -7310,6 +7310,11 @@ function pobApply(j){pobBase();
  YARD=null}
 let POBPEN=null,POBDECO=null;
 // altres llocs del poble que l'admin pot moure (no són a VZ)
+function admDoors(Z){const VS=VSEED||vSeedGet(),o={h:VHOUSES.map(v=>{const r=srnd(VS*31+Math.round(v[0]*3+v[1]*7));r();r();return +(.3+r()*.4).toFixed(3)}),z:{}};
+ for(const k in Z){const z=Z[k];let p=null;try{p=vPlaceAt({x:(z[0]+z[2])/2,y:(z[1]+z[3])/2})}catch(e){}if(!p)continue;const w=z[2]-z[0],hh=z[3]-z[1];
+  // el punt on va en Quim és davant la porta: es porta a la vora més propera
+  let x=Math.min(Math.max(p[1],z[0]),z[2]),y=Math.min(Math.max(p[2],z[1]),z[3]);const dl=x-z[0],dr=z[2]-x,dt=y-z[1],db=z[3]-y,m=Math.min(dl,dr,dt,db);
+  if(m===dl)x=z[0];else if(m===dr)x=z[2];else if(m===dt)y=z[1];else y=z[3];o.z[k]=[+((x-z[0])/w).toFixed(3),+((y-z[1])/hh).toFixed(3)]}return o}
 function admXZ(){return {JARZ,PASTZ,PETZ,PISZ,RECZ,DUMP,TURZ,CONVR,BOSC0,BARZ0,PATIN,HARN,CASALL:LOTC[2],GLORL:LOTC[3],PARCL:LOTC[0],MONL:LOTC[1],NV0:LOTH[0],NV1:LOTH[1],NV2:LOTH[2]}}
 // l'admin fa una foto del poble sencer (de dia, a vista d'ocell) per editar-lo a sobre
 // tot el que pot arribar a existir al poble: l'admin ho encén i ho apaga per veure-ho
@@ -7443,7 +7448,7 @@ function mkW(){const c=document.createElement('canvas');c.width=WW*RS;c.height=H
 // la hierba pisada cubre todo donde pueden ir las ovejas (no solo el campo: si no, se veía un corte recto)
 const TM=OX-EDGE,RT=.36;function mkT(){const c=document.createElement('canvas');c.width=Math.round((W+2*TM)*RT);c.height=Math.round((H+2*TM+OT)*RT);const g=c.getContext('2d');g.scale(RT,RT);g.translate(TM,TM+OT);return [c,g]}
 const [ground,gg]=mkW(),[canopy,cg]=mkW(),[trail,tg]=mkT(),[paint,pg]=mk();
-function smooth(g,pts,j){g.beginPath();const p=pts.map(q=>[q[0]+rnd(-j,j),q[1]+rnd(-j,j)]);g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){g.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2)}const l=p[p.length-1];g.lineTo(l[0],l[1])}
+function smooth(g,pts,j){g.beginPath();const p=pts.map(q=>[q[0]+rnd(-j,j),q[1]+rnd(-j,j)]);g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;if(pts[i][2]===1){g.lineTo(p[i][0],p[i][1]);g.lineTo(mx,my)}else g.quadraticCurveTo(p[i][0],p[i][1],mx,my)}const l=p[p.length-1];g.lineTo(l[0],l[1])}
 function stoneAt(x,y,r,caps){const v=(150+Math.random()*60)|0;gg.fillStyle=`rgb(${v},${v-4},${v-14})`;gg.beginPath();gg.ellipse(x,y,r,r*.8,rnd(0,3),0,TAU);gg.fill();if(caps){gg.fillStyle='rgba(250,252,255,.92)';gg.beginPath();gg.ellipse(x-r*.15,y-r*.25,r*.75,r*.5,0,0,TAU);gg.fill()}}
 // Relieve pintado: un mapa de alturas (ruido suave) iluminado desde el noroeste, como un mapa ilustrado.
 // Laderas al sol cálidas, umbrías frías; en alta montaña además neveros en las cumbres y curvas de nivel a lápiz.
