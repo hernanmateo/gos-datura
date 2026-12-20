@@ -11882,7 +11882,10 @@ function mercatSetup(){MERC=null;if(!L.mercat||!L.paved||!L.paved.length)return;
  const P=L.paved.slice().sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1]))[0],w=64,d=30,st=128;
  // a dalt i a baix, alternades: mai una davant de l'altra, que el carrer quedi transitable
  for(let x=P[0]+24,k=0;x+w<P[2]-14;x+=st/2,k++){const top=k%2===0;S.push({x,y:top?P[1]+10:P[3]-10-d,w,h:d,top,c:k,g:Math.floor(r()*5)})}
- for(const Q of L.paved)if(Q!==P&&(Q[3]-Q[1])>60)for(let x=Q[0]+20;x+w<Q[2]-10;x+=w+30)S.push({x,y:Q[3]-10-d,w,h:d,top:false,c:S.length,g:Math.floor(r()*5)});
+ // si al racó hi ha una font, una parada a cada banda, simètriques; mai a sobre de la font
+ for(const Q of L.paved)if(Q!==P&&(Q[3]-Q[1])>60){const f=(L.houses||[]).find(o=>o.kind==='font'&&o.x>Q[0]&&o.x<Q[2]&&o.y>Q[1]&&o.y<Q[3]);
+  if(f){const g=f.w/2+22;for(const x of [f.x-g-w,f.x+g])if(x>=Q[0]+4&&x+w<=Q[2]-4)S.push({x,y:Q[3]-10-d,w,h:d,top:false,c:S.length,g:Math.floor(r()*5)})}
+  else for(let x=Q[0]+20;x+w<Q[2]-10;x+=w+30)S.push({x,y:Q[3]-10-d,w,h:d,top:false,c:S.length,g:Math.floor(r()*5)})}
  for(const s of S){for(let k=0;k<3;k++)obs.push({x:s.x+s.w*(k+.5)/3,y:s.y+s.h/2,r:12,cr:20,kind:'stall'})}
  MERC={S,ppl:S.map((s,i)=>({x:s.x+s.w/2+(r()-.5)*20,y:s.top?s.y-8:s.y+s.h+8,h:s.top?Math.PI/2:-Math.PI/2,a:FESTAV[(i*7+3)%FESTAV.length]}))}}
 const MERCC=[['#c0303a','#f5ebd9'],['#2e6da4','#f5ebd9'],['#3f8f5f','#f3e6c4'],['#e08a2e','#fbf1dc'],['#7a4ac0','#f5ebd9']];
