@@ -7294,14 +7294,16 @@ async function pobLoad(base){if(/[?&]adm=1/.test(location.search))return;let j=n
  if(!j){try{const r=await fetch(base+'poble.json');if(r.ok)j=await r.json()}catch(e){}}if(!j)return;pobApply(j)}
 let POBB=null;
 // desa com era el poble abans de cap canvi (per poder previsualitzar sense acumular)
-function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={vz:c(VZ),vh:VHOUSES.map(v=>v.slice(0,4)),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y}}}
-function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q]});
+function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],0,v[5]||0]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y}}}
+function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q];VHOUSES[i][5]=v[5]});
  VPATHS.splice(0,VPATHS.length,...JSON.parse(JSON.stringify(POBB.paths)));VRIVER.splice(0,VRIVER.length,...JSON.parse(JSON.stringify(POBB.river)));const XZ=admXZ();for(const k in XZ)XZ[k].splice(0,4,...POBB.xz[k]);Object.assign(LAKE,POBB.lake);Object.assign(LAKEPIER,POBB.pier);POBPEN=null;POBDECO=null}
 // l'admin: com quedaria el poble amb aquests canvis (sense desar res), buit de gent
 async function admPreview(j,items){pobBase();pobReset();pobApply(j||{});if(items)admItems(items);YARD=null;if(yardOn){yardOn=false}enterYard();await new Promise(r=>setTimeout(r,300));return admSnap(1)}
 function pobApply(j){pobBase();
  for(const k in j.vz||{}){const v=j.vz[k];if(k==='bar'||k==='hort'||!Array.isArray(v)||v.length!==4)continue;if(VZ[k]&&Array.isArray(VZ[k]))VZ[k].splice(0,4,...v);else VZ[k]=v.slice()}
  for(const i in j.vh||{}){const v=j.vh[i],H=VHOUSES[+i];if(H&&Array.isArray(v))for(let q=0;q<4;q++)if(typeof v[q]==='number')H[q]=v[q]}
+ // el gir de cada casa (en graus, des de l'admin)
+ for(const i in j.hr||{}){const H=VHOUSES[+i],a=j.hr[i];if(H&&typeof a==='number')H[5]=a*Math.PI/180}
  for(const i in j.paths||{}){const v=j.paths[i];if(Array.isArray(v)&&(v.length>1||!v.length)&&+i<=VPATHS.length+20){while(VPATHS.length<+i)VPATHS.push([]);VPATHS[+i]=v.map(p=>p[2]===1?[p[0],p[1],1]:p.slice(0,2))}}
  if(Array.isArray(j.river)&&j.river.length>2)VRIVER.splice(0,VRIVER.length,...j.river.map(p=>p.slice(0,2)));
  {const XZ=admXZ();for(const k in j.xz||{}){const v=j.xz[k];if(XZ[k]&&Array.isArray(v)&&v.length===4)XZ[k].splice(0,4,...v)}}
