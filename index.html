@@ -7180,7 +7180,8 @@ const I18N_ES=/*ES-INICIO*/{
  "ag.dog.1":"¡Tranquilos, eh! Soy la autoridad. Una autoridad pequeña.",
  "ag.dog.2":"Vosotros también vigiláis, ¿verdad? ¡Somos colegas!",
  "ag.dog.3":"Ya me voy, ya me voy. No hace falta hacer informe.",
- "ag.dog.4":"Qué ladrido más bien hecho. Lo apunto como colaboración ciudadana."}/*ES-FIN*/;
+ "ag.dog.4":"Qué ladrido más bien hecho. Lo apunto como colaboración ciudadana.",
+ "com.fut":"Una comisaría con visión de futuro: preparada para un pueblo de hasta 10.000 habitantes, con aparcamiento de sobra."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7323,7 +7324,7 @@ function zr(k,fn){if(!ROTON)return fn();const R=zArr(k);if(!R||ROTS.has(R))retur
 // desa com era el poble abans de cap canvi (per poder previsualitzar sense acumular)
 // portes que van lligades al seu lloc: si el lloc es mou a l'admin, la porta el segueix
 const pobAtt=()=>[[DUMP,BRDOOR],[FERZ,FERDOOR],[CONZ,CONDOOR]].concat(typeof TURZ!=='undefined'&&typeof TURDOOR!=='undefined'?[[TURZ,TURDOOR]]:[]);
-function pobAttFix(){if(!POBB||!POBB.att)return;pobAtt().forEach(([z,p],i)=>{const o=POBB.att[i],s=POBB.attS&&POBB.attS[i],a=zDeg(z);if(!o)return;if(a){const U=zUnrot(z,a),q=zFromU(z,a,U[0]+o[0],U[1]+o[1]);p.x=q[0];p.y=q[1]}else{p.x=z[0]+o[0];p.y=z[1]+o[1]}})}
+function pobAttFix(){try{farmSync()}catch(e){}try{hipSync()}catch(e){}if(!POBB||!POBB.att)return;pobAtt().forEach(([z,p],i)=>{const o=POBB.att[i],s=POBB.attS&&POBB.attS[i],a=zDeg(z);if(!o)return;if(a){const U=zUnrot(z,a),q=zFromU(z,a,U[0]+o[0],U[1]+o[1]);p.x=q[0];p.y=q[1]}else{p.x=z[0]+o[0];p.y=z[1]+o[1]}})}
 function pobLamps(A){try{const L=A.filter(q=>Array.isArray(q)&&q.length>=2).map(q=>[+q[0],+q[1]]);VLAMPS0.splice(0,VLAMPS0.length,...L.map(q=>q.slice()));VLAMPS.splice(0,VLAMPS.length,...L.map(q=>q.slice()));VLFX=null;VSOL=null}catch(e){}}
 function pobBase(){if(POBB)return;const XZ=admXZ(),c=o=>JSON.parse(JSON.stringify(o));POBB={lamps:(()=>{try{return VLAMPS0.map(l=>l.slice())}catch(e){return null}})(),att:pobAtt().map(([z,p])=>[p.x-z[0],p.y-z[1]]),attS:pobAtt().map(([z])=>[z[2]-z[0],z[3]-z[1]]),vz:c(VZ),vh:VHOUSES.map(v=>[v[0],v[1],v[2],v[3],v[4],v[5]||0,v[6]||null]),paths:c(VPATHS),river:c(VRIVER),xz:c(XZ),lake:{x:LAKE.x,y:LAKE.y},pier:{x:LAKEPIER.x,y:LAKEPIER.y},mol:{x:MOLP.x,y:MOLP.y}}}
 function pobReset(){if(!POBB)return;for(const k in POBB.vz)if(Array.isArray(VZ[k])&&Array.isArray(POBB.vz[k])&&POBB.vz[k].length===4)VZ[k].splice(0,4,...POBB.vz[k]);POBB.vh.forEach((v,i)=>{for(let q=0;q<4;q++)VHOUSES[i][q]=v[q];VHOUSES[i][4]=v[4];VHOUSES[i][5]=v[5];VHOUSES[i][6]=v[6]});
@@ -13530,6 +13531,9 @@ function vTap(cx,cy){if(ASM)return true;const w=toWorld(cx,cy),r=40/Math.max(.4,
 const SALAMX=3,SALAP=[350,800,1600],salaL=k=>FEAT.salaUp?Math.min(SALAMX,(KEN&&KEN.up&&KEN.up[k==='mk'?'smk':'ssh'])||0):0,salaN=k=>1+salaL(k);
 const FZ={barn:[2480,-760,3260,-680],bmk:[2480,-760,2800,-680],bsh:[2940,-760,3260,-680],mk:[2480,-680,2800,-390],sh:[2940,-680,3260,-390],coop:[1640,430,1860,640]},FGATE=110;
 Object.assign(VZ,{granja:[2450,-790,3290,-150],granjaW:[1960,-150,2900,640],gal:FZ.coop});
+// les peces de la granja (estable, munyidora, esquiladora) van amb el rectangle de la granja quan l'admin el mou
+const FZO={};for(const k of ['barn','bmk','bsh','mk','sh'])FZO[k]=FZ[k].map((v,i)=>v-VZ.granja[i%2]);
+function farmSync(){const g=VZ.granja;if(!g)return;for(const k in FZO){const o=FZO[k];FZ[k].splice(0,4,g[0]+o[0],g[1]+o[1],g[0]+o[2],g[1]+o[3])}}
 function farmFences(){const o=[];if(!(typeof ramOn==='function'&&ramOn()))return o;for(const k of ['mk','sh']){const [x0,y0,x1,y1]=FZ[k],cx=(x0+x1)/2;o.push([x0,y0,x0,y1],[x1,y0,x1,y1],[x0,y1,cx-FGATE/2,y1],[cx+FGATE/2,y1,x1,y1])}return o}
 const inRect=(s,r,m)=>s.x>r[0]+m&&s.x<r[2]-m&&s.y>r[1]+m&&s.y<r[3]-m;
 // dibuixos fixos, fets un cop i guardats (es refan si canvia el nivell o l'estació)
@@ -14444,7 +14448,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!
 // la deixalleria, ben apartada: a la cantonada de baix a l'esquerra, tocant a la bardissa del límit del poble
 VZ.deix=[-1240,-1770,260,-720];VPATHS.push([[-560,1170],[-525,1450],[-525,1620],[-525,2000],[-525,2600]]);   // aquest camí ara baixa al camp de concurs, Can Riera i la comissaria
 // el carrer del sud: camp de concurs, Can Riera i comissaria
-VPATHS.push([[-525,1980],[-980,1980],[-980,2040]],[[-525,2600],[-140,2600],[250,2600],[250,2500]],[[-140,2600],[-140,2200]]);
+VPATHS.push([[-525,1980],[-980,1980],[-980,2040]],[[-525,2600],[-140,2600]],[[-140,2600],[-140,2200]]);
 const DUMP=[-1215,-1745,-430,-1280],RECZ=[-1200,-1730,-860,-1490],PISZ=[-400,-1550,240,-760],BRDOOR={x:-840,y:-1290};
 // un punt a fora de la porta de l'abocador (k: distància), cap al costat contrari de l'abocador
 function brOut(k){const cx=(DUMP[0]+DUMP[2])/2,cy=(DUMP[1]+DUMP[3])/2,dx=BRDOOR.x-cx,dy=BRDOOR.y-cy,ax=Math.abs(dx)/(DUMP[2]-DUMP[0]),ay=Math.abs(dy)/(DUMP[3]-DUMP[1]);return ax>ay?{x:BRDOOR.x+Math.sign(dx)*k,y:BRDOOR.y}:{x:BRDOOR.x,y:BRDOOR.y+Math.sign(dy)*k}}
@@ -14849,10 +14853,12 @@ const polT=(...a)=>t(...a);
 // Si el finances, fa un partit i es presenta contra la Montse. Cada estació hi ha eleccions (el dia 21).
 // Amb ell baixen els impostos i el manteniment; amb majoria absoluta es retalla la plaça d'agutzil (en Mohamed marxa); si li dones encara més corda,
 // estàtua, comissaria, i el poble es buida i les botigues tanquen. Donar suport a la Montse ho desfà, i en Josep Maria se'n penedeix.
-const FERZ=[-380,1800,100,2180],FERDOOR={x:-140,y:2190},// la comissaria, al costat de Can Riera i amb camí propi (l'Octavi la vol a prop)
-COMZ=[100,2280,400,2490],MOHH=16,VERAH=15,JMH=18;
+const FERZ=[1180,-1250,1660,-870],FERDOOR={x:1420,y:-860},// la comissaria, al costat de Can Riera, al nord-est sobre el prat comunal (l'Octavi la vol a prop)
+// la comissaria té aparcament (amb visió de futur); quan es fa escola de pastors, l'aparcament és el corral de les ovelles de l'escola
+COMZ=[1900,-1300,2240,-860],MOHH=16,VERAH=15,JMH=18;
 const ESCZ=[-340,-490,-60,-250],BIBZ=[-330,-215,-90,-70];
-VZ.fer=FERZ;VZ.com=COMZ;VZ.esc=ESCZ;VZ.bib=BIBZ;VPATHS.push([[150,230],[150,-120],[180,-770]]);   // ara porta a la pista
+VZ.fer=FERZ;VZ.com=COMZ;VZ.esc=ESCZ;VZ.bib=BIBZ;VPATHS.push([[1220,-20],[1250,-400],[1290,-720],[1420,-760],[1420,-850]],[[1420,-760],[2070,-760],[2070,-850]]);   // el camí a Can Riera i la comissaria
+VPATHS.push([[150,230],[150,-120],[180,-770]]);   // ara porta a la pista
 // el camí de l'escola i el parc, just a sobre
 // el parc infantil (gronxadors, tobogan i sorral), a l'altra banda del camí, lluny de l'estadi
 const PARKZ=[222,-690,492,-470],ESCGATE={x:-78,y:-292},ESCYARD=[-300,-306,-100,-268];VZ.park=PARKZ;VPATHS.push([[152,-300],[-62,-300]],[[163,-590],[222,-590]],[[166,-690],[100,-690]]);
@@ -15714,8 +15720,10 @@ function drawMestreCar(tm){if(!FEAT.mestres||!polOn())return;let on=false;try{co
 
 // ================= LA HÍPICA (opcional: FEAT.hip): a sobre del camp de concurs =================
 // un equipament de l'Ajuntament: costa farratge, ferrador i veterinari; hi guanya amb els genets de fora que paguen per muntar
-const HIPZ=[722,-450,1292,-110];
+const HIPZ=[-480,1830,90,2170];   // al sud-oest, entre el camp de concurs i el riu
 const HIPA=[HIPZ[0]+20,HIPZ[1]+20,HIPZ[0]+300,HIPZ[3]-20],HIPS=[HIPZ[2]-240,HIPZ[1]+20,HIPZ[2]-20,HIPZ[1]+130],HIPP=[HIPZ[2]-240,HIPZ[1]+160,HIPZ[2]-20,HIPZ[3]-20];
+// la pista, l'estable i el prat de la hípica van amb el rectangle de la hípica
+function hipSync(){const Z=HIPZ;HIPA.splice(0,4,Z[0]+20,Z[1]+20,Z[0]+300,Z[3]-20);HIPS.splice(0,4,Z[2]-240,Z[1]+20,Z[2]-20,Z[1]+130);HIPP.splice(0,4,Z[2]-240,Z[1]+160,Z[2]-20,Z[3]-20);if(typeof HIPG!=='undefined'){HIPG.x=(HIPA[2]+HIPS[0])/2;HIPG.y=Z[3]+34}}
 const HIPG={x:(HIPA[2]+HIPS[0])/2,y:HIPZ[3]+34};
 EQN.hipica={z:HIPZ,c:2600,d:9,m:5,mt:6};
 const hipOk=()=>FEAT.hip&&eqnOk('hipica');
@@ -17632,7 +17640,7 @@ function polDeg(){if(!polOn())return 0;const P=polLoad();if(P.may!=='ferran')ret
 const segOcc=()=>ADMOCC||gWd()>=5||SEASON==='estiu';
 // el que no es pot travessar
 function polSolids(){if(!polOn())return [];const P=polLoad(),o=[];if(P.fa!=null){const [x0,y0,x1,y1]=FERZ;o.push([x0,y0,x1,y0+14],[x0,y0,x0+14,y1],[x1-14,y0,x1,y1],[x0,y1-14,(x0+x1)/2-40,y1],[(x0+x1)/2+40,y1-14,x1,y1])}
- if(P.com&&P.com.ph!=='ruina'||P.re.com)o.push([COMZ[0]+30,COMZ[1]+20,COMZ[2]-30,COMZ[3]-70]);
+ if(P.com&&P.com.ph!=='ruina'||P.re.com){const b=comB();o.push([b[0]+30,b[1]+20,b[2]-30,b[3]-70])}
  for(const k of ['escola','bib'])if(P.eqn[k]){const z=EQN[k].z;o.push([z[0]+30,z[1]+20,z[2]-30,z[3]-70])}if(P.eqn.camp)o.push([CMPZ[0]+20,CMPZ[1]+20,CMPZ[0]+110,CMPZ[1]+80]);
  for(const b of agBushes()){const q=b.r*.7;o.push([b.x-q,b.y-q,b.x+q,b.y+q])}try{o.push(...hipSolids())}catch(e){}
  // el pedestal de l'estàtua (o la runa) no es trepitja
@@ -17807,7 +17815,7 @@ let AGB={k:'',b:[]};function agBushes(){if(!polOn()||!(L&&L.casa))return [];cons
  if(on)VHOUSES.forEach((v,i)=>{if(!polLux(i))return;const r=srnd(i*53+VSEED),[x,y,w,hh,,an]=v,ca=Math.cos(an||0),sa=Math.sin(an||0),Q=(lx,ly)=>({x:x+lx*ca-ly*sa,y:y+lx*sa+ly*ca});
   for(const lx of [-w/2+6,w/2-6]){const p=Q(lx,hh/2+34+r()*12);if(!inHouse(p.x,p.y,18))b.push({x:p.x,y:p.y,r:17+r()*5,s:r()})}
   if(r()<.6){const p=Q(-w/2-28,r()*hh-hh/2);if(!inHouse(p.x,p.y,18))b.push({x:p.x,y:p.y,r:15+r()*4,s:r()})}});
- if(P.com&&P.com.ph==='fet')for(const dx of [-92,92])b.push({x:(COMZ[0]+COMZ[2])/2+dx,y:COMZ[3]-46,r:15,s:.5,box:1});
+ if(P.com&&P.com.ph==='fet')for(const dx of [-92,92])b.push({x:(COMZ[0]+COMZ[2])/2+dx,y:comB()[3]-46,r:15,s:.5,box:1});
  AGB={k,b};try{vGridDirty()}catch(e){}return b}
 function drawBushes(t){const a=NPCS.find(n=>n.id==='agent'),g=ctx;for(const b of agBushes()){const hid=a&&a.peek&&a.hb===b,sw=Math.sin(t*(hid?9:1.3)+b.s*9)*(hid?1.6:.5);
  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(b.x+4,b.y+5,b.r*1.05,b.r*.85,0,0,TAU);g.fill();
@@ -17902,12 +17910,34 @@ function drawMemGarden(Z,t){const [x0,y0,x1,y1]=Z,cx=(x0+x1)/2,cy=(y0+y1)/2-12,g
  for(let i=0;i<9;i++){const a=i*TAU/9+Math.sin(t*.6+i)*.05,d=14+(i%3)*5;g.fillStyle=i%2?'#8a9a6a':'#9eae7e';g.beginPath();g.arc(cx+Math.cos(a)*d,cy-6+Math.sin(a)*d*.8,13,0,TAU);g.fill()}
  drawSign(cx,y1-26,polT('pol.eq.mem'),1)}
 const polProg=(d0,n)=>clamp((gDay()+gHour()/24-d0)/n,0,1);
+// la comissaria: l'edifici a dalt i l'aparcament (o el corral de l'escola de pastors) a baix
+function comB(){const [x0,y0,x1,y1]=COMZ;return [x0,y0,x1,Math.max(y0+180,y1-170)]}
+function comPZ(){const [x0,y0,x1,y1]=COMZ,b=comB();return [x0+14,b[3]-58,x1-14,y1-8]}
+function comPark(t,car){const [x0,y0,x1,y1]=comPZ(),w=x1-x0,h=y1-y0;ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x0+4,y0+5,w,h);ctx.fillStyle='#5f6268';ctx.fillRect(x0,y0,w,h);ctx.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<40;i++){const r=srnd(i*7+3);ctx.fillRect(x0+r()*w,y0+r()*h,2,2)}
+ // places pintades: moltes més de les que caldran mai
+ ctx.strokeStyle='rgba(240,240,232,.85)';ctx.lineWidth=2;const n=Math.max(3,Math.floor(w/38)),sw=w/n;for(let i=0;i<=n;i++){ctx.beginPath();ctx.moveTo(x0+i*sw,y0+4);ctx.lineTo(x0+i*sw,y0+h*.42);ctx.moveTo(x0+i*sw,y1-4);ctx.lineTo(x0+i*sw,y1-h*.42);ctx.stroke()}
+ ctx.fillStyle='#2f62a8';ctx.fillRect(x1-26,y0+6,18,18);ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',x1-17,y0+16);
+ if(car){const cx=x0+sw*1.5,cy=y0+h*.24;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(cx-13,cy-20,30,44);ctx.fillStyle='#f2f2ee';ctx.fillRect(cx-15,cy-22,30,44);ctx.fillStyle='#2f62a8';ctx.fillRect(cx-15,cy-4,30,8);ctx.fillStyle='#3a4450';ctx.fillRect(cx-11,cy-16,22,9);const on=Math.sin(t*5)>0;ctx.fillStyle=on?'#3c7bff':'#1d3a80';ctx.fillRect(cx-8,cy+8,7,4);ctx.fillStyle=on?'#802020':'#ff4040';ctx.fillRect(cx+1,cy+8,7,4)}}
+// l'escola de pastors: l'aparcament ara és el corral de les ovelles de l'escola; de dia els alumnes les treuen a pasturar al prat
+const ESCV={L:1,W:1,wool:['#e6dccb','#f4eee2'],face:'#e8e0d2'};
+Object.assign(AV,{esc1:{bg:'#e4e8d8',skin:'#e2a982',cloth:'#7a5a2a',hairS:'short',hair:'#3a2a1a'},esc2:{bg:'#e8e0d4',skin:'#f0c8a8',cloth:'#4a6a8a',hairS:'bob',hair:'#8a5a2a'}});
+function comCorral(t,ok){const [x0,y0,x1,y1]=comPZ(),w=x1-x0,h=y1-y0,gx=(x0+x1)/2;ctx.fillStyle='#a88f5e';ctx.fillRect(x0,y0,w,h);ctx.fillStyle='rgba(120,150,60,.35)';for(let i=0;i<30;i++){const r=srnd(i*11+5);ctx.beginPath();ctx.ellipse(x0+r()*w,y0+r()*h,8+r()*10,5+r()*6,0,0,TAU);ctx.fill()}
+ // tanca de fusta amb porta a baix
+ ctx.strokeStyle='#6a4a2a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(gx-26,y1);ctx.lineTo(x0,y1);ctx.lineTo(x0,y0);ctx.lineTo(x1,y0);ctx.lineTo(x1,y1);ctx.lineTo(gx+26,y1);ctx.stroke();ctx.fillStyle='#4a321a';for(let x=x0;x<=x1;x+=28){ctx.fillRect(x-3,y0-3,6,6);ctx.fillRect(x-3,y1-3,6,6)}for(let y=y0;y<=y1;y+=28){ctx.fillRect(x0-3,y-3,6,6);ctx.fillRect(x1-3,y-3,6,6)}
+ if(ok)escFlock(t)}
+function escFlock(t){if(!VZ.prado)return;const [x0,y0,x1,y1]=comPZ(),gx=(x0+x1)/2,P=VZ.prado,px=P[0]+(P[2]-P[0])*.28,py=P[1]+(P[3]-P[1])*.3,h=gHour(),gate=[gx,y1+24];
+ // 0: al corral; 1: al prat; entremig, de camí (de 9:30 a 10 surten, de 17 a 17:30 tornen)
+ let k=h<9.5||h>=17.5?0:h<10?(h-9.5)/.5:h<17?1:1-(h-17)/.5;const walk=k>0&&k<1;
+ const at=(i)=>{const a=i*2.4,r=srnd(i*31+7);const cx=x0+22+((i*53)%Math.max(20,(x1-x0-44))),cy=y0+18+((i*37)%Math.max(16,(y1-y0-36)));const fx=px+Math.cos(a+t*.05*(i%2?1:-1))*(40+r()*60),fy=py+Math.sin(a+t*.04)*(30+r()*40);
+  if(k<=0)return [cx,cy,a];if(k>=1)return [fx,fy,a+t*.1];const q=k<.5?k*2:(k-.5)*2,A=k<.5?[cx,cy]:gate,B=k<.5?gate:[fx,fy];return [A[0]+(B[0]-A[0])*q,A[1]+(B[1]-A[1])*q,Math.atan2(B[1]-A[1],B[0]-A[0])]};
+ for(let i=0;i<6;i++){const [x,y,a]=at(i);try{ramOne(ctx,ESCV,x,y,a,1)}catch(e){}}
+ if(k>0){const [sx,sy]=at(0),[tx,ty]=at(5);try{drawPerson(sx-34,sy+20,walk?Math.atan2(py-sy,px-sx):1.2,AV.esc1,walk?t*6:0,1);drawPerson(tx+30,ty-16,walk?Math.atan2(py-ty,px-tx):-2,AV.esc2,walk?t*6+1:0,1)}catch(e){}}}
 function drawComZ(t){const P=polLoad(),C=P.com,R=P.re.com;
  if(R&&R.k==='mem'){const dr=()=>drawMemGarden(COMZ,t);if(!R.ok)obBuilding(COMZ,polProg(R.d0,POL_WD),dr,t);else dr();return}
- if(R){const lab=polT('pol.eq.'+R.k),roof={bib:'#7a4a2e',escola:'#a4502e',dia:'#b5532e'}[R.k];const dr=()=>polBld(COMZ,roof,lab,t);if(!R.ok)obBuilding(COMZ,polProg(R.d0,POL_WD),dr,t);else dr();return}
+ if(R){const lab=polT('pol.eq.'+R.k),roof={bib:'#7a4a2e',escola:'#a4502e',dia:'#b5532e'}[R.k];const dr=()=>{polBld(comB(),roof,lab,t);if(R.k==='escola')comCorral(t,R.ok);else comPark(t,0)};if(!R.ok)obBuilding(COMZ,polProg(R.d0,POL_WD),dr,t);else dr();return}
  if(!C)return;if(C.ph==='ruina'){polRubble(COMZ);return}
- const dr=()=>polBld(COMZ,'#4f5a68',polT('pol.com.s'),t,(bx,by,bw,bh)=>{/* el símbol: vuit quadrats, vermell i blanc alternats */const q=9,x=bx+bw-14-8*q,y=by+bh+8;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+3,y+4,8*q,q+2);for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#f4f1ea':'#c8302c';ctx.fillRect(x+i*q,y,q,q)}ctx.strokeStyle='#2c1a0e';ctx.lineWidth=1.2;ctx.strokeRect(x,y,8*q,q)});
- if(C.ph==='obra')obBuilding(COMZ,polProg(C.d0,POL_WD),dr,t);else dr()}
+ const dr=()=>{comPark(t,C.ph==='fet');polBld(comB(),'#4f5a68',polT('pol.com.s'),t,(bx,by,bw,bh)=>{/* el símbol: vuit quadrats, vermell i blanc alternats */const q=9,x=bx+bw-14-8*q,y=by+bh+8;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+3,y+4,8*q,q+2);for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#f4f1ea':'#c8302c';ctx.fillRect(x+i*q,y,q,q)}ctx.strokeStyle='#2c1a0e';ctx.lineWidth=1.2;ctx.strokeRect(x,y,8*q,q)});
+ };if(C.ph==='obra')obBuilding(COMZ,polProg(C.d0,POL_WD),dr,t);else dr()}
 // l'escola i la biblioteca
 function drawEqn(t){const P=polLoad();for(const k of ['escola','bib']){const e=P.eqn[k];if(!e)continue;const Z=EQN[k].z;
   const dr=()=>polBld(Z,k==='escola'?'#c0643a':'#7a4a2e',polT(k==='escola'?'esc.title':'pol.eq.bib'),t,k==='escola'?(bx,by,bw,bh)=>{ctx.fillStyle='#c9a46a';ctx.fillRect(bx-10,by+bh+12,bw+20,44);ctx.strokeStyle='#f4efe4';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx+bw/2,by+bh+34,14,0,TAU);ctx.stroke();
@@ -18126,7 +18156,7 @@ function openComi(){const P=polLoad(),d0=P.com&&P.com.d!=null?P.com.d:gDay(),day
  for(let d=d0;d<=gDay();d++){const q=srnd(d*13+5)();if(q<.45){n++;acts.push({d,k:Math.floor(srnd(d*29+1)()*12)})}}
  const spent=POL_COST.com+days*POL_COMD,per=n?Math.round(spent/n):spent;
  const row=(l,v)=>`<li><span>${l}</span><b>${v}</b></li>`;
- const h=`<div class="k-box com-head"><img src="${portraitOf('agent')}" alt=""><p>${t('com.intro')}</p></div>
+ const h=`<div class="k-box com-head"><img src="${portraitOf('agent')}" alt=""><p>${t('com.intro')}</p><p class="k-dim">${t('com.fut')}</p></div>
   <h3 class="k-sec">${t('com.stats')}</h3><div class="k-box"><ul class="tw-log">${row(t('com.agents'),1)}${row(t('com.crimes'),0)}${row(t('com.solved'),0)}${row(t('com.arrests'),0)}${row(t('com.acts'),n)}${P.mh!=null&&P.mg==null?`<li class="com-t"><span>${t('com.time')}</span><b>${t('com.timeV')}</b></li>`:''}${row(t('com.days'),days)}${row(t('com.spent'),fmtNum(spent))}${row(t('com.per'),fmtNum(per))}${row(t('pol.seg'),Math.round(P.seg??90)+'%')}</ul><p class="k-dim">${t('com.note')}</p></div>
   <h3 class="k-sec">${t('com.last')}</h3><div class="k-box">${acts.length?`<ul class="tw-log">${acts.slice(-8).reverse().map(a=>`<li><span>${t('com.a.'+a.k)}</span><b class="k-dim">${t('dev.logD',{d:a.d+1,h:String(9+(a.d*7)%9).padStart(2,'0')})}</b></li>`).join('')}</ul>`:`<p class="k-dim">${t('com.none')}</p>`}</div>`;
  OBSCR=true;ONL.scr=false;$('concScr').classList.remove('aj');$('cTitle').textContent=t('com.title');$('cList').innerHTML=h;$('concScr').classList.add('on');$('cList').scrollTop=0}
