@@ -7376,7 +7376,7 @@ function pobApply(j){pobBase();VPST={};for(const i in j.pst||{})if(j.pst[i])VPST
  if(Array.isArray(j.lamps))pobLamps(j.lamps);
  ZROT={};for(const k in j.zr||{}){const a=(((+j.zr[k]||0)%360)+360)%360;if(a)ZROT[k]=Math.round(a)}ROTON=Object.keys(ZROT).length>0;VSOL=null;
  pobAttFix();YARD=null}
-let POBPEN=null,POBDECO=null,VBANCS=[];
+let POBPEN=null,POBDECO=null,VBANCS=[],ADMSNAP=false;   // ADMSNAP: l'admin fa la foto del poble buit (ni cavalls, ni camions, ni repartidors)
 // els bancs que posa l'admin: [x,y,'banc',mida,graus]
 function drawVBancs(){if(!VBANCS.length)return;const win=typeof SEASON!=='undefined'&&SEASON==='hivern';for(const b of VBANCS){ctx.save();ctx.translate(b[0],b[1]);ctx.rotate((b[4]||0)*Math.PI/180);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(-27,-2,60,14);ctx.fillStyle='#7a5434';ctx.fillRect(-30,-6,60,12);ctx.fillStyle='#5a3a24';ctx.fillRect(-30,-6,60,3);ctx.fillRect(-28,6,4,4);ctx.fillRect(24,6,4,4);if(win){ctx.fillStyle='rgba(250,252,255,.9)';ctx.fillRect(-28,-5,56,5)}ctx.restore()}}
 // altres llocs del poble que l'admin pot moure (no són a VZ)
@@ -7409,7 +7409,7 @@ function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obL
 async function admSnap(empty,items){if(items)admItems(items);if(!yardOn){HORA='dia';try{DAYT='dia'}catch(e){}if(!KEN)kenLoad();enterYard()}for(let k=0;k<100&&!(yardOn&&L&&L.casa);k++)await new Promise(r=>setTimeout(r,150));if(!yardOn)return null;
  await new Promise(r=>setTimeout(r,600));const k=Math.min(3600/WW,3600/HH),o={w:cv.width,h:cv.height,s:cam.s,x:cam.x,y:cam.y,ox:cam.ox,oy:cam.oy,rx:RCX,ry:RCY,d:dpr,rw:RW,rh:RH,vw,vh};
  cv.width=Math.round(WW*k);cv.height=Math.round(HH*k);dpr=1;cam.s=k;cam.ox=cam.oy=0;RCX=cv.width/2;RCY=cv.height/2;RW=cv.width;RH=cv.height;vw=cv.width;vh=cv.height;cam.x=XA+WW/2;cam.y=YA+HH/2;
- let url=null;const sv=[sheep,dogs,NPCS.slice(),SH];if(empty){sheep=[];dogs=[];NPCS.length=0;SH=null}try{draw(performance.now()/1000);url=cv.toDataURL('image/jpeg',.82)}catch(e){console.warn('admSnap',e);window.ADMERR=String(e&&e.stack||e)}if(empty){sheep=sv[0];dogs=sv[1];NPCS.push(...sv[2]);SH=sv[3]}
+ let url=null;const sv=[sheep,dogs,NPCS.slice(),SH];if(empty){sheep=[];dogs=[];NPCS.length=0;SH=null}ADMSNAP=!!empty;try{draw(performance.now()/1000);url=cv.toDataURL('image/jpeg',.82)}catch(e){console.warn('admSnap',e);window.ADMERR=String(e&&e.stack||e)}ADMSNAP=false;if(empty){sheep=sv[0];dogs=sv[1];NPCS.push(...sv[2]);SH=sv[3]}
  const dec=obs.filter(q=>q.kind==='tree'||q.kind==='rock').map(q=>[Math.round(q.x),Math.round(q.y),q.kind,Math.round(q.cr)].concat(q.tk?[q.tk]:[])).concat(deco.map(q=>[Math.round(q.x),Math.round(q.y),'edge',Math.round(q.cr)])).concat(VBANCS.map(b=>b.slice()));
  cv.width=o.w;cv.height=o.h;cam.s=o.s;cam.x=o.x;cam.y=o.y;cam.ox=o.ox;cam.oy=o.oy;RCX=o.rx;RCY=o.ry;RW=o.rw;RH=o.rh;dpr=o.d;vw=o.vw;vh=o.vh;return {url,x:XA,y:YA,w:WW,h:HH,dec}}
 // admin «Gràfics»: carrega un nivell petit amb un sol element i en fa la foto (R: el tros a retratar, px: mida)
@@ -11074,7 +11074,7 @@ const rotAtDoor=()=>FEAT.rot&&HIST.rotHome!=null&&(HIST.rot||[]).some(x=>x.n===H
 function rotPaper(g,x,y,a,s){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(2,4,15,5,0,0,TAU);g.fill();
  g.fillStyle='#efe7d6';g.fillRect(-14,-5,28,10);g.fillStyle='#d8cdb6';g.fillRect(-14,-5,28,3);g.strokeStyle='#8a7d66';g.lineWidth=1;g.strokeRect(-14,-5,28,10);
  g.fillStyle='#c8402e';g.fillRect(-3,-5.5,3,11);g.fillStyle='#55504a';for(let i=0;i<3;i++)g.fillRect(4,-2+i*2.4,8,1);g.restore()}
-function rotDelDraw(tm){if(!FEAT.rot||!L||!L.casa)return;const g=ctx,now=performance.now(),D=ROTDEL;let landed=true;
+function rotDelDraw(tm){if(!FEAT.rot||!L||!L.casa||ADMSNAP)return;const g=ctx,now=performance.now(),D=ROTDEL;let landed=true;
  if(D){const T=(now-D.t0)/1000,dur=9,x0=ROTDP.x-760,x1=ROTDP.x+760,bx=x0+(x1-x0)*Math.min(1,T/dur),by=ROTDP.y+16,tx=ROTDP.x-60;
   // el llançament: quan la bici passa per davant de la porta
   const tt=(tx-x0)/(x1-x0)*dur,ft=T-tt;landed=ft>.7;
@@ -14541,7 +14541,7 @@ const BRLEN=0;
 function brTruck(){if(!FEAT.brossa)return null;try{if(NFE&&NFE.world)return null}catch(e){}const h=gHourS(),x=(h-23+24)%24;if(x>1.6)return null;if(!brTonight(brNid()).length)return null;const RT=brRoute(),R=RT.r;let d=x/1.6*RT.len;
  for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const f=d/l;return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0])}}d-=l}return null}
 let BRGOT={d:-1,s:new Set()};const brNid=()=>gHour()<12?gDay()-1:gDay();
-function drawTruck(tm){const P=brTruck();if(!P)return;const g=ctx;g.save();g.translate(P.x,P.y);g.rotate(P.h);g.scale(1.6,1.6);
+function drawTruck(tm){if(ADMSNAP)return;const P=brTruck();if(!P)return;const g=ctx;g.save();g.translate(P.x,P.y);g.rotate(P.h);g.scale(1.6,1.6);
  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-30,-15,64,32);const sep=brSep();g.fillStyle=sep?'#3f8a4a':'#8a8f86';g.fillRect(-32,-14,44,28);g.fillStyle='#e9e4d6';g.fillRect(12,-13,18,26);g.fillStyle='#2c3a44';g.fillRect(22,-11,6,22);
  g.fillStyle=Math.sin(tm*10)>0?'#ffb020':'#7a5010';g.fillRect(14,-4,5,8);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1.5;for(let x=-28;x<10;x+=8){g.beginPath();g.moveTo(x,-14);g.lineTo(x,14);g.stroke()}g.restore()
  const d=brNid();if(BRGOT.d!==d){BRGOT={d,s:new Set()}}VHOUSES.forEach((v,i)=>{if(Math.hypot(v[0]-P.x,v[1]+v[3]/2-P.y)<190)BRGOT.s.add(i)})}
@@ -15830,11 +15830,11 @@ function hipWorld(tm){const sn=L.season==='hivern'||L.snow,g=ctx;
  drawSign(HIPG.x,HIPZ[3]+6,t('hip.title'),1);
  hipHorses(tm);
  // el genet entrena a la pista
- if(hipOpenH()){const s=(tm*.045)%1,p=hipTrack(s);let up=0;for(const [js] of HIPJ){const d=Math.abs(((s-js+1.5)%1)-.5);if(d<.03)up=Math.sin((1-d/.03)*Math.PI/2)}
+ if(hipOpenH()&&!ADMSNAP){const s=(tm*.045)%1,p=hipTrack(s);let up=0;for(const [js] of HIPJ){const d=Math.abs(((s-js+1.5)%1)-.5);if(d<.03)up=Math.sin((1-d/.03)*Math.PI/2)}
   g.save();g.translate(p.x,p.y);g.scale(1+up*.25,1+up*.25);g.translate(-p.x,-p.y);drawHorse(g,p.x,p.y,p.h,HIPCOL[0],tm*2.4,false,{c:'#2f4a3a'});g.restore()}}
 function drawHip(tm){if(!FEAT.hip||!(L&&L.casa))return;const P=polLoad(),e=P.eqn.hipica;if(!e)return;const dr=()=>hipWorld(tm);if(!e.ok)obBuilding(HIPZ,polProg(e.d0,EQN.hipica.d),dr,tm);else{dr();try{hipRide(tm)}catch(err){}}}
 // i per fer el poble viu: a mig matí i a mitja tarda, un genet baixa a passeig fins a la plaça i torna
-let HIPR=null;function hipRide(tm){const h=gHourS();const win=[[10.4,11.6],[17.2,18.4]].find(w=>h>=w[0]&&h<w[1]);if(!win)return;const d=gDay();
+let HIPR=null;function hipRide(tm){if(ADMSNAP)return;const h=gHourS();const win=[[10.4,11.6],[17.2,18.4]].find(w=>h>=w[0]&&h<w[1]);if(!win)return;const d=gDay();
  if(!HIPR||HIPR.d!==d){const P=VZ.plaza;let q=[];try{q=vPath((P[0]+P[2])/2-60,P[1]+40,HIPG.x,HIPG.y)}catch(e){}const pts=[[HIPG.x,HIPG.y]].concat(q.map(o=>[o.x,o.y]));let Lg=0;const c=[0];for(let k=1;k<pts.length;k++){Lg+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);c.push(Lg)}HIPR={d,pts,c,L:Lg}}
  if(HIPR.L<10)return;const f=(h-win[0])/(win[1]-win[0]),u=(f<.5?f*2:2-f*2)*HIPR.L;let k=1;while(k<HIPR.c.length-1&&HIPR.c[k]<u)k++;const a0=HIPR.pts[k-1],a1=HIPR.pts[k],ff=clamp((u-HIPR.c[k-1])/((HIPR.c[k]-HIPR.c[k-1])||1),0,1);
  let hd=Math.atan2(a1[1]-a0[1],a1[0]-a0[0]);if(f>=.5)hd+=Math.PI;drawHorse(ctx,a0[0]+(a1[0]-a0[0])*ff,a0[1]+(a1[1]-a0[1])*ff,hd,HIPCOL[2],tm*1.1,false,{c:'#7a3a4a'})}
