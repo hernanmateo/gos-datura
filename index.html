@@ -7173,7 +7173,8 @@ const I18N_ES=/*ES-INICIO*/{
  "tro.when":"{s}, año {y}",
  "tro.g.conc":"Concursos de perro pastor",
  "tro.g.hip":"Hípica",
- "tro.g.pq":"Petanca"}/*ES-FIN*/;
+ "tro.g.pq":"Petanca",
+ "rio.bee":"¡Bee! ¡Bee!"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -8141,7 +8142,7 @@ function updSheep(dt){
   // si apretes el ramat contra el riu, les de la vora s'empenyen i alguna hi cau: el corrent se l'endú
   if(river&&!L.casa&&!s.inPen&&!s.gone&&!(s.xbt>0)&&!onBridge(s.x,s.y,140)&&!onXBr(s.x,s.y)){const [d,qx,qy]=riverD(s.x,s.y),e=river.w/2;let press=d<e-3;if(!press&&d<e+42&&s.st>.3){for(const g of dogs){if(g.order==='libre'&&!g.path.length&&!g.key)continue;const gx=g.x-s.x,gy=g.y-s.y;if(gx*gx+gy*gy<190*190&&gx*(s.x-qx)+gy*(s.y-qy)>0&&((g.vx||0)*gx+(g.vy||0)*gy)<-25*Math.hypot(gx,gy)){press=true;break}}}
    if(press){s.inW=(s.inW||0)+dt;if(s.inW>.5&&!RIOTIP){RIOTIP=1;toast(t('rio.tip'),6)}if(s.inW>1&&RIOCD<=0&&RIOTIP){RIOCD=2.2;const P=river.pts;let fx=0,fy=1;for(let k=0;k<P.length-1;k++){const r=segDist(s.x,s.y,P[k][0],P[k][1],P[k+1][0],P[k+1][1]);if(r[0]<=d+.5){const L2=Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1])||1;fx=(P[k+1][0]-P[k][0])/L2;fy=(P[k+1][1]-P[k][1])/L2;break}}
-    fallers.push({x:qx,y:qy,h:s.h,sz:s.sz,nx:fx*90,ny:fy*90,t:0});lose(s,'rio');continue}}else s.inW=Math.max(0,(s.inW||0)-dt*.8)}
+    rioFall(s);lose(s,'rio');continue}}else s.inW=Math.max(0,(s.inW||0)-dt*.8)}
   if(MON){
    if(s.wild)for(const w of walls)if(w[4]==='cliff'&&crosses(px0,py0,s.x,s.y,w)&&(s.x-w[0])*w[5]+(s.y-w[1])*w[6]>0){lose(s,'barranco');break}
    if(!s.gone&&s.wet>5.5)lose(s,'rio');
@@ -9443,8 +9444,21 @@ function toastShow(m,secs,vil){const e=$('toast'),lg=toastLong(m,secs);e._m=m;e.
 // es pot perdre un nivell: si se't perden massa ovelles (més de LMAX), el ramat no arriba sencer i cal tornar-ho a provar
 function lostMax(){if(!L||MON||L.casa||L.esc||L.prac||CONC||yardOn)return null;return N<30?3:5}
 function failLevel(){if(phase!=='play')return;phase='fail';hideHint();closeRadial();TQ.length=0;toastOff();const m=lostMax();$('fSub').textContent=t('fail.sub',{n:lost.length,m});$('fail').classList.add('on')}
+// una ovella que cau al riu: el corrent se l'endú riu avall uns segons, picant de peus i fent «bee! bee!»
+function riverS(x,y){const p=river.pts,c=river.cum;let best=1e9,s=0,o=0;for(let i=0;i<p.length-1;i++){const r=segDist(x,y,p[i][0],p[i][1],p[i+1][0],p[i+1][1]);if(r[0]<best){best=r[0];const l=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])||1,tx=(p[i+1][0]-p[i][0])/l,ty=(p[i+1][1]-p[i][1])/l;s=c[i]+Math.hypot(r[1]-p[i][0],r[2]-p[i][1]);o=clamp((x-r[1])*-ty+(y-r[2])*tx,-river.w*.3,river.w*.3)}}return [s,o]}
+function rioFall(s){if(!river||!river.cum)return;const [a,o]=riverS(s.x,s.y);fallers.push({rio:1,s:a,o,o0:o,x:s.x,y:s.y,h:s.h,sz:s.sz,t:0,bt:.2,sp:rnd(95,125),ph:rnd(0,6)})}
+window.rioTest=()=>{if(!PRUEBAS||!river)return 'no';const s=sheep.find(q=>!q.gone&&!q.inPen);if(!s)return 'no';const k=riverS(cam.x,cam.y-150)[0],[x,y]=riverAt(k);s.x=x;s.y=y;lose(s,'rio');if(!fallers.some(f=>f.rio)){rioFall(s)}return 'ok'}
+function rioFallUpd(f,dt){f.s+=f.sp*dt;f.o+=(Math.sin(f.t*1.3+f.ph)*river.w*.12-f.o)*Math.min(1,dt*.8);const [x,y,tx,ty]=riverAt(f.s);f.x=x-ty*f.o;f.y=y+tx*f.o;f.h=Math.atan2(ty,tx)+Math.sin(f.t*2.2+f.ph)*.5;
+ f.bt-=dt;if(f.bt<=0&&f.t<6.2){f.bt=rnd(.55,.8);if(AC&&soundOn){lastBleat=0;bleat(panOf(f.x),f.sz<.8?1.75:1.35,.075*volOf(f.x,f.y))}f.say=.5}if(f.say>0)f.say-=dt}
+function rioFallDraw(f){const k=f.t<6?0:Math.min(1,(f.t-6)/1.2),g=ctx,bob=Math.sin(f.t*7+f.ph)*1.6;g.save();g.globalAlpha=1-k;
+ for(let i=0;i<3;i++){const q=((f.t*1.2+i/3)%1);g.strokeStyle=`rgba(235,245,255,${.55*(1-q)})`;g.lineWidth=1.6;g.beginPath();g.ellipse(f.x,f.y,(10+q*22)*f.sz,(7+q*15)*f.sz,f.h,0,TAU);g.stroke()}
+ g.translate(f.x,f.y+bob);g.rotate(f.h);const z=f.sz;g.fillStyle=L.wool?L.wool[0]:'#f3efe6';for(const [bx,by,r] of [[-4,-3,5],[-4,3,5],[1,-4,5],[1,4,5],[-1,0,6.5]]){g.beginPath();g.arc(bx*z,by*z,r*z,0,TAU);g.fill()}
+ g.fillStyle='#2b2420';g.beginPath();g.ellipse(8*z,0,4.2*z,3.4*z,0,0,TAU);g.fill();
+ const kick=Math.sin(f.t*14)*2.2;g.strokeStyle='#2b2420';g.lineWidth=1.6*z;g.beginPath();g.moveTo(2*z,-6*z);g.lineTo((4+kick)*z,-9*z);g.moveTo(2*z,6*z);g.lineTo((4-kick)*z,9*z);g.stroke();
+ g.fillStyle='rgba(70,130,170,.45)';g.beginPath();g.ellipse(-1*z,3*z,10*z,3.4*z,0,0,Math.PI);g.fill();g.restore();
+ if(f.say>0&&k<1){const tx=t('rio.bee'),fs=12/Math.max(.45,cam.s)*.9;g.save();g.globalAlpha=Math.min(1,f.say*4)*(1-k);g.font=`700 ${fs}px Outfit,system-ui,sans-serif`;const w=g.measureText(tx).width+fs*.9,bx=f.x-w/2,by=f.y-26*f.sz-fs*1.6;g.fillStyle='#fff';g.strokeStyle='rgba(43,36,32,.6)';g.lineWidth=1.2;rr(bx,by,w,fs*1.5,fs*.5);g.fill();g.stroke();g.fillStyle='#2b2420';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,f.x,by+fs*.78);g.restore()}}
 function lose(s,why){if(s.gone)return;s.gone=true;lost.push(why);{const m=lostMax();if(m!=null){if(lost.length>m)setTimeout(failLevel,1400);else if(lost.length===m)setTimeout(()=>{if(phase==='play')toast(t('fail.warn'))},1600)}}
- if(why==='barranco')fallers.push({x:s.x,y:s.y,h:s.h,sz:s.sz,nx:s.vx,ny:s.vy,t:0});
+ if(why==='barranco')fallers.push({x:s.x,y:s.y,h:s.h,sz:s.sz,nx:s.vx,ny:s.vy,t:0});else if(why==='rio'&&MON&&river&&river.cum&&!fallers.some(f=>f.rio&&f.t<.1))rioFall(s);
  toast(t('lose.'+why));
  if(AC&&soundOn)bleat(panOf(s.x),s.sz<.8?1.5:1,.06*volOf(s.x,s.y));buzz(140)}
 function hazCfg(){const h=L.haz||{};return{lobos:h.lobos===false?null:Object.assign({primero:45,cada:70,max:wolfMax()},h.lobos||{}),tormenta:h.tormenta||null}}
@@ -9548,7 +9562,7 @@ function spook(){const out=sheep.filter(s=>!s.inPen);if(!out.length)return;
  toast(t('hare.scare'),2.6)}
 function updHaz(dt){
  if(toastT>0){toastT-=dt;if(toastT<=0&&!$('toast').classList.contains('sticky'))toastOff()}
- for(const f of fallers)f.t+=dt;if(fallers.length&&fallers[0].t>2)fallers.shift();
+ for(const f of fallers){f.t+=dt;if(f.rio)rioFallUpd(f,dt)}for(let i=fallers.length-1;i>=0;i--)if(fallers[i].t>(fallers[i].rio?7.2:2))fallers.splice(i,1);
  // de noche hay lobos también en modo Calma (pero sin el resto de peligros del Monte)
  if(!MON&&(L.noche||L.llopsDia)){const c=hazCfg();if(c.lobos&&phase==='play'&&F.n>0){wolfT-=dt;if(wolfT<=0){wolfT=c.lobos.cada*rnd(.8,1.2)*(hasHab('vela')?1.5:1);if(wolves.filter(w=>w.state!=='huye').length<c.lobos.max)spawnWolf()}}
   for(const w of wolves)updWolf(w,dt);if(wolves.some(w=>w.dead))wolves=wolves.filter(w=>!w.dead);return}
@@ -9639,7 +9653,7 @@ function drawWolf(w,t){
   if(L.snow||L.noche||HORA==='noche'){const ph=(t*.7)%1;ctx.fillStyle=`rgba(235,240,245,${.28*(1-ph)})`;ctx.beginPath();ctx.arc(16+ph*10,0,2+ph*5,0,TAU);ctx.fill()}}
  ctx.restore();ctx.restore();ctx.globalAlpha=A0}
 function drawHazards(t){
- for(const f of fallers){const k=Math.min(1,f.t/1.4),sp=Math.hypot(f.nx,f.ny)||1;ctx.globalAlpha=1-k;ctx.fillStyle=L.wool[0];ctx.beginPath();ctx.ellipse(f.x+f.nx/sp*k*40,f.y+f.ny/sp*k*40,8*f.sz*(1-k*.7),6*f.sz*(1-k*.7),f.h+k*4,0,TAU);ctx.fill();ctx.globalAlpha=1}
+ for(const f of fallers){if(f.rio){rioFallDraw(f);continue}const k=Math.min(1,f.t/1.4),sp=Math.hypot(f.nx,f.ny)||1;ctx.globalAlpha=1-k;ctx.fillStyle=L.wool[0];ctx.beginPath();ctx.ellipse(f.x+f.nx/sp*k*40,f.y+f.ny/sp*k*40,8*f.sz*(1-k*.7),6*f.sz*(1-k*.7),f.h+k*4,0,TAU);ctx.fill();ctx.globalAlpha=1}
  for(const w of wolves)if(w.state!=='asoma'||w.eye>.9)drawWolf(w,t);
  // liebres: cuerpo pardo, orejas largas, colita blanca, a saltos
  for(const h of hares){if(h.k&&FA[h.k]){drawFauna(h.k,h.x,h.y-(h.k==='kangaroo'?Math.abs(Math.sin(h.t*9))*5:0),h.h,0,h.t*26,Math.min(1,(4-h.t)*2));continue}const hop=Math.abs(Math.sin(h.t*14))*3,al=Math.min(1,(4-h.t)*2);ctx.save();ctx.globalAlpha=al;ctx.translate(h.x,h.y);ctx.rotate(h.h);

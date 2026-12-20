@@ -57,6 +57,7 @@ main{position:relative;min-width:0;min-height:0;display:flex;flex-direction:colu
 #topts button{padding:4px 9px;font-size:12px}
 #topts input[type=color]{width:34px;height:26px;padding:0;border:0;background:none}
 #cvw{position:relative;flex:1;min-height:0;overflow:hidden;background:#0f0c09}
+.vtools{position:absolute;left:8px;top:8px;z-index:5;display:flex;flex-direction:column;gap:4px;padding:4px;background:rgba(30,24,20,.88);border:1px solid var(--line);border-radius:10px}.vtools button{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center}#pVT{top:64px}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
 #zoom button{width:38px;height:38px;padding:0;font-size:18px;background:rgba(35,28,22,.9)}
@@ -136,9 +137,7 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 
  <main>
   <div id="tools">
-   <button type="button" data-t="sel" title="V">Selecciona</button>
-   <span class="sep"></span>
-   <button type="button" data-t="muro" title="M">Mur</button>
+      <button type="button" data-t="muro" title="M">Mur</button>
    <button type="button" data-t="barranco">Barranc</button>
    <button type="button" data-t="rio">Riu</button>
    <button type="button" data-t="puente">Pont</button>
@@ -162,9 +161,16 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
    <span class="sep"></span>
    <button type="button" id="bUndo" title="Cmd+Z">Desfés</button>
    <button type="button" id="bRedo" title="Cmd+Shift+Z">Refés</button>
+   <button type="button" id="bDiscard" title="Esborra els canvis d'aquest nivell guardats en aquest aparell i torna a obrir-lo tal com és al joc" hidden>Descarta els canvis</button>
   </div>
   <div id="topts"></div>
-  <div id="cvw"><canvas id="cv"></canvas>
+  <div id="cvw"><div id="lVT" class="vtools"><button type="button" data-lt="sel" aria-pressed="true" title="Punter (V)
+Toca per seleccionar; arrossega per moure.
+Shift: en recte · Fletxes: mou 5 (Shift: 25)
+Cmd/Ctrl+T: mides · Supr: esborra · Esc: res seleccionat" aria-label="Punter"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L9.6 19z" fill="currentColor"/></svg></button><button type="button" data-lt="pan" aria-pressed="false" title="Mà (H)
+Arrossega per moure el mapa.
+També: mantén Espai, o fletxes sense res seleccionat.
+Cmd/Ctrl + i −: zoom · Cmd/Ctrl+0: tot el mapa" aria-label="Mà"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 013 0V11m0-6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S6 18 5 16l-2-3.5a1.5 1.5 0 012.6-1.5L8 14"/></svg></button></div><canvas id="cv"></canvas>
    <div id="coords"></div>
    <div id="zoom"><button type="button" id="zIn" aria-label="Apropa">+</button><button type="button" id="zOut" aria-label="Allunya">−</button><button type="button" id="zFit" aria-label="Encaixa" style="font-size:12px">Tot</button></div>
   </div>
@@ -210,7 +216,13 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 </div>
 
 <div class="wrapP" id="pPoble" hidden>
- <main id="pM"><div id="pTop"><input type="checkbox" id="pEd" checked hidden><div id="pMode" hidden></div><div id="pTool" style="display:flex;gap:4px;flex:none;margin-left:6px"><label style="display:flex;align-items:center;gap:5px;padding:0 6px;cursor:pointer" title="La foto del poble tal com es veu al joc"><input type="checkbox" id="pVImg" checked>Veure dibuix</label><label style="display:flex;align-items:center;gap:5px;padding:0 6px;cursor:pointer" title="Caixes, noms, portes, fanals i punts dels camins (tecla N)"><input type="checkbox" id="pVSch" checked>Veure esquema</label><button type="button" data-pt="sel" aria-pressed="true" title="Punter: selecciona i mou elements (en un lloc buit, mou el mapa)" aria-label="Punter" style="display:flex;align-items:center;justify-content:center;min-width:34px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L9.6 19z" fill="currentColor"/></svg></button><button type="button" data-pt="pan" aria-pressed="false" title="Mà: només mou el mapa" aria-label="Mà" style="display:flex;align-items:center;justify-content:center;min-width:34px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 013 0V11m0-6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S6 18 5 16l-2-3.5a1.5 1.5 0 012.6-1.5L8 14"/></svg></button></div><span class="note" style="margin:0;padding:6px 10px">Amb el punter pots agafar qualsevol cosa: cases, llocs, arbres, roques i punts de camins o del riu. El primer toc selecciona; arrossega per moure. Arrossega la cantonada de baix a la dreta per fer-lo més gran o més petit. Roda o dos dits: zoom. Espai + arrossegar: moure el mapa. Shift + arrossegar: angle recte (en camins, cases i llocs). «Gir»: el punt del camí fa corba o cantonada. Si dos camins comparteixen punt, toca'l un altre cop per canviar de camí. Els rectangles grocs són les portes.</span></div><canvas id="pCv"></canvas>
+ <main id="pM"><div id="pTop"><input type="checkbox" id="pEd" checked hidden><div id="pMode" hidden></div><div id="pTool" style="display:flex;gap:4px;flex:none;margin-left:6px"><label style="display:flex;align-items:center;gap:5px;padding:0 6px;cursor:pointer" title="La foto del poble tal com es veu al joc"><input type="checkbox" id="pVImg" checked>Veure dibuix</label><label style="display:flex;align-items:center;gap:5px;padding:0 6px;cursor:pointer" title="Caixes, noms, portes, fanals i punts dels camins (tecla N)"><input type="checkbox" id="pVSch" checked>Veure esquema</label></div><span class="note" style="margin:0;padding:6px 10px">Amb el punter pots agafar qualsevol cosa: cases, llocs, arbres, roques i punts de camins o del riu. El primer toc selecciona; arrossega per moure. Arrossega la cantonada de baix a la dreta per fer-lo més gran o més petit. Roda o dos dits: zoom. Espai + arrossegar: moure el mapa. Shift + arrossegar: angle recte (en camins, cases i llocs). «Gir»: el punt del camí fa corba o cantonada. Si dos camins comparteixen punt, toca'l un altre cop per canviar de camí. Els rectangles grocs són les portes.</span></div><div id="pVT" class="vtools"><button type="button" data-pt="sel" aria-pressed="true" title="Punter (V)
+Toca per seleccionar; arrossega per moure.
+Shift: en recte · Fletxes: mou 5 (Shift: 25)
+Cmd/Ctrl+T: mides · Supr: esborra · Esc: res seleccionat" aria-label="Punter"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L9.6 19z" fill="currentColor"/></svg></button><button type="button" data-pt="pan" aria-pressed="false" title="Mà (H)
+Arrossega per moure el mapa.
+També: mantén Espai, o fletxes sense res seleccionat.
+Cmd/Ctrl + i −: zoom · Cmd/Ctrl+0: tot el mapa" aria-label="Mà"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 013 0V11m0-6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S6 18 5 16l-2-3.5a1.5 1.5 0 012.6-1.5L8 14"/></svg></button></div><canvas id="pCv"></canvas>
   <div id="pZoom"><button type="button" data-pz="in">+</button><button type="button" data-pz="out">−</button><button type="button" data-pz="fit">Tot</button></div></main>
  <aside id="pR"><div id="pTabs" style="display:flex;gap:4px;margin-bottom:10px"><button type="button" data-ptab="main" aria-pressed="true" style="flex:1">Poble</button><button type="button" data-ptab="add" aria-pressed="false" style="flex:1">Afegir</button></div>
   <div id="pAdd" hidden><h2>Arbres</h2><div id="pAddT" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px"></div>
@@ -303,7 +315,7 @@ $('q').oninput=renderList;
 async function openLevel(f){const mine=(admGet().lv||{})[f];let j=mine;
  if(!j){try{j=await (await fetch(BASE+f,{cache:'no-store'})).json()}catch(e){toast('No puc obrir '+f);return}}
  file=f;isNew=!INDEX.capitulos.some(c=>c.niveles.includes(f))&&!PROVES.includes(f);setLevel(j);dirty=false;localStorage.setItem('gos.adm.last',f);renderList();status();
- if(mine)toast('Obert amb els teus canvis guardats en aquest aparell')}
+ btns();if(mine)toast('Obert amb els teus canvis guardats en aquest aparell. «Descarta els canvis» el torna a l\'original.')}
 function blank(){file=null;isNew=true;setLevel({format:'gos-datura-nivel',version:1,id:'nivell-nou',name:'Nivell nou',goal:'Porta el ramat al corral',desc:'',size:[2400,1600],start:[330,800],
  pen:{rect:[1900,670,2210,930],gate:'left',gateRange:[735,865],type:'wood'},walls:[],route:[[330,800],[1740,800],[1900,800]],
  look:LOOKS0||{swatch:['#5b8836','#88ae54','#e8d9a0'],ground:{base:'#5b8836'}},sound:SOUND0||{wind:.2,music:{chords:[[50,57,62,66]],scale:[62,64,66,69,71,74],brightness:1100}},peligros:{}});dirty=false;status()}
@@ -350,7 +362,9 @@ function snap(){undo.push(JSON.stringify(lv));if(undo.length>200)undo.shift();re
 function changed(){dirty=true;keepLocal();check(true);draw();status();btns();if(sel)selPanel()}
 function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(lv));lv=JSON.parse(undo.pop());norm();sel=null;fillForm();changed()}
 function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(lv));lv=JSON.parse(redo.pop());norm();sel=null;fillForm();changed()}
-function btns(){$('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length}
+function btns(){$('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length;try{$('bDiscard').hidden=!(file&&(admGet().lv||{})[file]&&!isNew)}catch(e){}}
+// descartar els canvis en brut d'un nivell: torna al fitxer de veritat
+$('bDiscard').onclick=async()=>{if(!file)return;const o=admGet();if(o.lv)delete o.lv[file];admSet(o);const f=file;undo.length=0;redo.length=0;await openLevel(f);btns();toast('Canvis descartats: el nivell torna a ser com al joc')};
 $('bUndo').onclick=doUndo;$('bRedo').onclick=doRedo;
 
 // ---------- vista ----------
@@ -371,7 +385,8 @@ const HELP={sel:'Toca un element per triar-lo. Arrossega\'l per moure\'l, o arro
  casa:'Arrossega al mapa per fer el rectangle de la casa (o toca un cop i surt de mida normal). Queda posada en deixar anar.',calle:'Arrossega al mapa per fer el rectangle d\'empedrat. Queda posat en deixar anar.',camino:'Toca punts des de la sortida fins a la porta del corral i, per acabar, «Fet». El camí d\'abans se substitueix.',
  plaza:'Arrossega un rectangle gran: una plaça empedrada.',gent:'Toca on vols un grup de gent xerrant (als pobles: el ramat hi passa igual).',sardana:'Toca on vols una rotllana de sardanes.',fanal:'Toca on vols un fanal: de nit fa llum.',parada:'Toca on vols una parada de mercat.',public:'Toca on vols públic darrere la tanca (ciutat): fan fotos amb flaix i, de tant en tant, algú surt i la policia el torna.',
  salida:'Clica on comencen les ovelles.',corral:'Arrossega el corral. Després tria el costat de la porta.',tren:'Clica on passa la via (vertical); on cliques, és el pas a nivell.',carretera:'Toca on passa la carretera. A la dreta tries si va de dalt a baix o d\'esquerra a dreta, un o dos sentits i si hi passen pocs o molts cotxes. En Quim, plantat al mig, atura els cotxes.',matoll:'Toca on vols un matoll: les ovelles s\'hi enganxen i un gos les ha de treure.'};
-function setTool(t){tool=t;draft=null;for(const b of document.querySelectorAll('#tools [data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===t));topts();draw()}
+let LPAN=false;function setTool(t){if(t==='pan'){LPAN=true;t='sel'}else LPAN=false;tool=t;draft=null;for(const b of document.querySelectorAll('#tools [data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===t));for(const b of document.querySelectorAll('#lVT [data-lt]'))b.setAttribute('aria-pressed',String(LPAN?b.dataset.lt==='pan':(t==='sel'&&b.dataset.lt==='sel')));try{cv.style.cursor=LPAN?'grab':''}catch(e){}topts();draw()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lVT [data-lt]');if(b)setTool(b.dataset.lt)});
 function topts(){if(draft){$('topts').innerHTML=`<button type="button" class="pri" data-fet="1" style="padding:7px 18px;font-size:14px">Fet</button><button type="button" data-cancel="1">Cancel·la</button><span>${draft.pts.length<2?'Toca on va el punt següent.':`${draft.pts.length} punts. Toca per afegir-ne més, o «Fet» per acabar.`}</span>`;return}
  let h=`<span>${HELP[tool]||''}</span>`;
  if(tool==='muro')h=WT.map(([k,n])=>`<button type="button" data-wt="${k}" aria-pressed="${wallType===k}">${n}</button>`).join('')+`<span>${HELP.muro}</span>`;
@@ -438,7 +453,7 @@ function fixGate(){const P=lv.pen,[x0,y0,x1,y1]=P.rect,w=Math.abs(P.gateRange[1]
 const ptrs=new Map();let pan=null,space=false,pinch=null;
 cv.addEventListener('pointerdown',e=>{if(!lv)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptrs.size===2){drag=null;const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],s:view.s,x:view.x,y:view.y};return}
- if(space||e.button===1||e.button===2){pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};return}
+ if(space||LPAN||e.button===1||e.button===2){pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};return}
  const p=evW(e),q=[r5(p[0]),r5(p[1])];
  if(tool==='sel'){const hd=handles(sel).find(h=>{const v=h.get();return Math.hypot(v[0]-p[0],v[1]-p[1])<12/view.s+4});
   if(hd&&hd.kind==='mid'){const arr=selPts();snap();const q=[r5(p[0]),r5(p[1])];arr.splice(hd.k+1,0,q);changed();drag={h:{kind:'pt',k:hd.k+1,get:()=>q,set:v=>{q[0]=v[0];q[1]=v[1]}},moved:false};return}
@@ -484,8 +499,14 @@ function finishDraft(){if(!draft)return;const pts=draft.pts,t=draft.tool;draft=n
  if(t==='rio'){lv.river={points:pts,width:(lv.river&&lv.river.width)||120,bridge:lv.river?lv.river.bridge:null};sel={t:'river'};toast('Ara posa-hi el pont')}
  if(t==='camino'){lv.route=pts;lv.start=pts[0].slice();sel={t:'route'}}
  changed();selPanel()}
-addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if($('pLv').hidden)return;
  if(e.key===' '){space=true;e.preventDefault()}
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='t'&&sel){e.preventDefault();const i=$('selBox').querySelector('input[type=number],input');if(i){i.focus();i.select&&i.select()}return}
+ if((e.metaKey||e.ctrlKey)&&e.key==='0'){e.preventDefault();$('zFit').click();return}
+ if((e.metaKey||e.ctrlKey)&&(e.key==='+'||e.key==='=')){e.preventDefault();$('zIn').click();return}
+ if((e.metaKey||e.ctrlKey)&&e.key==='-'){e.preventDefault();$('zOut').click();return}
+ if(!e.metaKey&&!e.ctrlKey&&e.key.toLowerCase()==='h'){setTool('pan');return}
+ if(!sel&&e.key.startsWith('Arrow')){e.preventDefault();const m=e.shiftKey?240:60;view.x-=e.key==='ArrowRight'?m:e.key==='ArrowLeft'?-m:0;view.y-=e.key==='ArrowDown'?m:e.key==='ArrowUp'?-m:0;draw();return}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();return}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'&&sel){e.preventDefault();dup();return}
@@ -666,8 +687,13 @@ async function readP(dir,path){const [d,n]=await subDir(dir,path,false);return a
 async function delP(dir,path){try{const [d,n]=await subDir(dir,path,false);await d.removeEntry(n)}catch(e){}}
 async function llistaGet(dir){try{return JSON.parse(await readP(dir,'proves/llista.json'))}catch(e){return {niveles:[],resumen:{}}}}
 async function llistaPut(dir,L){await writeP(dir,'proves/llista.json',JSON.stringify(L,null,1)+'\n');PROVES=L.niveles;PRES=L.resumen||{}}
+// avís propi (no el del navegador): demana confirmació abans de trepitjar un nivell del joc
+function askOk(title,msg,ok){return new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999';
+ d.innerHTML=`<div style="background:#2a2420;color:#f3ead8;border-radius:14px;padding:20px 22px;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.5)"><h3 style="margin:0 0 8px">${esc(title)}</h3><p style="margin:0 0 16px;line-height:1.45">${msg}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-a="0">Cancel·la</button><button type="button" class="pri" data-a="1">${esc(ok)}</button></div></div>`;
+ d.onclick=e=>{const b=e.target.closest('[data-a]');if(!b&&e.target!==d)return;d.remove();res(!!(b&&b.dataset.a==='1'))};document.body.appendChild(d);d.querySelector('[data-a="1"]').focus()})}
 async function save(){if(!lv)return;check(true);const name=fileName(),j=out();if(isNew&&!file)j.id=slug(j.name||'nivell');const txt=JSON.stringify(j,null,1)+'\n';
  const dir=await getDir();
+ if(dir&&!isNew&&!inProves(name)&&!(await askOk('Substituir el nivell original?','Desaràs els canvis a sobre de <b>'+esc(name)+'</b>, el nivell que juga tothom. Si només era una prova, cancel·la i fes servir «Descarta els canvis».','Substitueix-lo')))return false;
  if(dir){try{await writeP(dir,name,txt);
    if(inProves(name)){const L=await llistaGet(dir);if(!L.niveles.includes(name))L.niveles.push(name);L.resumen=L.resumen||{};L.resumen[name]=j.name;await llistaPut(dir,L);isNew=false}
    else if(INDEX.resumen&&INDEX.resumen[name]&&INDEX.resumen[name].name!==j.name){const fh=await dir.getFileHandle('indice.json'),idx=JSON.parse(await (await fh.getFile()).text());idx.resumen[name].name=j.name;await writeF(dir,'indice.json',JSON.stringify(idx,null,1)+'\n');INDEX=idx}
@@ -824,7 +850,7 @@ async function pbInit(){if(PB.on)return;PB.on=1;const fw=await gameFw();
 // la foto del poble de veritat, dibuixada pel joc, de fons
 function pbItems(){$('pIt').innerHTML=PB.its.map(([k,n])=>`<label class="chk" style="display:block;margin:2px 0"><input type="checkbox" data-it="${k}" ${PB.on_.has(k)?'checked':''}> ${esc(n)}</label>`).join('')}
 async function pbPhoto(){$('pTop').querySelector('.note').textContent='Fent la foto del poble…';if(!PB.its){try{PB.its=JSON.parse(HS.fw.eval('JSON.stringify(ADMIT)'))}catch(e){PB.its=[]}PB.on_=new Set(PB.its.map(x=>x[0]));pbItems()}try{const o=await HS.fw.eval('admPreview('+JSON.stringify(PB.ov||{})+','+JSON.stringify(pbOnL())+')');if(o&&o.url){const i=new Image();i.onload=()=>{PB.img=i;PB.imgR=[o.x,o.y,o.w,o.h];PB.dec=(o.dec||[]).map(d=>PB.deco.add.find(a=>a[0]===d[0]&&a[1]===d[1])||d);pbDraw()};i.src=o.url}}catch(e){}
- $('pTop').querySelector('.note').textContent='Punter: toca qualsevol cosa (casa, lloc, arbre, roca, punt de camí o del riu) per seleccionar-la i arrossega-la per moure-la. Cantonada de baix a la dreta: mida. Shift: angle recte. Roda: zoom. Espai + arrossegar o «Mà»: moure el mapa. Per afegir arbres, roques o camins, pestanya «Afegir» de la dreta.'}
+ $('pTop').querySelector('.note').textContent='Punter: toca qualsevol cosa (casa, lloc, arbre, roca, punt de camí o del riu) per seleccionar-la i arrossega-la per moure-la. Cantonada de baix a la dreta: mida. Shift: angle recte. Roda: zoom. Fletxes, Espai + arrossegar o la Mà (H): moure el mapa; amb alguna cosa seleccionada, les fletxes la mouen. Punter: V. Per afegir arbres, roques o camins, pestanya «Afegir» de la dreta.'}
 const pcv=$('pCv'),pg=pcv.getContext('2d');
 function pbSize(){const r=pcv.getBoundingClientRect(),dp=devicePixelRatio||1;pcv.width=r.width*dp;pcv.height=r.height*dp}
 function pbBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k in PB.vz){const z=PB.vz[k];x0=Math.min(x0,z[0]);y0=Math.min(y0,z[1]);x1=Math.max(x1,z[2]);y1=Math.max(y1,z[3])}return [x0-200,y0-200,x1+200,y1+200]}
@@ -934,7 +960,24 @@ $('pWho').onclick=e=>{const d=e.target.closest('[data-ph]');if(!d)return;PB.sel=
 $('pPrev').onclick=async()=>{const b=$('pPrev');b.disabled=true;b.querySelector('span').textContent='Fent la foto…';try{const o=await HS.fw.eval('admPreview('+JSON.stringify(PB.ov||{})+','+JSON.stringify(pbOnL())+')');if(o&&o.url){const i=new Image();i.onload=()=>{PB.img=i;PB.imgR=[o.x,o.y,o.w,o.h];PB.dec=(o.dec||[]).map(d=>PB.deco.add.find(a=>a[0]===d[0]&&a[1]===d[1])||d);pbDraw();toast('Així quedaria el poble (encara no s\'ha desat res)')};i.src=o.url}}catch(e){toast('No s\'ha pogut previsualitzar')}b.disabled=false;b.querySelector('span').textContent='Previsualitza'};
 $('pIt').onchange=e=>{const k=e.target.dataset.it;if(!k)return;if(e.target.checked)PB.on_.add(k);else PB.on_.delete(k)};
 $('pItAll').onclick=()=>{PB.on_=new Set(PB.its.map(x=>x[0]));pbItems();$('pPrev').click()};$('pItNone').onclick=()=>{PB.on_=new Set();pbItems();$('pPrev').click()};
-$('pTool').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;PB.tool=b.dataset.pt;for(const x of $('pTool').children)x.setAttribute('aria-pressed',String(x===b));pcv.style.cursor=PB.tool==='pan'?'grab':''};
+addEventListener('keydown',e=>{if($('pPoble').hidden||e.target!==document.body)return;const k=e.key,mod=e.metaKey||e.ctrlKey;
+ if(mod&&k==='0'){e.preventDefault();pbFit();pbDraw();return}
+ if(mod&&(k==='+'||k==='='||k==='-')){e.preventDefault();$('pZoom').querySelector(k==='-'?'[data-pz=out]':'[data-pz=in]').click();return}
+ if(mod&&k.toLowerCase()==='t'){e.preventDefault();const i=$('pSel').querySelector('input[type=number],input');if(i){i.focus();i.select&&i.select()}return}
+ if(!mod&&!e.altKey&&k.toLowerCase()==='v'){pbTool('sel');return}if(!mod&&!e.altKey&&k.toLowerCase()==='h'){pbTool('pan');return}
+ if(k==='Escape'){PB.sel=null;PB.dsel=null;PB.lsel=null;PB.pt=null;pbDraw();return}
+ if(!k.startsWith('Arrow'))return;e.preventDefault();const dx=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0,dy=k==='ArrowDown'?1:k==='ArrowUp'?-1:0;
+ const any=PB.sel||PB.dsel||PB.lsel||PB.pt;
+ if(!any){const m=e.shiftKey?240:60;PB.view.x-=dx*m;PB.view.y-=dy*m;pbDraw();return}
+ const m=e.shiftKey?25:5,X=dx*m,Y=dy*m;PB.undo.push(pbSnapS());if(PB.undo.length>60)PB.undo.shift();
+ if(PB.lsel){PB.lsel[0]+=X;PB.lsel[1]+=Y}
+ else if(PB.dsel){const d=PB.dsel;if(!PB.deco.add.includes(d)){PB.deco.del.push([d[0],d[1]]);PB.deco.add.push(d)}d[0]+=X;d[1]+=Y}
+ else if(PB.pt){const L=PB.pt.r?PB.river:PB.paths[PB.pt.i],q=L&&L[PB.pt.j];if(q){q[0]+=X;q[1]+=Y}}
+ else if(PB.sel.t==='h'){const v=PB.vh[PB.sel.i];v[0]+=X;v[1]+=Y}
+ else{const z=PB.vz[PB.sel.k];if(z){z[0]+=X;z[2]+=X;z[1]+=Y;z[3]+=Y}}
+ pbStore();pbDraw()});
+function pbTool(k){PB.tool=k;for(const x of $('pVT').children)x.setAttribute('aria-pressed',String(x.dataset.pt===k));pcv.style.cursor=k==='pan'?'grab':''}
+$('pVT').onclick=e=>{const b=e.target.closest('[data-pt]');if(b)pbTool(b.dataset.pt)};
 $('pMode').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;$('pEd').checked=b.dataset.pm==='1';PB.mode=+b.dataset.pm;$('pDecB').hidden=PB.mode!==2;$('pDecB').style.display=PB.mode===2?'flex':'none';$('pPathB').style.display=PB.mode===1?'flex':'none';PB.addK=null;PB.dsel=null;for(const x of $('pMode').children)x.setAttribute('aria-pressed',String(x===b));PB.sel=null;PB.pt=null;pbDraw()};
 $('pTabs').onclick=e=>{const b=e.target.closest('[data-ptab]');if(!b)return;const a=b.dataset.ptab==='add';$('pAdd').hidden=!a;$('pMainT').hidden=a;for(const x of $('pTabs').children)x.setAttribute('aria-pressed',String(x===b));if(a)pbAddT()};
 function pbAddT(){$('pAddT').innerHTML=[['','Com el poble']].concat(TKL).map(([k,n])=>`<button type="button" data-add="tree" data-tk="${k}" style="display:flex;align-items:center;gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:${TKCOL[k]||'#4a8a30'};display:inline-block"></i>${n}</button>`).join('')}
