@@ -2537,7 +2537,7 @@ const I18N_ES=/*ES-INICIO*/{
  "gal.title":"Gallinero",
  "gal.note":"Las gallinas ponen cada día, menos en invierno. Viven unos setenta días del pueblo; con un gallo, nacen nuevas solas hasta llenar el gallinero.",
  "gal.buy":"Montar el gallinero",
- "gal.buyS":"Con la madera y la tela que te deja Rosa. Caben {n} gallinas, y ella te pasa tres.",
+ "gal.buyS":"Con la madera y la tela que te deja Rosa. Caben {n} gallinas, y ella te pasa dos.",
  "gal.hens":"{n} de {m} gallinas",
  "gal.nest":"{n} huevos en los nidos",
  "gal.empty":"todavía no hay huevos",
@@ -7105,7 +7105,19 @@ const I18N_ES=/*ES-INICIO*/{
  "v.supA.3":"Como decían los de antes: el que no trabaja, que no coma. Y el que no saluda, que se lo haga mirar.",
  "road.hint":"Carretera. Lleva a Quim al medio: los coches frenarán y esperarán mientras cruza el rebaño.",
  "road.hint0":"Carretera. Espera a que no venga ningún coche y cruza de una vez.",
- "cap.proves":"Pruebas"}/*ES-FIN*/;
+ "cap.proves":"Pruebas",
+ "vr.hrt.0":"Quim, ven un momento. Hace años que te lo tenía que explicar. Esta casa se la empezó a alquilar mi padre a tu familia.",
+ "vr.hrt.1":"Renta antigua: un alquiler de otros tiempos, que no ha subido nunca.",
+ "vr.hrt.2":"Eso ya lo sabía. Lo que no sé es de quién es ahora.",
+ "vr.hrt.3":"Éramos muchos hermanos y, con las herencias, ya sabes cómo va. Con la renta antigua y todo subiendo, la casa nos salía carísima de mantener. La vendimos. Yo no estaba de acuerdo, y todavía me arrepiento.",
+ "vr.hrt.4":"Pero hice una pequeña trampa: el huerto y el gallinero no los vendimos. Esos terrenos son míos. Y en la venta hicimos poner que te respetaran la renta antigua. Ya lo dice la ley, pero nunca se sabe.",
+ "vr.hrt.5":"Nunca me lo habías contado.",
+ "vr.hrt.6":"El mundo cambia mucho, Quim. Demasiado. Por eso quiero que el huerto y el gallinero vuelvan a servir. Son tuyos.",
+ "vr.hrt.7":"Para empezar te doy semillas, estiércol y dos gallinas. Planta, riega cada día y ve cosechando. Las semillas y el estiércol se compran en la tienda del huerto, y la cosecha y los huevos se venden.",
+ "vr.hrt.8":"Gallinas, puedes comprar más. Pero si quieres que críen, necesitarás un gallo.",
+ "vr.hrt.9":"Y te aviso: el gallo canta cada día a las siete de la mañana. Tú sabrás.",
+ "vr.hrt.10":"El huerto y el gallinero ya son tuyos, con dos gallinas dentro.",
+ "vr.hrt.h":"Primera siembra: toca el huerto, elige un bancal, pon una semilla y riégala. Cada día, agua."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11792,7 +11804,7 @@ function devUnlHTML(){if(!FEAT.fil)return '';return `<h3 class="k-sec">${t('dev.
 // el camí ral, la botiga, com es guanyen monedes, la pesca i, quan s'acosta el primer hivern, el bosc i la llenya
 const vrDone=k=>!!(HIST.vr&&HIST.vr[k]);
 const VRB=[
- {k:'hort',at:()=>{hortZone();const z=VZ.hort;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['rosa','vr.hort.0'],['quim','vr.hort.1'],['rosa','vr.hort.2'],['narr','vr.hort.3']],un:['hort','gal']},
+ {k:'hort',at:()=>{hortZone();const z=VZ.hort;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['rosa','vr.hrt.0'],['rosa','vr.hrt.1'],['quim','vr.hrt.2'],['rosa','vr.hrt.3'],['rosa','vr.hrt.4'],['quim','vr.hrt.5'],['rosa','vr.hrt.6'],['rosa','vr.hrt.7'],['rosa','vr.hrt.8'],['rosa','vr.hrt.9'],['narr','vr.hrt.10']],un:['hort','gal'],then:()=>{try{if(!GAL)galLoad();if(!GAL.lv){GAL.lv=1;GAL.n=Math.max(GAL.n||0,2);GAL.t=GT()/864e5;GAL.a=[];galSave();delete ARTC.gal}}catch(e){}setTimeout(()=>showHint(t('vr.hrt.h'),9),900)}},
  {k:'cami',at:()=>EXITW,l:[['max','vr.cami.0'],['quim','vr.cami.1'],['max','vr.cami.2'],['narr','vr.cami.3']]},
  {k:'bot',at:()=>{const z=VZ.shop;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['pep','vr.bot.0'],['quim','vr.bot.1'],['pep','vr.bot.2'],['narr','vr.bot.3']]},
  {k:'din',at:()=>{const z=VZ.fair;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['dolors','vr.din.0'],['dolors','vr.din.1'],['quim','vr.din.2'],['dolors','vr.din.3'],['narr','vr.din.4']]},
@@ -11805,7 +11817,7 @@ function vrTick(){if(!FEAT.fil||!HIST.fin||FNL||FIN||DLG||VIS||!yardFull||uiBusy
  try{if(FEAT.politica){const P=polLoad();if(P.mh==null||!P.mh2||d<=P.mh)return false}}catch(e){}
  const B=VRB.find(b=>!V[b.k]&&(!b.when||b.when()));if(!B)return false;V[B.k]=d;V.last=d;histSave();
  const q=B.at();camLook(q.x,q.y);try{npcMeet((B.l.find(p=>p[0]!=='quim'&&p[0]!=='narr')||[])[0],q.x+30,q.y+10)}catch(e){}
- dialogLines(B.l,()=>{vTalk=null;if(B.un){HIST.un=HIST.un||{};for(const id of B.un)HIST.un[id]=1;histSave();toast(t('un.new',{n:t('un.n.'+B.un[0])}),3.5)}},'pueblo');return true}
+ dialogLines(B.l,()=>{vTalk=null;if(B.un){HIST.un=HIST.un||{};for(const id of B.un)HIST.un[id]=1;histSave();if(!B.then)toast(t('un.new',{n:t('un.n.'+B.un[0])}),3.5)}if(B.then)B.then()},'pueblo');return true}
 // ---------- capítols: 1 El poble, 2 El viatge, 3 El retorn, 4 El poble obert ----------
 function chapNow(){const s=HIST.s||0;return s<=3?(s===3&&HIST.r>0?2:1):s===4?2:HIST.fin?4:3}
 function chapCard(n,then){HIST.cap=Math.max(HIST.cap||0,n);histSave();let el=$('chap');if(!el){el=document.createElement('div');el.id='chap';document.body.appendChild(el)}
@@ -13369,7 +13381,7 @@ const GALIC='<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
 $('glClose').onclick=closeGal;
 $('glList').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b)return;const k=b.dataset.gl,G=GAL;
  const pay=p=>{if(KEN.coins<p){needCoins(p);return false}KEN.coins-=p;kenSave();coinsUI();return true};
- if(k==='build'||k==='grow'){if(!pay(GALP[G.lv]))return;G.lv++;if(k==='build'){G.t=GT()/864e5;G.n=Math.max(G.n,3);G.a=[]}galSave();hap('ok');buzz(30);delete ARTC.gal;closeGal();const a=upFxStart('gal',G.lv);setTimeout(()=>toast(t(k==='build'?'gal.built':'gal.grown'),2.6),a?1700:0);return}
+ if(k==='build'||k==='grow'){if(!pay(GALP[G.lv]))return;G.lv++;if(k==='build'){G.t=GT()/864e5;G.n=Math.max(G.n,2);G.a=[]}galSave();hap('ok');buzz(30);delete ARTC.gal;closeGal();const a=upFxStart('gal',G.lv);setTimeout(()=>toast(t(k==='build'?'gal.built':'gal.grown'),2.6),a?1700:0);return}
  if(k==='gall'){if(G.gall||!pay(GALLP))return;G.gall=1;G.hc=null;galSave();hap('ok');buzz(30);toast(t('gal.gallOk'),2.6);crowSnd(.1)}
  if(k==='hen'){if(G.n>=GALCAP[G.lv]||!pay(HENP))return;G.n++;galSave();hap('ok');toast(t('gal.henOk'),2.2)}
  if(k==='door'){G.dr=G.dr?0:1;galSave();hap('ok');pClick(G.dr?700:300,.06);toast(t(G.dr?'gal.opened':'gal.closed'),2.4)}
@@ -18452,7 +18464,24 @@ function bedPaint(g,x,y,w,h,b,t,wet){if(!b.k&&!b.t){g.fillStyle='#6b4a2a';g.begi
  if(!b.k)return;if(b.dead){g.strokeStyle='#8a6a3a';g.lineWidth=1.6;g.lineCap='round';const vt=h>w;for(let i=0;i<3;i++){const px=vt?x+w/2:x+w*(i+.5)/3,py=vt?y+h*(i+.5)/3:y+h/2;for(const a of [-.7,0,.7]){g.beginPath();g.moveTo(px,py+4);g.quadraticCurveTo(px+Math.sin(a)*6,py-2,px+Math.sin(a)*9,py+1);g.stroke()}}return}const v=VEGK[b.k],st=bedStage(b),s=Math.min(w,h)/(vert?40:44);for(let i=0;i<n;i++){const px=vert?x+w/2:x+w*(i+.5)/n,py=vert?y+h*(i+.5)/n:y+h/2;vegPlant(g,v,st,px,py,s*(vert?.95:1.05),t,i*1.7)}}
 // ---- el poble: l'hort darrere de casa d'en Quim
 function hortZone(){if(!HORT)hortLoad();const n=HORT.beds.length,cols=n<=6?3:4,rows=Math.ceil(n/cols);VZ.hort=[1090,440-(26+rows*80),1430,440];return {cols,rows}}
-function drawHort(t){if(!finOwn('hort'))return;if(!HORT)hortLoad();const HL2=hortZone();const z=VZ.hort;if(!z)return;if(!drawHort.k||t-drawHort.k>5){drawHort.k=t;hortTick()}const [x0,y0,x1,y1]=z;
+// abans que la Rosa te'ls cedeixi: l'hort i el galliner hi són, però abandonats (ortigues, bancals desfets, el galliner esfondrat)
+function drawAband(){const ho=!finOwn('hort'),ga=!finOwn('gal');if(!ho&&!ga)return;const se=L.season||'';
+ if(ho){hortZone();const [x0,y0,x1,y1]=VZ.hort;artDraw('abH',se,x0-30,y0-30,x1-x0+60,y1-y0+60,g=>{const r=seeded('abH');
+  g.fillStyle='rgba(110,86,52,.22)';g.fillRect(x0,y0,x1-x0,y1-y0);
+  for(let k=0;k<5;k++){const bx=x0+20+k*((x1-x0-40)/5),by=y0+20;g.fillStyle='rgba(92,68,40,.35)';g.fillRect(bx,by+r()*10,40+r()*10,(y1-y0)-50)}
+  for(let k=0;k<70;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),s=5+r()*9;g.fillStyle=se==='hivern'?'rgba(120,112,80,.8)':['#4d6b2a','#5b7d32','#3f5a22'][k%3];g.beginPath();for(let a=0;a<5;a++){const q=a*1.26+r();g.ellipse(x+Math.cos(q)*s*.5,y+Math.sin(q)*s*.5,s*.5,s*.22,q,0,TAU)}g.fill()}
+  g.strokeStyle='#7a5a36';g.lineWidth=3;for(let x=x0;x<=x1;x+=46){const tl=(r()-.5)*.6;g.beginPath();g.moveTo(x,y1);g.lineTo(x+Math.sin(tl)*26,y1-Math.cos(tl)*26);g.stroke()}
+  g.strokeStyle='rgba(200,190,170,.5)';g.lineWidth=1;g.beginPath();g.moveTo(x0,y1-20);g.quadraticCurveTo((x0+x1)/2,y1-4,x1-60,y1-18);g.stroke();
+  g.save();g.translate(x1-40,y0+30);g.rotate(.5);g.fillStyle='#8a6a42';g.fillRect(-26,-3,52,6);g.fillStyle='#6a6a6a';g.fillRect(22,-7,10,14);g.restore()})}
+ if(ga){const [x0,y0,x1,y1]=FZ.coop;artDraw('abG',se,x0-30,y0-30,x1-x0+60,y1-y0+60,g=>{const r=seeded('abG');
+  g.fillStyle='rgba(110,86,52,.18)';g.fillRect(x0,y0,x1-x0,y1-y0);
+  g.save();g.translate(x0+70,y0+70);g.rotate(-.12);g.fillStyle='#6e5638';g.fillRect(-50,-38,100,76);g.fillStyle='#5a3f2a';g.beginPath();g.moveTo(-58,-30);g.lineTo(40,-52);g.lineTo(62,-20);g.lineTo(-30,4);g.closePath();g.fill();
+  g.fillStyle='#2a1f16';g.fillRect(-14,6,22,32);g.strokeStyle='#4a3524';g.lineWidth=2;for(let k=-40;k<50;k+=14){g.beginPath();g.moveTo(k,-38);g.lineTo(k+4,38);g.stroke()}g.restore();
+  g.strokeStyle='#8a6a42';g.lineWidth=3;for(let x=x0;x<=x1;x+=34){if(r()<.35)continue;const tl=(r()-.5)*.9;g.beginPath();g.moveTo(x,y1);g.lineTo(x+Math.sin(tl)*24,y1-Math.cos(tl)*24);g.stroke()}
+  g.strokeStyle='rgba(190,190,180,.45)';g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x0+r()*40,y1-r()*30);g.lineTo(x1-r()*60,y1-10-r()*30);g.stroke()}
+  for(let k=0;k<50;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),s=4+r()*8;g.fillStyle=se==='hivern'?'rgba(120,112,80,.8)':['#4d6b2a','#5b7d32','#3f5a22'][k%3];g.beginPath();g.ellipse(x,y,s,s*.4,r()*3,0,TAU);g.fill()}
+  for(let k=0;k<4;k++){g.save();g.translate(x0+120+r()*80,y0+120+r()*80);g.rotate(r()*3);g.fillStyle='#7a5c3a';g.fillRect(-22,-3,44,6);g.restore()}})}}
+function drawHort(t){drawAband();if(!finOwn('hort'))return;if(!HORT)hortLoad();const HL2=hortZone();const z=VZ.hort;if(!z)return;if(!drawHort.k||t-drawHort.k>5){drawHort.k=t;hortTick()}const [x0,y0,x1,y1]=z;
  ctx.fillStyle='rgba(120,90,50,.28)';ctx.fillRect(x0-6,y0-6,x1-x0+12,y1-y0+12);
  const per=HL2.cols,bw=52,bh=68;
  const ox=40+(x1-x0-40-(per*bw+(per-1)*12))/2;HORT.beds.forEach((b,i)=>{const r=(i/per)|0,c=i%per,bx=x0+ox+c*(bw+12),by=y0+14+r*80;bedPaint(ctx,bx,by,bw,bh,b,t,bedWet(b))});
