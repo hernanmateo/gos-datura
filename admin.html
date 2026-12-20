@@ -848,9 +848,12 @@ function pbDraw(){if(!PB.base)return;const dp=devicePixelRatio||1,V=PB.view,g=pg
  if(PB.lake){g.fillStyle='#fff';g.fillText('Llac (pesca)',PB.lake.x,PB.lake.y)}if(PB.mol){g.fillStyle='#fff';g.fillText('Molí de vent',PB.mol.x,PB.mol.y-60)}
  {const z=PB.vz['x:JARZ'];if(z){g.fillStyle='#fff';g.fillText('Casa d\'en Quim',(z[0]+z[2])/2,z[1]-40)}}
  PB.vh.forEach((v,i)=>{const A=((PB.hr||[])[i]||0)*Math.PI/180;g.save();g.translate(v[0],v[1]);g.rotate(A);g.translate(-v[0],-v[1]);const [x0,y0,x1,y1]=hrect(v),sel=PB.sel&&PB.sel.t==='h'&&PB.sel.i===i;g.fillStyle=sel?'rgba(224,122,74,.6)':PB.img?'rgba(181,83,46,.12)':'#b5532e';g.fillRect(x0,y0,x1-x0,y1-y0);g.strokeStyle=sel?'#efbb5c':'rgba(0,0,0,.35)';g.lineWidth=(sel?3:1)/V.s;g.strokeRect(x0,y0,x1-x0,y1-y0);g.beginPath();g.moveTo((x0+x1)/2-8/V.s,y1);g.lineTo((x0+x1)/2,y1-10/V.s);g.lineTo((x0+x1)/2+8/V.s,y1);g.stroke();g.restore();
-  const o=pbOwner(i);g.fillStyle='#fff';g.fillText(o.length?o.join(', '):'casa '+(i+1),v[0],v[1]);if(sel){g.fillStyle='#efbb5c';g.fillRect(x1-10/V.s,y1-10/V.s,20/V.s,20/V.s)}});
+  const o=pbOwner(i);g.fillStyle='#fff';g.fillText(o.length?o.join(', '):'casa '+(i+1),v[0],v[1]);if(sel){const q=pbRotH(i),top=[v[0]+Math.sin(((PB.hr||[])[i]||0)*Math.PI/180)*v[3]/2,v[1]-Math.cos(((PB.hr||[])[i]||0)*Math.PI/180)*v[3]/2];g.strokeStyle='#efbb5c';g.lineWidth=2/V.s;g.beginPath();g.moveTo(top[0],top[1]);g.lineTo(q[0],q[1]);g.stroke();g.fillStyle='#efbb5c';g.beginPath();g.arc(q[0],q[1],9/V.s,0,6.29);g.fill();g.strokeStyle='#2a1a0a';g.lineWidth=2/V.s;g.beginPath();g.arc(q[0],q[1],4.5/V.s,-2.4,1.6);g.stroke()}
+  if(sel){g.fillStyle='#efbb5c';g.fillRect(x1-10/V.s,y1-10/V.s,20/V.s,20/V.s)}});
  pbSel()}
+function pbRotH(i){const v=PB.vh[i],A=((PB.hr||[])[i]||0)*Math.PI/180,d=v[3]/2+34/PB.view.s;return [v[0]+Math.sin(A)*d,v[1]-Math.cos(A)*d]}
 function pbHit(p){const V=PB.view,t=14/V.s;
+ if(PB.sel&&PB.sel.t==='h'){const q=pbRotH(PB.sel.i);if(Math.hypot(p[0]-q[0],p[1]-q[1])<t)return {...PB.sel,rot:1}}
  if(PB.sel){if(PB.sel.t==='h'){const r=hrect(PB.vh[PB.sel.i]);if(Math.abs(p[0]-r[2])<t&&Math.abs(p[1]-r[3])<t)return {...PB.sel,c:1}}else{const z=PB.vz[PB.sel.k];if(Math.abs(p[0]-z[2])<t&&Math.abs(p[1]-z[3])<t)return {...PB.sel,c:1}}}
  for(let i=PB.vh.length-1;i>=0;i--){const v=PB.vh[i],A=-((PB.hr||[])[i]||0)*Math.PI/180,dx=p[0]-v[0],dy=p[1]-v[1],q=[v[0]+dx*Math.cos(A)-dy*Math.sin(A),v[1]+dx*Math.sin(A)+dy*Math.cos(A)],r=hrect(v);if(q[0]>r[0]&&q[0]<r[2]&&q[1]>r[1]&&q[1]<r[3])return {t:'h',i}}
  const ks=Object.keys(PB.vz).filter(k=>{const z=PB.vz[k];return p[0]>z[0]&&p[0]<z[2]&&p[1]>z[1]&&p[1]<z[3]}).sort((a,b)=>{const A=PB.vz[a],B=PB.vz[b];return (A[2]-A[0])*(A[3]-A[1])-(B[2]-B[0])*(B[3]-B[1])});
@@ -890,6 +893,7 @@ pcv.addEventListener('pointermove',e=>{const D=PB.drag;if(!D){try{const H=pbHit(
  const p=pbW(e);let dx=Math.round(p[0]-D.p0[0]),dy=Math.round(p[1]-D.p0[1]);const o=JSON.parse(D.orig),H=D.hit;
  // amb Shift: es mou només en recte (horitzontal o vertical); si s'estira, queda quadrat
  if(e.shiftKey){if(H.c){const m=Math.max(dx,dy);dx=dy=m}else if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0}
+ if(H.rot){const v=PB.vh[H.i];let a=Math.atan2(p[0]-v[0],-(p[1]-v[1]))*180/Math.PI;a=e.shiftKey?Math.round(a/15)*15:Math.round(a);PB.hr=PB.hr||PB.vh.map(()=>0);PB.hr[H.i]=((a%360)+540)%360-180;pbDraw();return}
  if(H.t==='h'){const v=PB.vh[H.i];if(H.c){v[2]=Math.max(40,o[2]+dx);v[3]=Math.max(40,o[3]+dy);v[0]=o[0]+(v[2]-o[2])/2;v[1]=o[1]+(v[3]-o[3])/2}else{v[0]=o[0]+dx;v[1]=o[1]+dy}}
  else{const z=PB.vz[H.k];if(H.c){z[2]=Math.max(o[0]+60,o[2]+dx);z[3]=Math.max(o[1]+60,o[3]+dy)}else{z[0]=o[0]+dx;z[1]=o[1]+dy;z[2]=o[2]+dx;z[3]=o[3]+dy}}pbDraw()});
 pcv.addEventListener('pointerup',()=>{const D=PB.drag;if(D&&D.pt&&!D.mv&&D.C&&D.C.length>1&&D.k>=0){PB.pt=D.C[(D.k+1)%D.C.length];PB.drag=null;pbDraw();return}if(D&&D.dec&&D.moved){const d=D.dec,ai=PB.deco.add.findIndex(a=>a===d);if(ai<0){PB.deco.del.push([D.o[0],D.o[1]]);PB.deco.add.push(d)}}if(D&&!D.pan)pbStore();PB.drag=null});
