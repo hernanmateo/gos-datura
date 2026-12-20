@@ -7102,7 +7102,10 @@ const I18N_ES=/*ES-INICIO*/{
  "v.supA.0":"Orden, Quim. Orden y trabajo. Lo demás son monsergas.",
  "v.supA.1":"El pueblo pide mano firme. Mano firme y cada cual en su sitio.",
  "v.supA.2":"Hoy he dicho «patria» tres veces antes de desayunar. No sé muy bien por qué, pero me hace sentir más alto.",
- "v.supA.3":"Como decían los de antes: el que no trabaja, que no coma. Y el que no saluda, que se lo haga mirar."}/*ES-FIN*/;
+ "v.supA.3":"Como decían los de antes: el que no trabaja, que no coma. Y el que no saluda, que se lo haga mirar.",
+ "road.hint":"Carretera. Lleva a Quim al medio: los coches frenarán y esperarán mientras cruza el rebaño.",
+ "road.hint0":"Carretera. Espera a que no venga ningún coche y cruza de una vez.",
+ "cap.proves":"Pruebas"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7197,6 +7200,8 @@ function fromJSON(j){const segs=[];for(const w of j.walls)for(let i=0;i<w.points
  o.mar=j.mar||null;
  o.cliffs=(j.barrancos||[]).map(b=>({points:b.points,lado:b.lado||1}));o.haz=j.peligros||{};if(typeof HSTORY!=='undefined'&&HSTORY&&FEAT.hpir&&o.haz.lobos)o.haz={...o.haz,lobos:{...o.haz.lobos,max:(PIR.find(p=>p.f.replace('.json','').endsWith(j.id))||{}).wolves||1,primero:Math.max(o.haz.lobos.primero||0,55),cada:Math.max(o.haz.lobos.cada||0,80)}};
  o.houses=(j.houses||[]).map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,kind:h.kind||'casa',roof:h.roof||'#b5532e',plaza:h.plaza||0,dir:h.dir||1}));o.paved=j.empedrado||[];o.mercat=!!j.mercat;o.noShep=!!j.noShep;o.noPath=!!j.noPath;o.gran=!!j.gran;o.trafico=j.trafico||null;o.semaforos=j.semaforos?JSON.parse(JSON.stringify(j.semaforos)):null;o.trafMax=j.trafMax||0;o.trafCada=j.trafCada||null;o.trafVel=j.trafVel||0;o.trafNear=!!j.trafNear;o.passera=!!j.passera;o.ferry=j.ferry||null;o.dosCorrals=!!j.dosCorrals;o.cercavila=j.cercavila||null;o.escolta=j.escolta||null;o.fugas=j.fugas||null;o.nervios=!!j.nervios;o.prensa=j.prensa||null;o.policia=j.policia||null;o.asfalto=!!K.asfalto;
+ // carreteres: [{eix:'v'|'h', c, sentits:1|2, cotxes:'pocs'|'molts', dir}]
+ o.roads=(j.carreteres||[]).map(r=>({eix:r.eix==='h'?'h':'v',c:+r.c,sentits:r.sentits===1?1:2,cotxes:r.cotxes==='molts'?'molts':'pocs',dir:r.dir===-1?-1:1}));
  // perills que també es poden posar des de l'admin (abans només els feia la travessia amb codi)
  {const P=j.peligros||{};o.tramJ=!!P.tramuntana;if(P.llopada)o.pack=P.llopada;if(P.senglars)o.boars=P.senglars;o.pele=!!P.pelegrins;o.llopsDia=!!P.llopsDia}if(j.matolls)o.matolls=j.matolls;o.graze=!!j.pasturar;
  return o}
@@ -7210,6 +7215,8 @@ async function loadLevels(){
    const caps=idx.capitulos||[{nombre:'Paisajes',key:'cap.default',niveles:idx.niveles}],res=idx.resumen||{},out=[];CAPS=[];
    for(const c of caps){CAPS.push({nombre:c.nombre,key:c.key,zona:c.zona||'casa',pais:c.pais||'',hist:c.historia||null,from:out.length,to:out.length+c.niveles.length});
     for(const f of c.niveles){const m=res[f]||{};out.push({file:f,base,name:m.name||f.replace(/\.json$/,''),sw:m.swatch||['#5b8836','#88ae54','#e8d9a0'],data:null})}}
+   // en mode proves, també els nivells de la carpeta Proves de l'admin (no surten a la versió de la botiga)
+   if(PRUEBAS){try{const r2=await fetch(base+'proves/llista.json',{cache:'no-store'});if(r2.ok){const P=await r2.json(),ns=(P.niveles||[]).filter(f=>typeof f==='string');if(ns.length){CAPS.push({nombre:'Proves',key:'cap.proves',zona:'mios',pais:'',hist:null,from:out.length,to:out.length+ns.length});for(const f of ns)out.push({file:f,base,name:(P.resumen||{})[f]||f.replace(/^proves\/|\.json$/g,''),sw:['#8a7a5a','#b5a37a','#e8d9a0'],data:null})}}}catch(e){}}
    await fetchLevel(out[0]);return out}catch(e){}}
  throw new Error('sin niveles')}
 // personatges retocats des de l'admin (niveles/personatges.json): com és cadascú i com canvia en un moment de la història
@@ -7301,6 +7308,7 @@ function free(x,y,m){
  if(CFREE&&!CFREE(x,y,m))return false;
  if(L&&L.tren&&Math.abs(x-L.tren.x)<m+70)return false;   // la vía, despejada
  if(L&&L.tren2&&Math.abs(x-L.tren2.x)<m+70)return false;
+ if(L&&L.roads)for(const r of L.roads)if(Math.abs((r.eix==='v'?x:y)-r.c)<roadW(r)/2+m+20)return false;   // la carretera, neta
  if(L&&L.casa&&typeof VPATHS!=='undefined')for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<m+40)return false;
  if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.cem,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max,VZ.hort,VZ.hortMax,VZ.granja,VZ.granjaW,VZ.gal,VZ.tur,VZ.pesca,VZ.bar,VZ.hip,CONVR,VZ.deix,BOSC0,VZ.fer,[205,-395,435,50],VZ.esc,VZ.bib,VZ.cmp,[-360,-780,-90,-540],...(typeof standR==='function'?[standR(1),standR(2),standR(3)]:[]),...obLotsAll()].filter(Boolean))if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+m+10&&Math.abs(y-h.y)<h.h/2+m+10)return false;
@@ -7406,7 +7414,7 @@ function drawGround(){
  gg.globalAlpha=.75;
  for(let i=0;i<G.flowersN*AR;i++){const cx=rnd(XA,XB),cy=rnd(YA,YB);if(routeDist(cx,cy)<40)continue;if(seaIn(cx,cy,40))continue;if(river&&riverD(cx,cy)[0]<river.w/2+20)continue;gg.fillStyle=G.flowers[(Math.random()*G.flowers.length)|0];const n=1+(Math.random()*4|0);for(let k=0;k<n;k++){gg.beginPath();gg.arc(cx+rnd(-9,9),cy+rnd(-9,9),rnd(1.2,2.3),0,TAU);gg.fill()}}
  gg.globalAlpha=1;
- drawRails(gg);
+ drawRails(gg);drawRoads(gg);
  gg.fillStyle=G.snowCaps?'rgba(190,170,120,.75)':'rgba(176,150,96,.7)';gg.fillRect(PEN.x0,PEN.y0,PEN.x1-PEN.x0,PEN.y1-PEN.y0);
  gg.lineWidth=1.5;for(let i=0;i<900;i++){const x=rnd(PEN.x0+4,PEN.x1-4),y=rnd(PEN.y0+4,PEN.y1-4),a=rnd(0,TAU);gg.strokeStyle=Math.random()<.5?'rgba(230,205,130,.7)':'rgba(140,112,60,.6)';gg.beginPath();gg.moveTo(x,y);gg.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7);gg.stroke()}
  drawPaved();
@@ -9824,7 +9832,7 @@ function draw(t){
  if(DRH)drhDraw(t);
  try{tutHi(t)}catch(e){}if(PRAC&&phase==='play')pracMark(t);if(PB)drawPB(t);if(BAIM)drawBAim(t);
  if(HSTORY&&!VSH)drawVeraRec(t);if(VSH)drawShoot(t);
- drawTren(t);drawPel(t);drawBoars(t);rtDraw(t);if(ZN)zonaSky(t);
+ drawTren(t);roadDraw();drawPel(t);drawBoars(t);rtDraw(t);if(ZN)zonaSky(t);
  // ondas del ladrido
  for(const e of EYES){const k=e.t/.7;if(k>=1)continue;ctx.strokeStyle=`rgba(255,214,120,${.7*(1-k)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,22+k*120,e.h-.45,e.h+.45);ctx.stroke()}
  for(const b of BARKS){const d=b.dog,k=b.t/1.2;if(k>=1)continue;ctx.strokeStyle=`rgba(255,240,210,${.55*(1-k)})`;ctx.lineWidth=2.5;for(let j=0;j<3;j++){const r=20+k*200+j*16;ctx.beginPath();ctx.arc(d.x,d.y,r,d.h-.7,d.h+.7);ctx.stroke()}}
@@ -9964,6 +9972,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  // bosque espeso alrededor del campo (decorado pintado una vez; las ovejas no entran: ver collide)
  if(L.forest){const fd=L.forest.d,band=950,sp=58;for(let y=-fd-band;y<H+fd+band;y+=sp)for(let x=-fd-band;x<W+fd+band;x+=sp){const jx=x+rnd(-20,20),jy=y+rnd(-20,20),out=Math.max(-fd-jx,jx-W-fd,-fd-jy,jy-H-fd);if(out<rnd(0,30))continue;
   const cr=rnd(34,54)+Math.min(14,out*.03);deco.push({x:jx,y:jy,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)})}}
+ if(L.roads)for(const r of L.roads)deco=deco.filter(o=>Math.abs((r.eix==='v'?o.x:o.y)-r.c)>o.cr+roadW(r)/2+30);
  if(L.tren)deco=deco.filter(o=>Math.abs(o.x-L.tren.x)>o.cr+60);if(L.tren2)deco=deco.filter(o=>Math.abs(o.x-L.tren2.x)>o.cr+60);
  if(L.sea){deco=deco.filter(o=>!seaIn(o.x,o.y,o.cr+50));for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.kind!=="car"&&seaIn(o.x,o.y,(o.cr||o.r||20)+50))obs.splice(i,1)}}
  // el far: a la punta de roca, una mica per sobre d'on comences (la travessia va de far a far)
@@ -9982,7 +9991,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
 function reset(){
  $('fail').classList.remove('on');herdReset();if(paused)setPause(false);closeRadial();endAim();sheep=Array.from({length:N},newSheep);{const b=sheep[(Math.random()*sheep.length)|0];if(b){b.black=true;b.sz=Math.max(b.sz,1);b.sp=Math.max(.95,Math.min(1.05,b.sp))}}if(!SPR.body)sheepSprites();for(const s of sheep)sheepVar(s);   // la oveja negra: siempre hay una
  tg.clearRect(-TM,-TM-OT,W+2*TM,H+2*TM+OT);pg.clearRect(0,0,W,H);
- phase='play';t0=T;calmAcc=0;calmT=0;endK=0;resetHaz();trenReset();pelReset();rtReset();
+ phase='play';t0=T;calmAcc=0;calmT=0;endK=0;resetHaz();trenReset();roadReset();pelReset();rtReset();
  flockStats();spawnDogs(dogs.length||2);ptrs.clear();shepReset();if(L.sea){for(const a of [...sheep,...dogs,SH])if(a&&seaIn(a.x,a.y,50))a.x=seaMx(seaX(a.y)+60+Math.random()*40);flockStats()}if(SH&&!homeOn()&&!L.esc){let n=0;try{n=+localStorage.getItem('gos.pastor')||0}catch(e){}if(n<3)playFree(()=>{if(phase==='play'&&SH&&!homeOn()&&hint.classList.contains('off')){toast(t('shep.intro'),6);try{localStorage.setItem('gos.pastor',n+1)}catch(e){}}},n?4200:6500)}
  if(RACE)raceReset();setView(false);if(reduce){introT=0;cam.x=F.cx;cam.y=F.cy;cam.s=Math.max(vw,vh)/1180*cam.z}else{introT=3.2;cam.x=W/2;cam.y=H/2;cam.s=Math.min(vw/W,vh/H)*.97}$('end').classList.remove('on');chips();wolfWarn();
  if(CONC&&!yardOn)concSetup();
@@ -20208,6 +20217,49 @@ function trenStartSnd(){if(!AC||trenRum)return;const src=AC.createBufferSource()
  const am=AC.createOscillator(),ag=AC.createGain();am.type='square';am.frequency.value=3.2;ag.gain.value=.35;am.connect(ag).connect(g.gain);src.start();am.start();trenRum={src,am,g,p}}
 function trenStopSnd(){if(!trenRum)return;const r=trenRum;trenRum=null;try{r.g.gain.setTargetAtTime(0,AC.currentTime,.3);setTimeout(()=>{try{r.src.stop();r.am.stop()}catch(e){}},1500)}catch(e){}}
 // la vía, pintada una vez en el suelo
+
+// ---------- carreteres: els cotxes hi passen de pressa i no s'aturen pel ramat fins a l'últim moment.
+// Si en Quim es planta al mig de la carretera, els cotxes el veuen de lluny, frenen i esperen: llavors el ramat pot creuar.
+// Amb el tren això no es pot fer. Una carretera pot ser d'un sentit o de dos, amb pocs o molts cotxes.
+let ROADS=[],RCARS=[],ROADSEEN=0,ROADQ=0;
+const roadW=r=>r.sentits===1?78:132;
+function roadReset(){ROADS=[];RCARS=[];ROADSEEN=0;ROADQ=0;if(!L||!L.roads||!L.roads.length||yardOn)return;
+ for(const r of L.roads){const v=r.eix==='v',len=v?H:W,sg=v?-1:1,lanes=r.sentits===1?[{o:0,dir:r.dir}]:[{o:32*sg,dir:1},{o:-32*sg,dir:-1}];
+  const R={...r,v,len,lanes:lanes.map(l=>({...l,t:rnd(.5,3)}))};ROADS.push(R);
+  // ja hi ha cotxes circulant quan arribes
+  for(const ln of R.lanes){const n=r.cotxes==='molts'?3:1;for(let k=0;k<n;k++)roadCar(R,ln,rnd(0,len))}}}
+function roadCar(R,ln,p){if(RCARS.some(c=>c.ln===ln&&Math.abs(c.p-p)<170))return;
+ const c={R,ln,dir:ln.dir,p,lat:R.c+ln.o,v:rnd(170,230),vm:rnd(190,250),col:['#c0392b','#2e6da4','#e8e6e0','#2b2b2e','#5e6a74','#d9a441','#3f7f4f'][(Math.random()*7)|0],beep:0,hcd:0,x:0,y:0,h:0};roadPos(c);RCARS.push(c)}
+function roadPos(c){const R=c.R;if(R.v){c.x=c.lat;c.y=c.p;c.h=c.dir>0?Math.PI/2:-Math.PI/2}else{c.x=c.p;c.y=c.lat;c.h=c.dir>0?0:Math.PI}}
+const roadOn=(R,o,m)=>Math.abs((R.v?o.x:o.y)-R.c)<roadW(R)/2+(m||0);
+function roadUpd(dt){if(!ROADS.length)return;for(const c of RCARS){if(c.beep>0)c.beep-=dt;if(c.hcd>0)c.hcd-=dt}if(phase!=='play')return;
+ for(const R of ROADS){for(const ln of R.lanes){ln.t-=dt;if(ln.t<=0){const cd=R.cotxes==='molts'?[1.5,3.2]:[4.5,9];ln.t=rnd(cd[0],cd[1]);roadCar(R,ln,ln.dir>0?-260:R.len+260)}}
+  if(!ROADSEEN&&F.n&&!DLG&&Math.abs((R.v?F.cx:F.cy)-R.c)<650){ROADSEEN=1;showHint(t(L.noShep?'road.hint0':'road.hint'),8)}}
+ for(const c of RCARS){const R=c.R,al=o=>((R.v?o.y:o.x)-c.p)*c.dir,lt=o=>Math.abs((R.v?o.x:o.y)-c.lat);let lim=1e9,who=null;
+  // en Quim al mig de la carretera: el veuen de lluny i paren abans
+  if(SH&&roadOn(R,SH,14)){const d=al(SH);if(d>-30&&d<560){lim=Math.min(lim,d-95);if(d<560&&c.v>40&&!ROADQ){ROADQ=1}}}
+  for(const s of sheep){if(s.inPen||lt(s)>30)continue;const d=al(s);if(d>0&&d<150&&d-50<lim){lim=d-50;who=s}}
+  for(const g of dogs){if(lt(g)>30)continue;const d=al(g);if(d>0&&d<150&&d-50<lim){lim=d-50;who=who||g}}
+  for(const o of RCARS)if(o!==c&&o.ln===c.ln){const d=(o.p-c.p)*c.dir;if(d>0&&d-92<lim)lim=d-92}
+  let want=c.vm;if(lim<1e9)want=Math.min(want,Math.max(0,lim*1.7));
+  c.v+=(want-c.v)*Math.min(1,dt*(want<c.v?7:1.1));if(c.v<0)c.v=0;c.p+=c.dir*c.v*dt;roadPos(c);
+  // frenada de cop davant del ramat: pita i les ovelles s'espanten
+  if(who&&c.hcd<=0&&c.v<70){c.hcd=rnd(2.2,3.5);taxiHonk(c);for(const s of sheep){if(s.inPen)continue;const dd=Math.hypot(s.x-c.x,s.y-c.y);if(dd<200){const b=Math.atan2(s.y-c.y,s.x-c.x)+rnd(-.7,.7);s.st=1;s.bolt=rnd(.8,1.5);s.bx=Math.cos(b);s.by=Math.sin(b)}}}
+  // un cotxe que passa ràpid a tocar també les espanta
+  if(c.v>120)for(const s of sheep){if(s.inPen||s.bolt>0)continue;const d=al(s);if(d>-40&&d<190&&lt(s)<80){const b=Math.atan2(s.y-c.y,s.x-c.x)+rnd(-.5,.5);s.st=Math.min(1,s.st+.5);s.bolt=rnd(.5,1);s.bx=Math.cos(b);s.by=Math.sin(b)}}
+  for(const s of sheep)if(!s.inPen)carPush(c,s,6*s.sz);for(const d of dogs)carPush(c,d,9);if(SH)carPush(c,SH,9)}
+ RCARS=RCARS.filter(c=>c.p>-400&&c.p<c.R.len+400)}
+function drawRoads(g){if(!L.roads)return;for(const r of L.roads){const w=roadW(r),v=r.eix==='v',a=v?YA:XA,b=v?YB:XB,R=(p0,q0,p1,q1)=>v?g.fillRect(r.c+q0,p0,q1-q0,p1-p0):g.fillRect(p0,r.c+q0,p1-p0,q1-q0);
+  g.fillStyle='rgba(120,100,70,.35)';R(a,-w/2-10,b,w/2+10);g.fillStyle='#55585b';R(a,-w/2,b,w/2);
+  for(let i=0;i<(b-a)*w/90;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.07)';const p=rnd(a,b),q=rnd(-w/2,w/2);R(p,q,p+rnd(2,5),q+rnd(2,5))}
+  g.fillStyle='rgba(240,240,232,.85)';R(a,-w/2+6,b,-w/2+9);R(a,w/2-9,b,w/2-6);
+  if(r.sentits!==1)for(let p=a;p<b;p+=70)R(p,-2,p+38,2);
+  else{g.fillStyle='rgba(240,240,232,.6)';for(let p=a+200;p<b;p+=520){const d=r.dir;g.save();if(v){g.translate(r.c,p);g.rotate(d>0?0:Math.PI)}else{g.translate(p,r.c);g.rotate(d>0?-Math.PI/2:Math.PI/2)}g.beginPath();g.moveTo(0,16);g.lineTo(-9,2);g.lineTo(-3,2);g.lineTo(-3,-16);g.lineTo(3,-16);g.lineTo(3,2);g.lineTo(9,2);g.closePath();g.fill();g.restore()}}}}
+function roadDraw(){for(const c of RCARS){if(c.x<XA-100||c.x>XB+100||c.y<YA-100||c.y>YB+100)continue;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.h);
+  ctx.fillStyle='rgba(0,0,0,.28)';rr(-27,-10,58,26,6);ctx.fill();ctx.fillStyle=c.col;rr(-30,-13,60,26,6);ctx.fill();
+  ctx.fillStyle='rgba(30,40,50,.75)';ctx.fillRect(6,-10,10,20);ctx.fillRect(-20,-10,8,20);ctx.fillStyle=shade(c.col,-.12);ctx.fillRect(-10,-10,15,20);
+  if(c.v<30&&c.v<c.vm){ctx.fillStyle='rgba(255,60,40,.85)';ctx.fillRect(-31,-11,3,6);ctx.fillRect(-31,5,3,6)}
+  ctx.restore()}}
 function drawRails(g){if(!L.tren)return;for(const j of [L.tren,L.tren2])if(j)drawRails1(g,j)}
 function drawRails1(g,J){const x=J.x,y0=YA,y1=YB,py=J.paso;
  g.fillStyle='rgba(60,52,40,.25)';g.fillRect(x-48,y0,96,y1-y0);
@@ -20253,7 +20305,7 @@ function frameBody(now){
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
  for(const e of EYES)e.t+=dt;if(EYES.length&&EYES[0].t>.7){const tl=EYES.told;EYES=EYES.filter(e=>e.t<=.7);EYES.told=tl}
  if(yardOn&&L.casa){if(yardFull&&!DLG){vUpd(dt);if(VARR)varrUpd(dt);else if(varrDue()&&!VARRQ){VARRQ=1;whenFree(()=>{VARRQ=0;if(varrDue())varrStart()},600)}evNews()}if(ASM)asmUpd(dt);if(!DLG)mxUpd(dt);for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);try{adTick(dt);adAuto(dt)}catch(e){}if(toyOwn('pilota'))updBall(dt);updToys(dt);turUpd(dt)}
- else{keyboard();flockStats();herdPlan(dt);for(const d of dogs){try{updDog(d,dt)}catch(e){if(frameErr++<5)console.error(e)}}dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);if(L.prac){farmUpd(dt);turFarm(dt)}escTut(dt);trenUpd(dt);pelUpd(dt);RIOCD-=dt;packUpd(dt);boarUpd(dt);rtUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(VSH)shootUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt);if(DRH)drhUpd(dt)}
+ else{keyboard();flockStats();herdPlan(dt);for(const d of dogs){try{updDog(d,dt)}catch(e){if(frameErr++<5)console.error(e)}}dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);if(L.prac){farmUpd(dt);turFarm(dt)}escTut(dt);trenUpd(dt);roadUpd(dt);pelUpd(dt);RIOCD-=dt;packUpd(dt);boarUpd(dt);rtUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(VSH)shootUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt);if(DRH)drhUpd(dt)}
  if(phase==='play'){calmAcc+=(L.nervios?0:1-F.st)*dt;calmT+=dt;if(RACE)raceUpd(dt);if(CONC)concUpd(dt);else if(HIPM)hipmUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}
  else endK=Math.min(1,endK+dt*.35);
  updFx(dt);upFxUpd(dt);if(L.casa)owlUpd(dt);if(MSHOW)msUpd(dt);if(KEN&&KEN.upq&&KEN.upq.length&&!UPFX)upFxPend();updCam(dt);topLayout();if(radialDog)placeRadial();

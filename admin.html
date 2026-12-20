@@ -120,6 +120,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
    <button type="button" data-t="corral">Corral</button>
    <button type="button" data-t="tren">Tren</button>
    <button type="button" data-t="matoll">Matoll</button>
+   <button type="button" data-t="carretera">Carretera</button>
    <span class="sep"></span>
    <button type="button" id="bUndo" title="Cmd+Z">Desfés</button>
    <button type="button" id="bRedo" title="Cmd+Shift+Z">Refés</button>
@@ -299,7 +300,7 @@ const HELP={sel:'Toca un element per triar-lo. Arrossega\'l per moure\'l, o arro
  muro:'Toca el mapa punt a punt per dibuixar el mur. Quan acabis, toca «Fet» (o Intro). Deixa forats perquè passin les ovelles (mínim 150).',barranco:'Toca el mapa punt a punt i, per acabar, «Fet». Després, a la dreta, tria cap a quin costat és el buit.',
  rio:'Toca punts d\'una punta a l\'altra del mapa i, per acabar, «Fet». Només hi ha un riu.',puente:'Arrossega un rectangle sobre el riu. Ha de quedar recte amb el camí.',estanque:'Clica al centre i arrossega per la mida.',
  casa:'Arrossega al mapa per fer el rectangle de la casa (o toca un cop i surt de mida normal). Queda posada en deixar anar.',calle:'Arrossega al mapa per fer el rectangle d\'empedrat. Queda posat en deixar anar.',camino:'Toca punts des de la sortida fins a la porta del corral i, per acabar, «Fet». El camí d\'abans se substitueix.',
- salida:'Clica on comencen les ovelles.',corral:'Arrossega el corral. Després tria el costat de la porta.',tren:'Clica on passa la via (vertical); on cliques, és el pas a nivell.',matoll:'Toca on vols un matoll: les ovelles s\'hi enganxen i un gos les ha de treure.'};
+ salida:'Clica on comencen les ovelles.',corral:'Arrossega el corral. Després tria el costat de la porta.',tren:'Clica on passa la via (vertical); on cliques, és el pas a nivell.',carretera:'Toca on passa la carretera. A la dreta tries si va de dalt a baix o d\'esquerra a dreta, un o dos sentits i si hi passen pocs o molts cotxes. En Quim, plantat al mig, atura els cotxes.',matoll:'Toca on vols un matoll: les ovelles s\'hi enganxen i un gos les ha de treure.'};
 function setTool(t){tool=t;draft=null;for(const b of document.querySelectorAll('#tools [data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===t));topts();draw()}
 function topts(){if(draft){$('topts').innerHTML=`<button type="button" class="pri" data-fet="1" style="padding:7px 18px;font-size:14px">Fet</button><button type="button" data-cancel="1">Cancel·la</button><span>${draft.pts.length<2?'Toca on va el punt següent.':`${draft.pts.length} punts. Toca per afegir-ne més, o «Fet» per acabar.`}</span>`;return}
  let h=`<span>${HELP[tool]||''}</span>`;
@@ -324,6 +325,7 @@ const hRect=h=>[h.x-h.w/2,h.y-h.h/2,h.x+h.w/2,h.y+h.h/2];
 function hitAt(p){const tol=12/view.s;
  if(lv.start&&Math.hypot(p[0]-lv.start[0],p[1]-lv.start[1])<60)return {t:'start'};
  for(let i=(lv.matolls||[]).length-1;i>=0;i--){const m=lv.matolls[i];if(Math.hypot(p[0]-m[0],p[1]-m[1])<40)return {t:'mat',i}}
+ for(let i=(lv.carreteres||[]).length-1;i>=0;i--){const r=lv.carreteres[i],w=r.sentits===1?78:132;if(Math.abs((r.eix==='h'?p[1]:p[0])-r.c)<w/2)return {t:'road',i}}
  if(lv.tren&&Math.abs(p[0]-lv.tren.x)<20+tol)return {t:'tren'};
  for(let i=lv.walls.length-1;i>=0;i--)if(polyD(p,lv.walls[i].points)[0]<14+tol)return {t:'wall',i};
  if(inR(p,lv.pen.rect,10))return {t:'pen'};
@@ -355,7 +357,7 @@ function moveSel(s,dx,dy){const mv=a=>a.forEach(q=>{q[0]+=dx;q[1]+=dy});
  if(s.t==='wall')mv(lv.walls[s.i].points);if(s.t==='cliff')mv(lv.barrancos[s.i].points);if(s.t==='river'){mv(lv.river.points);if(lv.river.bridge){const b=lv.river.bridge;b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}}
  if(s.t==='route')mv(lv.route);if(s.t==='house'){lv.houses[s.i].x+=dx;lv.houses[s.i].y+=dy}if(s.t==='paved'){const r=lv.empedrado[s.i];r[0]+=dx;r[2]+=dx;r[1]+=dy;r[3]+=dy}
  if(s.t==='bridge'){const b=lv.river.bridge;b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}if(s.t==='pen'){const r=lv.pen.rect;r[0]+=dx;r[2]+=dx;r[1]+=dy;r[3]+=dy;const P=lv.pen;if(P.gate==='left'){P.gateRange[0]+=dy;P.gateRange[1]+=dy}else{P.gateRange[0]+=dx;P.gateRange[1]+=dx}}
- if(s.t==='pond'){lv.pond.center[0]+=dx;lv.pond.center[1]+=dy}if(s.t==='mat'){lv.matolls[s.i][0]+=dx;lv.matolls[s.i][1]+=dy}if(s.t==='start'){lv.start[0]+=dx;lv.start[1]+=dy}if(s.t==='tren')lv.tren.x+=dx}
+ if(s.t==='pond'){lv.pond.center[0]+=dx;lv.pond.center[1]+=dy}if(s.t==='mat'){lv.matolls[s.i][0]+=dx;lv.matolls[s.i][1]+=dy}if(s.t==='start'){lv.start[0]+=dx;lv.start[1]+=dy}if(s.t==='tren')lv.tren.x+=dx;if(s.t==='road'){const r=lv.carreteres[s.i];r.c+=r.eix==='h'?dy:dx}}
 function fixGate(){const P=lv.pen,[x0,y0,x1,y1]=P.rect,w=Math.abs(P.gateRange[1]-P.gateRange[0])||130,c=P.gate==='left'?(y0+y1)/2:(x0+x1)/2,lo=P.gate==='left'?y0:x0,hi=P.gate==='left'?y1:x1;
  const a=Math.max(lo+10,Math.min(hi-10-w,c-w/2));P.gateRange=[r5(a),r5(a+w)]}
 
@@ -372,6 +374,7 @@ cv.addEventListener('pointerdown',e=>{if(!lv)return;cv.setPointerCapture(e.point
   sel=hit;selPanel();draw();if(hit){snap();drag={body:true,last:q,moved:false}}else pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};return}
  if(tool==='salida'){snap();lv.start=q;if(lv.route.length)lv.route[0]=q.slice();sel={t:'start'};changed();selPanel();return}
  if(tool==='matoll'){snap();lv.matolls=lv.matolls||[];lv.matolls.push([q[0],q[1],8]);sel={t:'mat',i:lv.matolls.length-1};changed();selPanel();return}
+ if(tool==='carretera'){snap();lv.carreteres=lv.carreteres||[];lv.carreteres.push({eix:'v',c:Math.round(q[0]),sentits:2,cotxes:'pocs'});sel={t:'road',i:lv.carreteres.length-1};changed();selPanel();return}
  if(tool==='tren'){snap();lv.tren={x:q[0],paso:q[1],primero:12,len:640,v:400,...(lv.tren||{}),x:q[0],paso:q[1]};sel={t:'tren'};changed();selPanel();return}
  if(['casa','calle','corral','puente'].includes(tool)){if(tool==='puente'&&!lv.river){toast('Primer dibuixa el riu');return}snap();drag={rect:tool,a:q,b:q};return}
  if(tool==='estanque'){snap();lv.pond={center:q,radius:60};drag={pond:true};return}
@@ -418,7 +421,7 @@ addEventListener('keyup',e=>{if(e.key===' ')space=false});
 function selPts(){const s=sel;if(!s)return null;return s.t==='wall'?lv.walls[s.i].points:s.t==='cliff'?lv.barrancos[s.i].points:s.t==='river'?lv.river.points:s.t==='route'?lv.route:null}
 function del(){const s=sel;if(!s||['start','pen','route'].includes(s.t))return;snap();
  if(s.t==='wall')lv.walls.splice(s.i,1);if(s.t==='cliff')lv.barrancos.splice(s.i,1);if(s.t==='house')lv.houses.splice(s.i,1);if(s.t==='paved')lv.empedrado.splice(s.i,1);
- if(s.t==='river')delete lv.river;if(s.t==='bridge')lv.river.bridge=null;if(s.t==='pond')delete lv.pond;if(s.t==='tren')delete lv.tren;if(s.t==='mat'){lv.matolls.splice(s.i,1);if(!lv.matolls.length)delete lv.matolls}sel=null;changed();selPanel()}
+ if(s.t==='river')delete lv.river;if(s.t==='bridge')lv.river.bridge=null;if(s.t==='pond')delete lv.pond;if(s.t==='tren')delete lv.tren;if(s.t==='road'){lv.carreteres.splice(s.i,1);if(!lv.carreteres.length)delete lv.carreteres}if(s.t==='mat'){lv.matolls.splice(s.i,1);if(!lv.matolls.length)delete lv.matolls}sel=null;changed();selPanel()}
 function dup(){const s=sel;if(!s)return;snap();const off=30;
  if(s.t==='wall'){lv.walls.push({type:lv.walls[s.i].type,points:lv.walls[s.i].points.map(q=>[q[0]+off,q[1]+off])});sel={t:'wall',i:lv.walls.length-1}}
  else if(s.t==='house'){const h={...lv.houses[s.i]};h.x+=h.w+10;lv.houses.push(h);sel={t:'house',i:lv.houses.length-1}}
@@ -426,7 +429,7 @@ function dup(){const s=sel;if(!s)return;snap();const off=30;
  else{undo.pop();return}changed();selPanel()}
 
 // ---------- panell de l'element triat ----------
-const TN={mat:'Matoll',wall:'Mur',cliff:'Barranc',house:'Casa',paved:'Empedrat',river:'Riu',bridge:'Pont',pond:'Bassa',route:'Camí',start:'Sortida',pen:'Corral',tren:'Tren'};
+const TN={road:'Carretera',mat:'Matoll',wall:'Mur',cliff:'Barranc',house:'Casa',paved:'Empedrat',river:'Riu',bridge:'Pont',pond:'Bassa',route:'Camí',start:'Sortida',pen:'Corral',tren:'Tren'};
 function num(lbl,val,key){return `<div><label>${lbl}</label><input type="number" step="5" data-k="${key}" value="${Math.round(val*10)/10}"></div>`}
 function selPanel(){const s=sel,b=$('selBox');if(!s||!lv){b.innerHTML='';return}let h=`<h2>${TN[s.t]}</h2>`;
  if(s.t==='wall'){const w=lv.walls[s.i];h+=`<div class="grid4" style="grid-template-columns:repeat(3,1fr)">${WT.map(([k,n])=>`<button type="button" data-set="type" data-v="${k}" aria-pressed="${w.type===k}">${n}</button>`).join('')}</div><p class="note">${w.points.length} punts. Doble clic a la línia per afegir-ne.</p>`}
@@ -444,6 +447,7 @@ function selPanel(){const s=sel,b=$('selBox');if(!s||!lv){b.innerHTML='';return}
  if(s.t==='river')h+=`<div class="grid2">${num('Amplada',lv.river.width,'rw')}</div><p class="note">${lv.river.bridge?'Té pont.':'<b>No té pont</b>: les ovelles no el podran creuar.'}</p>`;
  if(s.t==='pond')h+=`<div class="grid2">${num('X',lv.pond.center[0],'pc0')}${num('Y',lv.pond.center[1],'pc1')}${num('Radi',lv.pond.radius,'pr')}</div>`;
  if(s.t==='start')h+=`<div class="grid2">${num('X',lv.start[0],'s0')}${num('Y',lv.start[1],'s1')}</div>`;
+ if(s.t==='road'){const r=lv.carreteres[s.i],o=(k,v,n)=>`<option value="${v}" ${String(r[k]??'')===String(v)?'selected':''}>${n}</option>`;h+=`<div class="grid2"><div><label>Direcció</label><select data-rd="eix">${o('eix','v','De dalt a baix')}${o('eix','h','D\'esquerra a dreta')}</select></div><div><label>Sentits</label><select data-rd="sentits">${o('sentits',2,'Dos')}${o('sentits',1,'Un')}</select></div><div><label>Cotxes</label><select data-rd="cotxes">${o('cotxes','pocs','Pocs')}${o('cotxes','molts','Molts')}</select></div>${r.sentits===1?`<div><label>Cap on van</label><select data-rd="dir">${o('dir',1,r.eix==='h'?'Cap a la dreta':'Cap avall')}${o('dir',-1,r.eix==='h'?'Cap a l\'esquerra':'Cap amunt')}</select></div>`:''}${num('On és (X o Y)',r.c,'rc')}</div>`}
  if(s.t==='tren'){const T=lv.tren;h+=`<div class="grid2">${num('Via (X)',T.x,'tx')}${num('Pas a nivell (Y)',T.paso,'tp')}${num('Primer tren (s)',T.primero||12,'t1')}${num('Llarg del tren',T.len||640,'tl')}${num('Velocitat',T.v||400,'tv')}</div>`}
  if(s.t==='mat')h+=`<div class="grid2">${num('X',lv.matolls[s.i][0],'m0')}${num('Y',lv.matolls[s.i][1],'m1')}${num('Quantes ovelles hi caben',lv.matolls[s.i][2]||8,'m2')}</div>`;
  if(s.t==='route')h+=`<p class="note">${lv.route.length} punts, de la sortida al corral.</p>`;
@@ -461,7 +465,7 @@ $('selBox').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  if(t.dataset.set==='gate'){lv.pen.gate=t.dataset.v;fixGate()}
  if(t.dataset.set==='ptype')lv.pen.type=t.dataset.v;
  changed()});
-$('selBox').addEventListener('change',e=>{const i=e.target.closest('[data-k]');if(!i||!sel)return;const k=i.dataset.k,v=i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value,s=sel;snap();
+$('selBox').addEventListener('change',e=>{const rd=e.target.closest('[data-rd]');if(rd&&sel&&sel.t==='road'){snap();const r=lv.carreteres[sel.i],k=rd.dataset.rd;r[k]=k==='sentits'||k==='dir'?+rd.value:rd.value;if(r.sentits!==1)delete r.dir;else r.dir=r.dir||1;changed();selPanel();return}const i=e.target.closest('[data-k]');if(!i||!sel)return;const k=i.dataset.k,v=i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value,s=sel;snap();
  if(s.t==='house'){const o=lv.houses[s.i];if(k==='plaza'){if(v)o.plaza=1;else delete o.plaza}else o[k]=v}
  if(/^r\d$/.test(k)){const r=s.t==='paved'?lv.empedrado[s.i]:s.t==='bridge'?lv.river.bridge:lv.pen.rect;r[+k[1]]=v;if(s.t==='pen')fixGate()}
  if(k==='stone'){if(v)lv.river.stone=1;else delete lv.river.stone}
@@ -469,6 +473,7 @@ $('selBox').addEventListener('change',e=>{const i=e.target.closest('[data-k]');i
  if(k==='rw')lv.river.width=Math.max(30,v);if(k==='pc0')lv.pond.center[0]=v;if(k==='pc1')lv.pond.center[1]=v;if(k==='pr')lv.pond.radius=Math.max(30,v);
  if(k==='m0')lv.matolls[s.i][0]=v;if(k==='m1')lv.matolls[s.i][1]=v;if(k==='m2')lv.matolls[s.i][2]=Math.max(1,v);
  if(k==='s0')lv.start[0]=v;if(k==='s1')lv.start[1]=v;
+ if(k==='rc')lv.carreteres[s.i].c=v;
  if(k==='tx')lv.tren.x=v;if(k==='tp')lv.tren.paso=v;if(k==='t1')lv.tren.primero=v;if(k==='tl')lv.tren.len=v;if(k==='tv')lv.tren.v=v;
  changed()});
 
@@ -491,6 +496,7 @@ function draw(){const d=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.fillSt
  if(lv.river&&lv.river.bridge){const b=lv.river.bridge,st=lv.river.stone;g.fillStyle=st?'#b7ad9a':'#9a7a4e';g.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);g.strokeStyle=st?'#857a66':'#5e3f22';g.lineWidth=6;g.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
  for(const c of lv.barrancos||[]){g.lineCap='round';g.strokeStyle='#7a4a32';g.lineWidth=18;line(c.points);g.stroke();g.strokeStyle='rgba(40,20,10,.7)';g.lineWidth=5;
   const P=c.points;for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*(c.lado||1),ny=(b[0]-a[0])/l*(c.lado||1);for(let s=15;s<l;s+=34){const x=a[0]+(b[0]-a[0])*s/l,y=a[1]+(b[1]-a[1])*s/l;g.beginPath();g.moveTo(x,y);g.lineTo(x+nx*34,y+ny*34);g.stroke()}}}
+ for(const r of lv.carreteres||[]){const w=r.sentits===1?78:132;g.fillStyle='#55585b';if(r.eix==='h')g.fillRect(-600,r.c-w/2,Wd+1200,w);else g.fillRect(r.c-w/2,-600,w,Hd+1200);g.fillStyle='#eee';if(r.sentits!==1)for(let p=-600;p<(r.eix==='h'?Wd:Hd)+600;p+=70){if(r.eix==='h')g.fillRect(p,r.c-2,38,4);else g.fillRect(r.c-2,p,4,38)}}
  if(lv.tren){const T=lv.tren;g.strokeStyle='#5a4a3a';g.lineWidth=26;g.beginPath();g.moveTo(T.x,-600);g.lineTo(T.x,Hd+600);g.stroke();g.strokeStyle='#bfbfbf';g.lineWidth=3;for(const o of [-8,8]){g.beginPath();g.moveTo(T.x+o,-600);g.lineTo(T.x+o,Hd+600);g.stroke()}
   g.fillStyle='#e8d9a0';g.fillRect(T.x-40,T.paso-40,80,80);g.fillStyle='#c33';g.fillRect(T.x-48,T.paso-48,12,12);g.fillRect(T.x+36,T.paso+36,12,12)}
  // corral
@@ -526,6 +532,7 @@ function outline(s,col){g.save();g.strokeStyle=col;g.lineWidth=3/view.s;g.setLin
  if(s.t==='pond'){g.beginPath();g.arc(lv.pond.center[0],lv.pond.center[1],lv.pond.radius+6,0,7);g.stroke()}
  if(s.t==='start'){g.beginPath();g.arc(lv.start[0],lv.start[1],62,0,7);g.stroke()}
  if(s.t==='tren'){g.strokeRect(lv.tren.x-30,-600,60,H()+1200)}
+ if(s.t==='road'){const r=lv.carreteres[s.i],w=r.sentits===1?78:132;if(r.eix==='h')g.strokeRect(-600,r.c-w/2,W()+1200,w);else g.strokeRect(r.c-w/2,-600,w,H()+1200)}
  g.restore()}
 
 // ---------- comprovar ----------
