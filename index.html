@@ -8291,7 +8291,8 @@ const ptsAny=()=>KEN&&KEN.dogs.some(o=>stageOf(o)!=='jubilado'&&canAny(o));
 // cada perro aguanta unos paisajes al día (resistencia, edad y camas); cansado trabaja igual, pero con menos fuelle y aprende menos.
 // Se recupera solo con el tiempo (en un día), y antes con buena comida.
 const perDay=o=>{const st=dogStats(o),sg=stageOf(o);return Math.max(1,1+Math.floor(st[2]*.5)-(sg==='cachorro'||sg==='veterano'?1:0)+Math.floor((upL('cama')+1)/2))};
-function fatNow(o){if(!o.fat)return 0;if((o.fatT||0)>GT()+864e5*2)o.fatT=GT();const h=(GT()-(o.fatT||0))/864e5;return Math.max(0,o.fat-h*perDay(o)*(1+.25*upL('pienso')))}
+// durant la història principal (més arcade, per aprendre) ni els gossos ni en Quim es cansen
+function fatNow(o){if(!o.fat)return 0;try{if(salStory())return 0}catch(e){}if((o.fatT||0)>GT()+864e5*2)o.fatT=GT();const h=(GT()-(o.fatT||0))/864e5;return Math.max(0,o.fat-h*perDay(o)*(1+.25*upL('pienso')))}
 const tired=o=>fatNow(o)>=perDay(o)-.001;
 const restIn=o=>{const f=fatNow(o)-perDay(o)+1;return f<=0?0:f/(perDay(o)*(1+.25*upL('pienso')))*24};   // horas hasta poder trabajar a tope
 // ---------- tu casa: mejoras para el bienestar de los perros ----------
