@@ -20887,26 +20887,33 @@ function tracReset(){TRACS=[];if(!L||!L.tractors||!L.tractors.length||yardOn)ret
  for(const o of L.tractors){const [x0,y0,x1,y1]=o.rect,hor=(x1-x0)>=(y1-y0),gap=46,n=Math.max(1,Math.floor(((hor?y1-y0:x1-x0)-10)/gap)),len=Math.max(40,(hor?x1-x0:y1-y0)-40);
   const T={o,k:TRK[o.feina]?o.feina:'segar',hor,gap,n,len,v:o.v||58,x:0,y:0,h:0,wait:0,bales:[],lastB:0};T.s=rnd(.15,.45)*n*(len+gap);tracPos(T);TRACS.push(T)}}
 // on és el tractor a la distància s de la seva feina: files d'anada i tornada, amb un mig gir a cada punta
-function tracAt(T,s){const [x0,y0]=T.o.rect,P=T.len+T.gap,i=Math.min(T.n-1,Math.max(0,Math.floor(s/P))),u=s-i*P,fw=i%2===0,a0=(T.hor?x0:y0)+20,a1=a0+T.len,b0=(T.hor?y0:x0)+5+T.gap/2;
- let al,cr;if(u<T.len){al=fw?a0+u:a1-u;cr=b0+i*T.gap}else{const q=Math.min(1,(u-T.len)/T.gap);al=fw?a1+Math.sin(q*Math.PI)*16:a0-Math.sin(q*Math.PI)*16;cr=b0+(i+q)*T.gap}
- return T.hor?{x:al,y:cr,i,u,fw}:{x:cr,y:al,i,u,fw}}
-function tracPos(T){const p=tracAt(T,T.s),q=tracAt(T,T.s+3);T.x=p.x;T.y=p.y;T.i=p.i;T.u=p.u;T.fw=p.fw;if(q.x!==p.x||q.y!==p.y)T.h=Math.atan2(q.y-p.y,q.x-p.x)}
+// en acabar el camp no torna a començar de cop: fa mitja volta i el torna a passar al revés, de baix a dalt (i el pinta de l'altre color)
+function tracAt(T,s){const [x0,y0]=T.o.rect,P=T.len+T.gap,k=Math.min(T.n-1,Math.max(0,Math.floor(s/P))),u=s-k*P,R=!!T.rev,i=R?T.n-1-k:k,fw=R?(k%2===0)!==((T.n-1)%2===0):k%2===0,a0=(T.hor?x0:y0)+20,a1=a0+T.len,b0=(T.hor?y0:x0)+5+T.gap/2;
+ let al,cr;if(u<T.len){al=fw?a0+u:a1-u;cr=b0+i*T.gap}else{const q=Math.min(1,(u-T.len)/T.gap);al=fw?a1+Math.sin(q*Math.PI)*16:a0-Math.sin(q*Math.PI)*16;cr=b0+(i+(R?-q:q))*T.gap}
+ return T.hor?{x:al,y:cr,i,k,u,fw}:{x:cr,y:al,i,k,u,fw}}
+function tracPos(T){const p=tracAt(T,T.s),q=tracAt(T,T.s+3);T.x=p.x;T.y=p.y;T.i=p.i;T.row=p.k;T.u=p.u;T.fw=p.fw;if(q.x!==p.x||q.y!==p.y)T.h=Math.atan2(q.y-p.y,q.x-p.x)}
 function tracUpd(dt){if(!TRACS.length||phase!=='play')return;
  for(const T of TRACS){const ca=Math.cos(T.h),sa=Math.sin(T.h);let block=false;
   for(const o of sheep.concat(dogs,SH?[SH]:[])){if(o.inPen)continue;const dx=o.x-T.x,dy=o.y-T.y,f=dx*ca+dy*sa,l=Math.abs(-dx*sa+dy*ca);if(f>0&&f<62&&l<30){block=true;break}}
-  if(block)T.wait+=dt;else{T.wait=0;T.s+=T.v*dt;const P=T.len+T.gap;if(T.s>=T.n*P-1){T.s=0;T.bales=[];T.lastB=0}
+  if(block)T.wait+=dt;else{T.wait=0;T.s+=T.v*dt;const P=T.len+T.gap;if(T.s>=T.n*P-T.gap){T.s=0;T.rev=!T.rev;T.bales=[];T.lastB=0}
    if(T.k==='empacar'&&T.u<T.len&&T.s-T.lastB>150){T.lastB=T.s;T.bales.push([T.x-ca*44,T.y-sa*44,T.h])}}
   tracPos(T);
   // el soroll i la màquina a prop espanten el ramat
   for(const s of sheep){if(s.inPen||s.bolt>0)continue;const d=Math.hypot(s.x-T.x,s.y-T.y);if(d<170){const b=Math.atan2(s.y-T.y,s.x-T.x)+rnd(-.5,.5);s.st=Math.min(1,s.st+(d<90?.6:.3)*dt*4);if(d<110||Math.random()<dt*.6){s.bolt=rnd(.5,1.1);s.bx=Math.cos(b);s.by=Math.sin(b)}}}}}
-function tracField(){for(const T of TRACS){const [x0,y0,x1,y1]=T.o.rect,K=TRK[T.k],w=x1-x0,h=y1-y0;ctx.fillStyle='rgba(60,50,30,.18)';ctx.fillRect(x0-4,y0-4,w+8,h+8);ctx.fillStyle=K.base;ctx.fillRect(x0,y0,w,h);
+function tracField(){for(const T of TRACS){const [x0,y0,x1,y1]=T.o.rect,K=TRK[T.k],w=x1-x0,h=y1-y0,KB=T.rev?K.done:K.base,KD=T.rev?K.base:K.done;
+  // integrat al prat: vora d'herba alta, cantons rodons, colors una mica transparents perquè es vegi el terreny
+  const rr=pd=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0-pd,y0-pd,w+2*pd,h+2*pd,16+pd);else ctx.rect(x0-pd,y0-pd,w+2*pd,h+2*pd)};
+  ctx.save();ctx.fillStyle='rgba(60,80,35,.13)';rr(16);ctx.fill();ctx.fillStyle='rgba(60,80,35,.16)';rr(7);ctx.fill();rr(0);ctx.clip();ctx.globalAlpha=.8;ctx.fillStyle=KB;ctx.fillRect(x0,y0,w,h);
   // les passades ja fetes
-  const b0=(T.hor?y0:x0)+5,a0=(T.hor?x0:y0)+20,A0=(T.hor?x0:y0)+4,A1=(T.hor?x1:y1)-4,sw=T.gap;ctx.fillStyle=K.done;
+  const b0=(T.hor?y0:x0)+5,a0=(T.hor?x0:y0)+20,A0=(T.hor?x0:y0)+4,A1=(T.hor?x1:y1)-4,sw=T.gap;ctx.fillStyle=KD;
   const strip=(i,from,to)=>{if(to<=from)return;const c=b0+i*sw;if(T.hor)ctx.fillRect(from,c,to-from,sw);else ctx.fillRect(c,from,sw,to-from)};
-  for(let i=0;i<T.i;i++)strip(i,A0,A1);
+  for(let j=0;j<T.row;j++)strip(T.rev?T.n-1-j:j,A0,A1);
   if(T.u<T.len){const al=T.fw?a0+T.u:a0+T.len-T.u;if(T.fw)strip(T.i,A0,al);else strip(T.i,al,A1)}else strip(T.i,A0,A1);
   // ratlles de les files
-  ctx.strokeStyle=K.line;ctx.lineWidth=2;for(let i=0;i<=T.n;i++){const c=b0+i*sw;ctx.beginPath();if(T.hor){ctx.moveTo(x0+4,c);ctx.lineTo(x1-4,c)}else{ctx.moveTo(c,y0+4);ctx.lineTo(c,y1-4)}ctx.stroke()}
+  // solcs fins en lloc de ratlles fosques
+  ctx.globalAlpha=1;ctx.strokeStyle='rgba(40,30,15,.08)';ctx.lineWidth=1.2;ctx.beginPath();for(let c=(T.hor?y0:x0)+4;c<(T.hor?y1:x1);c+=8){if(T.hor){ctx.moveTo(x0,c);ctx.lineTo(x1,c)}else{ctx.moveTo(c,y0);ctx.lineTo(c,y1)}}ctx.stroke();
+  ctx.globalAlpha=.35;ctx.strokeStyle=K.line;ctx.lineWidth=1.5;for(let i=1;i<T.n;i++){const c=b0+i*sw;ctx.beginPath();if(T.hor){ctx.moveTo(x0,c);ctx.lineTo(x1,c)}else{ctx.moveTo(c,y0);ctx.lineTo(c,y1)}ctx.stroke()}
+  ctx.restore();
   for(const [bx,by,bh] of T.bales){ctx.save();ctx.translate(bx,by);ctx.rotate(bh);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(3,4,12,10,0,0,TAU);ctx.fill();ctx.fillStyle='#e2c264';ctx.beginPath();ctx.ellipse(0,0,12,10,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(150,110,40,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,0,7,6,0,0,TAU);ctx.stroke();ctx.restore()}}}
 function tracDraw(t){for(const T of TRACS){const K=TRK[T.k];ctx.save();ctx.translate(T.x,T.y);ctx.rotate(T.h);if(T.wait<=0)ctx.translate(0,Math.sin(t*30)*.6);
   // l'eina de darrere
