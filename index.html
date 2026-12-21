@@ -2923,7 +2923,7 @@ const I18N_ES=/*ES-INICIO*/{
  "ob.d.monument":"Un pastor de piedra con su perro. Al pie, los nombres de todos los perros que han trabajado en el pueblo.",
  "ob.d.glorieta":"Un quiosco octogonal para la banda, con banderines y bancos alrededor.",
  "ob.title":"Obras del pueblo",
- "ob.intro":"Aquí se decide qué se construye. Tú propones una obra, los vecinos la votan y, si sale aprobada, la pagas y los albañiles se ponen manos a la obra. Cada pueblo acaba siendo distinto.",
+ "ob.intro":"Aquí se decide qué se construye en el pueblo. Lo paga la caja del pueblo. Lo que marca el camino del pueblo no se vota; lo demás lo propones tú y lo votan los vecinos.",
  "ob.later":"Primero tienes que conocer un poco más a la gente del pueblo.",
  "ob.now":"Obra en marcha",
  "ob.props":"Propuestas",
@@ -3307,7 +3307,7 @@ const I18N_ES=/*ES-INICIO*/{
  "tw.eqd.pista":"En el campo que queda libre: un telesquí y una pista. En invierno se esquía y vienen turistas; en primavera y otoño se baja en bici; en verano, en trineo de hierba.",
  "tw.build":"Hacer la obra",
  "tw.done":"Hecho",
- "tw.dumpNow":"Ahora, en el campo de abajo a la izquierda está el vertedero viejo: todo el pueblo tira allí la basura mezclada y huele mal. Primero hay que arreglarlo.",
+ "tw.dumpNow":"Ahora, en el campo de arriba a la izquierda está el vertedero viejo: todo el pueblo tira allí la basura mezclada y huele mal. Primero hay que arreglarlo.",
  "tw.pistaLock":"La pista de esquí, en el mismo campo, cuando el vertedero sea un punto limpio.",
  "tw.short":"A la caja del pueblo le faltan {n} monedas.",
  "tw.started":"Empiezan las obras: {p}.",
@@ -3743,7 +3743,7 @@ const I18N_ES=/*ES-INICIO*/{
  "dt.pemp":"Pueblo vacío",
  "dt.prec":"Recuperar",
  "dt.preset":"Borrar política",
- "ob.sec":"Obras del pueblo",
+ "ob.sec":"Obras y equipamientos",
  "pf.mh1.0":"Quim, ¿sabes cuánto me quitan de la nómina? Trabajo todo el día y el Ayuntamiento se lo queda todo.",
  "pf.mh1.1":"Josep Maria dice que si pagamos menos, viviremos mejor. Tiene sentido, ¿no? Tiene una ferretería: sabe de números.",
  "pf.mh1.2":"Montse es buena persona, pero cada mes me duele más la nómina que la espalda.",
@@ -7224,7 +7224,21 @@ const I18N_ES=/*ES-INICIO*/{
  "fil.g.ini":"Ve al Ayuntamiento: toca el punto de reciclaje y la escuela. Tú eliges por dónde empiezas.",
  "fil.w.escola2":"la escuela. Lo proponen Montse y Mohamed: hay familias jóvenes que se quedarían, pero sin escuela no pueden. Trae gente joven, impuestos y el AFA.",
  "fil.w.recic2":"el punto de reciclaje. Ya tenemos escuela, pero cuando sopla el mistral el olor del vertedero llega hasta el patio. Es barato y la caja lo puede pagar ya.",
- "fil.lockE2":"Primero, el otro paso del camino del pueblo: el punto de reciclaje. Las demás propuestas vendrán después."}/*ES-FIN*/;
+ "fil.lockE2":"Primero, el otro paso del camino del pueblo: el punto de reciclaje. Las demás propuestas vendrán después.",
+ "obq.now":"En marcha",
+ "obq.todo":"Se puede empezar",
+ "obq.lock":"Más adelante",
+ "obq.done":"Ya hecho",
+ "bar.mn.d":"Menú del día",
+ "bar.mn.n":"Menú de noche",
+ "bar.mn.dSub":"Primero, segundo, postre y café, de 12 a 15. Da más cuerda que un café solo.",
+ "bar.mn.nSub":"Cena caliente, de 19 a 22. Un poco más cara, pero aguantarás bien hasta tarde.",
+ "bar.mn.wk":"Fin de semana: todo un poco más caro.",
+ "bar.mn.shut":"La cocina está cerrada. Comidas de 12 a 15 y cenas de 19 a 22.",
+ "bar.mn.doneD":"Hoy ya has comido. Por la noche, el menú de noche.",
+ "bar.mn.doneN":"Hoy ya has cenado. Mañana, más.",
+ "bar.mn.okD":"Ramon te trae escudella, butifarra con judías y crema quemada. Tienes cuerda para rato.",
+ "bar.mn.okN":"Cena caliente y una buena sobremesa. Esta noche aguantarás bien."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11842,10 +11856,11 @@ function yardSheep(){const P=penR();if(!P||(typeof HIST!=='undefined'&&HIST&&HIS
  for(let k=0;k<np;k++)mk(P,30);for(let k=0;k<nz;k++)mk(PASTZ,24);return out}
 // la pleta: tanca de fusta baixa, amb l'abeurador; el cartell diu quantes n'hi ha
 function drawPast(){if(!pastOn())return;const Z=PASTZ,px=1/cam.s;ctx.fillStyle='rgba(120,160,70,.25)';ctx.fillRect(Z[0],Z[1],Z[2]-Z[0],Z[3]-Z[1]);
- ctx.strokeStyle='#7a5432';ctx.lineWidth=3;ctx.strokeRect(Z[0],Z[1],Z[2]-Z[0],Z[3]-Z[1]);ctx.lineWidth=2;ctx.strokeRect(Z[0]+5,Z[1]+5,Z[2]-Z[0]-10,Z[3]-Z[1]-10);
+ // la tanca deixa el forat de la porta (a dalt, al mig): així, oberta, es veu el pas
+ {const gx=(Z[0]+Z[2])/2;ctx.strokeStyle='#7a5432';for(const [o,lw] of [[0,3],[5,2]]){ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(gx-28,Z[1]+o);ctx.lineTo(Z[0]+o,Z[1]+o);ctx.lineTo(Z[0]+o,Z[3]-o);ctx.lineTo(Z[2]-o,Z[3]-o);ctx.lineTo(Z[2]-o,Z[1]+o);ctx.lineTo(gx+28,Z[1]+o);ctx.stroke()}}
  ctx.fillStyle='#6a4a2c';for(let x=Z[0];x<=Z[2];x+=40){ctx.fillRect(x-3,Z[1]-3,6,6);ctx.fillRect(x-3,Z[3]-3,6,6)}for(let y=Z[1];y<=Z[3];y+=40){ctx.fillRect(Z[0]-3,y-3,6,6);ctx.fillRect(Z[2]-3,y-3,6,6)}
  ctx.fillStyle='#8a6a42';ctx.fillRect(Z[0]+30,Z[3]-40,70,16);ctx.fillStyle='#6fa8c8';ctx.fillRect(Z[0]+34,Z[3]-37,62,10);
- {const gx=(Z[0]+Z[2])/2,op=AD.some(adGateOpen);ctx.fillStyle='#8a6a42';if(op){ctx.save();ctx.translate(gx-28,Z[1]);ctx.rotate(-1.2);ctx.fillRect(0,-3,56,6);ctx.restore()}else{ctx.fillStyle=L.bg||'#6d8f4a';ctx.fillRect(gx-28,Z[1]-4,56,9);ctx.fillStyle='#8a6a42';ctx.fillRect(gx-28,Z[1]-3,56,6);ctx.fillStyle='#5a3e24';ctx.fillRect(gx-2,Z[1]-4,4,8)}}
+ {const gx=(Z[0]+Z[2])/2,op=AD.some(adGateOpen);ctx.fillStyle='#8a6a42';ctx.fillStyle='#5a3e24';ctx.fillRect(gx-32,Z[1]-5,8,10);ctx.fillRect(gx+24,Z[1]-5,8,10);ctx.fillStyle='#8a6a42';if(op){ctx.save();ctx.translate(gx-28,Z[1]);ctx.rotate(-1.35);ctx.fillRect(0,-3,56,6);ctx.restore()}else{ctx.fillRect(gx-28,Z[1]-3,56,6);ctx.fillStyle='#5a3e24';ctx.fillRect(gx-2,Z[1]-4,4,8)}}
  const n=yardFlock()-Math.min(yardFlock(),PENV);drawSign((Z[0]+Z[2])/2,Z[3]+26,t('ram.past',{n:fmtNum(n)}),!!(yardOn&&yardFull))}
 function updYardSheep(dt){const P=penR();if(!P)return;for(const s of sheep){s.ph=(s.ph||0)+dt*1.3;if(s.fol)continue;
   if(s.wait>0){s.wait-=dt;s.vx*=.9;s.vy*=.9;continue}
@@ -12608,7 +12623,7 @@ const salLv=()=>{if(!FEAT.metge||salStory())return 0;const S=salLoad();return S.
 const salSpd=()=>[1,.85,.7,.55][salLv()];
 // ---------- la son d'en Quim: a partir de les onze de la nit camina cada cop més a poc a poc; a les quatre, a dormir. Un cafè al bar dona unes hores més ----------
 const nightKey=()=>gHour()<7?gDay()-1:gDay();
-function qmTired(){try{if(!FEAT.nit||VIS||!yardFull||!HIST.fin)return 0;const h=gHour();if(h>=7&&h<23)return 0;const x=h>=23?h-23:h+1,off=HIST.cafe===nightKey()?3:0;return clamp((x-off)/5,0,1)}catch(e){return 0}}
+function qmTired(){try{if(!FEAT.nit||VIS||!yardFull||!HIST.fin)return 0;const h=gHour();if(h>=7&&h<23)return 0;const x=h>=23?h-23:h+1,nk=nightKey(),mb=HIST.mnD===nk?HIST.mnB||0:0,off=Math.min(6,(HIST.cafe===nk?3:0)+(mb&1?2:0)+(mb&2?4:0));return clamp((x-off)/5,0,1)}catch(e){return 0}}
 const qmSpd=()=>1-.45*qmTired();
 setInterval(()=>{try{const f=qmTired();if(f<=0)return;const nk=nightKey();
  if(HIST.sonH!==nk&&f>.05&&yardFull&&!DLG&&!uiBusy()){HIST.sonH=nk;histSave();showHint(`<p class="story-k">${t('son.t')}</p><p>${t(HIST.cafe===nk?'son.h2':'son.h')}</p>`,9,true)}
@@ -12621,6 +12636,13 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-rotbar]'))retu
 function barDrinkHTML(){if(!FEAT.nit)return '';const D=barDrink(),done=HIST.barD===gDay(),late=gHour()>=21||gHour()<7;
  return `<div class="k-card ba-dr"><div class="k-name"><b>${t('bar.dr.'+D.lv)}</b><small>${t(done?'bar.drDone':late?'bar.drLate':'bar.drSub')}</small></div><button type="button" class="k-buy" data-bardr="1"${done?' disabled':''}>${fmtNum(D.c)}</button></div>`}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-bardr]'))return;if(HIST.barD===gDay())return;const D=barDrink();if(!KEN||KEN.coins<D.c){needCoins(D.c);return}ecoTag('compra');addCoins(-D.c);HIST.barD=gDay();HIST.cafe=nightKey();histSave();try{coinChing(2)}catch(e){}buzz(15);toast(t('bar.drOk.'+D.lv),4);barRender()});
+// els menús del bar: dinar (12-15) i sopar (19-22), com a molt un de cada al dia. Donen més corda que el cafè; el sopar, més car; el cap de setmana tot puja
+function barMenu(){const h=gHour(),w=h>=12&&h<15?1:h>=19&&h<22?2:0,wk=turWknd(gDay()),lv=barDrink().lv,b=HIST.mnD===gDay()?HIST.mnB||0:0;
+ return {w,wk,b,c:w?Math.round((w===2?18:12)*(wk?1.4:1)*[1,1.6,2.6,5][lv]):0}}
+function barMenuHTML(){if(!FEAT.nit)return '';const M=barMenu(),done=M.w&&(M.b&M.w);
+ const sub=!M.w?t('bar.mn.shut'):done?t(M.w===1?'bar.mn.doneD':'bar.mn.doneN'):t(M.w===1?'bar.mn.dSub':'bar.mn.nSub')+(M.wk?' '+t('bar.mn.wk'):'');
+ return `<div class="k-card ba-dr"><div class="k-name"><b>${t(M.w===2?'bar.mn.n':'bar.mn.d')}</b><small>${sub}</small></div><button type="button" class="k-buy" data-barmn="1"${!M.w||done?' disabled':''}>${M.w?fmtNum(M.c):'—'}</button></div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-barmn]'))return;const M=barMenu();if(!M.w||(M.b&M.w))return;if(!KEN||KEN.coins<M.c){needCoins(M.c);return}ecoTag('compra');addCoins(-M.c);HIST.mnB=(HIST.mnD===gDay()?HIST.mnB||0:0)|M.w;HIST.mnD=gDay();histSave();try{coinChing(3)}catch(e){}buzz(15);toast(t(M.w===1?'bar.mn.okD':'bar.mn.okN'),4.5);barRender()});
 // el consultori hi és des del primer dia (si et poses malalt, has de poder anar al metge)
 const conVis=()=>true;const ecoVis=()=>{try{return !FEAT.fil||!!HIST.fin}catch(e){return true}};
 const conLv=()=>{try{const P=polLoad();return P.may==='ferran'?clamp(P.lv,1,3):0}catch(e){return 0}};
@@ -13312,9 +13334,10 @@ function ajLockHTML(){let cash=0,inc=0,exp=0;try{const T=twLoad(),S=T.sea[twSea(
   +`<h3 class="k-sec">${t('aj.lk.bud')}</h3><div class="k-box tw-box"><p class="tw-cash"><b>${fmtNum(cash)}</b> ${t('tw.coins')}</p><ul class="aj-bud"><li><span>${t('aj.lk.in')}</span><b>+${fmtNum(Math.round(inc))}</b></li><li><span>${t('aj.lk.out')}</span><b class="neg">-${fmtNum(Math.round(exp))}</b></li></ul></div>`
   +`<div class="k-box aj-lock"><h3>${t('aj.lk.t')}</h3><ul>${['aj.lk.r1','aj.lk.r2','aj.lk.r3'].map(k=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/></svg>${t(k)}</li>`).join('')}</ul><p class="k-dim">${t('aj.lk.x')}</p></div>`}
 function openObres(){if(ajLocked()){ONL.scr=false;OBSCR=true;$('concScr').classList.remove('aj');$('cTitle').textContent=t('aj.title');$('cList').innerHTML=ajLockHTML();try{$('cTown').textContent=fmtNum(Math.floor(twLoad().cash));$('concScr').classList.add('aj')}catch(e){}if(!$('concScr').classList.contains('on'))$('concScr').classList.add('on');$('cList').scrollTop=0;return}
- const O=obLoad(),C=O.cur,PP=FEAT.politica?polLoad():null,pres=!!(PP&&PP.may!=='montse'&&PP.lv>=3),on=(HIST.s||0)>=2&&!pres,fs=filStep();const ph=polHTML();let h=filHTML()+ph+(ph?`<h3 class="k-sec">${t('ob.sec')}</h3>`:'')+`<div class="k-box"><p>${t('ob.intro')}</p></div>`;
- if(pres)h+=`<div class="k-box"><p>${t('ob.pres')}</p></div>`;else if(!on)h+=`<div class="k-box"><p class="k-dim">${t('ob.later')}</p></div>`;
- if(C){const p=obName(C.k),S=obStances(C.k);h+=`<h3 class="k-sec">${t('ob.now')}</h3><div class="k-box"><h3>${esc(obCap(C.k))}</h3><p class="k-dim">${obDesc(C.k)}</p>${propWho(C.k)?`<p class="k-dim">${t('fil.who',{w:propWho(C.k)})}</p>`:''}`;
+ const O=obLoad(),C=O.cur,PP=FEAT.politica?polLoad():null,pres=!!(PP&&PP.may!=='montse'&&PP.lv>=3),on=(HIST.s||0)>=2&&!pres,fs=filStep();const ph=polHTML(),B={now:[],todo:[],lock:[],done:[]};let h=filHTML()+ph;twEqB(B);eqnB(B);
+ if(pres)B.lock.push(t('ob.pres'));else if(!on)B.lock.push(t('ob.later'));
+ const hh=h;h='';
+ if(C){const p=obName(C.k),S=obStances(C.k);h+=`<div class="k-box"><h3>${esc(obCap(C.k))}</h3><p class="k-dim">${obDesc(C.k)}</p>${propWho(C.k)?`<p class="k-dim">${t('fil.who',{w:propWho(C.k)})}</p>`:''}`;
   if(C.cond)h+=`<p>${t('fil.condC')}</p>`;
   else if(C.ph==='vots'||C.ph==='aprov'){h+=`<p><b>${t('ob.count',{n:obYes(),m:OBNEED})}</b></p><div class="ob-votes">${VOTERS.map(id=>{const v=(C.v||{})[id],s=v===1?'si':v===0?'no':v&&v.d!=null?'dubte':'';return `<span class="ob-v ob-${s||'res'}"><img src="${portraitOf(id)}" alt=""><b>${npcName(id)}</b><small>${t('ob.st.'+(s||'res'))}</small></span>`}).join('')}</div>`;
    if(C.ph==='vots')h+=`<p class="k-dim">${t('ob.howto')}</p>`}
@@ -13325,9 +13348,11 @@ function openObres(){if(ajLocked()){ONL.scr=false;OBSCR=true;$('concScr').classL
   // després del fil, els equipaments nous també es proposen i es voten al ple
   const eq=fs||!polOn()||(PP&&PP.lv>=2)?[]:Object.keys(EQN).filter(k=>k!=='escola'&&!(PP.eqn[k])&&!(EQN[k].need&&!eqnOk(EQN[k].need))).map(k=>'eqn:'+k);
   const all=todo.concat(eq);
-  if(all.length){h+=`<h3 class="k-sec">${t('ob.props')}</h3>`+all.map(k=>{const cond=k==='casal'&&fs==='casal',d=/^eqn:/.test(k)?EQN[k.slice(4)].d:OBD[k];return `<div class="k-card ob-c"><span class="k-info"><b>${obCap(k)}</b><span class="k-dim">${obDesc(k)}</span>${propWho(k)?`<span class="k-dim">${t('fil.who',{w:propWho(k)})}</span>`:''}${cond?'':obSupHTML(k)}<span class="k-dim">${t('ob.cost',{c:fmtNum(twc(obCost(k))),n:d})}</span><span class="k-dim eq-ben">${t(cond?'fil.tagC':'fil.tagV')}</span></span><button type="button" class="k-buy" data-ob="prop" data-k="${k}">${t(cond?'fil.start':'ob.propose')}</button></div>`}).join('')}
-  else if(fs&&fs!=='casal')h+=`<div class="k-box"><p class="k-dim">${t('fil.lockO')}</p></div>`}
- const done=obKs().filter(k=>O.done[k]!=null);if(done.length)h+=`<h3 class="k-sec">${t('ob.built')}</h3><div class="k-box"><ul class="ob-done">${done.map(k=>`<li>${obCap(k)}</li>`).join('')}</ul></div>`;
+  if(all.length){h+=all.map(k=>{const cond=k==='casal'&&fs==='casal',d=/^eqn:/.test(k)?EQN[k.slice(4)].d:OBD[k];return `<div class="k-card ob-c"><span class="k-info"><b>${obCap(k)}</b><span class="k-dim">${obDesc(k)}</span>${propWho(k)?`<span class="k-dim">${t('fil.who',{w:propWho(k)})}</span>`:''}${cond?'':obSupHTML(k)}<span class="k-dim">${t('ob.cost',{c:fmtNum(twc(obCost(k))),n:d})}</span><span class="k-dim eq-ben">${t(cond?'fil.tagC':'fil.tagV')}</span></span><button type="button" class="k-buy" data-ob="prop" data-k="${k}">${t(cond?'fil.start':'ob.propose')}</button></div>`}).join('')}
+  else if(fs&&fs!=='casal')B.lock.push(t('fil.lockO'))}
+ if(h)(C?B.now:B.todo).push(h);h=hh;
+ for(const k of obKs())if(O.done[k]!=null)B.done.push(obCap(k));
+ h+=obqHTML(B);
  const nv=O.nv.filter(v=>nvStage(v)==='fet');if(nv.length)h+=`<h3 class="k-sec">${t('nv.title')}</h3><div class="k-box"><ul class="ob-done">${nv.map(v=>`<li>${npcName('nv'+v.k)} · <span class="k-dim">${t('nv.who.'+v.k)}</span></li>`).join('')}</ul></div>`;
  ONL.scr=false;OBSCR=true;$('concScr').classList.remove('aj');$('cTitle').textContent=t('aj.title');h+=twHTML();$('cList').innerHTML=h;try{$('cTown').textContent=fmtNum(Math.floor(twLoad().cash));$('concScr').classList.add('aj')}catch(e){}if(!$('concScr').classList.contains('on'))$('concScr').classList.add('on');$('cList').scrollTop=0}
 function obClick(b){const a=b.dataset.ob;if(a==='open')openObres();else if(a==='prop')obStart(b.dataset.k);else if(a==='pay')obPay();else if(a==='drop'){const O=obLoad();O.cur=null;obSave();openObres()}}
@@ -14604,10 +14629,11 @@ function twHTML(){if(!FEAT.town)return '';const T=twLoad(),S=T.sea[twSea()]||{},
  let h=`${ecoVis()?`<button type="button" class="h-sec eco-go" data-tw="eco"><b>${t('eco.title')}</b><small>${t('eco.sub')}</small></button>`:''}<h3 class="k-sec">${t('tw.title')}</h3><div class="k-box tw-box"><p class="tw-cash"><b>${fmtNum(Math.floor(T.cash))}</b> ${t('tw.coins')}</p><p class="k-dim">${t('tw.intro')}</p>
   <h4>${t('tw.thisSea',{s:t('season.'+gSeaOf(gDay()))})}</h4>${twBal(S,row)}${twCuts()}${T.sea[s-1]?twPrev(T.sea[s-1]):''}${twWearHTML()}
   <div class="tw-don"><span>${t('tw.don',{n:TWDON-g})}</span><button type="button" class="k-buy" data-tw="don" data-n="25"${g>=TWDON?' disabled':''}>+25</button><button type="button" class="k-buy" data-tw="don" data-n="100"${g>=TWDON?' disabled':''}>+100</button></div></div>`;
- h+=`<h3 class="k-sec">${t('tw.eqT')}</h3>`;
+return h}
+function twEqB(B){if(!FEAT.town)return;const T=twLoad();
  const card=(k,st0)=>{const e=TWEQ[k],b=T.st===st0+1;return `<div class="k-card ob-c"><span class="k-info"><b>${t('tw.eq.'+k)}</b><span class="k-dim">${t('tw.eqd.'+k)}</span>${b?`<span class="ob-bar"><i style="width:${Math.round(twProg()*100)}%"></i></span><span class="k-dim">${t('ob.left',{n:Math.max(1,Math.ceil(e.d*(1-twProg())))})}</span>`:`<span class="k-dim">${t('ob.cost',{c:fmtNum(twc(e.c)),n:e.d})}</span>`}</span>${T.st===st0?`<button type="button" class="k-buy" data-tw="eq" data-k="${k}"${T.cash<e.c?' disabled':''}>${t('tw.build')}</button>`:T.st>st0+1?`<span class="tw-ok">${t('tw.done')}</span>`:''}</div>`};
- if(T.st===0)h+=`<div class="k-box"><p>${t('tw.dumpNow')}</p></div>`;
- h+=card('recic',0);if(T.st>=2&&(T.st>2||!filStep()))h+=card('pista',2);else if(T.st>=2)h+=`<div class="k-box"><p class="k-dim">${t('fil.lockP')}</p></div>`;else h+=`<div class="k-box"><p class="k-dim">${t('tw.pistaLock')}</p></div>`;return h}
+ const put=(k,st0)=>{if(T.st>st0+1)B.done.push(t('tw.eq.'+k));else (T.st===st0+1?B.now:B.todo).push(card(k,st0))};
+ put('recic',0);if(T.st>=2&&(T.st>2||!filStep()))put('pista',2);else if(T.st>=2)B.lock.push(t('fil.lockP'));else B.lock.push(t('tw.pistaLock'))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;if(b.dataset.tw==='don')twDonate(+b.dataset.n);else if(b.dataset.tw==='eq')twStart(b.dataset.k);else if(b.dataset.tw==='eco')openEco()});
 
 // ---------- la brossa: el cubell de casa, el camió de cada nit i la deixalleria ----------
@@ -18297,7 +18323,7 @@ function polHTML(){if(!polOn())return '';polTick();const P=polLoad(),d=gDay(),mo
   polBar(t('pol.tax'),polTax()*100,'#c9a46a',Math.round(polTax()*100)+'%')+polBar(t('pol.rent'),Math.min(100,(P.lv>=2?2.4-P.pop:1)*40),'#d0844a',t(P.lv>=2?'pol.rentHi':'pol.rentOk'))+`</ul>`+
   `<p class="k-dim">${t('pol.crime')}</p>`+(P.mcut?`<p class="k-dim">${t('pol.noAg')}</p>`:'')+(polClosed()?`<p class="k-dim">${t('pol.closedN')}</p>`:'')+`<p class="k-dim">${t('pol.stateNote')}</p></div>`;
  h+=anuncisHTML();
- if(!(P.fa!=null&&gDay()>=P.fa+VILLA_D))return h+eqnHTML();
+ if(!(P.fa!=null&&gDay()>=P.fa+VILLA_D))return h;
  h+=`<h3 class="k-sec pol-sec">${t('pol.sec')}</h3><div class="k-box">`;
  if(!P.party)h+=`<p>${t('pol.party',{n:POL_COST.party})}</p><button type="button" class="k-buy" data-pol="party">${t('pol.partyBtn')} · ${POL_COST.party}</button>`;
  else if(P.lv>=3)h+=`<p>${t('pol.noEl')}</p><p class="k-dim">${t('pol.mocD')}</p><button type="button" class="h-play c-again" data-pol="moc"><b>${t('pol.moc')}</b></button>`;
@@ -18315,7 +18341,7 @@ function polHTML(){if(!polOn())return '';polTick();const P=polLoad(),d=gDay(),mo
    if(k==='mem'){const wait=P.memNo!=null?P.memNo+20-gDay():0;h+=`<div class="k-card ob-c"><span class="k-info"><b>${t('pol.eq.mem')}</b><span class="k-dim">${t('pol.eqd.mem')}</span><span class="k-dim">${P.memV?t('pol.memVote',{n:Math.max(1,P.memV.vd-gDay())}):wait>0?t('pol.memNo',{n:wait}):t('pol.memP')}</span></span>${P.memV||wait>0?'':`<button type="button" class="k-buy" data-pol="memv">${t('pol.memB')}</button>`}</div>`;continue}
    h+=`<div class="k-card ob-c"><span class="k-info"><b>${t('pol.eq.'+k)}</b><span class="k-dim">${t('pol.eqd.'+k)}</span><span class="k-dim">${t('pol.eqFx',{m:e.m,c:e.c,i:e.i})}</span></span><button type="button" class="k-buy" data-pol="eq" data-k="${k}">${fmtNum(c)}</button></div>`}}}
  for(const s of ['com','est']){const r=P.re[s];if(r&&!r.ok)h+=`<div class="k-box"><p class="k-dim">${t('pol.eq.'+r.k)} · ${t('pol.buildD',{n:Math.max(1,Math.ceil(r.d0+POL_WD-gDay()-gHour()/24))})}</p></div>`}
- return h+eqnHTML()}
+ return h}
 // votar: el gest d'en Quim. Un vot entre vuitanta; de vegades, el que decideix
 // el dia de les eleccions: el rellotge t'espera i, a l'Ajuntament, el col·legi electoral amb la teva papereta
 function voteDue(){try{if(!FEAT.politica||!polOn())return false;const P=polLoad(),d=gDay(),h=gHour();return !!(P.party&&P.lv<3&&polElDay(d)===d&&!(P.vote&&P.vote.d===d)&&h>=9&&h<21)}catch(e){return false}}
@@ -18336,10 +18362,19 @@ function anuncisHTML(){const P=polLoad(),d=gDay(),a=[];
  if(!a.length)a.push(t('an.none'));
  return `<h3 class="k-sec">${t('an.title')}</h3><div class="k-box an-board">${a.map(x=>`<p class="an-n">${x}</p>`).join('')}</div>`}
 // equipaments nous
-function eqnHTML(){if(!polOn())return '';const P=polLoad();if(P.lv>=2)return '';let h=`<h3 class="k-sec">${t('eqn.sec')}</h3><p class="k-dim">${t('eqn.note')}</p>`;const fs=filStep();
- if(fs==='recic')return h+`<div class="k-box"><p class="k-dim">${t('fil.lockE2')}</p></div>`;const fe=fs==='escola'||fs==='ini';
+// els equipaments nous (escola, etc.) van als apartats comuns de «Obres i equipaments»
+function eqnB(B){if(!polOn())return;const P=polLoad();if(P.lv>=2)return;const fs=filStep();
+ if(fs==='recic')B.lock.push(t('fil.lockE2'));const fe=fs==='escola'||fs==='ini';
  for(const k in EQN){if(fe&&k!=='escola')continue;if(!fe&&!P.eqn[k])continue;const E=EQN[k],e=P.eqn[k];if(E.need&&!eqnOk(E.need))continue;if(e&&e.ok&&k.startsWith('gr')&&EQN['gr'+(+k[2]+1)]&&eqnOk('gr'+(+k[2]+1)))continue;
-  h+=`<div class="k-card ob-c"><span class="k-info"><b>${t('eqn.'+k)}</b><span class="k-dim">${t('eqnd.'+k)}</span>${k==='escola'&&fe?`<span class="k-dim">${t('fil.who',{w:propWho(k)})}</span><span class="k-dim eq-ben">${t('fil.tagC')}</span>`:''}<span class="k-dim">${t('eqn.fx',{m:E.m,c:twc(E.mt),d:E.d})}</span>${hasT('eqnb.'+k)?`<span class="k-dim eq-ben">${t('eqnb.'+k)}</span>`:''}</span>`+(e?`<span class="k-dim">${e.ok?t('eqn.done'):t('pol.buildD',{n:Math.max(1,Math.ceil(e.d0+E.d-gDay()-gHour()/24))})}</span>`:`<button type="button" class="k-buy" data-pol="eqn" data-k="${k}">${fmtNum(twc(E.c))}</button>`)+`</div>`}
+  if(e&&e.ok){B.done.push(t('eqn.'+k));continue}
+  const pr=e?Math.min(1,Math.max(0,(gDay()+gHour()/24-e.d0)/E.d)):0;
+  (e?B.now:B.todo).push(`<div class="k-card ob-c"><span class="k-info"><b>${t('eqn.'+k)}</b><span class="k-dim">${t('eqnd.'+k)}</span>${k==='escola'&&fe?`<span class="k-dim">${t('fil.who',{w:propWho(k)})}</span><span class="k-dim eq-ben">${t('fil.tagC')}</span>`:''}`+(e?`<span class="ob-bar"><i style="width:${Math.round(pr*100)}%"></i></span><span class="k-dim">${t('ob.left',{n:Math.max(1,Math.ceil(e.d0+E.d-gDay()-gHour()/24))})}</span></span>`:`<span class="k-dim">${t('eqn.fx',{m:E.m,c:twc(E.mt),d:E.d})}</span>${hasT('eqnb.'+k)?`<span class="k-dim eq-ben">${t('eqnb.'+k)}</span>`:''}</span><button type="button" class="k-buy" data-pol="eqn" data-k="${k}">${fmtNum(twc(E.c))}</button>`)+`</div>`)}}
+// la pantalla d'obres: tot el que es construeix, en quatre apartats
+function obqHTML(B){let h=`<h3 class="k-sec">${t('ob.sec')}</h3><div class="k-box"><p class="k-dim">${t('ob.intro')}</p></div>`;
+ if(B.now.length)h+=`<h3 class="k-sec">${t('obq.now')}</h3>`+B.now.join('');
+ if(B.todo.length)h+=`<h3 class="k-sec">${t('obq.todo')}</h3>`+B.todo.join('');
+ if(B.lock.length)h+=`<h3 class="k-sec">${t('obq.lock')}</h3><div class="k-box">${B.lock.map(x=>`<p class="k-dim">${x}</p>`).join('')}</div>`;
+ if(B.done.length)h+=`<h3 class="k-sec">${t('obq.done')}</h3><div class="k-box"><ul class="ob-done">${B.done.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
  return h}
 function polAct(b){const P=polLoad(),a=b.dataset.pol,n=+b.dataset.n||0,d=gDay()+gHour()/24;if(a==='vote'){const dd=gDay();if(polElDay(dd)!==dd||(P.vote&&P.vote.d===dd))return;P.vote={d:dd,w:b.dataset.k};polSave();buzz(25);hap('good');const v=b.closest('.pol-vote');if(v){v.innerHTML=`<div class="pv-urn" aria-hidden="true"><i class="pv-env"></i></div><p>${t('pol.voted')}</p>`}return}const pay=c=>{if(!KEN||KEN.coins<c){needCoins(c);return false}ecoTag('don');addCoins(-c);coinChing(c>=500?5:3);return true},cash=c=>{if(FEAT.town){if(twLoad().cash<twc(c)){toast(t('tw.short',{n:fmtNum(Math.ceil(twc(c)-twLoad().cash))}),3.4);return false}twAdd('equip',-c);return true}return pay(c)};
  if(a==='party'){if(!pay(POL_COST.party))return;P.party=1;polNews('party')}
@@ -19632,7 +19667,7 @@ function barRender(){coinsUI();const B=$('baBody');$('baTitle').textContent=t(ba
  if(barView==='bot'){botRender();return}
  if(barView==='boto'){botoRender();return}
  const day=gToday(),seed=[...day].reduce((a,c)=>a*31+c.charCodeAt(0),3)>>>0,hr=gHour(),late=FEAT.nit&&hr<7,ram=!late||hr<.5,here=late?[]:BARP.filter((p,i)=>((seed>>i)&1)||p==='dolors'||p==='jaume'||p==='pep');
- B.innerHTML=`<div class="k-list">${ram?`<div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(FEAT.nit&&(hr>=23.5||hr<.5)?'bar.closing':npcLine('ramon')||'v.ramon.0'))}</small></div></div>`:''}<p class="k-note">${t(late?'bar.night':'bar.note')}</p>${ram?barDrinkHTML():''}${barRotHTML()}`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
+ B.innerHTML=`<div class="k-list">${ram?`<div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(FEAT.nit&&(hr>=23.5||hr<.5)?'bar.closing':npcLine('ramon')||'v.ramon.0'))}</small></div></div>`:''}<p class="k-note">${t(late?'bar.night':'bar.note')}</p>${ram?barDrinkHTML()+barMenuHTML():''}${barRotHTML()}`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.title')}</b><small>${t(late?'bar.noOne':'dom.sub')}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baPlay"'}>${t('dom.play')}</button></div>`+
   (FEAT.domOnline?`<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`:'')+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${late?t('bar.noOne'):t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baBot"'}>${t('dom.play')}</button></div><div class="k-card ba-dom"><div class="k-name"><b>${t('bt.onTitle')}</b><small>${t('bt.onSub')}</small></div><button type="button" class="k-buy" data-bto="open">${t('dom.play')}</button></div>`:'')+`</div>`;
