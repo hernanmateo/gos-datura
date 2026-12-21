@@ -7368,7 +7368,7 @@ function pobApply(j){pobBase();VPST={};for(const i in j.pst||{})if(j.pst[i])VPST
  for(const i in j.hr||{}){const H=VHOUSES[+i],a=j.hr[i];if(H&&typeof a==='number')H[5]=a*Math.PI/180}
  for(const i in j.hk||{}){const H=VHOUSES[+i];if(H&&typeof j.hk[i]==='string')H[6]=j.hk[i]}
  for(const i in j.hc||{}){const H=VHOUSES[+i];if(H&&/^#[0-9a-f]{6}$/i.test(j.hc[i]))H[4]=j.hc[i]}
- for(const i in j.paths||{}){const v=j.paths[i];if(Array.isArray(v)&&(v.length>1||!v.length)&&+i<=VPATHS.length+20){while(VPATHS.length<+i)VPATHS.push([]);VPATHS[+i]=v.map(p=>p[2]===1?[p[0],p[1],1]:p.slice(0,2))}}
+ for(const i in j.paths||{}){const v=j.paths[i];if(Array.isArray(v)&&(v.length>1||!v.length)&&+i<=VPATHS.length+20){while(VPATHS.length<+i)VPATHS.push([]);VPATHS[+i]=v.map(p=>p[2]===1||p[2]===2?[p[0],p[1],p[2]]:p.slice(0,2))}}
  if(Array.isArray(j.river)&&j.river.length>2)VRIVER.splice(0,VRIVER.length,...j.river.map(p=>p.slice(0,2)));
  {const XZ=admXZ();for(const k in j.xz||{}){const v=j.xz[k];if(XZ[k]&&Array.isArray(v)&&v.length===4)XZ[k].splice(0,4,...v)}}
  if(j.mol&&typeof j.mol.x==='number'){MOLP.x=j.mol.x;MOLP.y=j.mol.y;BOSCTR=null}
@@ -7559,11 +7559,15 @@ function mkW(){const c=document.createElement('canvas');c.width=WW*RS;c.height=H
 const TM=OX-EDGE,RT=.36;function mkT(){const c=document.createElement('canvas');c.width=Math.round((W+2*TM)*RT);c.height=Math.round((H+2*TM+OT)*RT);const g=c.getContext('2d');g.scale(RT,RT);g.translate(TM,TM+OT);return [c,g]}
 const [ground,gg]=mkW(),[canopy,cg]=mkW(),[trail,tg]=mkT(),[paint,pg]=mk();
 function smoothAdd(g,pts,j){const b=g.beginPath;g.beginPath=()=>{};try{smooth(g,pts,j)}finally{delete g.beginPath}}
-function smooth(g,pts,j){g.beginPath();
- // camí tancat (el primer punt i l'últim al mateix lloc): s'arrodoneix també la unió, sense punxa
- if(pts.length>=4&&Math.hypot(pts[0][0]-pts[pts.length-1][0],pts[0][1]-pts[pts.length-1][1])<30){const U=pts.slice(0,-1).map(q=>[q[0]+rnd(-j,j),q[1]+rnd(-j,j),q[2]]),m=U.length,M=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];const s0=M(U[0],U[1]);g.moveTo(s0[0],s0[1]);
-  for(let k=1;k<=m;k++){const c=U[k%m],n=M(c,U[(k+1)%m]);if(c[2]===1){g.lineTo(c[0],c[1]);g.lineTo(n[0],n[1])}else g.quadraticCurveTo(c[0],c[1],n[0],n[1])}g.closePath();return}
- const p=pts.map(q=>[q[0]+rnd(-j,j),q[1]+rnd(-j,j)]);g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;if(pts[i][2]===1){g.lineTo(p[i][0],p[i][1]);g.lineTo(mx,my)}else g.quadraticCurveTo(p[i][0],p[i][1],mx,my)}const l=p[p.length-1];g.lineTo(l[0],l[1])}
+// el traç d'un camí: corbes pels punts del mig; si el primer i l'últim es toquen, el camí és tancat i la unió també és rodona.
+// els punts marcats amb 2 són cruïlles afegides (on s'hi enganxa un altre camí): no canvien la forma, només hi són per unir
+function pathOps(P){const V=P.filter((q,i)=>q[2]!==2||i===0||i===P.length-1),o=[],M=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];if(V.length<2)return o;
+ if(V.length>=4&&Math.hypot(V[0][0]-V[V.length-1][0],V[0][1]-V[V.length-1][1])<30){const U=V.slice(0,-1),m=U.length;o.push(['M',M(U[0],U[1])]);for(let k=1;k<=m;k++){const c=U[k%m],n=M(c,U[(k+1)%m]);if(c[2]===1){o.push(['L',c]);o.push(['L',n])}else o.push(['Q',c,n])}return o}
+ o.push(['M',V[0]]);for(let i=1;i<V.length-1;i++){const n=M(V[i],V[i+1]);if(V[i][2]===1){o.push(['L',V[i]]);o.push(['L',n])}else o.push(['Q',V[i],n])}o.push(['L',V[V.length-1]]);return o}
+function pathTrace(g,P){for(const [k,a,b] of pathOps(P)){if(k==='M')g.moveTo(a[0],a[1]);else if(k==='L')g.lineTo(a[0],a[1]);else g.quadraticCurveTo(a[0],a[1],b[0],b[1])}}
+// punts al llarg del traç (per enganxar-hi un altre camí just a sobre de la línia que es veu)
+function pathSample(P,n){n=n||10;const S=[];let c=null;for(const [k,a,b] of pathOps(P)){if(k==='M'){c=a;S.push([a[0],a[1]]);continue}if(k==='L'){for(let t=1;t<=n;t++)S.push([c[0]+(a[0]-c[0])*t/n,c[1]+(a[1]-c[1])*t/n]);c=a;continue}for(let t=1;t<=n;t++){const u=t/n,w=1-u;S.push([w*w*c[0]+2*w*u*a[0]+u*u*b[0],w*w*c[1]+2*w*u*a[1]+u*u*b[1]])}c=b}return S}
+function smooth(g,pts,j){g.beginPath();pathTrace(g,j?pts.map(q=>[q[0]+rnd(-j,j),q[1]+rnd(-j,j),q[2]]):pts)}
 function stoneAt(x,y,r,caps){const v=(150+Math.random()*60)|0;gg.fillStyle=`rgb(${v},${v-4},${v-14})`;gg.beginPath();gg.ellipse(x,y,r,r*.8,rnd(0,3),0,TAU);gg.fill();if(caps){gg.fillStyle='rgba(250,252,255,.92)';gg.beginPath();gg.ellipse(x-r*.15,y-r*.25,r*.75,r*.5,0,0,TAU);gg.fill()}}
 // Relieve pintado: un mapa de alturas (ruido suave) iluminado desde el noroeste, como un mapa ilustrado.
 // Laderas al sol cálidas, umbrías frías; en alta montaña además neveros en las cumbres y curvas de nivel a lápiz.
