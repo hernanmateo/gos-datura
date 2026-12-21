@@ -7377,7 +7377,22 @@ function pobApply(j){pobBase();VPST={};for(const i in j.pst||{})if(j.pst[i])VPST
  if(Array.isArray(j.lamps))pobLamps(j.lamps);
  ZROT={};for(const k in j.zr||{}){const a=(((+j.zr[k]||0)%360)+360)%360;if(a)ZROT[k]=Math.round(a)}ROTON=Object.keys(ZROT).length>0;VSOL=null;
  pobAttFix();YARD=null}
-let POBPEN=null,POBDECO=null,VBANCS=[],ADMSNAP=false;   // ADMSNAP: l'admin fa la foto del poble buit (ni cavalls, ni camions, ni repartidors)
+let POBPEN=null,POBDECO=null,VBANCS=[],VESC=[],ADMSNAP=false;   // ADMSNAP: l'admin fa la foto del poble buit (ni cavalls, ni camions, ni repartidors)
+// les escales que posa l'admin: [x,y,'escala',amplada,graus,material]; pugen cap a dalt (en local, -y). S'hi passa per sobre.
+function drawVEsc(){if(!VESC.length)return;const win=typeof SEASON!=='undefined'&&SEASON==='hivern';
+ for(const e of VESC){const w=e[3]||40,m=e[5]||'pedra',n=5,sd=11,hl=n*sd/2;ctx.save();ctx.translate(e[0],e[1]);ctx.rotate((e[4]||0)*Math.PI/180);
+  const P={pedra:['#8a857a','#b8b2a4','#5e594f'],fusta:['#6e4a2a','#a8784a','#4a3018'],ferro:['#4a5056','#7c848c','#2c3034']}[m]||['#8a857a','#b8b2a4','#5e594f'];
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-w/2+3,-hl+4,w,n*sd);
+  for(let i=0;i<n;i++){const y=hl-(i+1)*sd,k=i/(n-1),lerp=(a,b)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const c=[16,8,0].map(sh=>Math.round(((A>>sh)&255)*(1-k)+((B>>sh)&255)*k));return `rgb(${c})`};
+   ctx.fillStyle=lerp(P[0],P[1]);ctx.fillRect(-w/2,y,w,sd);ctx.fillStyle=P[2];ctx.fillRect(-w/2,y+sd-2.2,w,2.2);
+   if(m==='pedra'){ctx.fillStyle='rgba(60,55,48,.35)';const j=((i*37)%13)-6;ctx.fillRect(j-1,y,1.4,sd-2);ctx.fillRect(j-w/3,y,1.2,sd-2)}
+   else if(m==='fusta'){ctx.strokeStyle='rgba(50,30,15,.35)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-w/2+2,y+3);ctx.lineTo(w/2-2,y+3.5);ctx.moveTo(-w/2+4,y+6);ctx.lineTo(w/2-6,y+5.5);ctx.stroke()}
+   else{ctx.fillStyle='rgba(20,22,24,.45)';for(let x=-w/2+3;x<w/2-2;x+=4)ctx.fillRect(x,y+2,2,sd-5)}
+   if(win){ctx.fillStyle='rgba(248,251,253,.85)';ctx.fillRect(-w/2+2,y+1,w-4,3)}}
+  // laterals: murets de pedra, llates de fusta o barana de ferro
+  ctx.fillStyle=P[2];ctx.fillRect(-w/2-4,-hl,4,n*sd);ctx.fillRect(w/2,-hl,4,n*sd);
+  if(m==='ferro'){ctx.strokeStyle='#22262a';ctx.lineWidth=2;for(const x of [-w/2-2,w/2+2]){ctx.beginPath();ctx.moveTo(x,-hl-4);ctx.lineTo(x,hl+2);ctx.stroke()}}
+  ctx.restore()}}
 // els bancs que posa l'admin: [x,y,'banc',mida,graus]
 function drawVBancs(){if(!VBANCS.length)return;const win=typeof SEASON!=='undefined'&&SEASON==='hivern';for(const b of VBANCS){ctx.save();ctx.translate(b[0],b[1]);ctx.rotate((b[4]||0)*Math.PI/180);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(-27,-2,60,14);ctx.fillStyle='#7a5434';ctx.fillRect(-30,-6,60,12);ctx.fillStyle='#5a3a24';ctx.fillRect(-30,-6,60,3);ctx.fillRect(-28,6,4,4);ctx.fillRect(24,6,4,4);if(win){ctx.fillStyle='rgba(250,252,255,.9)';ctx.fillRect(-28,-5,56,5)}ctx.restore()}}
 // altres llocs del poble que l'admin pot moure (no són a VZ)
@@ -7411,7 +7426,7 @@ async function admSnap(empty,items){if(items)admItems(items);if(!yardOn){HORA='d
  await new Promise(r=>setTimeout(r,600));const k=Math.min(3600/WW,3600/HH),o={w:cv.width,h:cv.height,s:cam.s,x:cam.x,y:cam.y,ox:cam.ox,oy:cam.oy,rx:RCX,ry:RCY,d:dpr,rw:RW,rh:RH,vw,vh};
  cv.width=Math.round(WW*k);cv.height=Math.round(HH*k);dpr=1;cam.s=k;cam.ox=cam.oy=0;RCX=cv.width/2;RCY=cv.height/2;RW=cv.width;RH=cv.height;vw=cv.width;vh=cv.height;cam.x=XA+WW/2;cam.y=YA+HH/2;
  let url=null;const sv=[sheep,dogs,NPCS.slice(),SH];if(empty){sheep=[];dogs=[];NPCS.length=0;SH=null}ADMSNAP=!!empty;try{draw(performance.now()/1000);url=cv.toDataURL('image/jpeg',.82)}catch(e){console.warn('admSnap',e);window.ADMERR=String(e&&e.stack||e)}ADMSNAP=false;if(empty){sheep=sv[0];dogs=sv[1];NPCS.push(...sv[2]);SH=sv[3]}
- const dec=obs.filter(q=>q.kind==='tree'||q.kind==='rock').map(q=>[Math.round(q.x),Math.round(q.y),q.kind,Math.round(q.cr)].concat(q.tk?[q.tk]:[])).concat(deco.map(q=>[Math.round(q.x),Math.round(q.y),'edge',Math.round(q.cr)])).concat(VBANCS.map(b=>b.slice()));
+ const dec=obs.filter(q=>q.kind==='tree'||q.kind==='rock').map(q=>[Math.round(q.x),Math.round(q.y),q.kind,Math.round(q.cr)].concat(q.tk?[q.tk]:[])).concat(deco.map(q=>[Math.round(q.x),Math.round(q.y),'edge',Math.round(q.cr)])).concat(VBANCS.map(b=>b.slice())).concat(VESC.map(b=>b.slice()));
  cv.width=o.w;cv.height=o.h;cam.s=o.s;cam.x=o.x;cam.y=o.y;cam.ox=o.ox;cam.oy=o.oy;RCX=o.rx;RCY=o.ry;RW=o.rw;RH=o.rh;dpr=o.d;vw=o.vw;vh=o.vh;return {url,x:XA,y:YA,w:WW,h:HH,dec}}
 // admin «Gràfics»: carrega un nivell petit amb un sol element i en fa la foto (R: el tros a retratar, px: mida)
 // l'admin: un gos com es veu al joc (des de dalt), en uns quants fotogrames caminant
@@ -7711,7 +7726,10 @@ function drawPaved(){const g=gg;
   g.fillStyle="#6f6250";g.fillRect(x0,y0,x1-x0,y1-y0);
   for(let y=y0;y<y1;y+=13)for(let x=x0+((y-y0)/13%2)*8;x<x1;x+=16){const v=rnd(-14,14)|0;g.fillStyle=`rgb(${158+v},${146+v},${124+v})`;g.beginPath();g.ellipse(x+rnd(-1.5,1.5),y+rnd(-1.5,1.5),rnd(6,7.5),rnd(5,6),rnd(0,1),0,TAU);g.fill()}
   // bordes gastados que se funden con la hierba
-  g.restore();g.strokeStyle='rgba(120,105,80,.35)';g.lineWidth=6;g.strokeRect(x0,y0,x1-x0,y1-y0)}}
+  g.restore();g.strokeStyle='rgba(120,105,80,.35)';g.lineWidth=6;g.strokeRect(x0,y0,x1-x0,y1-y0)}
+ // la plaça del poble és una mica elevada: vora de pedra i ombra a baix i a la dreta (s'hi baixa per les escales que posis a l'admin)
+ try{if(L.casa&&typeof VZ!=='undefined'&&VZ.plaza){const [x0,y0,x1,y1]=VZ.plaza,w=x1-x0,h=y1-y0;g.fillStyle='rgba(30,24,16,.28)';g.fillRect(x0+5,y1,w,10);g.fillRect(x1,y0+5,10,h+5);g.fillStyle='rgba(30,24,16,.14)';g.fillRect(x0+8,y1+10,w,6);g.fillRect(x1+10,y0+8,6,h+8);
+  g.strokeStyle='#5c5244';g.lineWidth=7;g.strokeRect(x0+1,y0+1,w-2,h-2);g.strokeStyle='#b3a890';g.lineWidth=3.5;g.strokeRect(x0+2,y0+2,w-4,h-4);g.strokeStyle='rgba(255,250,235,.35)';g.lineWidth=1.2;g.beginPath();g.moveTo(x0+4,y1-3);g.lineTo(x0+4,y0+4);g.lineTo(x1-3,y0+4);g.stroke()}}catch(e){}}
 
 // monumentos y rascacielos (vistos desde arriba)
 const MONU={
@@ -10162,7 +10180,7 @@ function draw(t){
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
  try{boscMus(!!(L.casa&&FEAT.bolets&&QM&&VZ.bosc&&QM.x>VZ.bosc[0]&&QM.x<VZ.bosc[2]&&QM.y>VZ.bosc[1]&&QM.y<VZ.bosc[3]))}catch(e){}
- if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}try{rotDelDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawElDay,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}drawVBancs();drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
+ if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}try{rotDelDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawElDay,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}try{drawVEsc()}catch(e){}drawVBancs();drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
  if(CONC)drawFloods(t);
  if(CONC)concGround(t);if(HIPM)hipmGround(t);
  if(ZN)zonaDraw(t);else{poliDraw(t);semDraw(t)}
@@ -10330,12 +10348,12 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
   if(L.casa)try{const G=cstGarden();if(G)for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.kind==='tree'&&o.x>G[0]-o.cr-70&&o.x<G[2]+o.cr+70&&o.y>G[1]-o.cr-60&&o.y<G[3]+o.cr+60)obs.splice(i,1)}}catch(e){}
  RNDF=Math.random;
  // els arbres i les roques del poble que l'admin ha tret, mogut o afegit
- VBANCS=[];if(L.casa&&POBDECO)VBANCS=(Array.isArray(POBDECO.all)?POBDECO.all:POBDECO.add||[]).filter(a=>a[2]==='banc').map(a=>a.slice());
+ VBANCS=[];VESC=[];if(L.casa&&POBDECO){const A=Array.isArray(POBDECO.all)?POBDECO.all:POBDECO.add||[];VBANCS=A.filter(a=>a[2]==='banc').map(a=>a.slice());VESC=A.filter(a=>a[2]==='escala').map(a=>a.slice())}
  if(L.casa&&POBDECO){const D=POBDECO,near=(o,p)=>Math.hypot(o.x-p[0],o.y-p[1])<18;for(const p of D.del||[]){for(let i=obs.length-1;i>=0;i--)if((obs[i].kind==='tree'||obs[i].kind==='rock')&&near(obs[i],p))obs.splice(i,1);deco=deco.filter(o=>!near(o,p))}
   const mk=a=>{const [x,y,k,c,tk]=a,cr=c||(k==='rock'?14:40);return k==='rock'?{x,y,cr,r:cr,kind:'rock'}:{x,y,cr,r:cr*.3,kind:'tree',rot:(x*7+y*3)%6.28,tk:tk||undefined}};
   // si l'admin ha desat la llista sencera, el poble té exactament aquests arbres i roques (res d'atzar que els mogui)
-  if(Array.isArray(D.all)){for(let i=obs.length-1;i>=0;i--)if(obs[i].kind==='tree'||obs[i].kind==='rock')obs.splice(i,1);for(const a of D.all)if(a[2]!=='banc')obs.push(mk(a))}
-  else for(const a of D.add||[])if(a[2]!=='banc')obs.push(mk(a))}
+  if(Array.isArray(D.all)){for(let i=obs.length-1;i>=0;i--)if(obs[i].kind==='tree'||obs[i].kind==='rock')obs.splice(i,1);for(const a of D.all)if(a[2]!=='banc'&&a[2]!=='escala')obs.push(mk(a))}
+  else for(const a of D.add||[])if(a[2]!=='banc'&&a[2]!=='escala')obs.push(mk(a))}
  drawGround();drawCanopy();drawCanopy(cg,deco);
  levelHUD();
  if(AC){windLvl.gain.setTargetAtTime(L.wind/.22,AC.currentTime,1.5);mChord=0;mNext=AC.currentTime+.5}
