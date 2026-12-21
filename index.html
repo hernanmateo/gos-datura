@@ -7404,7 +7404,7 @@ function pobApply(j){pobBase();VPST={};for(const i in j.pst||{})if(j.pst[i])VPST
  if(Array.isArray(j.lamps))pobLamps(j.lamps);
  LBLOFF=j.lbl&&typeof j.lbl==='object'?j.lbl:{};LBLC=new Map();ZROT={};for(const k in j.zr||{}){const a=(((+j.zr[k]||0)%360)+360)%360;if(a)ZROT[k]=Math.round(a)}ROTON=Object.keys(ZROT).length>0;VSOL=null;
  pobAttFix();YARD=null}
-let POBPEN=null,POBDECO=null,VBANCS=[],VESC=[],ADMSNAP=false;   // ADMSNAP: l'admin fa la foto del poble buit (ni cavalls, ni camions, ni repartidors)
+let POBPEN=null,POBDECO=null,VBANCS=[],VESC=[],VBEV=[],ADMSNAP=false;   // ADMSNAP: l'admin fa la foto del poble buit (ni cavalls, ni camions, ni repartidors)
 // les escales que posa l'admin: [x,y,'escala',amplada,graus,material]; pugen cap a dalt (en local, -y). S'hi passa per sobre.
 function drawVEsc(){if(!VESC.length)return;const win=typeof SEASON!=='undefined'&&SEASON==='hivern';
  for(const e of VESC){const w=e[3]||40,m=e[5]||'pedra',n=5,sd=11,hl=n*sd/2;ctx.save();ctx.translate(e[0],e[1]);ctx.rotate((e[4]||0)*Math.PI/180);
@@ -7420,6 +7420,16 @@ function drawVEsc(){if(!VESC.length)return;const win=typeof SEASON!=='undefined'
   ctx.fillStyle=P[2];ctx.fillRect(-w/2-4,-hl,4,n*sd);ctx.fillRect(w/2,-hl,4,n*sd);
   if(m==='ferro'){ctx.strokeStyle='#22262a';ctx.lineWidth=2;for(const x of [-w/2-2,w/2+2]){ctx.beginPath();ctx.moveTo(x,-hl-4);ctx.lineTo(x,hl+2);ctx.stroke()}}
   ctx.restore()}}
+// les bevedores: [x,y,'bev',llargada,graus,'farm'?]. La de la granja ve de sèrie (només hi és si hi ha granja); l'admin en pot posar, moure i treure.
+// Les ovelles no hi passen per sobre: la voregen, i de tant en tant alguna s'hi atura a beure i després segueix
+const BEV0=()=>{const o=[[3284,-438,'bev',64,90,'farm']];try{const P=VZ.prado;if(P)o.unshift([Math.round(P[2]-125),Math.round(P[3]-57),'bev',90,0,'prado'])}catch(e){}return o};
+const bevs=()=>VBEV.filter(b=>b[5]!=='farm'||(typeof ramOn==='function'&&ramOn()));
+function bevLoc(b,x,y){const a=(b[4]||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),dx=x-b[0],dy=y-b[1];return [dx*c+dy*sn,-dx*sn+dy*c,c,sn]}
+function bevNear(x,y,m){for(const b of bevs()){const [lx,ly]=bevLoc(b,x,y);if(Math.abs(lx)<(b[3]||64)/2+m&&Math.abs(ly)<12+m)return b}return null}
+function bevWalls(){const o=[];for(const b of bevs()){const a=(b[4]||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),w=(b[3]||64)/2,h=12,P=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[b[0]+x*c-y*sn,b[1]+x*sn+y*c]);for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4];o.push([p[0],p[1],q[0],q[1],'house'])}}return o}
+// qui es mou sense física (el grup que porta el gos sol): si trepitja la bevedora, se'l treu cap a la vora
+function bevPush(s){for(const b of bevs()){const [lx,ly,c,sn]=bevLoc(b,s.x,s.y),w=(b[3]||64)/2+10,h=22;if(Math.abs(lx)<w&&Math.abs(ly)<h){let nx=lx,ny=ly;if(h-Math.abs(ly)<w-Math.abs(lx))ny=(ly<0?-1:1)*h;else nx=(lx<0?-1:1)*w;s.x=b[0]+nx*c-ny*sn;s.y=b[1]+nx*sn+ny*c}}}
+function drawVBev(){const B=bevs();if(!B.length)return;const win=typeof SEASON!=='undefined'&&SEASON==='hivern';for(const b of B){const w=b[3]||64;ctx.save();ctx.translate(b[0],b[1]);ctx.rotate((b[4]||0)*Math.PI/180);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(-w/2+4,-8,w,24);ctx.fillStyle='#9a958a';ctx.fillRect(-w/2,-12,w,24);ctx.fillStyle=win?'#dfe9f3':'#5d8fae';ctx.fillRect(-w/2+6,-7,w-12,14);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(-w/2+9,-5,w*.3,2);ctx.restore()}}
 // els bancs que posa l'admin: [x,y,'banc',mida,graus]
 function drawVBancs(){if(!VBANCS.length)return;const win=typeof SEASON!=='undefined'&&SEASON==='hivern';for(const b of VBANCS){ctx.save();ctx.translate(b[0],b[1]);ctx.rotate((b[4]||0)*Math.PI/180);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(-27,-2,60,14);ctx.fillStyle='#7a5434';ctx.fillRect(-30,-6,60,12);ctx.fillStyle='#5a3a24';ctx.fillRect(-30,-6,60,3);ctx.fillRect(-28,6,4,4);ctx.fillRect(24,6,4,4);if(win){ctx.fillStyle='rgba(250,252,255,.9)';ctx.fillRect(-28,-5,56,5)}ctx.restore()}}
 // altres llocs del poble que l'admin pot moure (no són a VZ)
@@ -7453,7 +7463,7 @@ async function admSnap(empty,items){if(items)admItems(items);if(!yardOn){HORA='d
  await new Promise(r=>setTimeout(r,600));const k=Math.min(3600/WW,3600/HH),o={w:cv.width,h:cv.height,s:cam.s,x:cam.x,y:cam.y,ox:cam.ox,oy:cam.oy,rx:RCX,ry:RCY,d:dpr,rw:RW,rh:RH,vw,vh};
  cv.width=Math.round(WW*k);cv.height=Math.round(HH*k);dpr=1;cam.s=k;cam.ox=cam.oy=0;RCX=cv.width/2;RCY=cv.height/2;RW=cv.width;RH=cv.height;vw=cv.width;vh=cv.height;cam.x=XA+WW/2;cam.y=YA+HH/2;
  let url=null;const sv=[sheep,dogs,NPCS.slice(),SH];if(empty){sheep=[];dogs=[];NPCS.length=0;SH=null}ADMSNAP=!!empty;SIGLOG=[];try{draw(performance.now()/1000);url=cv.toDataURL('image/jpeg',.82)}catch(e){console.warn('admSnap',e);window.ADMERR=String(e&&e.stack||e)}ADMSNAP=false;if(empty){sheep=sv[0];dogs=sv[1];NPCS.push(...sv[2]);SH=sv[3]}
- const dec=obs.filter(q=>q.kind==='tree'||q.kind==='rock').map(q=>[Math.round(q.x),Math.round(q.y),q.kind,Math.round(q.cr)].concat(q.tk?[q.tk]:[])).concat(deco.map(q=>[Math.round(q.x),Math.round(q.y),'edge',Math.round(q.cr)])).concat(VBANCS.map(b=>b.slice())).concat(VESC.map(b=>b.slice()));
+ const dec=obs.filter(q=>q.kind==='tree'||q.kind==='rock').map(q=>[Math.round(q.x),Math.round(q.y),q.kind,Math.round(q.cr)].concat(q.tk?[q.tk]:[])).concat(deco.map(q=>[Math.round(q.x),Math.round(q.y),'edge',Math.round(q.cr)])).concat(VBANCS.map(b=>b.slice())).concat(VESC.map(b=>b.slice())).concat(VBEV.map(b=>b.slice()));
  cv.width=o.w;cv.height=o.h;cam.s=o.s;cam.x=o.x;cam.y=o.y;cam.ox=o.ox;cam.oy=o.oy;RCX=o.rx;RCY=o.ry;RW=o.rw;RH=o.rh;dpr=o.d;vw=o.vw;vh=o.vh;return {url,x:XA,y:YA,w:WW,h:HH,dec,sig:SIGLOG.slice()}}
 // admin «Gràfics»: carrega un nivell petit amb un sol element i en fa la foto (R: el tros a retratar, px: mida)
 // l'admin: un gos com es veu al joc (des de dalt), en uns quants fotogrames caminant
@@ -8307,6 +8317,9 @@ function updSheep(dt){
    const a=Math.atan2(s.y-ty,s.x-tx)+rnd(-.6,.6);s.bolt=rnd(1.8,3);s.bx=Math.cos(a);s.by=Math.sin(a);boltCD=L.nervios?rnd(.7,1.5):rnd(2.5,4);if(Math.random()<.5)bleat(panOf(s.x),s.sz<.8?1.5:1,.05*volOf(s.x,s.y))}
   for(const b of obs){const dx=s.x-b.x,dy=s.y-b.y,m=b.r+22;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);if(d<m&&d>0){const f=1-d/m;ax+=dx/d*f*260;ay+=dy/d*f*260}}
   s.wild=MON&&s.st>.6;
+  // a la bevedora: alguna, tranquil·la, s'atura a beure una estona i després segueix (si la pressionen, deixa de beure)
+  if(VBEV.length&&L.casa){if(s.dr>0){s.dr-=dt;if(bolt||s.st>.45||s.pm>.35)s.dr=0;else{ax=-s.vx*7;ay=-s.vy*7;const b=bevNear(s.x,s.y,40);if(b){const [lx,ly,c,sn]=bevLoc(b,s.x,s.y);s.h+=adiff(s.h,Math.atan2((ly<0?1:-1)*c,(ly<0?-1:1)*sn))*Math.min(1,dt*3)}}}
+   else if(!bolt&&s.st<.3&&s.pm<.2&&phase==='play'&&Math.random()<dt*.12&&bevNear(s.x,s.y,22))s.dr=rnd(2,4.5)}
   for(const w of wallsNear(s.x,s.y)){const lim=(MARGIN[w[4]]||5)+(w[4]==='cliff'?46:15),[d,qx,qy]=segDist(s.x,s.y,w[0],w[1],w[2],w[3]);if(d<lim&&d>0){const f=(1-d/lim)*(w[4]==='cliff'&&s.wild?(1-s.st)*.6:1);ax+=(s.x-qx)/d*f*(w[4]==='cliff'?420:220);ay+=(s.y-qy)/d*f*(w[4]==='cliff'?420:220)}}
   // el río es siempre una barrera: ninguna oveja lo vadea (solo se cruza por el puente)
   if(river&&!onBridge(s.x,s.y,70)&&!onXBr(s.x,s.y)){const [d,qx,qy]=riverD(s.x,s.y),lim=river.w/2+30;if(d<lim){const f=1-Math.max(0,d-river.w/2)/30,nx=d?(s.x-qx)/d:1,ny=d?(s.y-qy)/d:0;ax+=nx*f*300;ay+=ny*f*300}}
@@ -10236,7 +10249,7 @@ function draw(t){
 }
  if(aimDog){ctx.strokeStyle=aimDog.ring;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(aimDog.x,aimDog.y,24+Math.sin(t*6)*3,0,TAU);ctx.stroke()}
  try{boscMus(!!(L.casa&&FEAT.bolets&&QM&&VZ.bosc&&QM.x>VZ.bosc[0]&&QM.x<VZ.bosc[2]&&QM.y>VZ.bosc[1]&&QM.y<VZ.bosc[3]))}catch(e){}
- if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}try{rotDelDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawElDay,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}try{drawVEsc()}catch(e){}drawVBancs();drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
+ if(L.casa){drawVillage(t);try{jarDraw(t);jarPlDraw(t);nbGardens(t)}catch(e){}try{molDraw(t)}catch(e){}try{rotDelDraw(t)}catch(e){}drawMas(t);try{drawLlenyer()}catch(e){}drawFarm(t);try{drawVBev()}catch(e){}drawHort(t);drawPescaSpot();drawBarTerr(t);drawHidden(t);drawEvents(t);drawObres(t);drawDeix(t);drawBosc(t);for(const fn of [drawCon,drawLake,drawStands,drawCamping,drawPol,drawSchool,polFrame,drawWear,octCar,octFlee,drawDesn,drawElDay,drawCasalGarden,drawMestreCar,drawIna,drawDiada,drawFox,drawPaVan,drawPati,drawConvent,nwDraw]){try{fn(t)}catch(e){if(!window.polErr)console.error(e);window.polErr=1}}try{drawVEsc()}catch(e){}drawVBancs();drawHouseBins(t);drawMyBins(t);drawTruck(t);drawFesta(t);drawSJ(t);try{drawFy(t)}catch(e){}drawTH(t);drawBanq(t);drawYard(t);drawUpFx();drawPuebloStatic(t);try{brouDraw(t)}catch(e){}try{drawPolPlaza(t)}catch(e){}if(yardOn){if(yardFull)drawPuebloPeople(t)}else drawPuebloPeople(t,true);try{hrtDraw()}catch(e){}try{drawChimSmoke(t)}catch(e){}try{drawWx(t)}catch(e){}drawBoscTop(t);try{polShade()}catch(e){}}
  if(CONC)drawFloods(t);
  if(CONC)concGround(t);if(HIPM)hipmGround(t);
  if(ZN)zonaDraw(t);else{poliDraw(t);semDraw(t)}
@@ -10404,12 +10417,13 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
   if(L.casa)try{const G=cstGarden();if(G)for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.kind==='tree'&&o.x>G[0]-o.cr-70&&o.x<G[2]+o.cr+70&&o.y>G[1]-o.cr-60&&o.y<G[3]+o.cr+60)obs.splice(i,1)}}catch(e){}
  RNDF=Math.random;
  // els arbres i les roques del poble que l'admin ha tret, mogut o afegit
+ VBEV=[];if(L.casa){const D=POBDECO,A=D?(Array.isArray(D.all)?D.all:D.add||[]):[];VBEV=D&&D.bv?A.filter(a=>a[2]==='bev').map(a=>a.slice()):BEV0().concat(((D&&D.add)||[]).filter(a=>a[2]==='bev').map(a=>a.slice()))}
  VBANCS=[];VESC=[];if(L.casa&&POBDECO){const A=Array.isArray(POBDECO.all)?POBDECO.all:POBDECO.add||[];VBANCS=A.filter(a=>a[2]==='banc').map(a=>a.slice());VESC=A.filter(a=>a[2]==='escala').map(a=>a.slice())}
  if(L.casa&&POBDECO){const D=POBDECO,near=(o,p)=>Math.hypot(o.x-p[0],o.y-p[1])<18;for(const p of D.del||[]){for(let i=obs.length-1;i>=0;i--)if((obs[i].kind==='tree'||obs[i].kind==='rock')&&near(obs[i],p))obs.splice(i,1);deco=deco.filter(o=>!near(o,p))}
   const mk=a=>{const [x,y,k,c,tk]=a,cr=c||(k==='rock'?14:40);return k==='rock'?{x,y,cr,r:cr,kind:'rock'}:{x,y,cr,r:cr*.3,kind:'tree',rot:(x*7+y*3)%6.28,tk:tk||undefined}};
   // si l'admin ha desat la llista sencera, el poble té exactament aquests arbres i roques (res d'atzar que els mogui)
-  if(Array.isArray(D.all)){for(let i=obs.length-1;i>=0;i--)if(obs[i].kind==='tree'||obs[i].kind==='rock')obs.splice(i,1);for(const a of D.all)if(a[2]!=='banc'&&a[2]!=='escala')obs.push(mk(a))}
-  else for(const a of D.add||[])if(a[2]!=='banc'&&a[2]!=='escala')obs.push(mk(a))}
+  if(Array.isArray(D.all)){for(let i=obs.length-1;i>=0;i--)if(obs[i].kind==='tree'||obs[i].kind==='rock')obs.splice(i,1);for(const a of D.all)if(a[2]!=='banc'&&a[2]!=='escala'&&a[2]!=='bev')obs.push(mk(a))}
+  else for(const a of D.add||[])if(a[2]!=='banc'&&a[2]!=='escala'&&a[2]!=='bev')obs.push(mk(a))}
  drawGround();drawCanopy();drawCanopy(cg,deco);
  levelHUD();
  if(AC){windLvl.gain.setTargetAtTime(L.wind/.22,AC.currentTime,1.5);mChord=0;mNext=AC.currentTime+.5}
@@ -12504,7 +12518,7 @@ const vFont=(x,y,m)=>!!(L&&L.casa)&&Math.hypot(x-(VZ.plaza[0]+VZ.plaza[2])/2,y-(
 // c: cercle [x,y,r] · r: rectangle [x0,y0,x1,y1] · s: segment (mur) [x0,y0,x1,y1]
 let VSOL=null,VSOL_K='';
 function vSolids(){if(!L||!L.casa)return [];const k=(conVis()?'c':'')+['cama','hogar','vet','juego','pienso','casa'].map(upL).join('')+':'+((KEN&&KEN.esq&&KEN.esq.length)|0)+':'+obRects().map(r=>r.join(',')).join(';');if(VSOL&&VSOL_K===k)return VSOL;VSOL_K=k;const o=FEAT.metge&&conVis()?[{r:CONZ}]:[],P=VZ.plaza,c=L.casa,[fx,fy]=c.fuego;
- for(const b of VBANCS){const a=(b[4]||0)*Math.PI/180,c=Math.cos(a)*30,sn=Math.sin(a)*30;o.push({s:[b[0]-c,b[1]-sn,b[0]+c,b[1]+sn]})}o.push({r:BARZ()});
+ for(const b of VBANCS){const a=(b[4]||0)*Math.PI/180,c=Math.cos(a)*30,sn=Math.sin(a)*30;o.push({s:[b[0]-c,b[1]-sn,b[0]+c,b[1]+sn]})}try{for(const w of bevWalls())o.push({s:w.slice(0,4)})}catch(e){}o.push({r:BARZ()});
  for(const px of [P[0]+70,P[2]-70])o.push({c:[px,(P[1]+P[3])/2,16]});
  o.push({c:[fx,fy,30]});
  const uc=Math.min(3,upL('cama')),uh=Math.min(3,upL('hogar')),uv=Math.min(3,upL('vet')),uj=Math.min(3,upL('juego'));
@@ -13753,8 +13767,8 @@ function farmArt(g,se){const [bx0,by0,bx1,by1]=FZ.barn,bw=bx1-bx0,bh=by1-by0;
   g.fillStyle='#4a3424';g.fillRect(cx-26,y1-2,52,8);g.fillStyle='#7a5634';g.fillRect(cx-26,y1-2,4,8);g.fillRect(cx+22,y1-2,4,8);
   for(const x of [x0+50,x1-50]){g.fillStyle='#7d3a22';g.fillRect(x-9,(y0+y1)/2-7,18,14);g.fillStyle='#5a2a18';g.fillRect(x-6,(y0+y1)/2-4,12,8)}}
  for(const f of farmFences())fenceSeg(g,...f);
- // abeurador allargat a la porta, per a quan surten
- {const x=FZ.sh[2]+16,y=FZ.sh[3]-80;g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+3,y+3,16,64);g.fillStyle='#8a8f93';g.fillRect(x,y,16,64);g.fillStyle='#6fa6c8';g.fillRect(x+3,y+3,10,58)}}
+ // l'abeurador de la porta ara és una bevedora (VBEV): es dibuixa a part i l'admin la pot moure
+}
 // el que es veu créixer a la porta del cobert: cantines de llet i sacs de llana segons el que hi ha al rebost
 function farmStock(){if(!(typeof ramOn==='function'&&ramOn())||!RAM)return;const P=ramProd();
  const nc=Math.min(6,Math.ceil(P.milk/80)),nw=Math.min(6,Math.ceil(P.wool/20)),y=FZ.barn[3]+14;
@@ -15837,20 +15851,36 @@ function inaPush(k,nm,x,y){if(!FEAT.ina||VIS)return;const L0=inaList();if(L0.som
 // les inauguracions no se salten mai: des del migdia del dia anunciat, t'esperen (cada dia de 8 a 21) fins que hi vas
 const inaLive=()=>{if(!FEAT.ina)return null;const d=gDay(),h=gHour();if(h<8||h>=21)return null;return inaList().find(q=>q.st<3&&(q.d<d||q.d===d&&h>=11.5))||null};
 function inaTick(){if(!FEAT.ina)return;const d=gDay(),L0=inaList();if(L0.some(q=>q.st>=3&&q.d<d-2)){HIST.ina=L0.filter(q=>q.st<3||q.d>=d-2);histSave()}}
-function drawIna(tm){if(!drawIna.k||tm-drawIna.k>1.5){drawIna.k=tm;try{inaTick();cstWeek();cstNear();inaRemind()}catch(e){}}if(!FEAT.ina)return;const d=gDay(),h=gHour();for(const q of inaList()){if(q.d!==d||h<11||h>=19)continue;const {x,y}=q;
+// quan s'acaba la inauguració, la gent no desapareix: s'està quieta mentre l'alcalde parla i després cadascú se'n torna a casa caminant
+let INAGO={};
+function inaHold(q){if(INAGO[q.k])return;const x=q.x,y=q.y,n=12,P=[],H=VHOUSES.map(v=>({x:v[0],y:v[1]+v[3]/2+14})).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,8);
+ for(let i=0;i<n;i++){const a=Math.PI*.15+i/(n-1)*Math.PI*.7,R=80+(i%2)*18;P.push({x:x+Math.cos(a)*R,y:y+20+Math.sin(a)*R*.7,h:a+Math.PI,av:FESTAV[i%FESTAV.length],hm:H[(i*5+(q.d||0))%H.length],pa:null,w:1e9,sp:rnd(34,46),al:1,g:0})}
+ INAGO[q.k]={ppl:P,may:{x,y:y-38},t:0}}
+function inaGo(q){const G=INAGO[q.k];if(!G)return;G.ppl.forEach((p,i)=>{p.w=.4+i*.35+rnd(0,.6)});
+ // l'alcalde baixa del faristol i continua el seu dia des d'allà
+ try{const n=NPCS.find(o=>o.id===mayorId());if(n){n.x=G.may.x;n.y=G.may.y+30;n.tx=null;n.wt=1}}catch(e){}G.may=null}
+function inaGoDraw(tm){const dt=Math.min(.1,tm-(inaGoDraw.t||tm));inaGoDraw.t=tm;
+ for(const k in INAGO){const G=INAGO[k];let live=0;
+  if(G.may){ctx.fillStyle='#8a6a42';ctx.fillRect(G.may.x-10,G.may.y+12,20,12);drawPerson(G.may.x,G.may.y,Math.PI/2,AV[mayorId()]||AV.montse,0,false);live++}
+  for(const p of G.ppl){if(p.w>0)p.w-=dt;else{if(!p.pa){try{p.pa=vPath(p.hm.x,p.hm.y,p.x,p.y)}catch(e){}if(!p.pa||!p.pa.length)p.pa=[{x:p.hm.x,y:p.hm.y}];else p.pa=p.pa.map(c=>({x:c.x,y:c.y})).concat([{x:p.hm.x,y:p.hm.y}])}
+    if(p.pa.length){const g=p.pa[0],dx=g.x-p.x,dy=g.y-p.y,d=Math.hypot(dx,dy);if(d<10)p.pa.shift();else{const v=Math.min(d,p.sp*dt);p.x+=dx/d*v;p.y+=dy/d*v;p.h+=adiff(p.h,Math.atan2(dy,dx))*Math.min(1,dt*6);p.g+=dt*p.sp*.08}}
+    else p.al-=dt*1.2;if(G.t>150)p.al-=dt*.5}
+   if(p.al<=0)continue;live++;ctx.save();ctx.globalAlpha=Math.max(0,p.al);drawPerson(p.x,p.y,p.h,p.av,p.g,false);ctx.restore()}
+  if(!live||(G.t+=dt)>240)delete INAGO[k]}}
+function drawIna(tm){try{inaGoDraw(tm)}catch(e){}if(!drawIna.k||tm-drawIna.k>1.5){drawIna.k=tm;try{inaTick();cstWeek();cstNear();inaRemind()}catch(e){}}if(!FEAT.ina)return;const d=gDay(),h=gHour();for(const q of inaList()){if(q.d!==d||h<11||h>=19)continue;const {x,y}=q;
  // la cinta, les banderetes i el faristol
  bunting(x-90,y-40,x+90,y-40,tm);if(q.st<3){ctx.fillStyle='#6b4a2a';ctx.fillRect(x-62,y-6,5,30);ctx.fillRect(x+57,y-6,5,30);ctx.strokeStyle='#d8402c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-58,y);ctx.quadraticCurveTo(x,y+8,x+58,y);ctx.stroke();ctx.fillStyle='#d8402c';ctx.beginPath();ctx.arc(x,y+4,7,0,TAU);ctx.fill()}
  if(h>=11.5&&h<14&&q.st<3){const n=12;for(let i=0;i<n;i++){const a=Math.PI*.15+i/(n-1)*Math.PI*.7,R=80+(i%2)*18;drawPerson(x+Math.cos(a)*R,y+20+Math.sin(a)*R*.7,a+Math.PI+Math.sin(tm*2+i)*.05,FESTAV[i%FESTAV.length],0,false)}
   ctx.fillStyle='#8a6a42';ctx.fillRect(x-10,y-26,20,12);drawPerson(x,y-38,Math.PI/2,AV[mayorId()]||AV.montse,0,false);
   if(q.st===0){ctx.font='800 13px Outfit,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(40,24,14,.85)';ctx.fillStyle='#fff6e0';const s=t('ina.here');ctx.strokeText(s,x,y+128);ctx.fillText(s,x,y+128)}}}}
 // l'alcalde no pot ser a dos llocs alhora: si és a la inauguració o al balcó, no passeja
-function cstHideNpc(n){if(n.id!==mayorId())return false;return !!(inaLive()||cstDiadaOn())}
+function cstHideNpc(n){if(n.id!==mayorId())return false;return !!(inaLive()||cstDiadaOn()||Object.values(INAGO).some(G=>G.may))}
 // després de la cinta: l'alcalde explica com funciona, per a què serveix i què aporta
 function inaExpl(k,may){let s=k.slice(k.indexOf(':')+1);if(/^gr\d/.test(s))s='gr';if(k.startsWith('ob:dev'))return [];const o=[];if(!hasT('ina.x.'+s+'.0'))return o;o.push([may,'ina.x.'+s+'.0']);if(hasT('ina.x.'+s+'.1'))o.push(['narr','ina.x.'+s+'.1']);
  if(s==='escola'){o.push(['mohamed','ina.x.escola.2'],['quim','ina.x.escola.3'])}if(s==='casal')o.push(['montse','ina.x.casal.2']);return o}
 function inaStart(q){if(!q||q.st)return;q.st=1;histSave();const may=mayorId(),k=q.k,ob=k.startsWith('ob:')?k.slice(3):null,sp=ob&&hasT('ob.in.'+ob)?'ob.in.'+ob:'ina.sp.'+(k.split(':')[1]in{recic:1,pista:1,camp:1,escola:1,bib:1,petanca:1,hipica:1}?k.split(':')[1]:/^eqn:gr/.test(k)?'gr':k.startsWith('re:')?'re':'gen');
  const pres=festaPres();DLG=null;dialogLines([[may,[sp,{p:q.nm}]],['narr',['ina.cut',{p:q.nm}]],...(pres?[['narr','ina.pres']]:[])],()=>{vTalk=null;
-  const fin=ap=>{q.st=3;histSave();clapSnd(2.5,.35+ap*.3);try{const P=polLoad();P.mood=Math.min(100,(P.mood||70)+2);polSave()}catch(e){}DLG=null;dialogLines([['narr',t(ap>.6?'ina.end2':'ina.end1',{p:q.nm})],...(k==='tw:recic'?[[may,'ina.rc.0'],['narr','ina.rc.1'],[may,'ina.rc.2'],['quim','ina.rc.3']]:[]),...inaExpl(k,may)],()=>{vTalk=null})};
+  const fin=ap=>{q.st=3;histSave();inaHold(q);clapSnd(2.5,.35+ap*.3);try{const P=polLoad();P.mood=Math.min(100,(P.mood||70)+2);polSave()}catch(e){}DLG=null;dialogLines([['narr',t(ap>.6?'ina.end2':'ina.end1',{p:q.nm})],...(k==='tw:recic'?[[may,'ina.rc.0'],['narr','ina.rc.1'],[may,'ina.rc.2'],['quim','ina.rc.3']]:[]),...inaExpl(k,may)],()=>{vTalk=null;inaGo(q)})};
   if(pres){fin(.2);return}
   if(k==='eqn:petanca'&&FEAT.petanca){DLG=null;dialogLines([['dolors','ina.pq']],()=>{vTalk=null;pqOpen('ina',{onEnd:s=>fin(s.ap)})});return}
   if(cstOn()){DLG=null;dialogLines([['quim','ina.cst']],()=>{vTalk=null;cgOpen({ev:'ina',rondes:1,onEnd:s=>fin(s.ap)})});return}
@@ -19965,7 +19995,7 @@ const ESCG=[[1700,-150],[1930,1250],[220,1250],[2500,600]];let escBack=null;
 function histEscape(){if(!YARD)return;HPLAY=true;initAudio();const c0={x:cam.x,y:cam.y,s:cam.s};
  if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');yardOn=false;
  bootHome=true;closeMenu();if(!escBack)escBack={N};N=48;
- const b=vBuild(),ws=YARD.data.walls.slice();for(const f of farmFences())ws.push([...f,'house']);{const bz=farmBusyK();if(bz)ws.push([...fgSeg(bz),'house'])}FST=null;PRV=[];for(const z of b)ws.push([z[0],z[1],z[2],z[1],'house'],[z[2],z[1],z[2],z[3],'house'],[z[2],z[3],z[0],z[3],'house'],[z[0],z[3],z[0],z[1],'house']);
+ const b=vBuild(),ws=YARD.data.walls.slice();for(const f of farmFences())ws.push([...f,'house']);try{ws.push(...bevWalls())}catch(e){}{const bz=farmBusyK();if(bz)ws.push([...fgSeg(bz),'house'])}FST=null;PRV=[];for(const z of b)ws.push([z[0],z[1],z[2],z[1],'house'],[z[2],z[1],z[2],z[3],'house'],[z[2],z[3],z[0],z[3],'house'],[z[0],z[3],z[0],z[1],'house']);
  const E=Object.assign({},YARD.data,{file:'(escapada)',esc:true,name:t('h.escName'),goal:t('h.escGoal'),desc:'',start:{x:1250,y:-60},walls:ws});
  applyLevel(LI,{data:E});
  // la cámara sigue desde donde estaba en el pueblo: nada de cortes
@@ -20395,7 +20425,8 @@ function drawPrado(t,win){const [x0,y0,x1,y1]=VZ.prado,S=L.season;
   for(const [u,v,r] of [[.25,.3,420],[.62,.35,470],[.45,.7,430],[.85,.68,360],[.12,.75,300]]){const cx=x0+u*(x1-x0),cy=y0+v*(y1-y0),g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(${col},.22)`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fill()}
   if(S==='primavera'||S==='estiu'){for(let k=0;k<110;k++){const u=((k*137)%997)/997,v=((k*71+13)%991)/991,x=x0-60+u*(x1-x0+120),y=y0-60+v*(y1-y0+120);ctx.fillStyle=k%3?'#f3e9a8':k%2?'#ffffff':'#d98bb0';ctx.beginPath();ctx.arc(x,y,2.6,0,TAU);ctx.fill()}}}
  for(const [bx,by] of [[x0+120,y0+110],[x0+170,y0+150]]){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(bx+5,by+6,24,19,0,0,TAU);ctx.fill();ctx.fillStyle=win?'#e6e3dc':'#d8b765';ctx.beginPath();ctx.arc(bx,by,21,0,TAU);ctx.fill();ctx.strokeStyle='rgba(120,90,40,.5)';ctx.lineWidth=2;for(const r of [7,14])ctx.beginPath(),ctx.arc(bx,by,r,0,TAU),ctx.stroke()}
- ctx.fillStyle='#9a958a';ctx.fillRect(x1-170,y1-70,90,26);ctx.fillStyle=win?'#dfe9f3':'#5d8fae';ctx.fillRect(x1-164,y1-64,78,14)}
+ // l'abeurador del prat ara és una bevedora (VBEV): sòlida, i l'admin la pot moure
+}
 // ---------- sacar las ovejas al prado (práctica libre; y la clase a Max, que es el tutorial) ----------
 // Se juega en el mismo pueblo: las ovejas salen de tu corral, el pastor las lleva al prado y los perros le acompañan.
 // En el prado se practica y se juega a la pelota con los perros; para acabar, se devuelven al corral.
@@ -20447,7 +20478,7 @@ function adStep(d,dt){const J=d.job;if(!J||!AD.includes(J)){d.job=null;return fa
  if(want>0){const hd=Math.atan2(dy,dx);d.h+=clamp(adiff(d.h,hd),-6*dt,6*dt)}d.cur+=(want-d.cur)*Math.min(1,dt*3);
  const nx=d.x+Math.cos(d.h)*d.cur*dt,ny=d.y+Math.sin(d.h)*d.cur*dt;
  if(J.kel){const Z=PASTZ,ins=(x,y)=>x>Z[0]&&x<Z[2]&&y>Z[1]&&y<Z[3];if(ins(nx,ny)!==ins(d.x,d.y)&&!(d.hop>0)){d.hop=.45;d.yhop=1}}
- d.lx=d.x;d.ly=d.y;d.vx=Math.cos(d.h)*d.cur;d.vy=Math.sin(d.h)*d.cur;d.x=nx;d.y=ny;
+ d.lx=d.x;d.ly=d.y;d.vx=Math.cos(d.h)*d.cur;d.vy=Math.sin(d.h)*d.cur;d.x=nx;d.y=ny;if(!J.kel)bevPush(d);
  if(d.hop>0){d.hop-=dt;if(d.hop<=0){d.hop=0;d.yhop=0}}
  d.gait+=dt*(4+d.cur*.09);d.wag+=dt*6;d.lie=Math.max(0,d.lie-dt*4);d.pose=d.cur<10?'sienta':null;d.mode='orden';d.yaw*=.9;d.pant=clamp(d.pant+(d.cur>120?dt*.3:-dt*.05),0,1);
  if(J.ph==='go'&&fin&&Math.hypot(fin.x-d.x,fin.y-d.y)<30){J.ph='gath';J.t=0}
@@ -20463,7 +20494,7 @@ function adTick(dt){if(!AD.length)return;for(const J of AD.slice()){const d=J.d;
  else if(J.ph==='work'){J.t+=dt;const DUR=J.f==='mk'?.9:1.3,N=salaN(J.f==='mk'?'mk':'sh');while(J.qi<J.grp.length&&J.t>=(J.qi+1)*DUR/N){adProc(J,J.grp[J.qi]);J.qi++}
   if(J.qi>=J.grp.length&&J.t>2){const g=adGate(),F=adFarm(J.f);J.path=[{x:F.gx,y:F.gy-10},{x:F.gx,y:F.gy+60},{x:g.x,y:g.y-40},{x:g.x,y:g.y+30},{x:g.x+rnd(-80,80),y:(PASTZ[1]+PASTZ[3])/2}];J.ph='back'}}
  // les ovelles segueixen el punt del grup, cadascuna al seu lloc
- if(J.G)for(const s of J.grp){const a=J.G.h,c=Math.cos(a),sn=Math.sin(a),ty=J.G.y-s.oy*sn+s.ox*c,gx0=(PASTZ[0]+PASTZ[2])/2,tx0=J.G.x-s.oy*c-s.ox*sn,tx=Math.abs(ty-PASTZ[1])<80||Math.abs(s.y-PASTZ[1])<50?gx0+clamp(tx0-gx0,-20,20):tx0,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy);if(dd>2){const v=Math.min(dd,(dd>30?70:30)*dt);s.x+=dx/dd*v;s.y+=dy/dd*v;s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4)}s.st=dd>3?.5:0}}}
+ if(J.G)for(const s of J.grp){const a=J.G.h,c=Math.cos(a),sn=Math.sin(a),ty=J.G.y-s.oy*sn+s.ox*c,gx0=(PASTZ[0]+PASTZ[2])/2,tx0=J.G.x-s.oy*c-s.ox*sn,tx=Math.abs(ty-PASTZ[1])<80||Math.abs(s.y-PASTZ[1])<50?gx0+clamp(tx0-gx0,-20,20):tx0,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy);if(s.dr>0){s.dr-=dt;s.st=0;continue}if(dd<120&&Math.random()<dt*.2&&bevNear(s.x,s.y,24)){s.dr=rnd(1.5,3);continue}if(dd>2){const v=Math.min(dd,(dd>30?70:30)*dt);s.x+=dx/dd*v;s.y+=dy/dd*v;s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4);bevPush(s)}s.st=dd>3?.5:0}}}
 // a nivell 10 continua sol fins que no en queda cap; ordenat, fa la feina que li has dit i prou
 const adKeep=J=>{const o=KEN.dogs.find(x=>x.id===J.id);return !!o};
 // cada estona, al poble i de dia, els de nivell 10 miren si hi ha feina
@@ -20492,7 +20523,7 @@ const dogsOn=()=>!(L&&L.prac&&PRAC&&!PRAC.dogs);
 function pracStart(){if(!YARD)return;const teach=HIST.s===2&&!HIST.vera&&!HIST.teach;HPLAY=true;initAudio();DRH=null;const drones=PRACD&&!teach;PRACD=false;
  if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');yardOn=false;
  bootHome=true;closeMenu();if(!escBack)escBack={N};N=grpBig()?Math.min(grpLoad().n,ramTot()):36;
- const b=vBuild(),ws=YARD.data.walls.slice();for(const f of farmFences())ws.push([...f,'house']);{const bz=farmBusyK();if(bz)ws.push([...fgSeg(bz),'house'])}FST=null;PRV=[];for(const z of b)ws.push([z[0],z[1],z[2],z[1],'house'],[z[2],z[1],z[2],z[3],'house'],[z[2],z[3],z[0],z[3],'house'],[z[0],z[3],z[0],z[1],'house']);
+ const b=vBuild(),ws=YARD.data.walls.slice();for(const f of farmFences())ws.push([...f,'house']);try{ws.push(...bevWalls())}catch(e){}{const bz=farmBusyK();if(bz)ws.push([...fgSeg(bz),'house'])}FST=null;PRV=[];for(const z of b)ws.push([z[0],z[1],z[2],z[1],'house'],[z[2],z[1],z[2],z[3],'house'],[z[2],z[3],z[0],z[3],'house'],[z[0],z[3],z[0],z[1],'house']);
  const E=Object.assign({},YARD.data,{file:'(prado)',prac:true,teach,name:t(teach?'pr.teachName':'pr.name'),goal:t(teach?'pr.t0':'pr.goal'),desc:'',start:{x:1580,y:760},walls:ws});
  applyLevel(LI,{data:E});const P=PEN;
  {const pf=PRACF;PRACF=null;if(pf&&RAM){const Pp=ramProd(),wint=gSeaOf(dayN())==='hivern',RR=ramReady(),ok=pf==='mk'?(o=>o.b&&RR.mk.includes(o.b)):(o=>!wint&&o.b&&RR.sh.includes(o.b)),keep=sheep.filter(ok);if(keep.length){const rest=sheep.length-keep.length;if(grpBig())grpFill(keep,pf);sheep=keep;N=keep.length;if(rest)setTimeout(()=>toast(t(pf==='mk'?'farm.outMk':'farm.outSh',{n:keep.length,m:rest}),4.5),900)}else setTimeout(()=>toast(t(pf==='mk'?'farm.noneMk':'farm.noneSh'),3.4),900)}}
