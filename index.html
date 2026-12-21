@@ -15979,7 +15979,8 @@ const galNight=()=>{const h=gHour();return h>=20.75||h<7};
 const galOut=()=>!!(GAL&&GAL.lv&&GAL.dr&&!galNight());
 function galFox(){if(!FEAT.galDoor||!GAL||!GAL.lv)return;const gd=gDay(),h=gHour();if(GAL.fx==null){GAL.fx=gd-1;galSave();return}
  let n=null;if(h>=23)n=gd;else if(h<7)n=gd-1;else if(GAL.fx<gd-1)n=gd-1;
- if(n!=null&&GAL.fx<n){GAL.fx=n;if(GAL.dr&&GAL.n>0&&srnd(n*71+VSEED)()<.6){const rr=srnd(n*13+VSEED)(),k=Math.min(GAL.n,rr<.55?1:rr<.85?2:3);GAL.n-=k;GAL.fk=k;GAL.fl=n;if(h>=23||h<7)FOXA={t0:T};}galSave()}
+ // la guineu només entra si hi ets de nit amb la porta oberta; si la nit ha passat dormint (o amb el joc tancat), en Quim ja l'havia tancada abans d'anar a dormir
+ if(n!=null&&GAL.fx<n){GAL.fx=n;const live=h>=23||h<7;if(!live&&GAL.dr){GAL.dr=false}else if(GAL.dr&&GAL.n>0&&srnd(n*71+VSEED)()<.6){const rr=srnd(n*13+VSEED)(),k=Math.min(GAL.n,rr<.55?1:rr<.85?2:3);GAL.n-=k;GAL.fk=k;GAL.fl=n;if(h>=23||h<7)FOXA={t0:T};}galSave()}
  // els avisos: al vespre, que la tanquis; al matí, que l'obris; i si la guineu hi ha entrat
  if(L&&L.casa&&yardFull){if(GAL.fl!=null&&GAL.fl===gd-1&&h>=7&&GAL.flS!==gd){GAL.flS=gd;galSave();showHint(t('gal.foxN',{n:GAL.fk||1}),9,true)}
   else if(GAL.dr&&GAL.n>0&&h>=20.4&&h<23&&GAL.hn!==gd){GAL.hn=gd;galSave();showHint(t('gal.closeH'),8,true)}
