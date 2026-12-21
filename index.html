@@ -8242,7 +8242,7 @@ function updSheep(dt){
   // nerviosa, respon als gossos de manera inconsistent: s'aparta en una direcció torta, de vegades de més, de vegades de menys
   if(s.st>.4){s.jT=(s.jT||0)-dt;if(s.jT<=0){const k=(s.st-.4)/.6;s.jT=rnd(.25,.8);s.ja=rnd(-1,1)*k*1.4;s.jm=1+rnd(-.45,.9)*k}}else{s.ja=0;s.jm=1}
   for(const d of dogs){if(DRH&&PRAC&&!PRAC.dogs)break;const dx=s.x-d.x,dy=s.y-d.y,d2=dx*dx+dy*dy,R=d.press;
-   if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;if(f>s.pm)s.pm=f;const jc=Math.cos(s.ja||0),js=Math.sin(s.ja||0),jm=(s.jm||1),ux=dx/dd*jc-dy/dd*js,uy=dx/dd*js+dy/dd*jc;ax+=ux*f*f*1050*d.push*jm;ay+=uy*f*f*1050*d.push*jm;s.st=Math.min(1,s.st+f*dt*d.fear*(s.fk||1))}
+   if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;if(f>s.pm)s.pm=f;const jc=Math.cos(s.ja||0),js=Math.sin(s.ja||0),jm=(s.jm||1),ux=dx/dd*jc-dy/dd*js,uy=dx/dd*js+dy/dd*jc;const gm=s.gb?.3:1;ax+=ux*f*f*1050*d.push*jm*gm;ay+=uy*f*f*1050*d.push*jm*gm;s.st=Math.min(1,s.st+f*dt*d.fear*(s.fk||1))}
    // calman: los guardianes (sobre todo el de Maremma) y el pastor vasco; la presión corporal para a la que se desboca
    if((d.fam==='p'||d.hab==='serenidad')&&d2<28900)s.st=Math.max(0,s.st-dt*(d.hab==='vinculo'?.45:.2));
    if(d.hab==='presion'&&s.bolt>0&&d2<19600)s.bolt=0}
@@ -9853,9 +9853,9 @@ function matUpd(dt){if(!MAT.length||phase!=='play')return;
   b.occ=b.occ.filter(s=>s.gb===b&&!s.gone&&!s.inPen);
   if(b.food>0&&b.occ.length){b.food-=dt*b.occ.length/(26*b.cap);if(b.food<=0){b.food=0;for(const s of b.occ){s.gb=null;s.gbNo|=1<<b.i}b.occ=[]}}
   // en surten: un gos a prop (espant) o se n'han separat una mica
-  // costa treure-les: un gos a la vora només les fa moure de tant en tant; un lladruc a prop, en canvi, les fa sortir totes
-  for(const s of b.occ){let sc=s.st>.85;if(!sc)for(const B of BARKS){if(B.t<.9&&Math.hypot(B.x-s.x,B.y-s.y)<240){sc=true;break}}if(!sc)for(const d of dogs){if(Math.hypot(d.x-s.x,d.y-s.y)<110&&Math.random()<dt*.22){sc=true;break}}
-   if(sc||Math.hypot(s.x-b.x,s.y-b.y)>b.R+140){s.gb=null;s.gbNo|=1<<b.i}}
+  // s'hi enganxen de debò: un gos a sobre gairebé no les mou (de tant en tant en surt una); el que funciona és lladrar-los a prop, que les fa sortir totes
+  for(const s of b.occ){let sc=false;for(const B of BARKS){if(B.t<.9&&Math.hypot(B.x-s.x,B.y-s.y)<260){sc=true;break}}if(!sc)for(const d of dogs){if(Math.hypot(d.x-s.x,d.y-s.y)<80&&Math.random()<dt*.06){sc=true;break}}
+   if(sc||Math.hypot(s.x-b.x,s.y-b.y)>b.R+240){s.gb=null;s.gbNo|=1<<b.i}}
   b.occ=b.occ.filter(s=>s.gb===b);
   // l'avís només quan de debò n'hi ha unes quantes menjant (no quan una hi comença a anar)
   if(!b.said){const n=b.occ.filter(s=>Math.hypot(s.x-b.x,s.y-b.y)<b.R+30).length;b.eatT=n>=3?(b.eatT||0)+dt:0;if(b.eatT>2){b.said=true;toast(t('mat.hint'),3.6)}}
@@ -9867,7 +9867,7 @@ function matUpd(dt){if(!MAT.length||phase!=='play')return;
    }}}
 // força cap al seu lloc al voltant del matoll; mentre hi són, la crida del pastor i el ramat gairebé no compten
 function matForce(s,dt){const b=s.gb;if(!b)return null;const tx=b.x+Math.cos(s.gbA)*(b.R*(.45+.55*b.food)*.8+9*s.sz),ty=b.y+Math.sin(s.gbA)*(b.R*(.45+.55*b.food)*.8+9*s.sz),dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy)||1;
- if(d>8)return [dx/d*Math.min(160,40+d*2),dy/d*Math.min(160,40+d*2)];s.vx*=.85;s.vy*=.85;s.h+=adiff(s.h||0,Math.atan2(b.y-s.y,b.x-s.x))*Math.min(1,dt*3);return [0,0]}
+ if(d>8)return [dx/d*Math.min(260,60+d*3),dy/d*Math.min(260,60+d*3)];s.vx*=.85;s.vy*=.85;s.h+=adiff(s.h||0,Math.atan2(b.y-s.y,b.x-s.x))*Math.min(1,dt*3);return [0,0]}
 function matDraw(t){ctx.globalAlpha=1;for(const b of MAT){const k=.45+.55*b.food,r=b.R*k,rnd2=(i)=>((matHash(b.seed+':'+i)%1000)/1000);
   ctx.save();ctx.translate(b.x,b.y);
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(5,7,r+8,r*.8+6,0,0,TAU);ctx.fill();
