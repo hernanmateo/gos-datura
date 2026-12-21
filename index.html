@@ -8254,8 +8254,8 @@ function updSheep(dt){
   s.pm=Math.max(0,(s.pm||0)-dt*.22);
   // nerviosa, respon als gossos de manera inconsistent: s'aparta en una direcció torta, de vegades de més, de vegades de menys
   if(s.st>.4){s.jT=(s.jT||0)-dt;if(s.jT<=0){const k=(s.st-.4)/.6;s.jT=rnd(.25,.8);s.ja=rnd(-1,1)*k*1.4;s.jm=1+rnd(-.45,.9)*k}}else{s.ja=0;s.jm=1}
-  for(const d of dogs){if(DRH&&PRAC&&!PRAC.dogs)break;const dx=s.x-d.x,dy=s.y-d.y,d2=dx*dx+dy*dy,R=d.press;
-   if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;if(f>s.pm)s.pm=f;const jc=Math.cos(s.ja||0),js=Math.sin(s.ja||0),jm=(s.jm||1),ux=dx/dd*jc-dy/dd*js,uy=dx/dd*js+dy/dd*jc;const gm=s.gb?.3:1;ax+=ux*f*f*1050*d.push*jm*gm;ay+=uy*f*f*1050*d.push*jm*gm;s.st=Math.min(1,s.st+f*dt*d.fear*(s.fk||1))}
+  for(const d of dogs){if(DRH&&PRAC&&!PRAC.dogs)break;const dx=s.x-d.x,dy=s.y-d.y,d2=dx*dx+dy*dy,R=d.press*(d.calm?.55:1);
+   if(d2<R*R){const dd=Math.sqrt(d2)||.01,f=1-dd/R;if(f>s.pm)s.pm=f;const jc=Math.cos(s.ja||0),js=Math.sin(s.ja||0),jm=(s.jm||1),ux=dx/dd*jc-dy/dd*js,uy=dx/dd*js+dy/dd*jc;const gm=s.gb?.3:1;ax+=ux*f*f*1050*d.push*jm*gm;ay+=uy*f*f*1050*d.push*jm*gm;s.st=Math.min(1,s.st+f*dt*d.fear*(s.fk||1)*(d.calm?.2:1))}
    // calman: los guardianes (sobre todo el de Maremma) y el pastor vasco; la presión corporal para a la que se desboca
    if((d.fam==='p'||d.hab==='serenidad')&&d2<28900)s.st=Math.max(0,s.st-dt*(d.hab==='vinculo'?.45:.2));
    if(d.hab==='presion'&&s.bolt>0&&d2<19600)s.bolt=0}
@@ -8923,7 +8923,7 @@ function herdPlan(dt){FREE_N=0;if(!F.n||phase!=='play')return;HERD.clk=(HERD.clk
 
 function freeDogNear(s){let b=null,bd=1e9;for(const d of dogs){if(d.order!=='libre'||d.fam==='p'||d.path.length||d.key||d.ptr!==null)continue;const dd=Math.hypot(d.x-s.x,d.y-s.y)*(d.hab==='olfato'?.45:d.hab==='autonomia'?.7:1);if(dd<bd){bd=dd;b=d}}return b}
 
-function updDog(d,dt){
+function updDog(d,dt){d.calm=false;
  if(HIPM&&d===dogs[0]){hipmMove(d,dt);return}
  let tx=d.x,ty=d.y,want=0,lie=false,mode='quieto',look=null,wv=null;
  const hasF=F.n>0&&phase==='play';
@@ -8950,7 +8950,12 @@ function updDog(d,dt){
  else if(L.prac&&d.order==='quieto'){mode='quieto';lie=true}
  else if(SH&&d.order==='sigue'&&(d.fam!=='p'||!L.prac)){mode='sigue';
   // en el prado, los perros sin órdenes van con en Quim (detrás de él, a su lado) y se tumban cuando él se para
-  const a=SH.h+Math.PI+(d.i%2?1:-1)*(.5+.25*(d.i>>1)),R=55+22*(d.i>>1)+(SH.call?90:0);tx=SH.x+Math.cos(a)*R;ty=SH.y+Math.sin(a)*R;const dd=Math.hypot(tx-d.x,ty-d.y);want=dd>30?Math.min((PRAC&&PRAC.dogArr?85:200)*d.spd,dd*1.8):0;if(dd<=30&&SH.cur<3)lie=true}
+  const a=SH.h+Math.PI+(d.i%2?1:-1)*(.5+.25*(d.i>>1)),R=55+22*(d.i>>1)+(SH.call?90:0);tx=SH.x+Math.cos(a)*R;ty=SH.y+Math.sin(a)*R;
+  // quan surten de casa (o han de tornar al costat d'en Quim) no travessen el ramat: el voregen per fora, i a prop de les ovelles van al pas
+  let slow=false;if(L.prac&&PRAC&&PRAC.fc&&sheep.length){const F=PRAC.fc,vx=tx-d.x,vy=ty-d.y,l2=vx*vx+vy*vy||1,u=clamp(((F.x-d.x)*vx+(F.y-d.y)*vy)/l2,0,1),RR=F.r+110,dc=Math.hypot(d.x-F.x,d.y-F.y);
+   if(Math.hypot(d.x+vx*u-F.x,d.y+vy*u-F.y)<RR&&Math.hypot(tx-F.x,ty-F.y)>F.r*.5){const a0=Math.atan2(d.y-F.y,d.x-F.x),a1=Math.atan2(ty-F.y,tx-F.x),da=adiff(a0,a1),aa=a0+Math.sign(da)*Math.min(Math.abs(da),.55),rr=Math.max(RR,Math.min(dc,RR+60));tx=F.x+Math.cos(aa)*rr;ty=F.y+Math.sin(aa)*rr}
+   let nd=1e9;for(const s of sheep){const q=(s.x-d.x)**2+(s.y-d.y)**2;if(q<nd)nd=q}slow=nd<170*170;d.calm=PRAC.dogArr||slow}
+  const dd=Math.hypot(tx-d.x,ty-d.y);want=dd>30?Math.min((PRAC&&(PRAC.dogArr||slow)?(slow?62:85):200)*d.spd,dd*1.8):0;if(dd<=30&&SH.cur<3)lie=true}
  else if(!hasF){mode='descansa';const gx=PEN.gate==='left'?PEN.x0-70:PEN.x0-60,gy=PEN.gate==='top'?PEN.y0-60:PEN.y1+60;tx=gx-d.i*34;ty=gy+(d.i%2)*30;const dist=Math.hypot(tx-d.x,ty-d.y);want=dist>26?95:0;if(dist<=26)lie=true}
  else if(d.order==='quieto'){mode='quieto';lie=true;
   // la oveja que se escapa (la que corre desbocada o la más rezagada) se lleva su mirada
@@ -20445,8 +20450,8 @@ function pracStart(){if(!YARD)return;const teach=HIST.s===2&&!HIST.vera&&!HIST.t
  {const pf=PRACF;PRACF=null;if(pf&&RAM){const Pp=ramProd(),wint=gSeaOf(dayN())==='hivern',RR=ramReady(),ok=pf==='mk'?(o=>o.b&&RR.mk.includes(o.b)):(o=>!wint&&o.b&&RR.sh.includes(o.b)),keep=sheep.filter(ok);if(keep.length){const rest=sheep.length-keep.length;if(grpBig())grpFill(keep,pf);sheep=keep;N=keep.length;if(rest)setTimeout(()=>toast(t(pf==='mk'?'farm.outMk':'farm.outSh',{n:keep.length,m:rest}),4.5),900)}else setTimeout(()=>toast(t(pf==='mk'?'farm.noneMk':'farm.noneSh'),3.4),900)}}
  sheep.forEach(s=>{s.x=rnd(P.x0+30,P.x1-30);s.y=rnd(P.y0+30,P.y1-30);s.vx=s.vy=0});flockStats();
  if(SH){SH.x=1585;SH.y=770;SH.h=-Math.PI/2;SH.path=[];SH.fast=2.2}
- // los perros esperan tumbados junto a la puerta de la masía: salen detrás, a su paso, cuando el rebaño ya entra en el prado
- dogs.forEach((d,k)=>{d.x=1540-(k%3)*30;d.y=830+(k/3|0)*28+(k%2)*10;d.path=[];d.order=d.fam==='p'?'quieto':'sigue';d.home={x:d.x,y:d.y}});
+ // els gossos esperen estirats darrere del corral, fora del pas de les ovelles (no davant de la porta): surten després, al pas i voltant el ramat per fora
+ dogs.forEach((d,k)=>{d.x=1545-(k%3)*34;d.y=975+(k/3|0)*26+(k%2)*12;d.path=[];d.order=d.fam==='p'?'quieto':'sigue';d.home={x:d.x,y:d.y}});
  PRAC={out:false,step:0,st:0,dogT:0,teach,dogs:false};document.body.classList.add('nodogs');PB=null;$('pracUI').hidden=false;
  if(teach)setTimeout(()=>{if(PRAC&&phase==='play')dialog('tea0',()=>showHint(`<p class="story-k">${t('pr.teachName')} · ${t('tut.k',{n:1,m:4})}</p><p>${t('pr.t0')}</p>`,'stay'))},900);
  else if(drones){PRAC.dr=1;if(SH){SH.x=VZ.max[0]+180;SH.y=VZ.max[3]+70;SH.path=[]}drhStart();setTimeout(()=>{if(DRH&&DRH.mode==='ring')drhCmd('prat')},2200);dogs.forEach((d,k)=>{d.x=1330+(k%4)*28;d.y=905+(k/4|0)*26;d.home={x:d.x,y:d.y};d.order='quieto';d.lying=true})}
@@ -20500,7 +20505,9 @@ const inPrado=o=>{const z=VZ.prado;return o.x>z[0]&&o.x<z[2]&&o.y>z[1]&&o.y<z[3]
 function pracStep(k,line){const P=PRAC;P.step=k;P.st=0;const kk=['pr.t0','pr.t1','pr.t2','pr.t3'][k];$('lvGoal').textContent=t(kk);const go=()=>showHint(`<p class="story-k">${t('tut.k',{n:k+1,m:4})}</p><p>${t(kk)}</p>`,'stay');if(line){DLG=null;dialogLines(line,go)}else go()}
 function pracUpd(dt){const P=PRAC;if(!P||phase!=='play')return;P.st+=dt;
  const n=sheep.filter(inPrado).length,z=VZ.prado,qIn=!!SH&&SH.x>z[0]-40&&SH.x<z[2]+40&&SH.y>z[1]-40&&SH.y<z[3]+40,arr=qIn&&sheep.filter(s=>inPrado(s)||Math.hypot(s.x-SH.x,s.y-SH.y)<280).length>=sheep.length*.3;if(!P.dogs&&!DRH&&(n>=sheep.length*.3||arr)){P.dogs=true;P.dogArr=true;document.body.classList.remove('nodogs');toast(t('pr.dogsCome'),3);for(const d of dogs)d.order=d.fam==='p'?'libre':'sigue'}
- if(P.dogArr&&SH&&(dogs.every(d=>Math.hypot(d.x-SH.x,d.y-SH.y)<160)||(P.dogArrT=(P.dogArrT||0)+dt)>3))P.dogArr=false;
+ if(P.dogArr&&SH&&(dogs.every(d=>Math.hypot(d.x-SH.x,d.y-SH.y)<160)||(P.dogArrT=(P.dogArrT||0)+dt)>25))P.dogArr=false;
+ // el centre i la mida del ramat, perquè els gossos el voregin en lloc de travessar-lo
+ if(sheep.length){let x=0,y=0;for(const s of sheep){x+=s.x;y+=s.y}x/=sheep.length;y/=sheep.length;const ds=sheep.map(s=>Math.hypot(s.x-x,s.y-y)).sort((a,b)=>a-b);P.fc={x,y,r:Math.max(50,Math.min(ds[ds.length-1]||0,(ds[Math.floor(ds.length*.85)]||0)*1.4))}}
  if(!P.out&&(n>=sheep.length*.6||arr)){P.out=true;try{if(RAM){RAM.pg=dayN();ramSave()}}catch(e){}if(!P.teach){hideHint();toast(t('pr.there'),3)}}
  if(PB){if(PB.wind>0&&SH){PB.wind-=dt;const a=Math.atan2(PB.y1-SH.y,PB.x1-SH.x),k=1-PB.wind/.22;PB.x=SH.x-Math.cos(a)*(10-k*16);PB.y=SH.y-Math.sin(a)*(10-k*16);PB.z=14+k*10;if(PB.wind<=0){PB.x0=PB.x;PB.y0=PB.y}}
   else if(PB.fly>0){PB.fly-=dt;const u=1-Math.max(0,PB.fly)/PB.f0;PB.x=PB.x0+(PB.x1-PB.x0)*u;PB.y=PB.y0+(PB.y1-PB.y0)*u;PB.z=24*(1-u)+Math.sin(u*Math.PI)*(PB.H||60);if(PB.fly<=0){PB.bt=0;PB.bz=1;pbSfx('pum')}}
