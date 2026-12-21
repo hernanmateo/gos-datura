@@ -7264,7 +7264,10 @@ const I18N_ES=/*ES-INICIO*/{
  "rl.dom":"<ul><li>Por parejas: tú y Dolors contra Pep y Jaume. 28 fichas, 7 cada uno.</li><li>Por turnos, pones una ficha que tenga el mismo número que una de las dos puntas de la mesa. Si no puedes poner ninguna, pasas.</li><li>Gana la mano quien se queda sin fichas. Si la mesa se cierra y nadie puede tirar, gana la pareja con menos puntos en la mano.</li><li>La pareja ganadora suma los puntos de todas las fichas que han quedado. La partida es a {g}.</li></ul>",
  "rl.sol":"<ul><li>El objetivo: poner las 52 cartas en los cuatro montones de arriba, cada palo del as al rey.</li><li>En las siete columnas, las cartas van bajando de una en una y alternando el color: roja sobre negra, negra sobre roja.</li><li>Una columna vacía solo la puede ocupar un rey.</li><li>Toca el mazo para girar cartas nuevas. Toca una carta e irá sola donde pueda ir.</li></ul>",
  "gal.foxLive":"¡El zorro! Ha bajado del prado y ha entrado en el gallinero por la puerta abierta. Se lleva una gallina.",
- "gal.foxLiveN":"¡El zorro! Ha bajado del prado y ha entrado en el gallinero por la puerta abierta. Va y vuelve: se lleva {n} gallinas."}/*ES-FIN*/;
+ "gal.foxLiveN":"¡El zorro! Ha bajado del prado y ha entrado en el gallinero por la puerta abierta. Va y vuelve: se lleva {n} gallinas.",
+ "jd.upHow":"Vuelve al jardín y toca un sitio vacío (+) para elegir qué plantas.",
+ "jd.grow":"Ahora es un plantón pequeño: en unos {d} días será grande y florecerá en {s}. Si pasan días sin llover, riégala.",
+ "jd.growE":"Ahora es un plantón pequeño: en unos {d} días será grande, y tiene hoja todo el año. Si pasan días sin llover, riégala."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11062,7 +11065,7 @@ const JSL=(()=>{const o=[];[1020,1042,1064,1086,1108,1130,1152,1172,1262,1284,13
  i=0;for(const x of [912,934,956,978,1000,1022,1044,1066,1088,1110,1132,1316,1338,1360,1382,1404,1426,1448])o.push({id:'f'+(i++),z:'jarF',x,y:1024});return o})();
 const JUP=[{k:'jard',c:120},{k:'parE',c:220},{k:'parD',c:180},{k:'llac',c:350},{k:'arb',c:220},{k:'perg',c:260},{k:'banc',c:60},{k:'nius',c:70},{k:'fan',c:90},{k:'jarF',c:160},{k:'reg',c:450}];
 const jarSlotOk=(z,P)=>z==='arb'?P.k==='t':z==='jard'||z==='jarF'?(P.k==='f'||P.k==='u'||P.k==='g'):P.k!=='t';
-const jarUp=k=>!!(jarG().up&&jarG().up[k]);
+const jarUp=k=>!!(jarG().up&&jarG().up[k]!=null&&jarG().up[k]!==false);   // el dia 0 també compta
 const jarOn=()=>FEAT.jardi&&!!HIST.fin&&vrDone('jar');
 function capReached(c){try{const C=CAPS[c];if(!C)return false;for(let i=C.from;i<C.to;i++){const e=LEVELS[i];if(e&&PROG[e.file])return true}}catch(e){}return false}
 const jplOpen=P=>P.r==null||capReached(P.r)||(PRUEBAS&&HIST.un&&HIST.un.all);
@@ -11193,10 +11196,12 @@ document.addEventListener('click',e=>{if(!$('jar')||!$('jar').classList.contains
  if(b.dataset.jwat){jarWater();return}
  if(b.dataset.jfam!=null){JFIL=b.dataset.jfam||null;jarRender();return}
  if(b.dataset.jback){JSEL=null;jarRender();return}
- if(b.dataset.jup){const U=JUP.find(u=>u.k===b.dataset.jup);if(KEN.coins<U.c){needCoins(U.c);return}ecoTag('compra');addCoins(-U.c);G.up[U.k]=gDay();jarSave();try{coinChing(2)}catch(e){}hap('ok');toast(t('jd.upOk.'+U.k),4);jarRender();return}
+ if(b.dataset.jup){const U=JUP.find(u=>u.k===b.dataset.jup);if(KEN.coins<U.c){needCoins(U.c);return}ecoTag('compra');addCoins(-U.c);G.up[U.k]=gDay();jarSave();try{coinChing(2)}catch(e){}hap('ok');{const sl=JSL.filter(q=>q.z===U.k);if(sl.length)jarShow(sl.reduce((a,q)=>a+q.x,0)/sl.length,sl.reduce((a,q)=>a+q.y,0)/sl.length,t('jd.upOk.'+U.k)+' '+t('jd.upHow'));else toast(t('jd.upOk.'+U.k),4)}jarRender();return}
  if(b.dataset.jsl){JSEL=b.dataset.jsl;JFIL=null;jarRender();return}
  if(b.dataset.jrm){delete G.s[JSEL];jarSave();hap('tick');JSEL=null;jarRender();return}
- if(b.dataset.jpl){const P=JPLM[b.dataset.jpl],z=JSL.find(s=>s.id===JSEL).z,ids=JALL?JSL.filter(s=>s.z===z&&!G.s[s.id]).map(s=>s.id):[JSEL];if(!ids.length)ids.push(JSEL);const c=P.p*ids.length;if(KEN.coins<c){needCoins(c);return}ecoTag('compra');addCoins(-c);for(const id of ids)G.s[id]={p:P.id,g:0,w:3,d:gDay()};JALL=false;jarSave();try{coinChing(1)}catch(e){}hap('ok');toast(t('jd.planted',{p:t('pl.'+P.id)}),3);JSEL=null;jarRender()}});
+ if(b.dataset.jpl){const P=JPLM[b.dataset.jpl],z=JSL.find(s=>s.id===JSEL).z,ids=JALL?JSL.filter(s=>s.z===z&&!G.s[s.id]).map(s=>s.id):[JSEL];if(!ids.length)ids.push(JSEL);const c=P.p*ids.length;if(KEN.coins<c){needCoins(c);return}ecoTag('compra');addCoins(-c);for(const id of ids)G.s[id]={p:P.id,g:0,w:3,d:gDay()};JALL=false;jarSave();try{coinChing(1)}catch(e){}hap('ok');{const M=P.k==='t'?12:P.k==='b'?7:4,tx=t('jd.planted',{p:t('pl.'+P.id)})+' '+(P.s.length?t('jd.grow',{d:M,s:P.s.map(x=>{const n=t('season.'+x);return LANG==='de'?n:n.toLowerCase()}).join(', ')}):t('jd.growE',{d:M})),sl=JSL.find(q=>q.id===ids[0]);if(!G.fp&&sl){G.fp=1;jarSave();jarShow(sl.x,sl.y,tx)}else toast(tx,6)}JSEL=null;jarRender()}});
+// el primer cop que fas una cosa al jardí, la càmera t'hi porta perquè vegis on ha anat
+function jarShow(x,y,txt){if(!(L&&L.casa&&yardFull)){toast(txt,6);return}$('jar').classList.remove('on');QM.follow=false;CAMLOOK={x,y:y+60,a:0,f:1.7,hold:T+5};showHint(`<p>${txt}</p>`,8,true);setTimeout(()=>{CAMLOOK=null;QM.follow=true},5600)}
 
 // ---------- El Rotatiu: el diari del poble, un número per estació ----------
 // Cada número parla de l'estació que s'acaba: les obres, els equipaments nous, la política, la festa major, el temps i la caixa.
