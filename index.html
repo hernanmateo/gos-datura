@@ -7642,7 +7642,7 @@ function drawGround(){
  gg.globalAlpha=.75;
  for(let i=0;i<G.flowersN*AR;i++){const cx=rnd(XA,XB),cy=rnd(YA,YB);if(routeDist(cx,cy)<40)continue;if(seaIn(cx,cy,40))continue;if(river&&riverD(cx,cy)[0]<river.w/2+20)continue;gg.fillStyle=G.flowers[(Math.random()*G.flowers.length)|0];const n=1+(Math.random()*4|0);for(let k=0;k<n;k++){gg.beginPath();gg.arc(cx+rnd(-9,9),cy+rnd(-9,9),rnd(1.2,2.3),0,TAU);gg.fill()}}
  gg.globalAlpha=1;
- drawRails(gg);drawRoads(gg);drawIce(gg);
+ drawRails(gg);drawRoads(gg);drawIce(gg);drawFieldEdges(gg);
  gg.fillStyle=G.snowCaps?'rgba(190,170,120,.75)':'rgba(176,150,96,.7)';gg.fillRect(PEN.x0,PEN.y0,PEN.x1-PEN.x0,PEN.y1-PEN.y0);
  gg.lineWidth=1.5;for(let i=0;i<900;i++){const x=rnd(PEN.x0+4,PEN.x1-4),y=rnd(PEN.y0+4,PEN.y1-4),a=rnd(0,TAU);gg.strokeStyle=Math.random()<.5?'rgba(230,205,130,.7)':'rgba(140,112,60,.6)';gg.beginPath();gg.moveTo(x,y);gg.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7);gg.stroke()}
  drawPaved();
@@ -8886,10 +8886,10 @@ function updDog(d,dt){
   // trazo impreciso que pasa por detrás de un muro: si un punto más adelante se ve y está cerca, se salta los de en medio
   if(d.path.length>1&&!d.drawing&&!los(d.x,d.y,p.x,p.y))for(let k=Math.min(d.path.length-1,14);k>=1;k--){const q=d.path[k];if(Math.hypot(q.x-d.x,q.y-d.y)<420&&los(d.x,d.y,q.x,q.y)){d.path.splice(0,k);p=d.path[0];break}}
   const dist=Math.hypot(p.x-d.x,p.y-d.y);
-  if(!d.drawing&&d.path.length===1&&dist<18){d.path.length=0;d.order='quieto'}
+  if(!d.drawing&&d.path.length===1&&dist<18){d.path.length=0;d.order='quieto';d.stay=false}
   tx=p.x;ty=p.y;want=d.drawing&&d.path.length===1&&dist<18?0:Math.min(240*d.spd,30+dist*2.4);
   const mv=Math.hypot(d.x-d.lx,d.y-d.ly);if(want>40&&mv<d.cur*dt*.3+.2)d.stuck+=dt;else d.stuck=Math.max(0,d.stuck-dt*2);
-  if(d.stuck>2.6){d.stuck=0;d.nav=null;if(d.path.length>1)d.path.shift();else if(!d.drawing){d.path.length=0;d.order='quieto'}}
+  if(d.stuck>2.6){d.stuck=0;d.nav=null;if(d.path.length>1)d.path.shift();else if(!d.drawing){d.path.length=0;d.order='quieto';d.stay=false}}
  }
  else if(L.prac&&d.order==='quieto'){mode='quieto';lie=true}
  else if(SH&&d.order==='sigue'&&(d.fam!=='p'||!L.prac)){mode='sigue';
@@ -8901,7 +8901,7 @@ function updDog(d,dt){
   let es=null,ed=700;for(const s of sheep){if(!(s.bolt>0))continue;const dd=Math.hypot(s.x-d.x,s.y-d.y);if(dd<ed){ed=dd;es=s}}
   if(!es&&F.strag&&Math.hypot(F.strag.x-d.x,F.strag.y-d.y)<900)es=F.strag;look=es
   // sense ordres i lluny del ramat: al cap d'una estona s'hi va acostant per la reraguarda (com en Quim), sense creuar-li el davant
-  {const nw=performance.now();if(!(nw-(d.qN||0)<600))d.qT=0;d.qN=nw;const fd=Math.hypot(d.x-F.cx,d.y-F.cy);if(fd>F.r+380&&!es&&!CONC&&!L.casa)d.qT=(d.qT||0)+dt;else if(fd<F.r+200)d.qT=0;
+  {const nw=performance.now();if(!(nw-(d.qN||0)<600))d.qT=0;d.qN=nw;const fd=Math.hypot(d.x-F.cx,d.y-F.cy);if(fd>F.r+380&&!es&&!CONC&&!L.casa&&!d.stay)d.qT=(d.qT||0)+dt;else if(fd<F.r+200)d.qT=0;
    if(d.qT>9){const G=(route&&route.length)?{x:route[0][0],y:route[0][1]}:PENC,ul=Math.hypot(G.x-F.cx,G.y-F.cy)||1,ux=(G.x-F.cx)/ul,uy=(G.y-F.cy)/ul,ord=dogs.filter(o=>o.order==='quieto'&&o.qT>9).indexOf(d),side=(ord%2?1:-1)*(.35+.3*(ord>>1)),R=F.r+170;
     const ba=Math.atan2(-uy,-ux)+side;let gx=F.cx+Math.cos(ba)*R,gy=F.cy+Math.sin(ba)*R;const pr=(d.x-F.cx)*ux+(d.y-F.cy)*uy;
     if(pr>-F.r*.3){const s=((d.x-F.cx)*-uy+(d.y-F.cy)*ux)>=0?1:-1;gx=F.cx-uy*s*(F.r+220);gy=F.cy+ux*s*(F.r+220)}
@@ -9191,6 +9191,8 @@ function dogBark(d){if(!d)return;if(HIPM){hipmJump();return}if(CONC)concBark();b
 let LASTSEND=null;const TEV={};const tev=k=>{TEV[k]=(TEV[k]||0)+1};
 function applyOrder(d,o,wa,ws){if(!d)return;tev(o==='cw'||o==='ccw'?'rodea':o);d.path.length=0;d.key=false;d.stuck=0;d.react=(1-d.obed)*1.4+(d.af!=null&&d.af<60?(60-d.af)/60*.7:0)+(L&&!L.casa?[0,0,.5,1][salLv()]:0);
  if(o==='cw'||o==='ccw'){d.order='rodea';d.dir=o==='cw'?1:-1}else d.order=o;
+ // «Quieto» dit per tu: s'hi queda fins a la propera ordre (no torna sol al ramat, com quan acaba un trajecte)
+ d.stay=o==='quieto';
  if(o==='camina')d.ws=ws!==undefined?ws:.55;if(o==='camina'){let ax=F.cx,ay=F.cy;if(F.r>330){let b=1e9;for(const s of sheep){if(s.inPen)continue;const q=Math.hypot(s.x-d.x,s.y-d.y);if(q<b){b=q;ax=s.x;ay=s.y}}}d.wa=wa!==undefined?wa:F.n?Math.atan2(ay-d.y,ax-d.x):d.h}
  if(o==='libre'){d.lying=false;d.flank=false;d.stx=undefined;d.lieT=0;d.hold=false;if(F.n)d.side=Math.atan2(d.y-F.cy,d.x-F.cx)}
  lastDog=d;whistle(d.i,o);buzz(12);autoUI();
@@ -9215,7 +9217,7 @@ function shepDogs(k){if(!SH)return;initAudio();SH.said=1.6;SH.sayK=k==='here'?'s
  if(k==='here'){for(const d of dogs)applyOrder(d,'sigue');return}
  const C=F.n?{x:F.cx,y:F.cy,r:F.r}:{x:SH.x,y:SH.y,r:40},b=FB(),ds=dogs.map(d=>({d,a:Math.atan2(d.y-C.y,d.x-C.x)})).sort((p,q)=>p.a-q.a);
  for(let i=1;i<ds.length;i++)if(ds[i].a-ds[i-1].a<.6)ds[i].a=ds[i-1].a+.6;
- for(const {d,a} of ds){const R=C.r+230,x=clamp(C.x+Math.cos(a)*R,b[0]+20,b[1]-20),y=clamp(C.y+Math.sin(a)*R,b[2]+20,b[3]-20);applyOrder(d,'quieto');d.path=[{x,y}]}}
+ for(const {d,a} of ds){const R=C.r+230,x=clamp(C.x+Math.cos(a)*R,b[0]+20,b[1]-20),y=clamp(C.y+Math.sin(a)*R,b[2]+20,b[3]-20);applyOrder(d,'quieto');d.stay=false;d.path=[{x,y}]}}
 function closeRadial(){radialDog=null;$('radial').classList.remove('on')}
 // cartel y avisos arriba, justo debajo del marcador y los botones (nunca encima)
 let TOPL='';
@@ -9269,7 +9271,7 @@ addEventListener('blur',()=>keys.clear());
 function keyboard(){const d=dogs[1]||dogs[0];if(!d)return;
  const kx=(keys.has('d')?1:0)-(keys.has('a')?1:0),ky=(keys.has('s')?1:0)-(keys.has('w')?1:0);
  if((kx||ky)&&phase==='play'){const l=Math.hypot(kx,ky);if(!d.key)whistle(d.i,'go');d.key=true;d.kx=kx/l;d.ky=ky/l;d.path.length=0;d.lying=false;lastDog=d}
- else if(d.key){d.key=false;d.order='quieto'}}
+ else if(d.key){d.key=false;d.order='quieto';d.stay=false}}
 
 /* ---------- atmosphere ---------- */
 let leavesF=[],clouds=[],fogs=[],flakes=[],motes=[],sparks=[],gusts=[],birds=null,birdT=12;
@@ -20928,6 +20930,17 @@ function tracDraw(t){for(const T of TRACS){const K=TRK[T.k];ctx.save();ctx.trans
   ctx.restore()}}
 // glaceres: gel blau i lluent; a sobre, ovelles i gossos rellisquen i costa redreçar-los
 function onIce(x,y){for(const e of L.ice){const c=Math.cos(-e.a),s=Math.sin(-e.a),dx=x-e.x,dy=y-e.y,u=dx*c-dy*s,v=dx*s+dy*c;if((u*u)/(e.rx*e.rx)+(v*v)/(e.ry*e.ry)<1)return true}return false}
+// marges dels camps dels tractors: pedretes baixes, matolls baixos, de tot una mica o herba alta amb flors. Tothom hi passa per sobre.
+function drawFieldEdges(g){for(const q of (L.tractors||[])){const [x0,y0,x1,y1]=q.rect,r=seeded('marge'+x0+','+y0),ty=q.marge||['pedra','arbust','mixt','herba'][Math.floor(r()*4)],off=24;
+ const sides=[[x0-off,y0-off,x1+off,y0-off],[x1+off,y0-off,x1+off,y1+off],[x1+off,y1+off,x0-off,y1+off],[x0-off,y1+off,x0-off,y0-off]];
+ const stone=(x,y)=>{const rr=3+r()*5;g.fillStyle='rgba(30,30,20,.25)';g.beginPath();g.ellipse(x+2,y+2.5,rr,rr*.75,0,0,TAU);g.fill();const c=['#a8a294','#bdb7a8','#8f897c','#c9c3b4'][Math.floor(r()*4)];g.fillStyle=c;g.beginPath();g.ellipse(x,y,rr,rr*.75,r()*3,0,TAU);g.fill();g.fillStyle='rgba(255,255,245,.25)';g.beginPath();g.ellipse(x-rr*.3,y-rr*.3,rr*.4,rr*.25,0,0,TAU);g.fill()};
+ const bush=(x,y)=>{const rr=7+r()*8,c=[['#4f6e2e','#6b8c3e'],['#5a6a2c','#7d8a40'],['#3f5f30','#5e7e44']][Math.floor(r()*3)];g.fillStyle='rgba(20,30,10,.22)';g.beginPath();g.ellipse(x+3,y+4,rr,rr*.8,0,0,TAU);g.fill();
+  for(let k=0;k<4;k++){g.fillStyle=k<2?c[0]:c[1];g.beginPath();g.arc(x+(r()-.5)*rr*.9,y+(r()-.5)*rr*.7-(k>1?2:0),rr*(.45+r()*.25),0,TAU);g.fill()}
+  if(r()<.35){g.fillStyle=r()<.5?'rgba(250,240,200,.9)':'rgba(200,80,90,.8)';for(let k=0;k<3;k++){g.beginPath();g.arc(x+(r()-.5)*rr,y+(r()-.5)*rr*.6,1.4,0,TAU);g.fill()}}};
+ const tuft=(x,y)=>{g.fillStyle='rgba(40,60,15,.18)';g.beginPath();g.ellipse(x,y+1,10,5,0,0,TAU);g.fill();g.lineCap='round';for(let k=0;k<11;k++){g.strokeStyle=['#5d7a2a','#7f9a3a','#a8a85a','#4a6420'][k%4];g.lineWidth=2;g.beginPath();g.moveTo(x+(r()-.5)*8,y+2);g.lineTo(x+(r()-.5)*18,y-8-r()*12);g.stroke()}if(r()<.45){g.fillStyle=['#f2e27a','#ffffff','#c9a8ff','#e8836a'][Math.floor(r()*4)];g.beginPath();g.arc(x+(r()-.5)*8,y-8-r()*5,2,0,TAU);g.fill()}};
+ sides.forEach(([ax,ay,bx,by],si)=>{const len=Math.hypot(bx-ax,by-ay),k=ty==='mixt'?(si%2?'arbust':'pedra'):ty,stp=k==='pedra'?11:k==='arbust'?22:11;
+  for(let d=0;d<len;d+=stp*(.7+r()*.6)){if(r()<(k==='arbust'?.22:.1))continue;const t0=d/len,j=(r()-.5)*10,nx=-(by-ay)/len,ny=(bx-ax)/len,x=ax+(bx-ax)*t0+nx*j,y=ay+(by-ay)*t0+ny*j;
+   if(k==='pedra')stone(x,y);else if(k==='arbust')bush(x,y);else tuft(x,y)}})}}
 function drawIce(g){if(!L.ice)return;for(const e of L.ice){g.save();g.translate(e.x,e.y);g.rotate(e.a);
   g.fillStyle='rgba(240,246,250,.85)';g.beginPath();g.ellipse(0,0,e.rx+16,e.ry+12,0,0,TAU);g.fill();
   const gr=L.iceSlope?g.createLinearGradient(0,-e.ry,0,e.ry):g.createLinearGradient(-e.rx,-e.ry,e.rx,e.ry);if(L.iceSlope){gr.addColorStop(0,'#e4f1f8');gr.addColorStop(.6,'#a9d0e6');gr.addColorStop(1,'#7fb2cf')}else{gr.addColorStop(0,'#cfe6f2');gr.addColorStop(.5,'#a9d0e6');gr.addColorStop(1,'#c4e0ee')}g.fillStyle=gr;g.beginPath();g.ellipse(0,0,e.rx,e.ry,0,0,TAU);g.fill();
