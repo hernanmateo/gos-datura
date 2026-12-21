@@ -11165,15 +11165,18 @@ let JSEL=null,JFIL=null,JTAB='j',JALL=false;
 function openJar(){jarDays();JSEL=null;JTAB='j';$('jar').classList.add('on');jarRender()}
 function jarRender(){coinsUI();const B=$('jaBody'),G=jarG();$('jaTitle').textContent=t('jd.title');
  const tabs=`<div class="h-seg jd-tabs">${[['j','jd.tab.j'],['h','jd.tab.h']].map(([k,l])=>`<button type="button" data-jtab="${k}" aria-pressed="${JTAB===k}">${t(l)}</button>`).join('')}</div>`;
- if(JTAB==='h'){B.innerHTML=tabs+jarHerbHTML();return}
- if(JSEL){B.innerHTML=tabs+jarPickHTML();return}
+ // tot dins de k-list: marges a banda i banda, com les altres pantalles
+ const o0=B.querySelector('.k-list'),st0=o0?o0.scrollTop:0,v0=B.dataset.v||'',v1=JTAB+(JSEL||''),wrap=x=>{setTimeout(()=>{const k=B.querySelector('.k-list');if(k&&v0===v1)k.scrollTop=st0},0);B.dataset.v=v1;return `<div class="k-list">${x}</div>`};
+ if(JTAB==='h'){B.innerHTML=wrap(tabs+jarHerbHTML());return}
+ if(JSEL){B.innerHTML=wrap(tabs+jarPickHTML());return}
  const n=JSL.filter(s=>G.s&&G.s[s.id]&&!G.s[s.id].dead).length,thirsty=JSL.filter(s=>{const q=G.s&&G.s[s.id];return q&&!q.dead&&(q.w||0)<=1}).length,dead=JSL.filter(s=>G.s&&G.s[s.id]&&G.s[s.id].dead).length;
  let h=tabs+`<p class="k-note">${t(jarSnow()?'jd.winter':'jd.note')}</p>`;
- h+=`<div class="k-card"><div class="k-name"><b>${t('jd.count',{n})}</b><small>${jarUp('reg')?t('jd.drip'):thirsty?t('jd.thirsty',{n:thirsty}):t('jd.ok')}${dead?' · '+t('jd.dead',{n:dead}):''}</small></div>${jarUp('reg')?'':`<button type="button" class="k-buy" data-jwat="1">${t('jd.water')}</button>`}</div>`;
+ // el reg només té sentit si hi ha alguna cosa plantada
+ if(n||dead)h+=`<div class="k-card"><div class="k-name"><b>${t('jd.count',{n})}</b><small>${jarUp('reg')?t('jd.drip'):thirsty?t('jd.thirsty',{n:thirsty}):t('jd.ok')}${dead?' · '+t('jd.dead',{n:dead}):''}</small></div>${jarUp('reg')||!n?'':`<button type="button" class="k-buy" data-jwat="1">${t('jd.water')}</button>`}</div>`;
  for(const U of JUP){const own=jarUp(U.k);if(own&&!['jard','parE','parD','arb','jarF'].includes(U.k))continue;
   if(!own){h+=`<div class="k-card"><div class="k-name"><b>${t('jd.up.'+U.k)}</b><small>${t('jd.upd.'+U.k)}</small></div><button type="button" class="k-buy" data-jup="${U.k}">${fmtNum(U.c)}</button></div>`;continue}
   const sl=JSL.filter(s=>s.z===U.k);h+=`<h3 class="k-sec">${t('jd.up.'+U.k)}</h3><div class="jd-grid jd-${U.k}">`+sl.map(s=>{const q=G.s&&G.s[s.id],P=q&&JPLM[q.p];return `<button type="button" class="jd-sl${q&&q.dead?' dead':''}" data-jsl="${s.id}" style="${P?`--c:${P.c}`:''}">${P?`<i></i><span>${esc(t('pl.'+P.id))}</span>`:'<span>+</span>'}</button>`}).join('')+`</div>`}
- B.innerHTML=h}
+ B.innerHTML=wrap(h)}
 function jarPickHTML(){const G=jarG(),sl=JSL.find(s=>s.id===JSEL),q=G.s&&G.s[JSEL];let h=`<button type="button" class="k-buy jd-back" data-jback="1">‹ ${t('jd.back')}</button>`;
  if(q){const P=JPLM[q.p],st=q.dead?'jd.st.dead':['jd.st.0','jd.st.1','jd.st.2'][jarStage(q,P)];
   return h+`<div class="k-card"><div class="k-name"><b>${esc(t('pl.'+P.id))}</b><small>${t(st)} · ${t(jarBloom(q,P)?'jd.bloomNow':P.s.length?'jd.bloomIn':'jd.ever',{s:P.s.map(s=>t('season.'+s)).join(', ')})}</small><small>${esc(t('pl.'+P.id+'.d'))}</small></div><button type="button" class="k-buy" data-jrm="1">${t('jd.remove')}</button></div>`}
@@ -11191,7 +11194,7 @@ document.addEventListener('click',e=>{if(!$('jar')||!$('jar').classList.contains
  if(b.dataset.jfam!=null){JFIL=b.dataset.jfam||null;jarRender();return}
  if(b.dataset.jback){JSEL=null;jarRender();return}
  if(b.dataset.jup){const U=JUP.find(u=>u.k===b.dataset.jup);if(KEN.coins<U.c){needCoins(U.c);return}ecoTag('compra');addCoins(-U.c);G.up[U.k]=gDay();jarSave();try{coinChing(2)}catch(e){}hap('ok');toast(t('jd.upOk.'+U.k),4);jarRender();return}
- if(b.dataset.jsl){JSEL=b.dataset.jsl;JFIL=null;jarRender();$('jaBody').scrollTop=0;return}
+ if(b.dataset.jsl){JSEL=b.dataset.jsl;JFIL=null;jarRender();return}
  if(b.dataset.jrm){delete G.s[JSEL];jarSave();hap('tick');JSEL=null;jarRender();return}
  if(b.dataset.jpl){const P=JPLM[b.dataset.jpl],z=JSL.find(s=>s.id===JSEL).z,ids=JALL?JSL.filter(s=>s.z===z&&!G.s[s.id]).map(s=>s.id):[JSEL];if(!ids.length)ids.push(JSEL);const c=P.p*ids.length;if(KEN.coins<c){needCoins(c);return}ecoTag('compra');addCoins(-c);for(const id of ids)G.s[id]={p:P.id,g:0,w:3,d:gDay()};JALL=false;jarSave();try{coinChing(1)}catch(e){}hap('ok');toast(t('jd.planted',{p:t('pl.'+P.id)}),3);JSEL=null;jarRender()}});
 
