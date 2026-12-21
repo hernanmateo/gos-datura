@@ -12251,7 +12251,7 @@ function vrTick(){if(!FEAT.fil||!HIST.fin||FNL||FIN||DLG||VIS||!yardFull||uiBusy
  dialogLines(B.l,()=>{vTalk=null;if(B.un){HIST.un=HIST.un||{};for(const id of B.un)HIST.un[id]=1;histSave();if(!B.then)toast(t('un.new',{n:t('un.n.'+B.un[0])}),3.5)}if(B.then)B.then()},'pueblo');return true}
 // ---------- capítols: 1 El poble, 2 El viatge, 3 El retorn, 4 El poble obert ----------
 function chapNow(){const s=HIST.s||0;return s<=3?(s===3&&HIST.r>0?2:1):s===4?2:HIST.fin?4:3}
-function chapCard(n,then){HIST.cap=Math.max(HIST.cap||0,n);histSave();let el=$('chap');if(!el){el=document.createElement('div');el.id='chap';document.body.appendChild(el)}
+function chapCard(n,then){HIST.cap=Math.max(HIST.cap||0,n);histSave();try{BEATQ=Math.min(BEATQ,BEATGAP-14)}catch(e){}let el=$('chap');if(!el){el=document.createElement('div');el.id='chap';document.body.appendChild(el)}
  el.innerHTML=`<div class="ch-in">${n===1?'<p class="ch-g">ATURA</p>':''}<p class="ch-k">${t('cap.k',{n})}</p><h1>${t('cap.'+n+'.t')}</h1><p class="ch-s">${t('cap.'+n+'.s')}</p></div>`;el.className='on';
  let done=false;const fin=()=>{if(done)return;done=true;el.className='out';setTimeout(()=>{el.className='';if(then){const go=()=>{if(uiBusy()||DLG)setTimeout(go,1000);else then()};go()}},900)};el.onclick=fin;setTimeout(fin,n===1?6000:5000)}
 const chapDue=()=>chapNow()>(HIST.cap||0);
@@ -12272,7 +12272,7 @@ function dlgShow(){const [p,k]=DLG.lines[DLG.i],el=$('dlg'),n=p==='narr';if(DLG.
  el.classList.toggle('narr',n);if(!n){$('dPic').src=portraitOf(p);$('dPic').alt=npcName(p)}$('dName').textContent=n?'':npcName(p);$('dText').textContent=Array.isArray(k)?t(k[0],k[1]):t(k);el.classList.add('on');buzz(6)}
 // salir del pueblo (o volver al inicio) con un diálogo abierto: se cierra sin continuar la escena (se verá otra vez al volver)
 function dlgClose(){if(!DLG)return;DLG=null;$('dlg').classList.remove('on','stage');$('dStage').innerHTML=''}
-function dlgNext(){if(!DLG)return;DLG.i++;if(DLG.i<DLG.lines.length){dlgShow();return}const f=DLG.done;DLG=null;$('dlg').classList.remove('on','stage');if(f)f()}
+function dlgNext(){if(!DLG)return;DLG.i++;if(DLG.i<DLG.lines.length){dlgShow();return}const f=DLG.done;DLG=null;BEATQ=0;$('dlg').classList.remove('on','stage');if(f)f()}
 $('dlg').addEventListener('click',dlgNext);
 function histUI(){}
 // la historia pasa en el pueblo (casa a pantalla completa). Pasos: 0 tormenta · 1 en Max y el concurso amateur ·
@@ -13590,7 +13590,9 @@ function bigNews(){const o=[];if(FEAT.santjoan&&!VIS&&sjDay())o.push(t('sj.news'
 // el cadell: després de la festa i d'haver dormit; l'endemà primer arriba el Rotatiu, i una estona després (o quan l'has llegit) te'l regalen, a prop de casa
 function pupReady(){try{const d0=HIST.finD!=null?HIST.finD:null;if(FEAT.fin?!HIST.fin:!HIST.banq)return false;if(d0==null){HIST.finD=gDay();histSave();return false}if(gDay()<=d0)return false;const h=gHour();if(h<8||h>20||!atHome())return false;
  if(FEAT.rot){const R=HIST.rot||[];if(!R.length)return false;if(HIST.pupW==null){HIST.pupW=GCK.m;histSave()}if(HIST.rotHome!=null&&GCK.m-HIST.pupW<90)return false;if(GCK.m-HIST.pupW<15)return false}return true}catch(e){return false}}
-function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if((HIST.cap||0)>=3&&!HIST.pup1&&pupReady()&&!FIN&&!FNL&&!VIS&&KEN&&!uiBusy()){HIST.pup1=1;histSave();pupGift();return}if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN&&!FNL){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow()||vrTick()||gfTick())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
+// el tempo de la història: després de cada escena, un respir (temps lliure passejant pel poble) abans que en vingui una altra
+var BEATGAP=35,BEATQ=BEATGAP;
+function evNews(){if(!yardFull||DLG||document.querySelector('.ov.on'))return;if(BEATQ<BEATGAP)return;if((HIST.cap||0)>=3&&!HIST.pup1&&pupReady()&&!FIN&&!FNL&&!VIS&&KEN&&!uiBusy()){HIST.pup1=1;histSave();pupGift();return}if(HIST.s>=5&&chapDue()&&!FIN){chapCard(chapNow());return}if(FEAT.fin&&!VIS&&HIST.banq&&!HIST.fin&&(!BANQ||BANQ.done)&&!FIN&&!FNL){HIST.fin=1;histSave();finStart();return}obTick();if(banqCheck()||obInaug()||nvGreet()||polNewsShow()||vrTick()||gfTick())return;if(BANQ&&BANQ.done&&gHour()<6)banqEnd();const E=evToday();if(E.told)return;const ks=[];if(evOn('mercat'))ks.push('mercat');if(E.k&&!E.done&&evOn(E.k))ks.push(E.k);const ob=obNews().concat(festaNews(),(()=>{try{return fyNews()}catch(e){return []}})(),bigNews());if(!ks.length&&!ob.length)return;E.told=true;evSave();
  const P=VZ.plaza,loc=(()=>{for(const k of ks){if(k==='excursio')return [P[0]+170,P[1]+270];if(k==='mercat')return [P[0]+250,P[1]+90];if(k==='carter'){const a=NPCS.find(n=>n.id==='arnau');return a?[a.x,a.y+30]:[1370,780]}if(k==='ovella'){const v=evSheep();if(v)return [v.x,v.y]}if(k==='gat')return [P[0]+150,P[1]+150]}return null})();
  whenFree(()=>{EVGO=loc;showHint(`<p>${esc(ks.map(k=>t('ev.news.'+k)).concat(ob).join(' '))}</p>${loc?`<button type="button" class="k-buy act-go" data-evgo="1">${t('act.go')}</button>`:''}`,9,true);
   if(loc&&yardFull&&!DLG){CAMLOOK={x:loc[0],y:loc[1],a:-1.6,f:1.2};if(QM)QM.follow=false}},1800)}
@@ -21099,7 +21101,7 @@ function frameBody(now){
  T+=dt;
  for(const b of BARKS)b.t+=dt;if(BARKS.length&&BARKS[0].t>1.2)BARKS=BARKS.filter(b=>b.t<=1.2);
  for(const e of EYES)e.t+=dt;if(EYES.length&&EYES[0].t>.7){const tl=EYES.told;EYES=EYES.filter(e=>e.t<=.7);EYES.told=tl}
- if(yardOn&&L.casa){if(yardFull&&!DLG){vUpd(dt);if(VARR)varrUpd(dt);else if(varrDue()&&!VARRQ){VARRQ=1;whenFree(()=>{VARRQ=0;if(varrDue())varrStart()},600)}evNews()}if(ASM)asmUpd(dt);if(!DLG)mxUpd(dt);for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);try{adTick(dt);adAuto(dt)}catch(e){}if(toyOwn('pilota'))updBall(dt);updToys(dt);turUpd(dt)}
+ if(yardOn&&L.casa){if(yardFull&&!DLG){vUpd(dt);if(VARR)varrUpd(dt);else if(varrDue()&&!VARRQ){VARRQ=1;whenFree(()=>{VARRQ=0;if(varrDue())varrStart()},600)}if(!uiBusy())BEATQ+=dt;evNews()}if(ASM)asmUpd(dt);if(!DLG)mxUpd(dt);for(const d of dogs)updYard(d,dt);dogSep();updYardSheep(dt);try{adTick(dt);adAuto(dt)}catch(e){}if(toyOwn('pilota'))updBall(dt);updToys(dt);turUpd(dt)}
  else{keyboard();flockStats();herdPlan(dt);for(const d of dogs){try{updDog(d,dt)}catch(e){if(frameErr++<5)console.error(e)}}dogSep();updShep(dt);updSheep(dt);updHaz(dt);desUpd(dt);matUpd(dt);if(L.prac){farmUpd(dt);turFarm(dt)}escTut(dt);trenUpd(dt);roadUpd(dt);tracUpd(dt);pelUpd(dt);RIOCD-=dt;packUpd(dt);boarUpd(dt);rtUpd(dt);zonaUpd(dt);if(HSTORY)veraUpd(dt);if(VSH)shootUpd(dt);if(L.casa&&NPCS.length)mxUpd(dt);if(L.prac)pracUpd(dt);if(DRH)drhUpd(dt)}
  if(phase==='play'){calmAcc+=(1-F.st)*dt;calmT+=dt;if(RACE)raceUpd(dt);if(CONC)concUpd(dt);else if(HIPM)hipmUpd(dt);else if(F.inPen>=sheep.length&&!wolves.some(w=>w.prey)&&!(L.prac&&!pracCanEnd()))finish()}
  else endK=Math.min(1,endK+dt*.35);
