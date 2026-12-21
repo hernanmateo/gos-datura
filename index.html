@@ -14454,12 +14454,33 @@ function hlStep(dt){const H=HLG;for(const p of H.parts){p.t-=dt;p.vy+=500*dt;p.x
  const dx=H.x+120;for(const ox of [-13,0,13]){const [tp,bt]=hlWall(dx+ox);if(H.y-8<tp||H.y+8>bt){hlCrash();return}}
  for(const o of H.obs){if(o.k==='rock'){if(Math.hypot(dx-o.x,H.y-o.y)<o.r+10){hlCrash();return}}else if(dx+14>o.x&&dx-14<o.x+o.w&&H.y+8>o.y0&&H.y-8<o.y1){hlCrash();return}}
  if(Math.random()<dt*5)$('hlM').textContent=t('hl.m',{n:Math.floor(H.x/12)})}
+// el fons del barranc: alta muntanya. Tres serralades (lluny, mig, a prop) amb cims esmolats, neu als cims que segueix la carena,
+// la cara de l'ombra més fosca, boira a la falda i un bosc de pins davant. Com més lluny, més lenta i més blava
+const hlH=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
+function hlRidge(x,s,cell,amp,base){const q=x/cell,i=Math.floor(q),f=q-i,a=hlH(i,s),b=hlH(i+1,s),pk=v=>Math.pow(v,1.6);
+ const q2=x/(cell*.33),i2=Math.floor(q2),f2=q2-i2,d=(hlH(i2,s+7)*(1-f2)+hlH(i2+1,s+7)*f2)-.5;return base-amp*(pk(a)*(1-f)+pk(b)*f)-amp*.12*d}
+function hlSky(g,W,X){const win=typeof SEASON!=='undefined'&&SEASON==='hivern';
+ const sk=g.createLinearGradient(0,0,0,360);sk.addColorStop(0,'#4f8fcf');sk.addColorStop(.55,'#a9cdea');sk.addColorStop(1,'#e9f0f4');g.fillStyle=sk;g.fillRect(0,0,W,360);
+ g.fillStyle='rgba(255,247,222,.95)';g.beginPath();g.arc(W*.8,58,18,0,TAU);g.fill();g.fillStyle='rgba(255,247,222,.18)';g.beginPath();g.arc(W*.8,58,34,0,TAU);g.fill();
+ // núvols prims que passen a poc a poc
+ g.fillStyle='rgba(255,255,255,.55)';for(let k=0;k<4;k++){const cx=((k*260-X*.03)%(W+300)+W+300)%(W+300)-150,cy=40+k*17%50;for(const [dx,dy,r] of [[0,0,16],[18,4,12],[-18,5,11],[34,7,8]]){g.beginPath();g.ellipse(cx+dx,cy+dy,r*1.8,r*.55,0,0,TAU);g.fill()}}
+ const L3=[{sp:.05,s:3,cell:58,amp:190,base:250,col:'#aebfd4',sh:'rgba(70,95,130,.22)',sn:win?185:150,haze:'#dbe6ef'},
+           {sp:.12,s:11,cell:44,amp:150,base:275,col:'#8197b1',sh:'rgba(40,60,90,.28)',sn:win?220:175,haze:'#cfdde8'},
+           {sp:.26,s:23,cell:30,amp:85,base:300,col:'#5f7590',sh:'rgba(20,35,60,.3)',sn:win?260:0,haze:'#c3d3df'}];
+ for(const Ly of L3){const ox=X*Ly.sp,R=x=>hlRidge(x+ox,Ly.s,Ly.cell,Ly.amp,Ly.base);
+  g.save();g.beginPath();g.moveTo(0,360);for(let x=-4;x<=W+8;x+=4)g.lineTo(x,R(x));g.lineTo(W+8,360);g.closePath();g.fillStyle=Ly.col;g.fill();g.clip();
+  // cares a l'ombra: del cim cap a la dreta, fins a la vall
+  g.fillStyle=Ly.sh;const c0=Math.floor(ox/Ly.cell)-1;for(let i=c0;i<c0+W/Ly.cell+3;i++){const px=i*Ly.cell-ox,py=R(px),qx=px+Ly.cell*.5;g.beginPath();g.moveTo(px,py);g.lineTo(px+Ly.cell*.95,R(px+Ly.cell*.95)+2);g.lineTo(qx+Ly.cell*.2,360);g.lineTo(px-Ly.cell*.15,360);g.closePath();g.fill()}
+  // neu: tot el que queda per sobre d'una cota que ondula, amb llengües que baixen pels canals
+  if(Ly.sn){g.fillStyle='#f6f9fc';g.beginPath();g.moveTo(-4,0);for(let x=-4;x<=W+8;x+=4){const q=x+ox,tong=Math.pow(Math.max(0,Math.sin(q*.09+Ly.s)),6)*26+Math.sin(q*.031)*9;g.lineTo(x,Ly.sn+tong)}g.lineTo(W+8,0);g.closePath();g.fill();
+   g.fillStyle='rgba(150,175,205,.5)';for(let i=c0;i<c0+W/Ly.cell+3;i++){const px=i*Ly.cell-ox,py=R(px);if(py>Ly.sn)continue;g.beginPath();g.moveTo(px,py);g.lineTo(px+Ly.cell*.9,R(px+Ly.cell*.9)+2);g.lineTo(px+Ly.cell*.35,Ly.sn+30);g.closePath();g.fill()}}
+  // boira a la falda
+  const hz=g.createLinearGradient(0,Ly.base-Ly.amp*.25,0,Ly.base+20);hz.addColorStop(0,'rgba(255,255,255,0)');hz.addColorStop(1,Ly.haze);g.fillStyle=hz;g.fillRect(0,Ly.base-Ly.amp*.25,W,Ly.amp*.25+80);g.restore()}
+ // un bosc de pins davant, fosc, que passa més de pressa
+ const ox=X*.45;g.fillStyle='#3d5a4a';const c0=Math.floor(ox/9)-1;for(let i=c0;i<c0+W/9+3;i++){const h=18+hlH(i,41)*22,x=i*9-ox,y=318-hlH(i,43)*14;g.beginPath();g.moveTo(x,y-h);g.lineTo(x-6,y);g.lineTo(x+6,y);g.fill()}
+ g.fillRect(0,312,W,48)}
 function hlDraw(tt){const H=HLG,c=$('hlCv'),g=c.getContext('2d'),k=c.height/360;g.setTransform(k,0,0,k,0,0);const W=HLW,X=H.x;
- const sk=g.createLinearGradient(0,0,0,360);sk.addColorStop(0,'#86b9e0');sk.addColorStop(1,'#e8eedf');g.fillStyle=sk;g.fillRect(0,0,W,360);
- g.fillStyle='rgba(255,246,214,.9)';g.beginPath();g.arc(W*.78,62,22,0,TAU);g.fill();
- // muntanyes de fons (dues capes, més lentes com més lluny)
- for(const [sp,col,base,amp,snow] of [[.15,'#9fb1c6',190,70,1],[.35,'#7d93a8',230,55,0]]){g.fillStyle=col;g.beginPath();g.moveTo(0,360);for(let x=0;x<=W+10;x+=10){const q=(x+X*sp)*.01;g.lineTo(x,base-amp*(Math.sin(q)*.6+Math.sin(q*2.3+1)*.3+Math.sin(q*5.1)*.1))}g.lineTo(W,360);g.fill();
-  if(snow){g.fillStyle='rgba(255,255,255,.75)';for(let x=0;x<=W;x+=10){const q=(x+X*sp)*.01,y=base-amp*(Math.sin(q)*.6+Math.sin(q*2.3+1)*.3+Math.sin(q*5.1)*.1);if(y<base-amp*.55)g.fillRect(x,y,10,5)}}}
+ hlSky(g,W,X)
  // les parets del barranc
  const C=H.col;if(C.length){g.fillStyle='#6f5a46';g.beginPath();g.moveTo(C[0].x-X,0);for(const p of C)g.lineTo(p.x-X,p.t);g.lineTo(C[C.length-1].x-X,0);g.fill();
   g.fillStyle='#5e7d3e';g.beginPath();g.moveTo(C[0].x-X,360);for(const p of C)g.lineTo(p.x-X,p.b);g.lineTo(C[C.length-1].x-X,360);g.fill();
