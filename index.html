@@ -7685,7 +7685,7 @@ function drawGround(){
  // shadows
  // sombras: todas en una capa aparte y un solo desenfoque (desenfocar cada una en un lienzo tan grande colgaba el navegador)
  {const [sc,sg]=mkW();sg.fillStyle=L.shadow;
- for(const o of [...obs,...deco]){if(o.kind==='pond')continue;sg.beginPath();if(o.kind==='tree'){const k=L.trees.kind==='shrub'?.5:L.trees.kind==='acacia'?1.25:1,sh=L.trees.kind==='shrub'?.25:L.trees.kind==='palm'?1.1:.5;sg.ellipse(o.x+o.cr*sh,o.y+o.cr*sh*1.2,o.cr*1.05*k,o.cr*.85*k,.3,0,TAU)}else sg.ellipse(o.x+o.r*.35,o.y+o.r*.45,o.r*1.1,o.r*.9,0,0,TAU);sg.fill()}
+ for(const o of [...obs,...deco]){if(o.kind==='pond')continue;sg.beginPath();if(o.kind==='tree'&&o.tk==='xiprer'){sg.ellipse(o.x+o.cr*1.05,o.y+o.cr*1.25,o.cr*1.45,o.cr*.36,.88,0,TAU)}else if(o.kind==='tree'){const k=L.trees.kind==='shrub'?.5:L.trees.kind==='acacia'?1.25:1,sh=L.trees.kind==='shrub'?.25:L.trees.kind==='palm'?1.1:.5;sg.ellipse(o.x+o.cr*sh,o.y+o.cr*sh*1.2,o.cr*1.05*k,o.cr*.85*k,.3,0,TAU)}else sg.ellipse(o.x+o.r*.35,o.y+o.r*.45,o.r*1.1,o.r*.9,0,0,TAU);sg.fill()}
  sg.strokeStyle=L.shadow;sg.lineCap='butt';
  for(const h of HOUSES){if(h.kind==='font')continue;if(h.kind==='piramide'){const x0=h.x-h.w/2,y0=h.y-h.h/2,x1=x0+h.w,y1=y0+h.h,ax=h.x+h.w*.62,ay=h.y+h.h*.72;sg.beginPath();sg.moveTo(x1,y0);sg.lineTo(ax,ay);sg.lineTo(x0,y1);sg.lineTo(x0,y0);sg.closePath();sg.fill();continue}
  if(h.kind==='esfinx'){const k=Math.min(h.w,h.h)*.18;sg.beginPath();sg.roundRect(h.x-h.w/2+k,h.y-h.h/2+k*1.2,h.w,h.h,h.h*.3);sg.fill();continue}
@@ -7930,7 +7930,7 @@ function drawCliffs(){
 function avetPick(o){const f=((Math.sin(o.x*12.9898+o.y*78.233)*43758.5453)%1+1)%1;if(L.trees&&L.trees.kind==='pine')return f<.45;
  try{if(L.casa&&typeof VZ!=='undefined'&&VZ.bosc){const Z=VZ.bosc;if(o.x>Z[0]&&o.x<Z[2]&&o.y>Z[1]&&o.y<Z[3])return f<.3}}catch(e){}return false}
 // cada arbre pot tenir el seu tipus (des de l'admin): frondós, florit, pi, palmera, acàcia o matoll
-const TKP={round:{kind:'round',c:['#1f4a1a','#4a8a30','rgba(170,210,90,.45)']},flor:{kind:'round',c:['#2a5a1c','#5fa63a','rgba(170,220,100,.6)'],bloom:1},pine:{kind:'pine',c:['#1d3a24','#2b5232','#3d6a40']},avet:{kind:'avet',c:['#10281f','#1c3d31','#2f5c4a']},palm:{kind:'palm',c:['#4a7a2a','#8ab44c','#a8c860']},acacia:{kind:'acacia',c:['#5a6a28','#8a9a40','rgba(200,200,110,.4)']},shrub:{kind:'shrub',c:['#3c4a30','#6e7d58','rgba(176,150,214,.6)']}};
+const TKP={round:{kind:'round',c:['#1f4a1a','#4a8a30','rgba(170,210,90,.45)']},flor:{kind:'round',c:['#2a5a1c','#5fa63a','rgba(170,220,100,.6)'],bloom:1},pine:{kind:'pine',c:['#1d3a24','#2b5232','#3d6a40']},avet:{kind:'avet',c:['#10281f','#1c3d31','#2f5c4a']},palm:{kind:'palm',c:['#4a7a2a','#8ab44c','#a8c860']},acacia:{kind:'acacia',c:['#5a6a28','#8a9a40','rgba(200,200,110,.4)']},shrub:{kind:'shrub',c:['#3c4a30','#6e7d58','rgba(176,150,214,.6)']},xiprer:{kind:'xiprer',c:['#132b1c','#1f4229','#3b6845']}};
 let TKC={l:null};function tkT(k){if(TKC.l!==L)TKC={l:L};if(TKC[k])return TKC[k];const B=L.trees||{},P=TKP[k]||TKP.round,deci=P.kind==='round';return TKC[k]={...B,kind:P.kind,c:B.season==='tardor'&&deci&&B.c?B.c:P.c,bloom:P.bloom&&L.season!=='tardor'&&L.season!=='hivern'?1:0,mix:null,bare:deci&&B.bare}}
 function drawCanopy(g=cg,list=obs,clear=list===obs){
  if(clear)g.clearRect(XA,YA,WW,HH);const T0=L.trees;let c=T0.c;
@@ -7945,6 +7945,14 @@ function drawCanopy(g=cg,list=obs,clear=list===obs){
     const g3=g.createRadialGradient(x-rr*.3,y-rr*.35,1,x,y,rr);g3.addColorStop(0,c[1]);g3.addColorStop(1,c[0]);g.fillStyle=g3;g.beginPath();g.ellipse(x,y,rr,rr*.85,a,0,TAU);g.fill()}
    for(let k=0;k<30;k++){const a=rnd(0,TAU),d=rnd(0,R*.9);g.fillStyle=Math.random()<.5?'rgba(20,35,10,.3)':c[2];g.beginPath();g.arc(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d*.85,rnd(1.2,2.6),0,TAU);g.fill()}
    continue}
+  if(T.kind==='xiprer'){
+   // xiprer vist des de dalt: una columna estreta i densa, verd fosc; com que és alt, la punta queda una mica desplaçada i fa ombra llarga
+   const R=r*.52,tx=o.x-R*.35,ty=o.y-R*.45,g3=g.createRadialGradient(tx,ty,1,o.x,o.y,R*1.1);g3.addColorStop(0,c[1]);g3.addColorStop(1,c[0]);g.fillStyle=g3;g.beginPath();g.ellipse(o.x-R*.12,o.y-R*.16,R*.95,R*1.08,-.6,0,TAU);g.fill();
+   // escates de fullatge en espiral cap a la punta, cada cop més clares
+   for(let k=0;k<16;k++){const u=k/16,a=o.rot+k*2.4,d=R*(.85-u*.75),x=o.x-R*.35*u+Math.cos(a)*d*.8,y=o.y-R*.45*u+Math.sin(a)*d*.8,rr=R*(.34-u*.16);g.fillStyle=u<.5?c[1]:c[2];g.globalAlpha=.55+u*.35;g.beginPath();g.ellipse(x,y,rr,rr*.7,a,0,TAU);g.fill()}g.globalAlpha=1;
+   g.fillStyle='rgba(10,25,14,.35)';for(let k=0;k<10;k++){const a=rnd(0,TAU),d=rnd(R*.2,R*.85);g.beginPath();g.arc(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,rnd(1,2),0,TAU);g.fill()}
+   if(T.snow){g.fillStyle='rgba(250,252,255,.85)';for(let k=0;k<6;k++){const a=rnd(0,TAU),d=rnd(0,R*.6);g.beginPath();g.ellipse(tx+Math.cos(a)*d,ty+Math.sin(a)*d,rnd(1.5,3),rnd(1,2),a,0,TAU);g.fill()}}
+   g.fillStyle=c[2];g.beginPath();g.arc(tx,ty,R*.12,0,TAU);g.fill();continue}
   if(T.kind==='palm'){
    // palmera: estrella de hojas largas vista desde arriba
    const n=9;g.lineCap='round';for(let k=0;k<n;k++){const a=o.rot+k*TAU/n+rnd(-.15,.15),L2=r*rnd(1,1.25),ex=o.x+Math.cos(a)*L2,ey=o.y+Math.sin(a)*L2,mx=o.x+Math.cos(a+.18)*L2*.55,my=o.y+Math.sin(a+.18)*L2*.55;
