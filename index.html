@@ -12240,7 +12240,8 @@ function devUnlHTML(){if(!FEAT.fil)return '';return `<h3 class="k-sec">${t('dev.
 // el camí ral, la botiga, com es guanyen monedes, la pesca i, quan s'acosta el primer hivern, el bosc i la llenya
 const vrDone=k=>!!(HIST.vr&&HIST.vr[k]);
 const VRB=[
- {k:'hort',at:()=>{hortZone();const z=VZ.hort;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['rosa','vr.hrt.0'],['rosa','vr.hrt.1'],['quim','vr.hrt.2'],['rosa','vr.hrt.3'],['rosa','vr.hrt.4'],['quim','vr.hrt.5'],['rosa','vr.hrt.6'],['rosa','vr.hrt.7'],['rosa','vr.hrt.8'],['rosa','vr.hrt.9'],['narr','vr.hrt.10']],un:['hort','gal'],then:()=>{try{if(!GAL)galLoad();if(!GAL.lv){GAL.lv=1;GAL.n=Math.max(GAL.n||0,2);GAL.t=GT()/864e5;GAL.a=[];galSave();delete ARTC.gal}}catch(e){}setTimeout(()=>showHint(t('vr.hrt.h'),9),900)}},
+ // la Rosa ve a casa quan hi ets i en parleu allà; quan surten l'hort i el galliner, la càmera hi va
+ {k:'hort',home:1,at:()=>{hortZone();const z=VZ.hort;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['rosa','vr.hrt.0'],['rosa','vr.hrt.1'],['quim','vr.hrt.2'],['rosa','vr.hrt.3'],['rosa','vr.hrt.4',()=>{hortZone();const z=VZ.hort;CAMLOOK={x:(z[0]+z[2])/2,y:(z[1]+z[3])/2+110,a:0,f:1};if(QM)QM.follow=false}],['quim','vr.hrt.5'],['rosa','vr.hrt.6'],['rosa','vr.hrt.7'],['rosa','vr.hrt.8'],['rosa','vr.hrt.9'],['narr','vr.hrt.10']],un:['hort','gal'],then:()=>{try{if(!GAL)galLoad();if(!GAL.lv){GAL.lv=1;GAL.n=Math.max(GAL.n||0,2);GAL.t=GT()/864e5;GAL.a=[];galSave();delete ARTC.gal}}catch(e){}setTimeout(()=>showHint(t('vr.hrt.h'),9),900)}},
  {k:'cami',at:()=>EXITW,l:[['max','vr.cami.0'],['quim','vr.cami.1'],['max','vr.cami.2'],['narr','vr.cami.3']]},
  {k:'bot',at:()=>{const z=VZ.shop;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['pep','vr.bot.0'],['quim','vr.bot.1'],['pep','vr.bot.2'],['narr','vr.bot.3']]},
  {k:'din',at:()=>{const z=VZ.fair;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}},l:[['dolors','vr.din.0'],['dolors','vr.din.1'],['quim','vr.din.2'],['dolors','vr.din.3'],['narr','vr.din.4']]},
@@ -12252,8 +12253,8 @@ function vrTick(){if(!FEAT.fil||!HIST.fin||FNL||FIN||DLG||VIS||!yardFull||uiBusy
  // primer arriba en Mohamed; l'endemà comencen les presentacions
  try{if(FEAT.politica){const P=polLoad();if(P.mh==null||!P.mh2||d<=P.mh)return false}}catch(e){}
  const B=VRB.find(b=>!V[b.k]&&(!b.when||b.when()));if(!B)return false;V[B.k]=d;V.last=d;histSave();
- const q=B.at();camLook(q.x,q.y);try{npcMeet((B.l.find(p=>p[0]!=='quim'&&p[0]!=='narr')||[])[0],q.x+30,q.y+10)}catch(e){}
- dialogLines(B.l,()=>{vTalk=null;if(B.un){HIST.un=HIST.un||{};for(const id of B.un)HIST.un[id]=1;histSave();if(!B.then)toast(t('un.new',{n:t('un.n.'+B.un[0])}),3.5)}if(B.then)B.then()},'pueblo');return true}
+ const q=B.home?{x:QM.x,y:QM.y}:B.at();if(B.home){CAMLOOK={x:QM.x+20,y:QM.y+110,a:0,f:1.2};if(QM)QM.follow=false}else camLook(q.x,q.y);try{const who=(B.l.find(p=>p[0]!=='quim'&&p[0]!=='narr')||[])[0];if(B.home)npcMeet(who);else npcMeet(who,q.x+30,q.y+10)}catch(e){}
+ dialogLines(B.l,()=>{vTalk=null;if(B.home){CAMLOOK=null;if(QM)QM.follow=true}if(B.un){HIST.un=HIST.un||{};for(const id of B.un)HIST.un[id]=1;histSave();if(!B.then)toast(t('un.new',{n:t('un.n.'+B.un[0])}),3.5)}if(B.then)B.then()},'pueblo');return true}
 // ---------- capítols: 1 El poble, 2 El viatge, 3 El retorn, 4 El poble obert ----------
 function chapNow(){const s=HIST.s||0;return s<=3?(s===3&&HIST.r>0?2:1):s===4?2:HIST.fin?4:3}
 function chapCard(n,then){HIST.cap=Math.max(HIST.cap||0,n);histSave();try{BEATQ=Math.min(BEATQ,BEATGAP-14)}catch(e){}let el=$('chap');if(!el){el=document.createElement('div');el.id='chap';document.body.appendChild(el)}
@@ -12273,7 +12274,7 @@ const STAGE_BG={campo:'<defs><linearGradient id="sgc" x1="0" y1="0" x2="0" y2="1
  set:'<defs><linearGradient id="sgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2b3f"/><stop offset="1" stop-color="#5a4458"/></linearGradient></defs><rect width="600" height="180" fill="url(#sgs)"/><path d="M60 0 L140 180 L-20 180Z" fill="rgba(255,240,200,.16)"/><path d="M540 0 L620 180 L460 180Z" fill="rgba(255,240,200,.16)"/><circle cx="60" cy="18" r="14" fill="#fff3d0"/><circle cx="540" cy="18" r="14" fill="#fff3d0"/><circle cx="300" cy="62" r="34" fill="none" stroke="#fff6e0" stroke-width="6" opacity=".75"/><rect x="297" y="96" width="6" height="60" fill="#2a2030"/><rect y="152" width="600" height="28" fill="#2c2230"/>'};
 function dlgStage(){const st=$('dStage'),el=$('dlg');if(!DLG.stage){el.classList.remove('stage');st.innerHTML='';return}el.classList.add('stage');const n=DLG.cast.length;
  st.innerHTML=`<svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice">${STAGE_BG[DLG.stage]}</svg>`+DLG.cast.map((p,i)=>`<div class="d-act" data-p="${p}" style="left:${(i+1)/(n+1)*100}%"><img src="${portraitOf(p)}" alt=""><i style="background:${(AV[p]||{}).cloth||'#5b4636'}"></i></div>`).join('')}
-function dlgShow(){const [p,k]=DLG.lines[DLG.i],el=$('dlg'),n=p==='narr';if(DLG.stage)for(const a of $('dStage').children)if(a.dataset&&a.dataset.p)a.classList.toggle('on',a.dataset.p===p);
+function dlgShow(){const [p,k,fx]=DLG.lines[DLG.i],el=$('dlg'),n=p==='narr';if(typeof fx==='function')try{fx()}catch(e){}if(DLG.stage)for(const a of $('dStage').children)if(a.dataset&&a.dataset.p)a.classList.toggle('on',a.dataset.p===p);
  el.classList.toggle('narr',n);if(!n){$('dPic').src=portraitOf(p);$('dPic').alt=npcName(p)}$('dName').textContent=n?'':npcName(p);$('dText').textContent=Array.isArray(k)?t(k[0],k[1]):t(k);el.classList.add('on');buzz(6)}
 // salir del pueblo (o volver al inicio) con un diálogo abierto: se cierra sin continuar la escena (se verá otra vez al volver)
 function dlgClose(){if(!DLG)return;DLG=null;$('dlg').classList.remove('on','stage');$('dStage').innerHTML=''}
@@ -13327,7 +13328,8 @@ function obClick(b){const a=b.dataset.ob;if(a==='open')openObres();else if(a==='
 // cap diàleg ni avís automàtic quan hi ha un menú o un joc obert: s'espera que tornis al poble
 // ocupat: un menú obert, o fent alguna cosa (drons, la granja, l'entrenament, la càmera mirant un lloc). Res que surti sol pot interrompre-ho
 const actBusy=()=>{try{return !!(DRH||PRAC||FARM||CAMLOOK||FNL||FIN||DSN)}catch(e){return false}};
-const atHome=()=>{try{return !!QM&&Math.hypot(QM.x-BIN_H.x,QM.y-BIN_H.y)<560}catch(e){return true}};
+// a casa vol dir dins del recinte de casa (el mur de pedra i el corral), no pas a prop: si la deixalleria o altres llocs es mouen a la vora, no compten
+const HOMEZ=[840,120,1660,1040],atHome=()=>{try{return !!QM&&inRect(QM,HOMEZ,0)&&!inRect(QM,[DUMP[0]-60,DUMP[1]-60,DUMP[2]+60,DUMP[3]+60],0)}catch(e){return true}};
 function uiBusy(){return !!document.querySelector('.ov.on')||!!(NFE&&NFE.world)||actBusy()}
 function whenFree(fn,ms){const go=()=>{if(yardFull&&!DLG&&!vTalk&&!uiBusy()){try{fn()}catch(e){}}else setTimeout(go,1200)};setTimeout(go,ms||0)}
 const FEAT={rot:1,moli:1,grup:1,metge:1,jardi:1,vida:1,casal:true,camp:1,remei:1,turScr:1,veinsL:1,decay:1,politica:1,hpir:1,bolets:1,town:1,brossa:1,pista:1,fin:1,obres:1,veins:1,cases:1,domOnline:1,reptes:1,fil:1,domContra:1,dronRank:1,festa:1,visites:1,xat:1,qbar:1,dogIcons:1,drJoy:1,salaUp:1,banquet:1,santjoan:1,transh:1,botif:1,nit:1,gall:1,cst:1,srd:1,ina:1,mestres:1,galDoor:1,petanca:1,fany:1,nfe:1,pati:1,hip:1,quines:1,patin:1,sgj:1};
