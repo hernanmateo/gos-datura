@@ -11180,12 +11180,20 @@ function molDraw(tm){if(!FEAT.moli||!HIST.mol)return;const g=ctx;
  if(!molDraw.top)return;   // el molí és alt: es dibuixa per sobre de les copes dels arbres
  // i és monstruós: un aerogenerador industrial, molt més gran que qualsevol cosa del poble
  g.save();const MS=3.2;g.translate(MOLP.x,MOLP.y);g.scale(MS,MS);g.translate(-MOLP.x,-MOLP.y);try{molTop(tm)}finally{g.restore()}}
+// el so del molí: un brunzit de vent constant i el «fuu» de cada pala que passa; més fort com més a prop és en Quim
+let MOLA=null,MOLAT=0;
+function molSnd(a0){MOLAT=performance.now();if(!AC||!soundOn||typeof master==='undefined'||!master)return;
+ if(!MOLA||MOLA.ac!==AC){try{const s=AC.createBufferSource();s.buffer=noise();s.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=160;bp.Q.value=.8;const hum=AC.createGain();hum.gain.value=0;const sw=AC.createGain();sw.gain.value=0;
+  s.connect(lp).connect(hum).connect(master);s.connect(bp).connect(sw).connect(master);s.start();MOLA={ac:AC,hum,sw}}catch(e){return}}
+ const P=QM||cam,d=Math.hypot(P.x-MOLP.x,P.y-MOLP.y),k=Math.max(0,1-d/2600),v=k*k,ph=Math.pow(Math.max(0,Math.cos(3*a0)),2),t=AC.currentTime;
+ MOLA.hum.gain.setTargetAtTime(.05*v,t,.3);MOLA.sw.gain.setTargetAtTime(.16*v*(.15+.85*ph),t,.05)}
+setInterval(()=>{if(MOLA&&performance.now()-MOLAT>400&&AC){try{const t=AC.currentTime;MOLA.hum.gain.setTargetAtTime(0,t,.2);MOLA.sw.gain.setTargetAtTime(0,t,.2)}catch(e){}}},500);
 function molTop(tm){const g=ctx;
  const gr=molGrow();if(!gr)return;const {x,y}=MOLP;g.fillStyle='#9a9286';g.beginPath();g.arc(x,y,26,0,TAU);g.fill();g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+20,y+16,30,12,.4,0,TAU);g.fill();
  g.fillStyle='#e8e8e4';g.beginPath();g.arc(x,y,12+4*gr,0,TAU);g.fill();
  if(gr<1){// la grua i el camió
   g.strokeStyle='#e0a020';g.lineWidth=4;g.beginPath();g.moveTo(x-60,y+40);g.lineTo(x-60+90*gr,y-40*gr);g.stroke();g.fillStyle='#e0a020';g.fillRect(x-80,y+34,40,18);g.fillStyle='#c84a2a';g.fillRect(x+40,y+30,48,20);g.fillStyle='#ddd';g.fillRect(x+40,y+30,14,20);return}
- const a0=tm*1.4;g.fillStyle='#f4f4f2';g.save();g.translate(x,y);g.fillRect(-9,-6,18,12);for(let k=0;k<3;k++){g.save();g.rotate(a0+k*TAU/3);g.beginPath();g.moveTo(0,-3);g.lineTo(96,-1);g.lineTo(96,1.6);g.lineTo(0,4);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.15)';g.lineWidth=1;g.stroke();g.restore()}g.fillStyle='#d8d8d4';g.beginPath();g.arc(0,0,4,0,TAU);g.fill();g.restore();
+ const a0=tm*1.4;molSnd(a0);g.fillStyle='#f4f4f2';g.save();g.translate(x,y);g.fillRect(-9,-6,18,12);for(let k=0;k<3;k++){g.save();g.rotate(a0+k*TAU/3);g.beginPath();g.moveTo(0,-3);g.lineTo(96,-1);g.lineTo(96,1.6);g.lineTo(0,4);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.15)';g.lineWidth=1;g.stroke();g.restore()}g.fillStyle='#d8d8d4';g.beginPath();g.arc(0,0,4,0,TAU);g.fill();g.restore();
  g.fillStyle='rgba(0,0,0,.12)';g.save();g.translate(x+40,y+30);for(let k=0;k<3;k++){g.save();g.rotate(a0+k*TAU/3);g.fillRect(0,-2,90,4);g.restore()}g.restore()}
 // ---------- les pancartes (un botó: mantén premut per pintar quan el pinzell passa per sobre de les lletres) i la consulta ----------
 let PAN=null;
