@@ -7987,15 +7987,17 @@ function initAudio(){
  const ws=AC.createBufferSource();ws.buffer=wb;ws.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.5;
  const l3=AC.createOscillator(),l3g=AC.createGain();l3.frequency.value=.3;l3g.gain.value=350;l3.connect(l3g).connect(bp.frequency);
  waterG=AC.createGain();waterG.gain.value=0;ws.connect(bp).connect(waterG).connect(master);ws.start();l3.start();
- // el rebombori de la gent: vuit veus que xerren alhora, amb síl·labes, pauses i rialles curtes
- {const sr=AC.sampleRate,len=Math.floor(sr*7),cb=AC.createBuffer(1,len,sr),cd=cb.getChannelData(0),VW=[[730,1090],[270,2290],[530,1840],[570,840],[440,1020],[300,870],[660,1700],[490,1350]];
-  const res=(f,q)=>{const w=2*Math.PI*f/sr,r=Math.exp(-Math.PI*f/q/sr);return {a1:2*r*Math.cos(w),a2:-r*r,y1:0,y2:0}};
-  for(let v=0;v<8;v++){let f0=(v%2?190:115)+Math.random()*60,ph=0,env=0,tgt=0,seg=0,F1=res(500,6),F2=res(1500,9),amp=.5+Math.random()*.5;
-   for(let i=0;i<len;i++){if(--seg<=0){const talk=Math.random()<.78;tgt=talk?amp*(.5+Math.random()*.5):0;seg=Math.floor(sr*(talk?.08+Math.random()*.16:.05+Math.random()*.35));if(talk){const V=VW[(Math.random()*VW.length)|0];F1=Object.assign(res(V[0]*(f0>160?1.15:1),6),{y1:F1.y1,y2:F1.y2});F2=Object.assign(res(V[1]*(f0>160?1.12:1),9),{y1:F2.y1,y2:F2.y2})}}
-    env+=(tgt-env)*.004;const fv=f0*(1+.06*Math.sin(i/sr*5+v)+.03*Math.sin(i/sr*1.3*v));ph+=fv/sr;if(ph>1)ph-=1;const src=(ph*2-1)*.6+(Math.random()*2-1)*.25;
-    const y1=src+F1.a1*F1.y1+F1.a2*F1.y2;F1.y2=F1.y1;F1.y1=y1;const y2=src+F2.a1*F2.y1+F2.a2*F2.y2;F2.y2=F2.y1;F2.y1=y2;cd[i]+=(y1*.012+y2*.006)*env}}
+ // el rebombori de la gent: moltes veus fluixes i llunyanes (aire, no brunzit), amb síl·labes suaus i pauses; sona com una plaça vista des de lluny
+ {const sr=AC.sampleRate,len=Math.floor(sr*9),cb=AC.createBuffer(1,len,sr),cd=cb.getChannelData(0),VW=[[730,1090],[270,2290],[530,1840],[570,840],[440,1020],[300,870],[660,1700],[490,1350]];
+  const res=(f,q)=>{const w=2*Math.PI*f/sr,r=Math.exp(-Math.PI*f/q/sr);return {a1:2*r*Math.cos(w),a2:-r*r,g:(1-r)*1.6,y1:0,y2:0}};
+  for(let v=0;v<14;v++){let f0=(v%2?200:125)+Math.random()*50,ph=0,env=0,tgt=0,seg=0,F1=res(500,2.6),F2=res(1500,3.2),amp=.35+Math.random()*.4,nz=0;
+   for(let i=0;i<len;i++){if(--seg<=0){const talk=Math.random()<.6;tgt=talk?amp*(.5+Math.random()*.5):0;seg=Math.floor(sr*(talk?.12+Math.random()*.22:.15+Math.random()*.6));if(talk){const V=VW[(Math.random()*VW.length)|0];F1=Object.assign(res(V[0]*(f0>160?1.12:1),2.6),{y1:F1.y1,y2:F1.y2});F2=Object.assign(res(V[1]*(f0>160?1.1:1),3.2),{y1:F2.y1,y2:F2.y2})}}
+    env+=(tgt-env)*.0012;const fv=f0*(1+.05*Math.sin(i/sr*4+v));ph+=fv/sr;if(ph>1)ph-=1;nz+=((Math.random()*2-1)-nz)*.35;const src=Math.sin(ph*2*Math.PI)*.35+Math.sin(ph*4*Math.PI)*.12+nz*.7;
+    const y1=src*F1.g+F1.a1*F1.y1+F1.a2*F1.y2;F1.y2=F1.y1;F1.y1=y1;const y2=src*F2.g+F2.a1*F2.y1+F2.a2*F2.y2;F2.y2=F2.y1;F2.y1=y2;cd[i]+=(y1+y2*.45)*env}}
+  // de lluny: es perden els aguts, i tot queda fluix i sense pics
+  {let a=0,b=0,pk=0;for(let i=0;i<len;i++){a+=(cd[i]-a)*.09;b+=(a-b)*.09;cd[i]=b;pk=Math.max(pk,Math.abs(b))}const k=.22/(pk||1);for(let i=0;i<len;i++)cd[i]*=k}
   for(let i=0;i<2000;i++){const k=i/2000;cd[i]*=k;cd[len-1-i]*=k}
-  const cs=AC.createBufferSource();cs.buffer=cb;cs.loop=true;const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=3200;crowdG=AC.createGain();crowdG.gain.value=0;cs.connect(lp2).connect(crowdG).connect(master);try{crowdG.connect(revIn)}catch(e){}cs.start()}
+  const cs=AC.createBufferSource();cs.buffer=cb;cs.loop=true;const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=1300;crowdG=AC.createGain();crowdG.gain.value=0;cs.connect(lp2).connect(crowdG).connect(master);try{crowdG.connect(revIn)}catch(e){}cs.start()}
  // el brunzit de motors de la ciutat: greu i suau, que no cansi
  {const o1=AC.createOscillator(),o2=AC.createOscillator(),lp3=AC.createBiquadFilter(),nz=AC.createBufferSource();o1.type='sawtooth';o1.frequency.value=46;o2.type='sawtooth';o2.frequency.value=61;lp3.type='lowpass';lp3.frequency.value=240;nz.buffer=wb;nz.loop=true;const nf=AC.createBiquadFilter();nf.type='lowpass';nf.frequency.value=380;const ng=AC.createGain();ng.gain.value=.6;motG=AC.createGain();motG.gain.value=0;
   const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.13;lg.gain.value=9;lf.connect(lg).connect(o1.frequency);o1.connect(lp3);o2.connect(lp3);nz.connect(nf).connect(ng).connect(lp3);lp3.connect(motG).connect(master);o1.start();o2.start();nz.start();lf.start()}
@@ -20102,8 +20104,15 @@ const IG_SKY=[['#9cc8e8','#e6f0f4','#7fae5a'],['#f2b27a','#f7e0c0','#8a9a58'],['
 // la sessió de fotos: en acabar alguns nivells de la història arriba la Vera amb el 4x4, s'embruta una mica «per l'autenticitat»,
 // es fa una selfie amb el ramat de fons i la penja. Després surt el post i la pantalla final.
 let VSH=null;
-function shootStart(c,then){const u0x=(L.start?L.start.x:PENC.x-600)-PENC.x,u0y=(L.start?L.start.y:PENC.y)-PENC.y,ul=Math.hypot(u0x,u0y)||1,ux=u0x/ul,uy=u0y/ul;
- const R0=PEN?Math.hypot(PEN.x1-PEN.x0,PEN.y1-PEN.y0)/2+170:220,sx=clamp(PENC.x+ux*R0,BX0+120,BX1-120),sy=clamp(PENC.y+uy*R0,BY0+120,BY1-120);
+function shootStart(c,then){const u0x=(L.start?L.start.x:PENC.x-600)-PENC.x,u0y=(L.start?L.start.y:PENC.y)-PENC.y,ul=Math.hypot(u0x,u0y)||1,ux0=u0x/ul,uy0=u0y/ul;let ux=ux0,uy=uy0;
+ const R0=PEN?Math.hypot(PEN.x1-PEN.x0,PEN.y1-PEN.y0)/2+170:220;let sx=clamp(PENC.x+ux*R0,BX0+120,BX1-120),sy=clamp(PENC.y+uy*R0,BY0+120,BY1-120);
+ // el 4x4 no s'aparca a la via, ni a la carretera, ni al riu, ni sobre una casa o un arbre: busca el lloc lliure més proper
+ const ok=(x,y)=>{if(x<BX0+120||x>BX1-120||y<BY0+120||y>BY1-120)return false;for(const tr of [L.tren,L.tren2])if(tr&&Math.abs(x-tr.x)<130)return false;
+  for(const r of (L.roads||[]))if(Math.abs((r.eix==='v'?x:y)-r.c)<roadW(r)/2+80)return false;try{if(river&&riverD(x,y)[0]<river.w/2+80)return false}catch(e){}
+  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+70&&Math.abs(y-h.y)<h.h/2+70)return false;for(const o of obs)if(o.cr&&Math.hypot(o.x-x,o.y-y)<o.cr+60)return false;
+  if(PEN&&x>PEN.x0-90&&x<PEN.x1+90&&y>PEN.y0-90&&y<PEN.y1+90)return false;return true};
+ if(!ok(sx,sy)){const a0=Math.atan2(uy,ux);let f=null;for(const R of [R0,R0+90,R0+180,R0+300])for(let k=0;k<=12&&!f;k++)for(const sg of k?[1,-1]:[1]){const a=a0+sg*k*Math.PI/12,x=PENC.x+Math.cos(a)*R,y=PENC.y+Math.sin(a)*R;if(ok(x,y)){f=[x,y,a];break}}
+  if(f){sx=f[0];sy=f[1];ux=Math.cos(f[2]);uy=Math.sin(f[2])}}
  VSH={c,then,t:0,ux,uy,sx,sy,fx:sx+ux*900,fy:sy+uy*900,x:0,y:0,vx:0,vy:0,dirt:0,mud:[],said:0,flash:0,snap:0};
  CAMO={x:sx-ux*90,y:sy-uy*90,w:560,h:480};shootEngine()}
 function shootUpd(dt){const S=VSH;if(!S)return;S.t+=dt;const tm=S.t,px=-S.uy,py=S.ux;
@@ -21076,7 +21085,7 @@ function frameBody(now){
   let wv=0;if(river){const d=riverD(cam.x,cam.y)[0];wv=clamp(1-d/(700/cam.s*.6),0,1)*.09}waterG.gain.setTargetAtTime(wv,AC.currentTime,.5);
   if(motG){let n=0,cl=null,cd=1e9;const C=[...(ZN&&ZN.taxis||[]),...RCARS];for(const c of C){const d=Math.hypot(c.x-cam.x,c.y-cam.y);if(d<1100/cam.s*.6){n++;if(d<cd){cd=d;cl=c}}}motG.gain.setTargetAtTime(phase==='play'?Math.min(.16,n*.025):0,AC.currentTime,.8);
    if(n&&phase==='play'&&Math.random()<dt*(L.nervios?.22:.1)){const c=C[(Math.random()*C.length)|0];if(c&&Math.hypot(c.x-cam.x,c.y-cam.y)<1400/cam.s*.6){taxiHonk(c);for(const s of sheep){if(s.inPen)continue;const dd=Math.hypot(s.x-c.x,s.y-c.y);if(dd<300)s.st=Math.min(1,s.st+.25*(1-dd/300))}}}}
-  if(crowdG){let cv=0;if(GENT&&phase==='play')for(const c of GENT){const d=Math.hypot(c.x-cam.x,c.y-cam.y);cv+=clamp(1-d/(900/cam.s*.7),0,1)*c.n/5}crowdG.gain.setTargetAtTime(Math.min(.55,cv*.32),AC.currentTime,.6)}
+  if(crowdG){let cv=0;if(GENT&&phase==='play')for(const c of GENT){const d=Math.hypot(c.x-cam.x,c.y-cam.y);cv+=clamp(1-d/(900/cam.s*.7),0,1)*c.n/5}crowdG.gain.setTargetAtTime(Math.min(.3,cv*.18),AC.currentTime,.8)}
   music(dt);
  }
  fadeT+=dt;if(fadeT>.5){fadeT=0;tg.globalCompositeOperation='destination-out';tg.fillStyle=`rgba(0,0,0,${L.trail[1]})`;tg.fillRect(-TM,-TM-OT,W+2*TM,H+2*TM+OT);tg.globalCompositeOperation='source-over'}
