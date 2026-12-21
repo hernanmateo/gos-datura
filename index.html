@@ -7210,7 +7210,8 @@ const I18N_ES=/*ES-INICIO*/{
  "v.rosaJ.2":"Cuarenta años poniendo vacunas y ahora mis tomateras son las pacientes mejor cuidadas de la comarca.",
  "v.rosaJ.3":"Recuerda: agua limpia cada día, para los perros y para ti.",
  "sgj.gemma.0":"A Gemma le han regalado tantas rosas que ya no puede con ellas. Las lleva a brazadas, tiene un cubo lleno a los pies, y todavía le llegan más.",
- "sgj.gemma.1":"Me han dado hasta Pep y Jaume. Las pondré en las cuadras: los caballos también tienen derecho a Sant Jordi."}/*ES-FIN*/;
+ "sgj.gemma.1":"Me han dado hasta Pep y Jaume. Las pondré en las cuadras: los caballos también tienen derecho a Sant Jordi.",
+ "ice.fall":"El hielo hace pendiente: las ovejas resbalan hacia abajo y, si van deprisa, se caen. Llévalas despacio o rodéalo."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -7589,6 +7590,8 @@ function drawGround(){
  const G=L.ground;
  gg.clearRect(XA,YA,WW,HH);gg.fillStyle=G.base;gg.fillRect(XA,YA,WW,HH);
  for(let i=0;i<650*AR;i++){const x=rnd(XA,XB),y=rnd(YA,YB),r=rnd(40,190),c=G.blot[i%G.blot.length];const gr=gg.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c+'60');gr.addColorStop(1,c+'00');gg.fillStyle=gr;gg.beginPath();gg.arc(x,y,r,0,TAU);gg.fill()}
+ if(G.edge){const E=G.edge,wd=E.w||420;for(let i=0;i<1400*AR;i++){const x=rnd(XA,XB),y=rnd(YA,YB),ed=Math.min(x,W-x,y,H-y),p=clamp(1-ed/wd,0,1);if(Math.random()>p*p)continue;const r=rnd(50,170),c=E.c[i%E.c.length],gr=gg.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c+'90');gr.addColorStop(1,c+'00');gg.fillStyle=gr;gg.beginPath();gg.arc(x,y,r,0,TAU);gg.fill()}}
+ if(G.strata){const A=G.strata.a||.15,wd=(G.edge&&G.edge.w)||420;gg.lineCap='round';for(let i=0;i<1300*AR;i++){const x=rnd(XA,XB),y=rnd(YA,YB),ed=Math.min(x,W-x,y,H-y);if(ed<wd*.5&&Math.random()>ed/(wd*.5))continue;const a=A+rnd(-.12,.12),l=rnd(25,90),k=rnd(-.12,.12),lt=Math.random()<.5;gg.strokeStyle=lt?`rgba(240,240,234,${rnd(.1,.26)})`:`rgba(80,82,78,${rnd(.1,.22)})`;gg.lineWidth=lt?rnd(3,9):rnd(1,2.5);gg.beginPath();gg.moveTo(x,y);gg.quadraticCurveTo(x+Math.cos(a)*l/2-Math.sin(a)*l*k,y+Math.sin(a)*l/2+Math.cos(a)*l*k,x+Math.cos(a)*l,y+Math.sin(a)*l);gg.stroke()}}
  drawRelief();
  if(L.forest){const fd=L.forest.d;gg.save();gg.fillStyle='rgba(16,40,12,.55)';gg.beginPath();gg.rect(XA,YA,WW,HH);gg.rect(-fd-10,-fd-10,W+2*fd+20,H+2*fd+20);gg.fill('evenodd');gg.restore()}
  gg.lineWidth=1.6;
@@ -7658,7 +7661,7 @@ function drawGround(){
  if(river&&river.bridge&&(L.casa||(L.river&&L.river.stone)))for(const b of [river.bridge,...(L.xbr||[])]){gg.fillStyle='#a59c8c';gg.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);for(let x=b.x0+4;x<b.x1-4;x+=14)for(let y=b.y0+8;y<b.y1-8;y+=11){const v=rnd(-12,12)|0;gg.fillStyle=`rgb(${170+v},${160+v},${142+v})`;gg.fillRect(x+rnd(-1,1),y,12,9)}
   gg.fillStyle='#8a8172';gg.fillRect(b.x0,b.y0,b.x1-b.x0,7);gg.fillRect(b.x0,b.y1-7,b.x1-b.x0,7);if(L.season==='hivern'){gg.fillStyle='rgba(248,250,253,.9)';gg.fillRect(b.x0,b.y0,b.x1-b.x0,5);gg.fillRect(b.x0,b.y1-7,b.x1-b.x0,5)}}
  else if(river&&river.bridge){const b=river.bridge;gg.fillStyle='#9a7a4e';gg.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);gg.strokeStyle='rgba(90,64,38,.8)';gg.lineWidth=2;for(let x=b.x0+5;x<b.x1;x+=10){gg.beginPath();gg.moveTo(x,b.y0+2);gg.lineTo(x+rnd(-1,1),b.y1-2);gg.stroke()}}
- drawCliffs();
+ drawCliffs();drawRidges();
  for(const w of walls){if(w[4]==='cliff'||w[4]==='house'||w[7]==='gate')continue;
   const len=Math.hypot(w[2]-w[0],w[3]-w[1]),ux=(w[2]-w[0])/len,uy=(w[3]-w[1])/len;
   if(w[4]==='stone'){for(let s=0;s<len;s+=7)for(let k=0;k<2;k++)stoneAt(w[0]+ux*s+rnd(-5,5),w[1]+uy*s+rnd(-5,5),rnd(4,7.5),G.snowCaps)}
@@ -7849,6 +7852,21 @@ function drawHouses(){const g=gg;CHIMS=[];
   else{// chimenea
    const cx=x0+h.w*(.25+((seed%50)/100)),cy=y0+h.h*(alongX?(seed%2?.3:.7):.5);if(L.casa){const c=Math.cos(h.a||0),s=Math.sin(h.a||0),dx=cx+.5-h.x,dy=cy+.5-h.y;CHIMS.push({x:h.x+dx*c-dy*s,y:h.y+dx*s+dy*c,sd:seed,vi:VHOUSES.findIndex(v=>v[0]===h.x&&v[1]===h.y)})}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(cx-3,cy+1,12,11);g.fillStyle='#8c7b68';g.fillRect(cx-5,cy-5,11,11);g.fillStyle='#3a2f28';g.fillRect(cx-2,cy-2,5,5)}}finally{g.restore()}}
 }
+// crestes enormes vistes des de dalt (la Bretxa de Roland): una paret de roca amb un sol forat
+function ridgeWalls(){if(!L.ridges)return;for(const P of L.ridges){const n=P.length,hw=(L.ridgeW||100)/2;
+ for(let i=0;i<n-1;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1],l=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/l*hw,ny=(x2-x1)/l*hw;walls.push([x1+nx,y1+ny,x2+nx,y2+ny,'house'],[x1-nx,y1-ny,x2-nx,y2-ny,'house'],[x1,y1,x2,y2,'house'])}
+ for(const [i,j] of [[0,1],[n-1,n-2]]){const [x,y]=P[i],[qx,qy]=P[j],l=Math.hypot(qx-x,qy-y)||1,nx=-(qy-y)/l*hw,ny=(qx-x)/l*hw;walls.push([x+nx,y+ny,x-nx,y-ny,'house'])}}}
+function drawRidges(){if(!L.ridges)return;const w=L.ridgeW||100;gg.save();gg.lineJoin='round';gg.lineCap='round';
+ const path=(dx,dy)=>{for(const P of L.ridges){gg.moveTo(P[0][0]+dx,P[0][1]+dy);for(const p of P)gg.lineTo(p[0]+dx,p[1]+dy)}};
+ const st=(lw,c,dx,dy)=>{gg.strokeStyle=c;gg.lineWidth=lw;gg.beginPath();path(dx,dy);gg.stroke()};
+ st(w+70,'rgba(20,18,16,.18)',10,44);st(w+30,'rgba(20,18,16,.28)',6,26);
+ st(w,'#5f5b54',0,0);for(const P of L.ridges)for(let i=0;i<P.length-1;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1],len=Math.hypot(x2-x1,y2-y1);for(let s2=0;s2<len;s2+=14){const t0=s2/len,x=x1+(x2-x1)*t0,y=y1+(y2-y1)*t0;for(const sd of [-1,1]){const r=rnd(10,26),yy=y+sd*(w*.42+rnd(-6,10)),g2=gg.createRadialGradient(x-r*.3,yy-r*.4,1,x,yy,r);g2.addColorStop(0,'#a39e93');g2.addColorStop(1,'#55514a');gg.fillStyle=g2;gg.beginPath();gg.ellipse(x+rnd(-6,6),yy,r,r*.7,rnd(0,3),0,TAU);gg.fill()}}}
+ st(w*.72,'#7d786f',0,-8);st(w*.45,'#9e998e',0,-14);st(w*.18,'#c9c4b8',0,-20);
+ // vetes de roca que cauen cap avall, i neu a la carena
+ for(const P of L.ridges)for(let i=0;i<P.length-1;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1],len=Math.hypot(x2-x1,y2-y1);for(let s2=0;s2<len;s2+=5){const t0=s2/len,x=x1+(x2-x1)*t0+rnd(-2,2),y=y1+(y2-y1)*t0;
+  gg.strokeStyle=Math.random()<.5?`rgba(50,46,40,${rnd(.25,.5)})`:`rgba(210,205,195,${rnd(.15,.35)})`;gg.lineWidth=rnd(1,2.4);gg.beginPath();gg.moveTo(x,y-w*.2);gg.lineTo(x+rnd(-4,4),y+w*rnd(.2,.5));gg.stroke();
+  if(Math.random()<.18){gg.fillStyle=`rgba(245,248,250,${rnd(.6,.9)})`;gg.beginPath();gg.ellipse(x,y-w*.22+rnd(-4,4),rnd(5,14),rnd(2,5),0,0,TAU);gg.fill()}}}
+ gg.restore()}
 function drawCliffs(){
  for(const b of CLIFFS){const P=b.points,n=P.length;if(n<2)continue;
   // normal hacia el vacío en cada vértice (media de los tramos vecinos)
@@ -8145,7 +8163,10 @@ function collide(o,rad,isDog,ox,oy){const old=ox!==undefined;
   if(d<m){const nx=d?(o.x-qx)/d:1,ny=d?(o.y-qy)/d:0;o.x=qx+nx*m;o.y=qy+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
  if(RPT.par)parPush(o,rad);
  // els matolls són sòlids: les ovelles s'hi posen al voltant, no hi passen per sobre
- for(const b of MAT){const dx=o.x-b.x,dy=o.y-b.y,m=b.R*(.45+.55*b.food)*.8+rad;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);if(d<m&&d>0){const nx=dx/d,ny=dy/d;o.x=b.x+nx*m;o.y=b.y+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
+ for(const b of MAT){const dx=o.x-b.x,dy=o.y-b.y,m=b.R*(.45+.55*b.food)*.8+rad;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);
+  // els gossos i el pastor hi passen, però els costa: s'hi enganxen i van a poc a poc
+  if(isDog){const px=old?ox:o.lx,py=old?oy:o.ly;if(px!==undefined&&d<m-rad*.5){o.x=px+(o.x-px)*.4;o.y=py+(o.y-py)*.4}continue}
+  if(d<m&&d>0){const nx=dx/d,ny=dy/d;o.x=b.x+nx*m;o.y=b.y+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
  for(const b of obs){const dx=o.x-b.x,dy=o.y-b.y,m=b.r+rad;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy);if(d<m&&d>0){const nx=dx/d,ny=dy/d;o.x=b.x+nx*m;o.y=b.y+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
  if(river&&!isDog&&!onBridge(o.x,o.y,0)){const [d,qx,qy]=riverD(o.x,o.y),m=river.w/2+rad;if(d<m){const nx=d?(o.x-qx)/d:1,ny=d?(o.y-qy)/d:0;o.x=qx+nx*m;o.y=qy+ny*m;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}}
  if(TREN){if(isDog)trenDodge(o);trenCollide(o,rad,ox)}
@@ -8225,13 +8246,15 @@ function updSheep(dt){
   if(L.tram){const g=gustAt(s.x,s.y);if(g>.12){const a=gustA(),k=g*(48+((i*37)%24)),j=((i*13)%7-3)*g*6;ax+=Math.cos(a)*k-Math.sin(a)*j;ay+=Math.sin(a)*k+Math.cos(a)*j;s.st=Math.max(s.st,.14*g)}}
   if(st<.15){if(Math.random()<dt*.6){const w=14*(s.wk||1);s.wx=rnd(-1,1)*w;s.wy=rnd(-1,1)*w}ax+=s.wx;ay+=s.wy}
   s.st=Math.max(0,s.st-dt*.13*(s.cd||1));
-  const ice=L.ice&&onIce(s.x,s.y);if(ice){ax*=.22;ay*=.22}
+  const ice=L.ice&&onIce(s.x,s.y);if(s.fall>0){s.fall-=dt;ax=ay=0;s.h+=dt*s.fsp}
+  // el gel fa pendent: s'hi rellisca avall i, si van de pressa, cauen i hi donen voltes
+  if(ice){ax*=.22;ay*=.22;ay+=L.iceSlope||0;if(!(s.fall>0)&&Math.hypot(s.vx,s.vy)>26&&Math.random()<dt*.5){s.fall=rnd(1.1,1.9);s.fsp=(Math.random()<.5?-1:1)*rnd(5,9);s.st=Math.max(s.st,.5);bleat(panOf(s.x),1.25,.05*volOf(s.x,s.y));if(!RPT.ice){RPT.ice=1;toast(t('ice.fall'),4)}}}
   s.vx+=ax*dt;s.vy+=ay*dt;
   const damp=Math.exp(-dt*(ice?.12:st<.05?1.5:.8));s.vx*=damp;s.vy*=damp;
   if(L.graze&&!s.inPen){if(s.nib>0){s.nib-=dt;if(st>.22)s.nib=0;s.vx*=.82;s.vy*=.82}else if(st<.14&&Math.random()<dt*.35){for(const o of obs)if(o.kind==='tree'&&Math.abs(o.x-s.x)<o.cr+40&&Math.abs(o.y-s.y)<o.cr+40){s.nib=rnd(1.8,3.6);break}}}
   const mx=(16+st*88+(s.fol||0)*(L.prac?28:9))*s.sp*(s.wet>0?.6:1)+(s.wet>0?60:0);let sp=Math.hypot(s.vx,s.vy);if(sp>mx){s.vx*=mx/sp;s.vy*=mx/sp;sp=mx}
   const px0=s.x,py0=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;
-  if(sp>4)s.h+=adiff(s.h,Math.atan2(s.vy,s.vx))*Math.min(1,dt*6);
+  if(sp>4&&!(s.fall>0))s.h+=adiff(s.h,Math.atan2(s.vy,s.vx))*Math.min(1,dt*6);
   s.ph+=dt*(1.2+sp*.15);
   // si apretes el ramat contra el riu, les de la vora s'empenyen i alguna hi cau: el corrent se l'endú
   if(river&&!L.casa&&!s.inPen&&!s.gone&&!(s.xbt>0)&&!onBridge(s.x,s.y,140)&&!onXBr(s.x,s.y)){const [d,qx,qy]=riverD(s.x,s.y),e=river.w/2;let press=d<e-3;if(!press&&d<e+42&&s.st>.3){for(const g of dogs){if(g.order==='libre'&&!g.path.length&&!g.key)continue;const gx=g.x-s.x,gy=g.y-s.y;if(gx*gx+gy*gy<190*190&&gx*(s.x-qx)+gy*(s.y-qy)>0&&((g.vx||0)*gx+(g.vy||0)*gy)<-25*Math.hypot(gx,gy)){press=true;break}}}
@@ -8974,7 +8997,7 @@ function updDog(d,dt){
  if(d.swim)want*=.75;
  const dx=tx-d.x,dy=ty-d.y,dist=Math.hypot(dx,dy);if(dist<(d.order==='libre'?10:4)&&!(d.order==='libre'&&want>8))want=0;
  const hd=Math.atan2(dy,dx);
- const dIce=L.ice&&onIce(d.x,d.y);
+ const dIce=L.ice&&onIce(d.x,d.y);if(dIce&&L.iceSlope)d.y+=L.iceSlope*.4*dt;
  if(want>0){const tr=(d.order==='libre'?2.2+2.6/(1+d.cur/110):3+4/(1+d.cur/110))*dt*d.agi*(dIce?.3:1);d.h+=clamp(adiff(d.h,hd),-tr,tr);want*=Math.max(.25,Math.cos(clamp(adiff(d.h,hd),-1.5,1.5)))}
  else if(F.n&&d.lie>.5){const fx=look?look.x:F.cx,fy=look?look.y:F.cy,da=adiff(d.h,Math.atan2(fy-d.y,fx-d.x));if(!look||Math.abs(da)>1)d.h+=da*Math.min(1,dt*(look?.9:1.3))}
  d.cur+=(want-d.cur)*Math.min(1,dt*(want>d.cur?2.6:4.5)*d.agi*(d.hab==='reflejos'?1.4:1)*(dIce?.25:1));
@@ -9772,7 +9795,10 @@ function matInit(){MAT=[];if(!L||L.casa||L.prac||CONC||L.esc||L.prensa||(L.haz&&
  if(Array.isArray(own))pts=own.map(m=>Array.isArray(m)?{x:m[0],y:m[1],cap:m[2]}:m);
  else{if(LI<8)return;const h=matHash(file);if(h%100>=60)return;const n=1+((h>>>8)%3);let rs=h;const R=()=>{rs=Math.imul(rs^(rs>>>15),2246822507)>>>0;return (rs%10000)/10000};
   const sx=(START&&START.x)||F.cx||W/2,sy=(START&&START.y)||F.cy||H/2,ex=PENC.x,ey=PENC.y,L0=Math.hypot(ex-sx,ey-sy)||1,nx=-(ey-sy)/L0,ny=(ex-sx)/L0;
-  for(let k=0;k<n;k++){for(let a=0;a<40;a++){const u=.28+R()*.44,off=(R()<.5?-1:1)*(140+R()*190),x=sx+(ex-sx)*u+nx*off,y=sy+(ey-sy)*u+ny*off;
+  // si hi ha camí, al marge: just al costat, mai al mig
+  const RT=route&&route.length>1?route:null,seg=RT?RT.slice(1).map((q,i)=>{const a=RT[i];return {a,q,l:Math.hypot(q[0]-a[0],q[1]-a[1])}}):null,tot=seg?seg.reduce((a,b)=>a+b.l,0):0,cp=clamp(Math.round(N*.08),5,20),Rb=22+Math.sqrt(cp)*5;
+  for(let k=0;k<n;k++){for(let a=0;a<60;a++){let x,y;if(RT&&tot){let d0=tot*(.2+R()*.6),g=seg[0];for(const sg of seg){g=sg;if(d0<=sg.l)break;d0-=sg.l}const tx=(g.q[0]-g.a[0])/(g.l||1),ty=(g.q[1]-g.a[1])/(g.l||1),t0=Math.min(1,d0/(g.l||1)),off=(R()<.5?-1:1)*(Rb+30+R()*22);x=g.a[0]+(g.q[0]-g.a[0])*t0-ty*off;y=g.a[1]+(g.q[1]-g.a[1])*t0+tx*off;if(routeDist(x,y)<Rb+24)continue}
+    else{const u=.28+R()*.44,off=(R()<.5?-1:1)*(140+R()*190);x=sx+(ex-sx)*u+nx*off;y=sy+(ey-sy)*u+ny*off}
     if(x<BX0+120||x>BX1-120||y<BY0+120||y>BY1-120)continue;
     if(walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<80))continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||o.cr||20)+60))continue;
     if(river&&riverD(x,y)[0]<river.w/2+80)continue;if(L.pond&&Math.hypot(x-L.pond.x,y-L.pond.y)<L.pond.r+90)continue;
@@ -10238,6 +10264,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  // (al poble i al prat, només si la punta és a la vora: les de fora del camp, com les tanques de la granja, es queden com són)
  const VIL=!!(L.casa||L.prac),toEdge=(x,y)=>{const d=[[x,0,BX0,y],[W-x,0,BX1,y],[y,1,x,BY0],[H-y,1,x,BY1]].filter(a=>!VIL||a[0]>-60).sort((a,b)=>a[0]-b[0])[0];return d&&d[0]<45&&(!VIL||(x>-60&&x<W+60&&y>-60&&y<H+60))?[d[2],d[3]]:null};
  for(const w of L.walls){for(const [x,y] of [[w[0],w[1]],[w[2],w[3]]]){const e=toEdge(x,y);if(e)walls.push([x,y,e[0],e[1],w[4]])}}
+ ridgeWalls();
  CLIFFS=L.cliffs.map(b=>{const p=b.points.slice();if(p.length>1){const e0=toEdge(p[0][0],p[0][1]),e1=toEdge(p[p.length-1][0],p[p.length-1][1]);if(e0)p.unshift(e0);if(e1)p.push(e1)}return Object.assign({},b,{points:p})});
  walls.push([BX0,BY0,BX1,BY0,'stone'],[BX1,BY0,BX1,BY1,'stone'],[BX1,BY1,BX0,BY1,'stone'],[BX0,BY1,BX0,BY0,'stone']);
  if(L.sea){let py=BY0,px=seaMx(seaX(py)+10);for(let y=BY0+30;y<=BY1;y+=30){const x=seaMx(seaX(y)+10);walls.push([px,py,x,y,'house']);px=x;py=y}}
@@ -19911,9 +19938,10 @@ const PIR_MOD={
  bonaigua:o=>{const s=SEASON;SEASON='hivern';try{o=seasonize(o)||o}catch(e){}SEASON=s;o.leaves=0;o.noche=false;o.llopsDia=1;o.walls=[];o.haz={...(o.haz||{}),lobos:{...((o.haz&&o.haz.lobos)||{}),max:1,primero:45,cada:80}};return o},
  // la Bretxa de Roland: a baix, als marges, verd; on es juga, roca, neu i glaceres que fan relliscar
  arago:o=>{o.llopsDia=1;o.walls=o.walls.filter(w=>w[4]!=='rock');o.haz={...(o.haz||{}),lobos:false};
-  o.ground={...o.ground,base:'#8d8f8c',blot:['#9a9c98','#7d807d','#a8aaa6','#6f726f','#e8edf0','#d9e1e6','#b4b6b1'],grass:['rgba(60,62,58,.25)','rgba(235,240,242,.3)'],grassN:2500,flowers:['#ffffff'],flowersN:80,patch:'rgba(230,236,240,.45)'};
+  o.ground={...o.ground,base:'#b4b4ae',blot:['#c8c8c2','#9c9d97','#d8d9d4','#8a8b85','#e8eaea','#a6a8a0','#bdbcb2'],edge:{w:460,c:['#5f7a3e','#6e8848','#4f6a34','#7c8a52','#8a9460']},strata:{a:.18},grass:['rgba(60,62,58,.22)','rgba(235,240,242,.25)'],grassN:2500,flowers:['#ffffff'],flowersN:80,patch:'rgba(230,236,240,.35)'};
   o.trees={...o.trees,n:6};o.bg='#4f6a38';o.fog=false;
-  o.ice=[{x:1080,y:1170,rx:270,ry:85,a:-.06},{x:1280,y:930,rx:300,ry:75,a:.05},{x:880,y:640,rx:280,ry:100,a:.1},{x:1650,y:430,rx:190,ry:120,a:-.2}];o.cliffs=[...(o.cliffs||[]),{points:[[700,1525],[1000,1515],[1300,1528],[1650,1518]],lado:1}];return o},
+  o.ice=[{x:1080,y:1170,rx:270,ry:85,a:-.06},{x:1280,y:930,rx:300,ry:75,a:.05},{x:880,y:470,rx:260,ry:90,a:.1},{x:1600,y:450,rx:190,ry:110,a:-.2}];o.iceSlope=70;
+  o.ridges=[[[-60,700],[500,680],[1000,706],[1500,688],[1875,700]],[[2045,700],[2460,688]]];o.ridgeW=100;o.cliffs=[...(o.cliffs||[]),{points:[[700,1525],[1000,1515],[1300,1528],[1650,1518]],lado:1}];return o},
  navarra:o=>{noWolves(o);o.fog=true;o.pele=1;o.walls=[...o.walls,...[[600,250,600,640],[400,600,560,480],[700,1020,1150,1020],[1150,300,1420,300],[1700,640,1700,1060],[1100,1150,1500,1150],[860,700,860,880],[1250,960,1460,960]].map(s=>[...s,'wood'])];return o},
  cerdanya:o=>{noWolves(o);o.tren={...o.tren,dir:1,cada:[24,34],primero:12};o.tren2={...o.tren,x:o.tren.x+300,dir:-1,cada:[24,34],primero:19};return o},
  campr:o=>{noWolves(o);o.river={ctrl:[[700,-80],[690,250],[725,560],[722,900],[700,1250],[715,1700]],w:118,bridge:{x0:640,y0:790,x1:800,y1:885},stone:1};
@@ -20895,9 +20923,10 @@ function tracDraw(t){for(const T of TRACS){const K=TRK[T.k];ctx.save();ctx.trans
 function onIce(x,y){for(const e of L.ice){const c=Math.cos(-e.a),s=Math.sin(-e.a),dx=x-e.x,dy=y-e.y,u=dx*c-dy*s,v=dx*s+dy*c;if((u*u)/(e.rx*e.rx)+(v*v)/(e.ry*e.ry)<1)return true}return false}
 function drawIce(g){if(!L.ice)return;for(const e of L.ice){g.save();g.translate(e.x,e.y);g.rotate(e.a);
   g.fillStyle='rgba(240,246,250,.85)';g.beginPath();g.ellipse(0,0,e.rx+16,e.ry+12,0,0,TAU);g.fill();
-  const gr=g.createLinearGradient(-e.rx,-e.ry,e.rx,e.ry);gr.addColorStop(0,'#cfe6f2');gr.addColorStop(.5,'#a9d0e6');gr.addColorStop(1,'#c4e0ee');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,e.rx,e.ry,0,0,TAU);g.fill();
+  const gr=L.iceSlope?g.createLinearGradient(0,-e.ry,0,e.ry):g.createLinearGradient(-e.rx,-e.ry,e.rx,e.ry);if(L.iceSlope){gr.addColorStop(0,'#e4f1f8');gr.addColorStop(.6,'#a9d0e6');gr.addColorStop(1,'#7fb2cf')}else{gr.addColorStop(0,'#cfe6f2');gr.addColorStop(.5,'#a9d0e6');gr.addColorStop(1,'#c4e0ee')}g.fillStyle=gr;g.beginPath();g.ellipse(0,0,e.rx,e.ry,0,0,TAU);g.fill();
   g.strokeStyle='rgba(90,140,170,.45)';g.lineWidth=1.4;for(let k=0;k<9;k++){const x=rnd(-e.rx*.8,e.rx*.8),y=rnd(-e.ry*.6,e.ry*.6);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-40,40),y+rnd(-18,18));g.lineTo(x+rnd(-60,60),y+rnd(-25,25));g.stroke()}
   g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.lineCap='round';for(let k=0;k<6;k++){const x=rnd(-e.rx*.7,e.rx*.6),y=rnd(-e.ry*.5,e.ry*.4);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(20,50),y-rnd(4,10));g.stroke()}
+  if(L.iceSlope){g.rotate(-e.a);g.strokeStyle='rgba(70,120,150,.35)';g.lineWidth=2;for(let k=0;k<14;k++){const x=rnd(-e.rx*.75,e.rx*.75),y=rnd(-e.ry*.7,e.ry*.2),l=rnd(18,48);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-4,4),y+l);g.stroke()}}
   g.restore()}}
 function drawRoads(g){if(!L.roads)return;for(const r of L.roads){const w=roadW(r),v=r.eix==='v',a=v?YA:XA,b=v?YB:XB,R=(p0,q0,p1,q1)=>v?g.fillRect(r.c+q0,p0,q1-q0,p1-p0):g.fillRect(p0,r.c+q0,p1-p0,q1-q0);
   g.fillStyle='rgba(120,100,70,.35)';R(a,-w/2-10,b,w/2+10);g.fillStyle='#55585b';R(a,-w/2,b,w/2);
