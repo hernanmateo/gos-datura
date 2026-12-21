@@ -14708,7 +14708,7 @@ const DUMP=[-1215,-1745,-430,-1280],RECZ=[-1200,-1730,-860,-1490],PISZ=[-400,-15
 // un punt a fora de la porta de l'abocador (k: distància), cap al costat contrari de l'abocador
 function brOut(k){const cx=(DUMP[0]+DUMP[2])/2,cy=(DUMP[1]+DUMP[3])/2,dx=BRDOOR.x-cx,dy=BRDOOR.y-cy,ax=Math.abs(dx)/(DUMP[2]-DUMP[0]),ay=Math.abs(dy)/(DUMP[3]-DUMP[1]);return ax>ay?{x:BRDOOR.x+Math.sign(dx)*k,y:BRDOOR.y}:{x:BRDOOR.x,y:BRDOOR.y+Math.sign(dy)*k}}
 const pisSpot=()=>({x:PISZ[0]-160,y:(PISZ[1]+PISZ[3])/2+75});
-const BRT=['org','pla','pap','vid','reb'],BRC={org:'#8a5a2b',pla:'#f2c230',pap:'#3d7fd0',vid:'#3f9a4a',reb:'#8b8f94',mix:'#6f7378'},BRR={org:.22,pla:.1,pap:.07,vid:.05,reb:.12};
+const BRT=['org','pla','pap','vid','reb'],BRC={org:'#8a5a2b',pla:'#f2c230',pap:'#3d7fd0',vid:'#3f9a4a',reb:'#8b8f94',mix:'#6f7378'},BRR={org:.13,pla:.06,pap:.045,vid:.03,reb:.07};   // el que s'omple cada dia (cubell ple = 1): suau, perquè no sigui una feina diària
 // el calendari de recollida porta a porta (de dilluns a diumenge): què passa a recollir el camió aquella nit
 const BRCAL=[['org','reb'],['pla'],['org','pap'],['reb'],['org','pla'],[],['vid']];   // el dissabte no hi ha recollida
 const BIN_H={x:1088,y:668},BIN_S={x:1128,y:1032};
@@ -14723,13 +14723,14 @@ function brPut(k,n){const B=brLoad();if(!brSep())k='mix';const c=brCap(k),v=(B.l
 const brDest=()=>brSep()?{x:RECZ[0]+110,y:RECZ[1]-80}:{x:BRDOOR.x,y:BRDOOR.y+30};
 const brBinAt=k=>{const i=['pla','pap','vid','org','reb'].indexOf(k);return i<0?null:{x:RECZ[0]+30+i*60+23,y:RECZ[1]+44}};
 // el que compres ve embolicat: plàstic i paper
-function brSpend(){if(!FEAT.brossa||VIS||!KEN)return;const B=brLoad();if(B.lc==null){B.lc=KEN.coins;return}const s=B.lc-KEN.coins;B.lc=KEN.coins;if(s>0){brPut('pla',Math.min(.35,s/450));brPut('pap',Math.min(.2,s/800));brSave()}}
+function brSpend(){if(!FEAT.brossa||VIS||!KEN)return;const B=brLoad();if(B.lc==null){B.lc=KEN.coins;return}const s=B.lc-KEN.coins;B.lc=KEN.coins;if(s>0){brPut('pla',Math.min(.1,s/1600));brPut('pap',Math.min(.06,s/2600));brSave()}}
 function brSkip(){if(BRS&&KEN)BRS.lc=KEN.coins}
 function brTick(){if(!FEAT.brossa||VIS)return;const B=brLoad(),now=gDay()+gHour()/24;if(brSep()&&B.lv.mix!=null){B.lv.reb=(B.lv.reb||0)+B.lv.mix;delete B.lv.mix;B.out={}}
  let n=0;while(B.t<now&&n<200){n++;const f=Math.floor(B.t),eC=f+23.75/24>B.t?f+23.75/24:f+1+23.75/24,eR=f+8/24>B.t?f+8/24:f+1+8/24,te=Math.min(eC,eR,now),dd=te-B.t;
   for(const k of BRT)brPut(k,BRR[k]*dd);B.t=te;
   // la nit que toca: si el cubell és al carrer, el camió el buida; si no, es queda ple. Les bosses de fora només surten quan el cubell és al 100 % i ja no hi cap res (brPut)
-  if(te===eC){const day=Math.floor(eC);for(const k of brTonight(day)){if(B.out[k]){B.lv[k]=0;B.got=(B.got||0)+1}else if((B.lv[k]||0)>.15)B.miss=k}}
+  if(te===eC){const day=Math.floor(eC);// si el cubell que toca ja és força ple, en Quim el treu sol abans d'anar a dormir: només cal estar-hi a sobre de tant en tant
+  for(const k of brTonight(day)){if(B.out[k]||(B.lv[k]||0)>=.55){B.lv[k]=0;B.got=(B.got||0)+1}else if((B.lv[k]||0)>.85)B.miss=k}}
   if(te===eR)B.out={}}
  if(n>=200)B.t=now;if(B.miss&&L&&L.casa&&!brTick.w){const k=B.miss;B.miss=null;brTick.w=1;whenFree(()=>{brTick.w=0;showHint(`<p class="story-k">${t('br.title')}</p><p>${t('br.miss',{k:LANG==='de'?t('br.k.'+k):t('br.k.'+k).toLowerCase()})}</p>`,8)},1500)}brSave()}
 const brFull=()=>{const B=brLoad();return (B.over||0)>.05};
