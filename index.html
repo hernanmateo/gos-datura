@@ -7419,13 +7419,13 @@ function admXZ(){return {CHR,JARZ,PASTZ,PETZ,PISZ,RECZ,DUMP,TURZ,CONVR,BOSC0,BAR
 // tot el que pot arribar a existir al poble: l'admin ho encén i ho apaga per veure-ho
 const ADMIT=[['mx','Casa d\'en Max'],['granja','Granja i ramat gran'],['jar','Jardí de casa'],['hort','Hort'],['gal','Galliner'],['casal','Casal'],['glorieta','Glorieta de ball'],
  ['escola','Escola'],['bib','Biblioteca'],['camp','Càmping'],['hipica','Hípica'],['petanca','Petanca'],['gr1','Graderies 1'],['gr2','Graderies 2'],['gr3','Graderies 3'],['recic','Punt de reciclatge'],['pista','Pista (on era l\'abocador)'],
- ['mol','Molí de vent'],['golf','Camp de golf'],['fa','Can Riera (casa de l\'Octavi)'],['com','Comissaria'],['epas','Escola de pastors (on era la comissaria)'],['est','Estàtua d\'en Josep Maria']];
+ ['mol','Molí de vent'],['golf','Camp de golf'],['fa','Can Riera (casa de l\'Octavi)'],['com','Comissaria'],['epas','Escola de pastors (on era la comissaria)'],['est','Estàtua d\'en Josep Maria'],['cem','Cementiri (al joc, després del primer gos que es mor)']];
 let ADMS0=null;
 function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obLoad(),Fi=finLoad(),T=FEAT.town?twLoad():{};
  if(!ADMS0)ADMS0={P:c(P),O:c(O),F:c(Fi),T:c(T),H:c(HIST),G:GCK.m,SE:SEASON,DT:DAYT};GCK.m=ADMS0.G;SEASON=ADMS0.SE;DAYT=ADMS0.DT;try{HORA=DAYT}catch(e){}const rs=(o,b)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,c(b))};rs(P,ADMS0.P);rs(O,ADMS0.O);rs(Fi,ADMS0.F);rs(T,ADMS0.T);rs(HIST,ADMS0.H);
  if(!on)return;const S=new Set(on);P.eqn=P.eqn||{};P.re=P.re||{};O.done=O.done||{};
  if(S.has('mx')){HIST.s=Math.max(HIST.s||0,1);HIST.mxB=null}if(S.has('granja'))HIST.s=Math.max(HIST.s||0,5);if(S.has('jar')){HIST.fin=1;HIST.vr={...(HIST.vr||{}),jar:1}}
- for(const k of ['hort','gal'])if(S.has(k))Fi[k]=1;for(const k of ['casal','glorieta','parc','monument'])if(S.has(k))O.done[k]=-30;
+ for(const k of ['hort','gal'])if(S.has(k))Fi[k]=1;if(S.has('cem'))HIST.cemD=-9999;for(const k of ['casal','glorieta','parc','monument'])if(S.has(k))O.done[k]=-30;
  for(const k of ['escola','bib','camp','hipica','petanca','gr1','gr2','gr3'])if(S.has(k))P.eqn[k]={ok:1,d0:-60};
  if(S.has('recic'))T.st=Math.max(T.st||0,2);if(S.has('pista'))T.st=4;if(S.has('mol'))HIST.mol={st:6,d:-99,eng:-90,b0:-99,how:'c'};
  if(['golf','fa','com','epas','est'].some(k=>S.has(k)))HIST.s=Math.max(HIST.s||0,5);if(S.has('golf')){P.golf=-50;P.gfi=1}if(S.has('fa'))P.fa=-200;if(S.has('com')||S.has('epas'))P.com={ph:'fet',d0:-99};if(S.has('epas'))P.re.com={k:'escola',ok:1,d0:-99};if(S.has('est'))P.est={ph:'fet',d0:-99};
@@ -7534,7 +7534,8 @@ const CHR=[-822,450,-682,640],chX=()=>(CHR[0]+CHR[2])/2;   // l'església (l'adm
 const VHOUSES=[[250,545,150,96,'#b5532e',.06],[-985,655,124,100,'#c0643a',-.09],[405,520,136,92,'#b85a36',.12],[-1060,365,120,110,'#a8492a',-.05],[-1120,525,90,80,'#9e4a2c',.2],
  [-1150,960,130,92,'#a8492a',-.07],[-990,1080,120,90,'#c0643a',.1],[-1080,1250,140,100,'#9e4a2c',-.12],[-960,1430,110,90,'#b5532e',.08],
  [-640,1560,150,100,'#b85a36',.1],[-430,1600,100,84,'#c0643a',-.14],[-250,1540,140,96,'#a8492a',.05],[40,1590,130,100,'#c0643a',-.08],[230,1470,100,86,'#b5532e',.16],
- [75,705,120,90,'#9e4a2c',-.06],[250,760,110,90,'#b5532e',.09],[70,990,130,90,'#c0643a',.07],[300,1020,110,90,'#a8492a',-.1],[-105,215,110,84,'#b85a36',.12],[-380,260,120,90,'#a8492a',-.1]];
+ [75,705,120,90,'#9e4a2c',-.06],[250,760,110,90,'#b5532e',.09],[70,990,130,90,'#c0643a',.07],[300,1020,110,90,'#a8492a',-.1],[-105,215,110,84,'#b85a36',.12],[-380,260,120,90,'#a8492a',-.1],
+ [60,230,112,86,'#c0643a',.08]];   // 20: la casa de l'Edu (abans compartia la 18 amb en Josep Maria, que hi té la ferreteria)
 // els ponts del poble (l'admin els mou, en canvia la mida, n'esborra i n'afegeix: [0,0,0,0] és un lloc lliure)
 const VBRIDGES=[[500,830,720,892],[470,120,730,182],[0,0,0,0],[0,0,0,0]];
 function villageData(o){const BR=VBRIDGES.filter(r=>r[2]-r[0]>4&&r[3]-r[1]>4).map(r=>({x0:r[0],y0:r[1],x1:r[2],y1:r[3]}));o.river={ctrl:VRIVER,w:96,bridge:BR[0]||null};o.xbr=BR.slice(1);
@@ -17810,7 +17811,7 @@ function byeTalk(n){if(!n.bye||n.bye.ok||n.bye.kid)return false;const P=byeSt(),
 // quants marxen d'una llista quan el poble es buida
 const polGone=(n,off)=>Math.round(clamp((1-polLoad().pop)*1.15-(off||0),0,1)*n);
 // les cases: qui hi viu. Els veïns de sempre, en Mohamed, la Vera, en Josep Maria i les famílies
-const NAMEDH={ramon:0,dolors:1,montse:2,txell:3,pep:5,nuri:10,jaume:11,rosa:12,edu:18,carla:19};
+const NAMEDH={ramon:0,dolors:1,montse:2,txell:3,pep:5,nuri:10,jaume:11,rosa:12,edu:20,carla:19};
 const HOUSEOF=i=>{for(const k in NAMEDH)if(NAMEDH[k]===i)return k;return i===MOHH?'mohamed':i===VERAH?'vera':i===JMH?'ferran':null};
 // una casa és buida si qui hi viu ha marxat (o si encara no hi viu ningú)
 function polEmptyH(i){if(!polOn())return false;const P=polLoad(),w=HOUSEOF(i);
