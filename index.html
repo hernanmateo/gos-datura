@@ -7656,7 +7656,7 @@ function free(x,y,m){
  if(L&&L.roads)for(const r of L.roads)if(Math.abs((r.eix==='v'?x:y)-r.c)<roadW(r)/2+m+20)return false;   // la carretera, neta
  if(L&&L.casa&&typeof VPATHS!=='undefined')for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<m+40)return false;
  if(L&&L.casa)for(const z of [VZ.prado,VZ.pup,VZ.fair,VZ.shop,VZ.toys,VZ.vet,VZ.roba,VZ.cem,VZ.plaza,VZ.ajunt,VZ.camp,VZ.max,VZ.hort,VZ.hortMax,VZ.granja,VZ.granjaW,VZ.gal,VZ.tur,VZ.pesca,VZ.bar,VZ.hip,CONVR,VZ.deix,BOSC0,VZ.fer,VZ.com,[205,-395,435,50],VZ.esc,VZ.bib,VZ.cmp,[-360,-780,-90,-540],...(typeof standR==='function'?[standR(1),standR(2),standR(3)]:[]),...obLotsAll()].filter(Boolean))if(x>z[0]-m-30&&x<z[2]+m+30&&y>z[1]-m-70&&y<z[3]+m+50)return false;   // la perrera y la feria, despejadas
- for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+m+10&&Math.abs(y-h.y)<h.h/2+m+10)return false;
+ for(const h of HOUSES)if(hIn(h,x,y,m+10))return false;
  for(const r of (L.paved||[]))if(x>r[0]-m&&x<r[2]+m&&y>r[1]-m&&y<r[3]+m)return false;   // nada de árboles en las calles
  for(const q of (L.tractors||[])){const r=q.rect;if(x>r[0]-m-20&&x<r[2]+m+20&&y>r[1]-m-20&&y<r[3]+m+20)return false}   // ni als camps dels tractors
  if(Math.hypot(x-START.x,y-START.y)<270)return false;
@@ -8948,7 +8948,7 @@ function newDog(i,side,x,y){const D=DOGDEF[i];
 function backSide(){return Math.atan2(START.y-route[1][1],START.x-route[1][0])}
 function placeDog(i,side){const b=FB();let x=clamp(F.cx+Math.cos(side)*(F.r+170),b[0],b[1]),y=clamp(F.cy+Math.sin(side)*(F.r+170),b[2],b[3]);
  // a la ciutat: mai a dins d'un edifici (busca el lloc lliure més proper anant cap al ramat)
- const inH=(x,y)=>(HOUSES||[]).some(h=>Math.abs(x-h.x)<h.w/2+24&&Math.abs(y-h.y)<h.h/2+24);
+ const inH=(x,y)=>(HOUSES||[]).some(h=>hIn(h,x,y,24));
  if(inH(x,y)){let best=null;for(let k=0;k<400&&!best;k++){const a=k*2.399,r=10+k*4,qx=x+Math.cos(a)*r,qy=y+Math.sin(a)*r;if(!inH(qx,qy)&&qx>b[0]&&qx<b[1]&&qy>b[2]&&qy<b[3])best=[qx,qy]}if(best)[x,y]=best}
  return newDog(i,side,x,y)}
 function spawnDogs(n){teamDefs();n=DOGDEF.length;dogs=[];const b=backSide();for(let i=0;i<n;i++)dogs.push(placeDog(i,b+(i-(n-1)/2)*.75))}
@@ -10449,7 +10449,7 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  walls=[...L.walls,...penWalls(PEN)];route=L.route;HOUSES=L.houses||[];
  {let pe=null;try{pe=!ent&&HSTORY&&FEAT.hpir?PIR.find(p=>p.f===LEVELS[i].file):null}catch(e){}L.sea=(pe&&pe.sea)||L.mar||null;L.tram=!!(pe&&pe.tram)||!!L.tramJ;L.tramT=0;TRAMS={g:.25,tg:.25,ph:'calm',t:rnd(2,4)}}   // el mar: el Cap de Creus de la travessia
  // las casas chocan como muros (cuatro paredes); se dibujan aparte, con su tejado
- for(const h of HOUSES){const x0=h.x-h.w/2,x1=h.x+h.w/2,y0=h.y-h.h/2,y1=h.y+h.h/2;walls.push([x0,y0,x1,y0,'house'],[x1,y0,x1,y1,'house'],[x1,y1,x0,y1,'house'],[x0,y1,x0,y0,'house'])}
+ for(const h of HOUSES){const c=Math.cos(h.a||0),sn=Math.sin(h.a||0),P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const dx=a*h.w/2,dy=b*h.h/2;return [h.x+dx*c-dy*sn,h.y+dx*sn+dy*c]});for(let k=0;k<4;k++){const A=P[k],B=P[(k+1)%4];walls.push([A[0],A[1],B[0],B[1],'house'])}}
  // un muro o barranco que llega al borde del campo sigue recto hasta el muro final: por fuera no se puede rodear
  // (al poble i al prat, només si la punta és a la vora: les de fora del camp, com les tanques de la granja, es queden com són)
  const VIL=!!(L.casa||L.prac),toEdge=(x,y)=>{const d=[[x,0,BX0,y],[W-x,0,BX1,y],[y,1,x,BY0],[H-y,1,x,BY1]].filter(a=>!VIL||a[0]>-60).sort((a,b)=>a[0]-b[0])[0];return d&&d[0]<45&&(!VIL||(x>-60&&x<W+60&&y>-60&&y<H+60))?[d[2],d[3]]:null};
@@ -12740,9 +12740,9 @@ let VGB=0;// les fogueres cremen: ni en Quim ni els gossos hi entren
 function fireHit(x,y,m){try{if(!sjOn())return false;const c=SJC(),dx=(x-c.x)/(72+m),dy=(y-c.y)/(58+m);if(dx*dx+dy*dy<1)return true;if(sjDay()){const S=fyStagePos();if(S&&Math.hypot(x-S.x,y-S.y)<36+m)return true}}catch(e){}return false}
 function vSolid(x,y,m){if(fireHit(x,y,m))return true;for(const q of vSolids()){if(q.c){if(VGB&&q.c[2]<12)continue;if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+(q.c[2]<12?Math.min(m,5):m))return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m)return true}
  for(const o of obs){const r=o.kind==='tree'?10:(o.r||o.cr*.4);if(Math.hypot(x-o.x,y-o.y)<r+m)return true}return false}
-const vHard=(x,y)=>vFont(x,y,-2)||vSolid(x,y,4)||walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<9)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&Math.abs(x-h.x)<h.w/2-4&&Math.abs(y-h.y)<h.h/2-4);
+const vHard=(x,y)=>vFont(x,y,-2)||vSolid(x,y,4)||walls.some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<9)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuild().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&hIn(h,x,y,-4));
 function vBlocked(x,y){if(vFont(x,y,16)||vSolid(x,y,14))return true;for(const w of walls)if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
- for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+14&&Math.abs(y-h.y)<h.h/2+14)return true;
+ for(const h of HOUSES)if(hIn(h,x,y,14))return true;
  for(const o of obs)if(o.kind!=='tree'&&Math.hypot(x-o.x,y-o.y)<(o.r||o.cr*.4)+8)return true;
  for(const z of vBuild())if(x>z[0]-10&&x<z[2]+10&&y>z[1]-10&&y<z[3]+10)return true;
  if(river&&riverD(x,y)[0]<river.w/2+10&&!inBr(x,y))return true;return false}
@@ -13137,6 +13137,7 @@ function drawPaVan(t){const p=paPos();if(!p)return;const g=ctx;g.save();g.transl
  g.restore()}
 // la gent del poble no camina per sobre del 4x4 de la Vera, dels edificis ni dels bancs i fanals
 // dins d'una casa (també les girades): ningú no camina per les teulades
+function hIn(h,x,y,mx,my){if(my==null)my=mx;const an=-(h.a||0),dx=x-h.x,dy=y-h.y,rx=dx*Math.cos(an)-dy*Math.sin(an),ry=dx*Math.sin(an)+dy*Math.cos(an);return Math.abs(rx)<h.w/2+mx&&Math.abs(ry)<h.h/2+my}
 function inHouse(x,y,m){for(const v of VHOUSES){const an=-(v[5]||0),dx=x-v[0],dy=y-v[1],rx=dx*Math.cos(an)-dy*Math.sin(an),ry=dx*Math.sin(an)+dy*Math.cos(an);if(Math.abs(rx)<v[2]/2+m&&Math.abs(ry)<v[3]/2+m)return true}return false}
 function npcBad(x,y){if(vFont(x,y,22)||inHouse(x,y,12))return true;for(const z of vBuild())if(x>z[0]-14&&x<z[2]+14&&y>z[1]-14&&y<z[3]+14)return true;return vSolid(x,y,8)}
 // si algú ja hi era a sobre (per exemple, el 4x4 acaba d'arribar), surt pel costat més curt
@@ -15263,7 +15264,7 @@ $('skClose').onclick=()=>{$('skiScr').classList.remove('on');SK=null};$('skMenu'
 const BOSC0=[830,1790,2420,2800];VZ.bosc=[830,1440,3480,2810];
 const boscK=x=>clamp((x-950)/1450,0,1);
 function boscFree(x,y,m){for(const z of [VZ.roba,VZ.cem,VZ.pup,VZ.fair,VZ.tur,VZ.cmp,VZ.max].filter(Boolean))if(x>z[0]-m-20&&x<z[2]+m+20&&y>z[1]-m-30&&y<z[3]+m+20)return false;
- for(const H of HOUSES)if(Math.abs(x-H.x)<H.w/2+m+10&&Math.abs(y-H.y)<H.h/2+m+10)return false;
+ for(const H of HOUSES)if(hIn(H,x,y,m+10))return false;
  for(const vp of VPATHS)for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<m+18)return false;
  try{if(routeDist(x,y)<m+60)return false}catch(e){}return true}
 VPATHS.push([[1180,1700],[1150,1830],[1240,1990]]);
@@ -20744,7 +20745,7 @@ function shootStart(c,then){const u0x=(L.start?L.start.x:PENC.x-600)-PENC.x,u0y=
  // el 4x4 no s'aparca a la via, ni a la carretera, ni al riu, ni sobre una casa o un arbre: busca el lloc lliure més proper
  const ok=(x,y)=>{if(x<BX0+120||x>BX1-120||y<BY0+120||y>BY1-120)return false;for(const tr of [L.tren,L.tren2])if(tr&&Math.abs(x-tr.x)<130)return false;
   for(const r of (L.roads||[]))if(Math.abs((r.eix==='v'?x:y)-r.c)<roadW(r)/2+80)return false;try{if(river&&riverD(x,y)[0]<river.w/2+80)return false}catch(e){}
-  for(const h of HOUSES)if(Math.abs(x-h.x)<h.w/2+70&&Math.abs(y-h.y)<h.h/2+70)return false;for(const o of obs)if(o.cr&&Math.hypot(o.x-x,o.y-y)<o.cr+60)return false;
+  for(const h of HOUSES)if(hIn(h,x,y,70))return false;for(const o of obs)if(o.cr&&Math.hypot(o.x-x,o.y-y)<o.cr+60)return false;
   if(PEN&&x>PEN.x0-90&&x<PEN.x1+90&&y>PEN.y0-90&&y<PEN.y1+90)return false;return true};
  if(!ok(sx,sy)){const a0=Math.atan2(uy,ux);let f=null;for(const R of [R0,R0+90,R0+180,R0+300])for(let k=0;k<=12&&!f;k++)for(const sg of k?[1,-1]:[1]){const a=a0+sg*k*Math.PI/12,x=PENC.x+Math.cos(a)*R,y=PENC.y+Math.sin(a)*R;if(ok(x,y)){f=[x,y,a];break}}
   if(f){sx=f[0];sy=f[1];ux=Math.cos(f[2]);uy=Math.sin(f[2])}}
