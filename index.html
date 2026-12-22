@@ -14757,12 +14757,32 @@ function turFarm(dt){if(!turGuests().length&&!PRV.length)return;if(!FST||![...(F
   for(let i=0;i<1+((Math.random()*3)|0);i++)PRV.push({x:x+(side?18:-18),y:y0+i*30,h:lead.h,g:0,A:turLook(true),kid:true,ph:rnd(0,6),lead:{wait:1},say:null,sayT:0})}
  for(const p of PRV){p.sayT-=dt;if(p.sayT<=0)p.say=null;if(!p.kid){p.photo=Math.max(0,p.photo-dt);if(Math.random()<dt*.35)p.photo=.25}if(!p.say&&Math.random()<dt*.04&&!PRV.some(o=>o.say)){p.say=turLine(p.kid?'kid':p.rm||'mk');p.sayT=4}}}
 // l'allotjament rural: una casa de pedra amb el jardí, les tauletes i el cartell
-function turArt(g,se){const [x0,y0,x1,y1]=TURZ,W=x1-x0,H=y1-y0;g.fillStyle='rgba(120,150,80,.35)';g.fillRect(x0-20,y1,W+40,70);
- g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x0+8,y0+10,W,H);g.fillStyle='#efe4cf';g.fillRect(x0+3,y0+3,W,H);roofRect(g,x0-3,y0-3,W+6,H+6,'#c0643a',true,8821);if(se==='hivern')snowRoof(g,x0-3,y0-3,W+6,H+6,true);
- for(let k=0;k<3;k++){const wx=x0+24+k*58;g.fillStyle='#4f7a4a';g.fillRect(wx-4,y1+1,5,6);g.fillRect(wx+20,y1+1,5,6);g.fillStyle='#3a2c22';g.fillRect(wx+1,y1+1,19,5)}
- g.fillStyle='#6b4428';g.fillRect(x0+W/2-14,y1+1,28,7);
- for(const [tx,ty] of [[x0+20,y1+40],[x1-30,y1+42]]){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(tx+3,ty+3,13,0,TAU);g.fill();g.fillStyle='#e9dcc4';g.beginPath();g.arc(tx,ty,12,0,TAU);g.fill();g.fillStyle=se==='estiu'?'#e0533f':'#8a6440';g.beginPath();g.arc(tx,ty,se==='estiu'?17:4,0,TAU);g.globalAlpha=se==='estiu'?.85:1;g.fill();g.globalAlpha=1}
- for(let i=0;i<10;i++){g.fillStyle=['#e0533f','#f2c14e','#e9a6c4'][i%3];g.beginPath();g.arc(x0-12+i*((W+24)/9),y1+64,3,0,TAU);g.fill()}}
+function turArt(g,se){const [x0,y0,x1,y1]=TURZ,W=x1-x0,H=y1-y0,win=se==='hivern',r=seeded('turArt'),dx=x0+W/2;
+ // el pati de davant, empedrat amb lloses irregulars, i la gespa dels costats
+ g.fillStyle=win?'#e3e9ec':'#86b25e';g.fillRect(x0-30,y1-4,W+60,84);
+ g.fillStyle='#cbbfa6';g.fillRect(x0-14,y1+2,W+28,70);for(let yy=y1+4;yy<y1+70;yy+=11)for(let xx=x0-12+((yy/11)%2)*6;xx<x1+12;xx+=14){g.fillStyle=['#d8cdb6','#c4b89e','#d2c6ac'][Math.floor(r()*3)];g.beginPath();g.roundRect(xx,yy,12-r()*2,9-r()*2,2);g.fill()}
+ // la paret seca que tanca el pati, amb l'entrada davant la porta
+ const stw=(ax,ay,bx,by)=>{g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=7;g.beginPath();g.moveTo(ax+2,ay+3);g.lineTo(bx+2,by+3);g.stroke();g.strokeStyle='#b3a58a';g.lineWidth=6;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.strokeStyle='#8f8268';g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.setLineDash([])};
+ stw(x0-16,y1+74,dx-16,y1+74);stw(dx+16,y1+74,x1+16,y1+74);stw(x0-16,y1+2,x0-16,y1+74);stw(x1+16,y1+2,x1+16,y1+74);
+ // la masia: façana de pedra, teulada de teula amb xemeneia
+ g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x0+8,y0+10,W,H);g.fillStyle='#e6d8bc';g.fillRect(x0+3,y0+3,W,H);roofRect(g,x0-3,y0-3,W+6,H+6,'#c0643a',true,8821);if(win)snowRoof(g,x0-3,y0-3,W+6,H+6,true);
+ {const cx=x0+W*.76,cy=y0+18;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(cx+3,cy+3,16,14);g.fillStyle='#bfb19a';g.fillRect(cx,cy,16,14);g.fillStyle='#8a4a2c';g.fillRect(cx-1,cy-2,18,4);g.fillStyle='#3a2c22';g.fillRect(cx+4,cy+3,8,7)}
+ g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x0-3,y0-3,W+6,3);
+ // la façana: finestres amb porticons verds i jardineres de gerànis, la porta de fusta amb un porxo de teula
+ for(let k=0;k<4;k++){const wx=x0+16+k*((W-32)/3)-10;if(Math.abs(wx+10-dx)<26)continue;g.fillStyle='#4f7a4a';g.fillRect(wx-6,y1+1,6,6);g.fillRect(wx+20,y1+1,6,6);g.fillStyle='#3a2c22';g.fillRect(wx,y1+1,20,5);g.fillStyle='#7a5532';g.fillRect(wx-2,y1+6,24,5);g.fillStyle=win?'#8a8a7a':'#e0533f';for(let f=0;f<5;f++){g.beginPath();g.arc(wx+1+f*4.6,y1+7.5,1.9,0,TAU);g.fill()}}
+ g.fillStyle='rgba(0,0,0,.2)';g.fillRect(dx-20,y1+2,44,14);g.fillStyle='#a4502e';g.fillRect(dx-22,y1,44,12);g.fillStyle='rgba(0,0,0,.2)';for(let k=0;k<6;k++)g.fillRect(dx-22+k*7.4,y1,1,12);g.fillStyle='#6b4428';g.fillRect(dx-10,y1+12,20,4);
+ // la parra: pèrgola de bigues sobre la taula de fora (a la dreta)
+ {const px0=dx+28,px1=x1+10,py0=y1+12,py1=y1+68;g.strokeStyle='#7a5532';g.lineWidth=3;for(const xx of [px0,px1]){g.beginPath();g.moveTo(xx,py0);g.lineTo(xx,py1);g.stroke()}g.lineWidth=2;for(let yy=py0;yy<=py1;yy+=11){g.beginPath();g.moveTo(px0,yy);g.lineTo(px1,yy);g.stroke()}
+  if(!win){for(let k=0;k<26;k++){const lx=px0+r()*(px1-px0),ly=py0+r()*(py1-py0);g.fillStyle=se==='tardor'?['#c98a3a','#a8642e','#d9a441'][k%3]:['#4f8a33','#5f9a3e','#3f7a2c'][k%3];g.beginPath();g.arc(lx,ly,4+r()*3,0,TAU);g.fill()}
+   if(se==='estiu'||se==='tardor'){g.fillStyle='#5a2e5f';for(let k=0;k<6;k++){const lx=px0+8+r()*(px1-px0-16),ly=py0+6+r()*(py1-py0-12);for(let q=0;q<4;q++){g.beginPath();g.arc(lx+(q%2)*2.4,ly+q*1.8,1.5,0,TAU);g.fill()}}}}}
+ // a l'esquerra: el pou de pedra, un banc a la paret, testos grans i una cadira de repòs
+ {const wx=x0+12,wy=y1+46;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(wx+2,wy+3,11,0,TAU);g.fill();g.fillStyle='#b3a58a';g.beginPath();g.arc(wx,wy,11,0,TAU);g.fill();g.fillStyle='#24475e';g.beginPath();g.arc(wx,wy,6.5,0,TAU);g.fill();g.strokeStyle='#6b4428';g.lineWidth=2;g.beginPath();g.moveTo(wx-12,wy);g.lineTo(wx+12,wy);g.stroke()}
+ g.fillStyle='#8a6440';g.fillRect(x0+30,y1+3,34,7);g.fillStyle='#5a3e24';g.fillRect(x0+30,y1+3,34,2);
+ for(const [px,py] of [[dx-26,y1+20],[x0+70,y1+22],[x0+44,y1+60]]){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(px+2,py+2,7,0,TAU);g.fill();g.fillStyle='#b05a3a';g.beginPath();g.arc(px,py,7,0,TAU);g.fill();g.fillStyle=win?'#9aa0a0':'#4f8a33';g.beginPath();g.arc(px,py-1,5.4,0,TAU);g.fill();if(!win){g.fillStyle=['#f2c14e','#d98ac0','#f5ebd9'][Math.floor(r()*3)];for(let f=0;f<4;f++){g.beginPath();g.arc(px+Math.cos(f*1.6)*3,py-1+Math.sin(f*1.6)*3,1.7,0,TAU);g.fill()}}}
+ if(se==='estiu'){g.fillStyle='#f4efe4';g.fillRect(x0-6,y1+28,10,24);g.fillStyle='#3d7fd0';g.fillRect(x0-5,y1+30,8,20)}
+ // als costats: llenya apilada sota un ràfec i una filera d'espígol
+ {const lx=x1+20;g.fillStyle='#8a4a2c';g.fillRect(lx-2,y0+20,14,58);for(let i=0;i<8;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#8a6440':'#9c7450';g.beginPath();g.arc(lx+3+j*6,y0+26+i*6.5,3,0,TAU);g.fill();g.fillStyle='#d8b98a';g.beginPath();g.arc(lx+3+j*6,y0+26+i*6.5,1.2,0,TAU);g.fill()}}
+ for(let k=0;k<7;k++){const lx=x0-24,ly=y0+10+k*16;g.fillStyle=win?'#a9b4a2':'#6f8f5a';g.beginPath();g.arc(lx,ly,6,0,TAU);g.fill();if(se==='estiu'||se==='primavera'){g.fillStyle='#9b7fd0';for(let f=0;f<5;f++){g.beginPath();g.arc(lx-3+r()*6,ly-4+r()*6,1.5,0,TAU);g.fill()}}}}
 // abans del final de la història: una masia vella en ruïnes (parets caigudes, teulada enfonsada, runa i herbes)
 function turRuinArt(g,se){const [x0,y0,x1,y1]=TURZ,W=x1-x0,H=y1-y0,r=seeded('ruina');g.fillStyle='rgba(120,100,70,.3)';g.fillRect(x0,y0,W,H);
  for(let i=0;i<40;i++){const x=x0+r()*W,y=y0+r()*H;g.fillStyle=r()<.5?'rgba(90,120,60,.55)':'rgba(150,140,120,.5)';g.beginPath();g.ellipse(x,y,3+r()*6,2+r()*4,r()*3,0,TAU);g.fill()}
