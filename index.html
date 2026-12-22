@@ -225,6 +225,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 #finale .fn-skip{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 12px);right:max(14px,env(safe-area-inset-right));background:rgba(255,255,255,.08);color:rgba(243,234,216,.6);border:1px solid rgba(243,234,216,.18);border-radius:999px;padding:0 16px;min-height:38px;font-weight:600;opacity:0;transition:opacity .6s}
 #finale.sk .fn-skip{opacity:1}
 .tw-box h4{margin:12px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.tw-cash{margin:0 0 4px;font-size:15px}.tw-cash b{font-size:30px;color:#efbb5c}
+.rcp-new{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:6px 0 0}.rcp-new span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border-radius:999px;padding:3px 10px 3px 4px;font-weight:600}.rcp-new img{width:28px;height:28px;object-fit:contain}.rcp-foot{padding:10px 16px 16px;display:flex;justify-content:center}.rcp-foot .k-buy{min-width:180px;font-size:16px;padding:10px 20px}#rcpScr .k-box p{margin:4px 0}
 .tw-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}.tw-log li{display:flex;justify-content:space-between;gap:10px}.tw-log b{color:#9ccc5a}.tw-log b.neg{color:#e0844a}
 .tw-don{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13.5px}.tw-don span{flex:1;min-width:140px}.tw-ok{font-weight:700;color:#9ccc5a;padding:0 6px}
 .br-tn{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.br-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:rgba(245,235,217,.09);font-size:13px}.br-chip i,.br-week i{width:12px;height:12px;border-radius:3px;background:var(--bc);display:inline-block}
@@ -7343,7 +7344,22 @@ const I18N_ES=/*ES-INICIO*/{
  "col.pl":"Plantas del jardín",
  "col.tro":"Trofeos",
  "col.troN":"Copas en la vitrina: {n}",
- "col.troGo":"Abrir la vitrina"}/*ES-FIN*/;
+ "col.troGo":"Abrir la vitrina",
+ "rcp.title":"Tu día",
+ "rcp.intro":"Antes de dormir, un vistazo a todo lo que has hecho hoy.",
+ "rcp.introN":"Antes de dormir, todo lo que has hecho en estos {n} días desde la última vez que dormiste.",
+ "rcp.ok":"Buenas noches",
+ "rcp.money":"Dinero",
+ "rcp.fish":"Pesca",
+ "rcp.fishN":"Peces pescados: {n}",
+ "rcp.bol":"Setas",
+ "rcp.bolN":"Setas recogidas: {n}",
+ "rcp.new":"Nuevos en la colección",
+ "rcp.hort":"Cosecha del huerto y los frutales",
+ "rcp.first":"primera vez",
+ "rcp.pl":"Plantas nuevas en el jardín",
+ "rcp.tro":"Trofeos ganados",
+ "rcp.bal":"Balance"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -8567,7 +8583,7 @@ let ECO=null,ECOK=null;const ecoTag=k=>{ECOK=k};
 function ecoLoad(){if(ECO)return ECO;try{ECO=JSON.parse(localStorage.getItem('gos.eco')||'null')}catch(e){}if(!ECO)ECO={last:KEN?KEN.coins:0,p:{},tot:{in:0,out:0,tax:0}};return ECO}
 const ecoSave=()=>{if(VIS||!ECO)return;try{localStorage.setItem('gos.eco',JSON.stringify(ECO))}catch(e){}};
 const ecoPer=()=>Math.floor(gDay()/GSEAL);
-function ecoAdd(kind,cat,n){const E=ecoLoad(),s=ecoPer(),P=E.p[s]=E.p[s]||{in:{},out:{},tax:{}};P[kind][cat]=Math.round(((P[kind][cat]||0)+n)*10)/10;E.tot[kind]=Math.round(((E.tot[kind]||0)+n)*10)/10;for(const k in E.p)if(+k<s-3)delete E.p[k]}
+function ecoAdd(kind,cat,n){const E=ecoLoad(),s=ecoPer(),P=E.p[s]=E.p[s]||{in:{},out:{},tax:{}};P[kind][cat]=Math.round(((P[kind][cat]||0)+n)*10)/10;E.tot[kind]=Math.round(((E.tot[kind]||0)+n)*10)/10;E.all=E.all||{in:{},out:{},tax:{}};E.all[kind][cat]=Math.round(((E.all[kind][cat]||0)+n)*10)/10;for(const k in E.p)if(+k<s-3)delete E.p[k]}
 function ecoEl(){if($('ecoScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='ecoScr';
  d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="ecoTitle"><div class="k-head"><button id="ecoClose" class="k-back" type="button" aria-label="${t('aria.back')}">‹</button><h2 id="ecoTitle"></h2><span class="k-coins">${COIN} <b class="coins">0</b></span></div><div class="k-list" id="ecoList"></div></div>`;
  document.body.appendChild(d);$('ecoClose').onclick=()=>{$('ecoScr').classList.remove('on')}}
@@ -21274,7 +21290,29 @@ let SLEEPING=0;
 function preSleep(){whenFree(()=>{if(SLEEPING)return;SLEEPING=1;fadeCard(t('h.preSleep'),true);
  setTimeout(()=>{GCK.m=(gDay()+1)*GDAYM+6*60;GTK=0;gSave();try{salSlept()}catch(e){}calUI();if(QM){QM.x=MASH.x;QM.y=MASX()[3]+44;QM.h=Math.PI/2;QM.path=[]}fadeCard(t('h.preWake'),true);
   setTimeout(()=>{fadeCard(null,false);SLEEPING=0;vGoalUI()},2600)},3200)},600)}
-function sleepNow(){if(SLEEPING||ASM||DLG)return;SLEEPING=1;const hh=gHour(),nap=hh>=7&&hh<18;fadeCard(t(nap?'sleep.nap':'sleep.night'),true);for(const d of dogs)d.yt=0;
+// ---------- el resum del dia: en anar a dormir, tot el que ha passat des de l'última vegada que vas dormir ----------
+function rcpSnap(){if(!KEN)kenLoad();const E=ecoLoad();if(typeof PLOG==='undefined'||!PLOG)try{plogLoad()}catch(e){}const PL=(typeof PLOG!=='undefined'&&PLOG)||{f:{},n:0},B=bolLoad();if(!HORT)hortLoad();let G={};try{G=jarG()}catch(e){}
+ return {d:gDay(),all:JSON.parse(JSON.stringify(E.all||{in:{},out:{},tax:{}})),f:Object.keys(PL.f||{}),fn:PL.n||0,b:Object.keys(B.dex||{}),bn:Object.values(B.dex||{}).reduce((a,x)=>a+((x&&x.n)||0),0),h:Object.assign({},HORT.dex||{}),pl:Object.keys(G.dex||{}),tro:(KEN.tro||[]).length}}
+function rcpLoad(){try{return JSON.parse(localStorage.getItem('gos.recap')||'null')}catch(e){return null}}
+const rcpSave=o=>{if(VIS)return;try{localStorage.setItem('gos.recap',JSON.stringify(o))}catch(e){}};
+function rcpHtml(){try{ecoSync()}catch(e){}const A=rcpLoad(),B=rcpSnap();if(!A)return {h:'',n:0,B};const N=x=>fmtNum(Math.round(x)),dif=(k)=>{const o={},a=(A.all||{})[k]||{},b=B.all[k]||{};for(const c in b){const v=b[c]-(a[c]||0);if(v>=.5)o[c]=v}return o},sum=o=>Object.values(o).reduce((x,y)=>x+y,0);
+ const I=dif('in'),O=dif('out'),X=dif('tax'),si=sum(I),so=sum(O),sx=sum(X),li=(o,pre,neg)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<li><span>${t(pre+k)}</span><b class="${neg?'neg':''}">${neg?'−':'+'}${N(o[k])}</b></li>`).join('');
+ let h='',n=0;const sec=(ttl,body)=>{h+=`<h3 class="k-sec">${ttl}</h3><div class="k-box tw-box">${body}</div>`;n++};
+ if(si||so||sx){const bal=si-so-sx;sec(t('rcp.money'),`<div class="mp-stats"><div><b>${N(si)}</b>${t('eco.in')}</div><div><b>${N(so)}</b>${t('eco.outAll')}</div><div><b>${N(sx)}</b>${t('eco.tax')}</div></div><p class="eco-bal">${t('rcp.bal')}: <b class="${bal<0?'neg':'pos'}">${bal<0?'−':'+'}${N(Math.abs(bal))}</b></p><ul class="tw-log">${li(I,'eco.i.',0)}${li(O,'eco.o.',1)}${li(X,'eco.x.',1)}</ul>`)}
+ const nf=B.f.filter(k=>!A.f.includes(k)&&k!=='bota'),fc=B.fn-(A.fn||0);if(nf.length||fc>0)sec(t('rcp.fish'),`${fc>0?`<p>${t('rcp.fishN',{n:fc})}</p>`:''}${nf.length?`<p class="rcp-new">${t('rcp.new')}: ${nf.map(k=>`<span><img src="${fishImg(k,false)}" alt="">${esc(fishN(k))}</span>`).join('')}</p>`:''}`);
+ const nb=B.b.filter(k=>!A.b.includes(k)),bc=B.bn-(A.bn||0);if(nb.length||bc>0)sec(t('rcp.bol'),`${bc>0?`<p>${t('rcp.bolN',{n:bc})}</p>`:''}${nb.length?`<p class="rcp-new">${t('rcp.new')}: ${nb.map(k=>`<span><img src="${bolImg(k,false)}" alt="">${esc(t('bo.n.'+k))}</span>`).join('')}</p>`:''}`);
+ {const hv=Object.keys(B.h).map(k=>[k,B.h[k]-((A.h||{})[k]||0)]).filter(x=>x[1]>0);if(hv.length)sec(t('rcp.hort'),`<ul class="tw-log">${hv.map(([k,v])=>{const isF=FRU.some(q=>q.f===k);return `<li><span>${esc(isF?prN(k):vegN(k))}${(A.h||{})[k]?'':' · '+t('rcp.first')}</span><b>× ${v}</b></li>`}).join('')}</ul>`)}
+ {const np=B.pl.filter(k=>!(A.pl||[]).includes(k));if(np.length)sec(t('rcp.pl'),`<p class="rcp-new">${np.map(k=>`<span>${esc(t('pl.'+k))}</span>`).join('')}</p>`)}
+ {const nt=B.tro-(A.tro||0);if(nt>0){const L0=(KEN.tro||[]).slice(-nt);sec(t('rcp.tro'),`<ul class="tw-log">${L0.map(o=>`<li><span>${esc(troName(o))}</span><b>${cupSvg(o).replace('<svg','<svg width="26" height="30"')}</b></li>`).join('')}</ul>`)}}
+ return {h,n,B,days:Math.max(0,B.d-(A.d||B.d))}}
+function rcpEl(){if($('rcpScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='rcpScr';
+ d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="rcpTitle"><div class="k-head"><h2 id="rcpTitle"></h2><span class="k-coins">${COIN} <b class="coins">0</b></span></div><div class="k-list" id="rcpList"></div><div class="rcp-foot"><button type="button" class="k-buy" id="rcpOk"></button></div></div>`;document.body.appendChild(d)}
+function sleepNow(){if(SLEEPING||ASM||DLG||$('rcpScr')&&$('rcpScr').classList.contains('on'))return;let R=null;try{R=rcpHtml()}catch(e){R=null}
+ if(!R||!R.B){sleepGo();return}if(!R.n){rcpSave(R.B);sleepGo();return}
+ rcpEl();$('rcpTitle').textContent=t('rcp.title');$('rcpOk').textContent=t('rcp.ok');$('rcpList').innerHTML=`<p class="k-intro">${t(R.days>1?'rcp.introN':'rcp.intro',{n:R.days})}</p>`+R.h;coinsUI();$('rcpScr').classList.add('on');$('rcpList').scrollTop=0;
+ $('rcpOk').onclick=()=>{$('rcpScr').classList.remove('on');rcpSave(R.B);sleepGo()}}
+setTimeout(()=>{try{if(!rcpLoad()&&KEN)rcpSave(rcpSnap())}catch(e){}},5000);
+function sleepGo(){if(SLEEPING||ASM||DLG)return;SLEEPING=1;const hh=gHour(),nap=hh>=7&&hh<18;fadeCard(t(nap?'sleep.nap':'sleep.night'),true);for(const d of dogs)d.yt=0;
  setTimeout(()=>{const d=gDay();GCK.m=(hh>=7?d+1:d)*GDAYM+7*60;gSave();const se=realSeason(),seC=se!==SEASON;DAYT=realHour();if(L&&L.casa){HORA=pickHora();HL=HORAS[HORA]}for(const dd of dogs)dd.yt=0;
   if(seC){SEASON=se;YARD=null;if(yardOn){yardOn=false;enterYard();setTimeout(()=>{if(yardOn&&!yardFull)enterHouse()},900)}}
   fadeCard(t('sleep.morning',{d:gDay()%GSEAL+1,s:seaLow(gSeaOf(gDay()))}),true);calUI();try{salSlept()}catch(e){}
