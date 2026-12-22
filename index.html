@@ -13174,7 +13174,9 @@ const salLv=()=>{if(!FEAT.metge||salStory())return 0;const S=salLoad();return S.
 const salSpd=()=>[1,.85,.7,.55][salLv()];
 // ---------- la son d'en Quim: a partir de les onze de la nit camina cada cop més a poc a poc; a les quatre, a dormir. Un cafè al bar dona unes hores més ----------
 const nightKey=()=>gHour()<7?gDay()-1:gDay();
-function qmTired(){try{if(!FEAT.nit||VIS||!yardFull||!HIST.fin)return 0;const h=gHour();if(h>=7&&h<23)return 0;const x=h>=23?h-23:h+1,nk=nightKey(),mb=HIST.mnD===nk?HIST.mnB||0:0,off=Math.min(6,(HIST.cafe===nk?3:0)+(mb&1?2:0)+(mb&2?4:0));return clamp((x-off)/5,0,1)}catch(e){return 0}}
+function qmTired(){try{if(!FEAT.nit||VIS||!yardFull||!HIST.fin)return 0;const h=gHour();if(h>=7&&h<23)return 0;
+  // si acaba de llevar-se (ha dormit), no té son: com a mínim 15 hores despert abans de cansar-se
+  if(HIST.wkM!=null&&GCK.m-HIST.wkM<15*60)return 0;const x=h>=23?h-23:h+1,nk=nightKey(),mb=HIST.mnD===nk?HIST.mnB||0:0,off=Math.min(6,(HIST.cafe===nk?3:0)+(mb&1?2:0)+(mb&2?4:0));return clamp((x-off)/5,0,1)}catch(e){return 0}}
 const qmSpd=()=>1-.45*qmTired();
 setInterval(()=>{try{const f=qmTired();if(f<=0)return;const nk=nightKey();
  if(HIST.sonH!==nk&&f>.05&&yardFull&&!DLG&&!uiBusy()){HIST.sonH=nk;histSave();showHint(`<p class="story-k">${t('son.t')}</p><p>${t(HIST.cafe===nk?'son.h2':'son.h')}</p>`,9,true)}
@@ -21763,7 +21765,7 @@ function asmUpd(dt){if(!ASM)return;const ln=DLG&&DLG.lines[DLG.i],sp=ln?ln[0]:'n
 let SLEEPING=0;
 // després del preconcurs: cap a casa a dormir d'hora; l'endemà a les sis comença l'expedició
 function preSleep(){whenFree(()=>{if(SLEEPING)return;SLEEPING=1;fadeCard(t('h.preSleep'),true);
- setTimeout(()=>{GCK.m=(gDay()+1)*GDAYM+6*60;GTK=0;gSave();try{salSlept()}catch(e){}calUI();if(QM){QM.x=MASH.x;QM.y=MASX()[3]+44;QM.h=Math.PI/2;QM.path=[]}fadeCard(t('h.preWake'),true);
+ setTimeout(()=>{GCK.m=(gDay()+1)*GDAYM+6*60;GTK=0;gSave();HIST.wkM=GCK.m;histSave();try{salSlept()}catch(e){}calUI();if(QM){QM.x=MASH.x;QM.y=MASX()[3]+44;QM.h=Math.PI/2;QM.path=[]}fadeCard(t('h.preWake'),true);
   setTimeout(()=>{fadeCard(null,false);SLEEPING=0;vGoalUI()},2600)},3200)},600)}
 // ---------- el resum del dia: en anar a dormir, tot el que ha passat des de l'última vegada que vas dormir ----------
 function rcpSnap(){if(!KEN)kenLoad();const E=ecoLoad();if(typeof PLOG==='undefined'||!PLOG)try{plogLoad()}catch(e){}const PL=(typeof PLOG!=='undefined'&&PLOG)||{f:{},n:0},B=bolLoad();if(!HORT)hortLoad();let G={};try{G=jarG()}catch(e){}
@@ -21799,7 +21801,7 @@ setTimeout(()=>{try{if(!rcpLoad()&&KEN){rcpSave(rcpSnap());rcpClear()}}catch(e){
 function sleepGo(){if(SLEEPING||ASM||DLG)return;SLEEPING=1;const hh=gHour(),nap=hh>=7&&hh<18;fadeCard(t(nap?'sleep.nap':'sleep.night'),true);for(const d of dogs)d.yt=0;
  setTimeout(()=>{const d=gDay();GCK.m=(hh>=7?d+1:d)*GDAYM+7*60;gSave();const se=realSeason(),seC=se!==SEASON;DAYT=realHour();if(L&&L.casa){HORA=pickHora();HL=HORAS[HORA]}for(const dd of dogs)dd.yt=0;
   if(seC){SEASON=se;YARD=null;if(yardOn){yardOn=false;enterYard();setTimeout(()=>{if(yardOn&&!yardFull)enterHouse()},900)}}
-  fadeCard(t('sleep.morning',{d:gDay()%GSEAL+1,s:seaLow(gSeaOf(gDay()))}),true);calUI();try{salSlept()}catch(e){}
+  fadeCard(t('sleep.morning',{d:gDay()%GSEAL+1,s:seaLow(gSeaOf(gDay()))}),true);calUI();HIST.wkM=GCK.m;histSave();try{salSlept()}catch(e){}
   setTimeout(()=>{fadeCard(null,false);SLEEPING=0;if(QM){QM.y=MASX()[3]+44;QM.h=Math.PI/2}},2200)},2600)}
 function nightPass(after){const setH=setStoryH;
  storyCap(t('h.night.0'),6);setH('dorada');
