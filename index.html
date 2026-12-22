@@ -20165,22 +20165,57 @@ function vinDraw(t){if(!vinOn())return;if(!vinDraw.k||t-vinDraw.k>5){vinDraw.k=t
       if(mat&&!done&&(se==='tardor'||se==='estiu')){const gc=se==='estiu'?'#8fae4a':blk?'#4b2550':'#c9c45a';g.fillStyle=gc;for(let k=0;k<5;k++){g.beginPath();g.arc(x-2+(k%2)*4,yy+3+Math.floor(k/2)*3,2.4,0,TAU);g.fill()}}}}}})});
  const z=vinZ();drawSign((z[0]+z[2])/2,z[1]-26,V.p.some(p=>p.own)?t2('vin.title'):t2('vin.forSale'),1)}
 // abans que la Rosa te'ls cedeixi: l'hort i el galliner hi són, però abandonats (ortigues, bancals desfets, el galliner esfondrat)
-function drawAband(){const ho=!finOwn('hort'),ga=!finOwn('gal');if(!ho&&!ga)return;const se=L.season||'';
- if(ho){hortZone();const [x0,y0,x1,y1]=VZ.hort;artDraw('abH',se,x0-30,y0-30,x1-x0+60,y1-y0+60,g=>{const r=seeded('abH');
-  g.fillStyle='rgba(110,86,52,.22)';g.fillRect(x0,y0,x1-x0,y1-y0);
-  for(let k=0;k<5;k++){const bx=x0+20+k*((x1-x0-40)/5),by=y0+20;g.fillStyle='rgba(92,68,40,.35)';g.fillRect(bx,by+r()*10,40+r()*10,(y1-y0)-50)}
-  for(let k=0;k<70;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),s=5+r()*9;g.fillStyle=se==='hivern'?'rgba(120,112,80,.8)':['#4d6b2a','#5b7d32','#3f5a22'][k%3];g.beginPath();for(let a=0;a<5;a++){const q=a*1.26+r();g.ellipse(x+Math.cos(q)*s*.5,y+Math.sin(q)*s*.5,s*.5,s*.22,q,0,TAU)}g.fill()}
-  g.strokeStyle='#7a5a36';g.lineWidth=3;for(let x=x0;x<=x1;x+=46){const tl=(r()-.5)*.6;g.beginPath();g.moveTo(x,y1);g.lineTo(x+Math.sin(tl)*26,y1-Math.cos(tl)*26);g.stroke()}
-  g.strokeStyle='rgba(200,190,170,.5)';g.lineWidth=1;g.beginPath();g.moveTo(x0,y1-20);g.quadraticCurveTo((x0+x1)/2,y1-4,x1-60,y1-18);g.stroke();
-  g.save();g.translate(x1-40,y0+30);g.rotate(.5);g.fillStyle='#8a6a42';g.fillRect(-26,-3,52,6);g.fillStyle='#6a6a6a';g.fillRect(22,-7,10,14);g.restore()})}
- if(ga){const [x0,y0,x1,y1]=FZ.coop;artDraw('abG',se,x0-30,y0-30,x1-x0+60,y1-y0+60,g=>{const r=seeded('abG');
-  g.fillStyle='rgba(110,86,52,.18)';g.fillRect(x0,y0,x1-x0,y1-y0);
-  g.save();g.translate(x0+70,y0+70);g.rotate(-.12);g.fillStyle='#6e5638';g.fillRect(-50,-38,100,76);g.fillStyle='#5a3f2a';g.beginPath();g.moveTo(-58,-30);g.lineTo(40,-52);g.lineTo(62,-20);g.lineTo(-30,4);g.closePath();g.fill();
-  g.fillStyle='#2a1f16';g.fillRect(-14,6,22,32);g.strokeStyle='#4a3524';g.lineWidth=2;for(let k=-40;k<50;k+=14){g.beginPath();g.moveTo(k,-38);g.lineTo(k+4,38);g.stroke()}g.restore();
-  g.strokeStyle='#8a6a42';g.lineWidth=3;for(let x=x0;x<=x1;x+=34){if(r()<.35)continue;const tl=(r()-.5)*.9;g.beginPath();g.moveTo(x,y1);g.lineTo(x+Math.sin(tl)*24,y1-Math.cos(tl)*24);g.stroke()}
-  g.strokeStyle='rgba(190,190,180,.45)';g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x0+r()*40,y1-r()*30);g.lineTo(x1-r()*60,y1-10-r()*30);g.stroke()}
-  for(let k=0;k<50;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),s=4+r()*8;g.fillStyle=se==='hivern'?'rgba(120,112,80,.8)':['#4d6b2a','#5b7d32','#3f5a22'][k%3];g.beginPath();g.ellipse(x,y,s,s*.4,r()*3,0,TAU);g.fill()}
-  for(let k=0;k<4;k++){g.save();g.translate(x0+120+r()*80,y0+120+r()*80);g.rotate(r()*3);g.fillStyle='#7a5c3a';g.fillRect(-22,-3,44,6);g.restore()}})}}
+function drawAband(){const ho=!finOwn('hort'),ga=!finOwn('gal');if(!ho&&!ga)return;const se=L.season||'',win=se==='hivern'||!!L.snow;
+ // herba alta i espessa feta de fulles fines: verda a la primavera, tirant a palla a l'estiu i la tardor, seca i grisa a l'hivern
+ const GC=win?['#8f8a6c','#a39c7a','#7d775c','#b5ad8a']:se==='primavera'?['#4f7d2e','#5f8f36','#6c9a3c','#3f6a26','#7aa648']:se==='estiu'?['#7a8a3a','#9a9a4a','#b3a85a','#5f7a2e','#c4b46a']:['#7a7a3a','#8a7a42','#a08a52','#5f6a2e','#b09a5a'];
+ const blades=(g,r,cx,cy,rx,ry,n,hmax)=>{g.lineCap='round';for(let k=0;k<n;k++){const a=r()*TAU,d=Math.sqrt(r()),x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d,h=(.45+r()*.55)*hmax*(1-d*.45),lean=(r()-.5)*.9;g.strokeStyle=GC[(r()*GC.length)|0];g.lineWidth=.9+r()*1.1;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*h*.4,y-h*.6,x+lean*h,y-h);g.stroke()}};
+ const tuftShade=(g,r,cx,cy,rx,ry)=>{const gr=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(rx,ry));gr.addColorStop(0,'rgba(30,40,15,.28)');gr.addColorStop(1,'rgba(30,40,15,0)');g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.fill()};
+ const flowers=(g,r,x0,y0,x1,y1,n)=>{if(win)return;const C=se==='primavera'?['#d8402c','#f2f0e6','#e9c84a','#b48ad8']:se==='estiu'?['#9b5fb0','#e9c84a','#f2f0e6']:['#c9a040','#b8743a'];for(let k=0;k<n;k++){g.fillStyle=C[(r()*C.length)|0];g.beginPath();g.arc(x0+r()*(x1-x0),y0+r()*(y1-y0),1.3+r()*1.2,0,TAU);g.fill()}};
+ const rock=(g,r,x,y,s)=>{g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x+1.5,y+2,s*1.05,s*.7,0,0,TAU);g.fill();const c=['#8f897b','#9d9688','#857f72','#a59e8e'][(r()*4)|0];g.fillStyle=c;g.beginPath();for(let k=0;k<7;k++){const a=k/7*TAU,q=s*(.75+r()*.3);k?g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.72):g.moveTo(x+q,y)}g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.ellipse(x-s*.25,y-s*.22,s*.45,s*.25,-.3,0,TAU);g.fill();if(!win&&r()<.4){g.fillStyle='rgba(150,160,90,.55)';g.beginPath();g.arc(x+s*.2,y-s*.1,s*.3,0,TAU);g.fill()}};
+ const snowP=(g,r,x0,y0,x1,y1,n)=>{if(!win)return;for(let k=0;k<n;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),s=10+r()*22,gr=g.createRadialGradient(x,y,0,x,y,s);gr.addColorStop(0,'rgba(244,247,250,.85)');gr.addColorStop(1,'rgba(244,247,250,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,s,s*.6,0,0,TAU);g.fill()}};
+ if(ho){hortZone();const [x0,y0,x1,y1]=VZ.hort,W=x1-x0,H=y1-y0;artDraw('abH',se+win,x0-40,y0-40,W+80,H+80,g=>{const r=seeded('abH2');
+  // la terra que un dia es treballava: una taca irregular, sense vores
+  for(let k=0;k<5;k++)tuftShade(g,r,x0+W*(.2+r()*.6),y0+H*(.2+r()*.6),W*.35,H*.35);
+  // rastres dels antics solcs, gairebé tapats
+  g.strokeStyle=win?'rgba(110,100,80,.25)':'rgba(95,70,40,.22)';g.lineWidth=5;for(let y=y0+26;y<y1-16;y+=26){g.beginPath();g.moveTo(x0+18,y+(r()-.5)*4);for(let x=x0+18;x<x1-18;x+=24)g.lineTo(x,y+(r()-.5)*5);g.stroke()}
+  // l'herba alta, a mates, i esbarzers on toca
+  for(let k=0;k<40;k++){const cx=x0+r()*W,cy=y0+r()*H,rx=14+r()*26,ry=rx*.7;tuftShade(g,r,cx,cy+4,rx,ry);blades(g,r,cx,cy,rx,ry,34,12+r()*12)}
+  blades(g,r,(x0+x1)/2,(y0+y1)/2,W*.6,H*.6,900,10);
+  // el mur de pedra seca d'abans, mig enterrat i esbaldregat
+  for(let x=x0;x<x1;x+=12+r()*8){if(r()<.3)continue;rock(g,r,x,y0+(r()-.5)*6,4+r()*3)}for(let y=y0;y<y1;y+=12+r()*8){if(r()<.35)continue;rock(g,r,x0+(r()-.5)*6,y,4+r()*3)}for(let k=0;k<10;k++)rock(g,r,x0+r()*W,y1-r()*20,3+r()*3);
+  // un tauló vell, mig tapat per l'herba, i quatre canyes caigudes
+  g.save();g.translate(x0+W*.3,y0+H*.55);g.rotate(.12);g.fillStyle='#7d7466';g.fillRect(-40,-3,80,6);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(-40,2,80,2);g.restore();blades(g,r,x0+W*.3,y0+H*.55,40,8,40,9);
+  g.strokeStyle='rgba(205,185,135,.9)';g.lineWidth=1.6;for(let k=0;k<4;k++){const sx=x0+W*.68+k*6,sy=y0+H*.3+k*3;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+46,sy+10+k*2);g.stroke()}blades(g,r,x0+W*.7,y0+H*.32,30,10,30,9);
+  flowers(g,r,x0,y0,x1,y1,60);snowP(g,r,x0,y0,x1,y1,12)})}
+ if(ga){const [x0,y0,x1,y1]=FZ.coop,W=x1-x0,H=y1-y0;artDraw('abG',se+win,x0-40,y0-40,W+80,H+80,g=>{const r=seeded('abG2');
+  for(let k=0;k<4;k++)tuftShade(g,r,x0+W*(.2+r()*.6),y0+H*(.2+r()*.6),W*.4,H*.4);
+  // la caseta de pedra, sense teulada: parets de pedra mig caigudes, runa i teules trencades a dins
+  const hx=x0+22,hy=y1-110,hw=116,hh=86;
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(hx+5,hy+6,hw,hh);
+  g.fillStyle=win?'#8a8274':'#6e6252';g.fillRect(hx,hy,hw,hh);
+  // a dins: runa, teules àrabs trencades, una biga caiguda i males herbes que surten entre les pedres
+  for(let k=0;k<26;k++){const tx=hx+10+r()*(hw-20),ty=hy+10+r()*(hh-20);g.save();g.translate(tx,ty);g.rotate(r()*3);g.fillStyle=['#a5583a','#8f4a30','#b8693f'][(r()*3)|0];g.beginPath();g.ellipse(0,0,6,3,0,0,Math.PI);g.fill();g.restore()}
+  for(let k=0;k<14;k++)rock(g,r,hx+8+r()*(hw-16),hy+8+r()*(hh-16),2.5+r()*2.5);
+  g.save();g.translate(hx+hw*.5,hy+hh*.5);g.rotate(.55);g.fillStyle='#5a4632';g.fillRect(-hw*.48,-4,hw*.96,8);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(-hw*.48,-4,hw*.96,2);g.restore();
+  blades(g,r,hx+hw*.5,hy+hh*.55,hw*.4,hh*.35,90,9);
+  // les parets: pedra seca, una cantonada esfondrada i un tros de teulada que encara aguanta
+  const wallS=(ax,ay,bx,by,cut)=>{const L0=Math.hypot(bx-ax,by-ay),n=Math.ceil(L0/9);for(let i=0;i<=n;i++){const f=i/n;if(cut&&f>cut[0]&&f<cut[1])continue;rock(g,r,ax+(bx-ax)*f,ay+(by-ay)*f,4.2+r()*1.6);if(r()<.5)rock(g,r,ax+(bx-ax)*f+(r()-.5)*5,ay+(by-ay)*f+(r()-.5)*5,3+r()*1.5)}};
+  wallS(hx,hy,hx+hw,hy);wallS(hx,hy,hx,hy+hh);wallS(hx+hw,hy,hx+hw,hy+hh,[.45,1]);wallS(hx,hy+hh,hx+hw,hy+hh,[.35,.55]);
+  for(let k=0;k<12;k++)rock(g,r,hx+hw+4+r()*24,hy+hh*.5+r()*hh*.6,3+r()*3);
+  // el tros de teulada: fileres de teules àrabs, enfonsat cap a dins
+  g.save();g.translate(hx+4,hy+4);g.beginPath();g.moveTo(0,0);g.lineTo(hw*.55,0);g.lineTo(hw*.38,hh*.42);g.lineTo(0,hh*.5);g.closePath();g.clip();
+  for(let row=0;row<9;row++)for(let c=0;c<10;c++){const tx=c*8+(row%2)*4,ty=row*6;g.fillStyle=['#a5583a','#9a5034','#b0623e'][(row+c)%3];g.beginPath();g.ellipse(tx,ty,4.6,3.4,0,0,TAU);g.fill();g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(tx,ty+2,4.6,1.4,0,0,TAU);g.fill()}g.restore();
+  // la molsa i l'heura sobre la pedra
+  if(!win){g.fillStyle='rgba(60,95,40,.85)';for(let k=0;k<30;k++){const a=r(),px=hx+(r()<.5?a*hw:0),py=hy+(r()<.5?0:a*hh);g.beginPath();g.ellipse(px+(r()-.5)*8,py+(r()-.5)*8,3.2,2.2,r()*3,0,TAU);g.fill()}}
+  // el reixat de fa anys: pals torts i el filferro que penja o ha caigut a terra
+  const posts=[];for(let x=x0;x<=x1;x+=W/4)posts.push([x,y0]);for(let y=y0+H/3;y<=y1;y+=H/3)posts.push([x1,y]);
+  let prev=null;for(const [px,py] of posts){const fall=r()<.25,tl=(r()-.5)*.5;if(prev&&!fall&&!prev.f&&r()<.7){g.strokeStyle='rgba(150,150,145,.6)';g.lineWidth=.8;for(let q=0;q<3;q++){g.beginPath();g.moveTo(prev.x,prev.y-6-q*5);g.quadraticCurveTo((prev.x+px)/2,(prev.y+py)/2-2-q*3+8,px,py-6-q*5);g.stroke()}}
+   g.save();g.translate(px,py);g.rotate(fall?1.45:tl);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(1,-20,4,22);g.fillStyle='#6a5a44';g.fillRect(-2,-22,4,22);g.restore();prev={x:px,y:py,f:fall}}
+  // herba alta pertot, una menjadora rovellada i quatre plomes
+  for(let k=0;k<26;k++){const cx=x0+r()*W,cy=y0+r()*H;if(cx>hx-4&&cx<hx+hw+4&&cy>hy-4&&cy<hy+hh+4)continue;const rx=12+r()*22;tuftShade(g,r,cx,cy+4,rx,rx*.7);blades(g,r,cx,cy,rx,rx*.7,30,10+r()*12)}
+  g.save();g.translate(x1-40,y0+40);g.rotate(.9);g.fillStyle='#7a5a44';g.fillRect(-16,-4,32,8);g.fillStyle='rgba(150,90,60,.6)';g.fillRect(-12,-2,24,4);g.restore();
+  g.fillStyle='rgba(236,232,222,.8)';for(let k=0;k<6;k++){g.beginPath();g.ellipse(x0+40+r()*(W-60),y0+20+r()*(H-130),3,1,r()*3,0,TAU);g.fill()}
+  flowers(g,r,x0,y0,x1,y1,30);snowP(g,r,x0,y0,x1,y1,8)})}}
 function drawHort(t){drawAband();if(!finOwn('hort'))return;if(!HORT)hortLoad();const HL2=hortZone();const z=VZ.hort;if(!z)return;if(!drawHort.k||t-drawHort.k>5){drawHort.k=t;hortTick()}const [x0,y0,x1,y1]=z;
  const g=ctx,se=L.season||'',win=se==='hivern'||L.snow,W=x1-x0,H=y1-y0,h=gHour(),day=h>=7&&h<20.5,M=VZ.hortF||[x0,y0,x1+60,y1],n=HORT.beds.length;
  // una taca de terra treballada que es fon amb el prat (sense vores dures)
