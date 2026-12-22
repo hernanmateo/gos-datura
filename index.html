@@ -7394,7 +7394,7 @@ const I18N_ES=/*ES-INICIO*/{
  "cens.up":"En {y} años el pueblo ha ganado {n} habitantes.",
  "cens.flat":"En {y} años el pueblo se ha mantenido igual.",
  "cens.since":"Desde que llegaste: {n}.",
- "fil.w.escola3":"la escuela. Ya está aprobada: Mohamed y Fátima hacen veintidós kilómetros cada día para llevar a sus cuatro hijos a la escuela del pueblo de al lado. Con escuela aquí, se quedarían ellos y otras familias jóvenes. Hacerla es barato; mantenerla cuesta cada día. Trae juventud, impuestos y el AMPA.",
+ "fil.w.escola3":"la escuela. Ya está aprobada: Mohamed y Fátima hacen veintidós kilómetros cada día para llevar a sus cuatro hijos a la escuela del pueblo de al lado. El objetivo es tenerla abierta para septiembre, cuando empiezan las clases. El primer curso irán los cuatro hijos de Mohamed y dos o tres niños de los pueblos de alrededor, que tampoco tienen. Cuanto antes se haga, antes vendrán familias nuevas. Hacerla es barato; mantenerla cuesta cada día.",
  "tl.title":"Historial",
  "tl.sub":"Todo lo que te han dicho y todo lo que ha pasado",
  "tl.f.all":"Todo",
@@ -7464,7 +7464,27 @@ const I18N_ES=/*ES-INICIO*/{
  "pn.el1.4":"¿Y tú también, Quim? No, no me digas nada. El voto es secreto. Pero te he visto sonreír.",
  "pol.voteQ1":"El colegio electoral está aquí mismo. Solo hay una candidata. ¿Qué votas?",
  "dn.p.el1.h":"Montse, alcaldesa sin rival",
- "dn.p.el1.b":"Una sola candidatura y una campaña por el voto en blanco con más carteles que votos. La promesa: hacer lo que ya estaba aprobado."}/*ES-FIN*/;
+ "dn.p.el1.b":"Una sola candidatura y una campaña por el voto en blanco con más carteles que votos. La promesa: hacer lo que ya estaba aprobado.",
+ "age.m":"{n} meses",
+ "age.y1":"1 año",
+ "age.y":"{n} años",
+ "life.decl":"Ya va cuesta abajo: ha perdido un {n} % de lo que perderá de velocidad, aguante y movilidad. A cambio, tiene más calma y enseña a los cachorros.",
+ "grp.retNote":"Jubilado, pero se sabe el trabajo de memoria: si se lo pides, lleva un grupo a ordeñar o a esquilar mientras estás en el pueblo.",
+ "ram.tiredNote":"Si te faltan fuerzas, no hace falta que vayas tú: manda a un perro jubilado (o un border, un gos d'atura o un kelpie desde el nivel 8), o pide los drones a Max.",
+ "pg.r0":"Esta mañana, {n} no se ha levantado de al lado del fuego. Ha hecho su trabajo toda la vida: desde hoy, se jubila y se queda en casa.",
+ "pg.r1":"Jubilada, pero no inútil. {n} todavía sabe el trabajo mejor que nadie.",
+ "pg.1b":"Pues me hace falta: {n} ya no puede, y el otro pone todo lo que tiene, pero cada día le cuesta más.",
+ "pg.4":"¿Y quién mejor para enseñarle que {n}? Cuando lo mandes a llevar el rebaño a ordeñar o a esquilar, se llevará al cachorro. Así se ha aprendido siempre.",
+ "pg.5":"Un consejo: cómprate un perro protector, un mastín o un pastor de los Pirineos. Aunque sea torpe con las ovejas, los lobos lo saben.",
+ "grp.withPup":"Se lleva a {p}, que aprende mirando.",
+ "grp.pupLearn":"{p} ha aprendido mucho al lado de {m}: ha ganado experiencia.",
+ "jd.cy.a":"de temporada",
+ "jd.cy.u":"bulbo: duerme y vuelve",
+ "jd.cy.e":"perenne",
+ "jd.cy.c":"de hoja caduca",
+ "jd.seaGone":"Ha cambiado la estación: {n} flores de temporada se han marchitado en el jardín. Toca arrancarlas y plantar nuevas.",
+ "esc.from":"de {p}",
+ "esc.vac":"Ahora es verano: vacaciones. Las clases empiezan en otoño, en septiembre."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -8750,10 +8770,10 @@ function kenLoad(){try{KEN=JSON.parse(localStorage.getItem('gos.perrera'))}catch
  KEN.team=KEN.team.filter(id=>KEN.dogs.some(d=>d.id===id&&stageOf(d)!=='jubilado')).slice(0,MAXTEAM);fixTeam();kenSave()}
 // tornant del viatge, en Jaume de la gossera et regala el primer cadell: el pots fer créixer al teu gust
 // el cadell ja és a la gossera mentre en parlen: la càmera el mira (el diàleg tapa la part de baix, per això mirem una mica més avall)
-function pupGift(){try{npcMeet('jaume')}catch(e){}const B=Math.random()<.5?'border':'atura',o=addDog({b:B,n:newName(B),c:(Math.random()*BR[B].coats.length)|0,xp:0,pj:0,p:[0,0,0,0,0,0,0]});
+function pupGift(){try{npcMeet('jaume')}catch(e){}let oldN=null;try{const old=KEN.dogs.filter(x=>x.weak&&stageOf(x)!=='jubilado').sort((a,b)=>(b.pj/lifeOf(b.b))-(a.pj/lifeOf(a.b)))[0];if(old&&KEN.dogs.filter(x=>stageOf(x)!=='jubilado').length>1){old.pj=Math.max(old.pj,lifeOf(old.b));old.ret=KEN.tot||0;KEN.team=KEN.team.filter(x=>x!==old.id);fixTeam();kenSave();oldN=old.n}}catch(e){}const B=Math.random()<.5?'border':'atura',o=addDog({b:B,n:newName(B),c:(Math.random()*BR[B].coats.length)|0,xp:0,pj:0,p:[0,0,0,0,0,0,0]});
  let P=null;try{yardDogs();const i=KEN.dogs.indexOf(o);if(i>=0&&i<14&&dogs[i])P=dogs[i]}catch(e){}if(!P)try{const f=L.casa.fuego;P={x:f[0],y:f[1]}}catch(e){}
  if(P&&yardFull){CAMLOOK={x:P.x,y:P.y+110,a:0,f:1.1};if(QM)QM.follow=false}
- dialogLines([['jaume','pg.0'],['quim','pg.1'],['jaume','pg.2'],['narr','pg.3']],()=>{vTalk=null;CAMLOOK=null;if(QM)QM.follow=true;// com amb els gossos del joc: el deixem seleccionat al mapa, i la fitxa sencera l'obre qui juga (botó ressaltat)
+ dialogLines([...(oldN?[['narr',['pg.r0',{n:oldN}]],['quim',['pg.r1',{n:oldN}]]]:[]),['jaume','pg.0'],['quim',oldN?['pg.1b',{n:oldN}]:'pg.1'],['jaume','pg.2'],['narr','pg.3'],...(oldN?[['jaume',['pg.4',{n:oldN}]]]:[]),['jaume','pg.5']],()=>{vTalk=null;CAMLOOK=null;if(QM)QM.follow=true;// com amb els gossos del joc: el deixem seleccionat al mapa, i la fitxa sencera l'obre qui juga (botó ressaltat)
   setTimeout(()=>{try{const d=dogs.find(x=>x.own===o.id);if(d&&yardFull){yardSel=d;d.pet=1.2;yardCard();const b=document.querySelector('#yCard [data-y="full"]');if(b)b.classList.add('lend-hi');whenFree(()=>showHint(t('pg.got',{n:o.n})+' '+t('pg.sel',{b:t('yard.full')}),8),600);return}}catch(e){}toast(t('pg.got',{n:o.n}),4);openKennel('mine');kOpen='d'+o.id;kenRender()},700)},'pueblo')}
 function fixTeam(){if(KEN.team.length)return;const a=KEN.dogs.find(d=>stageOf(d)!=='jubilado');
  if(a){KEN.team=[a.id];return}
@@ -10800,9 +10820,11 @@ const histTxt=o=>{const h=o.h||{};if(!h.p)return '';const B=BR[o.b],c=(v,t)=>`<d
 const energy=o=>{const n=perDay(o),f=Math.min(n,fatNow(o)),left=Math.max(0,n-f),h=restIn(o);
  return `<div class="k-en"><span>${t('en.today')}</span>${Array.from({length:n},(x,k)=>`<i class="${k<Math.floor(left+.001)?'on':''}"></i>`).join('')}<em>${left>=1?t('en.left',{n:Math.floor(left)}):t('en.rest',{time:h<1?t('en.lessHour'):t('en.hours',{n:Math.ceil(h)})})}</em></div>`};
 // la vida: una barra con sus etapas y dónde está ahora (se ve venir la jubilación)
+function dogAge(o){try{const Lf=lifeOf(o.b);let y=(Math.min(Lf,o.pj||0)/Lf)*11+.4;if(stageOf(o)==='jubilado')y=11.4+Math.max(0,(KEN.tot||0)-(o.ret||0))/Math.max(1,retireRest())*2;if(y<1)return t('age.m',{n:Math.max(2,Math.round(y*12))});const n=Math.floor(y);return t(n===1?'age.y1':'age.y',{n})}catch(e){return ''}}
+function dogDecl(o){const sg=stageOf(o);if(sg!=='veterano'&&sg!=='jubilado')return 0;const Lf=lifeOf(o.b);return Math.round(clamp(((o.pj||0)-Lf*.7)/(Lf*.3),0,1)*100)}
 const lifeBar=o=>{const Lf=lifeOf(o.b),pj=Math.min(Lf,o.pj||0),sg=stageOf(o),seg=[[0,8,'#9fe0a0'],[8,Lf*.35,'#cfe08a'],[Lf*.35,Lf*.7,'#efbb5c'],[Lf*.7,Lf,'#ffb38a']];
  const left=Math.max(0,Lf-pj),txt=sg==='jubilado'?t('life.retired',{n:Math.max(0,(KEN.tot||0)-o.ret)}):KEN.edad===false?t('life.noAge'):t('life.expect',{life:Lf,left:left<=10?t('life.retireSoon',{n:left}):t('life.leftAbout',{n:left})});
- return `<div class="k-life">${seg.map(([a,b,c])=>`<i style="left:${a/Lf*100}%;width:${(b-a)/Lf*100}%;background:${c}"></i>`).join('')}<b style="left:${pj/Lf*100}%"></b></div><div class="k-lifel"><span>${t('life.cachorro')}</span><span>${t('life.joven')}</span><span>${t('life.esplendor')}</span><span>${t('life.veterano')}</span></div><p class="k-orig">${txt}</p>`};
+ return `<div class="k-life">${seg.map(([a,b,c])=>`<i style="left:${a/Lf*100}%;width:${(b-a)/Lf*100}%;background:${c}"></i>`).join('')}<b style="left:${pj/Lf*100}%"></b></div><div class="k-lifel"><span>${t('life.cachorro')}</span><span>${t('life.joven')}</span><span>${t('life.esplendor')}</span><span>${t('life.veterano')}</span></div><p class="k-orig">${txt}</p>${dogDecl(o)?`<p class="k-orig k-decl">${t('life.decl',{n:dogDecl(o)})}</p>`:''}`};
 function kenTab(t,open){kTab=t;kUpF=null;if(open!==undefined)kOpen=open;kSell=null;kRen=null;kenRender();$('kList').scrollTop=0;const c=document.querySelector(`#kTabs [data-t="${t}"]`);if(c)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
 function kenRender(){const L0=$('kList');coinsUI();
  for(const b of $('kTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.t===kTab));
@@ -10846,7 +10868,7 @@ const roleTag=B=>`<span class="k-role ${B.fam}">${B.fam==='p'?ic('shield')+' ':'
 function dogDetail(o){const B=BR[o.b],lv=lvlOf(o.xp),sg=stageOf(o),inT=KEN.team.includes(o.id),st=dogStats(o),pf=sg==='jubilado'||!canAny(o)?0:ptsFree(o),ret=sg==='jubilado',
   pr=lv>=10?100:Math.round(100*(o.xp-xpFor(lv))/(xpFor(lv+1)-xpFor(lv)));
  const name=kRen===o.id?`<span class="k-ren"><input id="kRenIn" maxlength="16" value="${esc(o.n)}" aria-label="${t('ken.name')}"><button type="button" data-renok="${o.id}">${t('ken.save')}</button></span>`:`<h3>${esc(o.n)}</h3>`;
- return `<div class="k-det"><div class="k-det-top">${pic(o,sg==='cachorro'?'pup':'')}${name}<p>${roleTag(B)}${bName(B)} · <span class="k-sg ${sg}">${stageN(sg)}</span> · ${t('ken.level',{n:lv})}</p>${ret?'':`<i class="k-xp" style="width:180px;max-width:180px"><b style="width:${pr}%"></b></i>`}
+ return `<div class="k-det"><div class="k-det-top">${pic(o,sg==='cachorro'?'pup':'')}${name}<p>${roleTag(B)}${bName(B)} · <span class="k-sg ${sg}">${stageN(sg)}</span> · ${esc(dogAge(o))} · ${t('ken.level',{n:lv})}</p>${ret?'':`<i class="k-xp" style="width:180px;max-width:180px"><b style="width:${pr}%"></b></i>`}
   <div class="row k-acts">${ret?`<span class="k-home">${t('ken.atHome')}</span>`:`<button type="button" class="k-team" data-team="${o.id}" aria-pressed="${inT}">${t(inT?'ken.inTeam':'ken.toTeam')}</button>`}<button type="button" data-ren="${o.id}">${t('ken.rename')}</button>${ret?'':`<button type="button" data-sell="${o.id}">${t(kSell===o.id?'ken.sellSure':'ken.sell',{p:sellPrice(o),coin:COIN})}</button>`}</div></div>
   <div class="k-box"><p class="k-roletxt">${t('role.'+B.fam+'.txt')}</p>${habTxt(B)}</div>
   <div class="k-box"><h4>${t('ken.boxStats')}</h4>${pf>0?`<p class="k-ptsn">${t('ken.havePts',{n:pf})}</p>`:''}<div class="k-bars">${bars(st,B.fam,pf>0?o:null,B.st)}</div><p class="k-orig" style="margin-top:6px">${t('ken.maxNote')}</p>${cmpBox(st,B.fam,o.id)}</div>
@@ -11311,6 +11333,9 @@ const JPL=[
  {id:'calafate',k:'b',c:'#f0b020',fm:'gr',s:[SE_P],p:20,sh:'bush',r:32},
  {id:'acacia',k:'t',c:'#f4c020',fm:'gr',s:[SE_H,SE_P],p:90,ev:1,r:34},
  {id:'cantuta',k:'b',c:'#e03050',fm:'vm',s:[SE_P,SE_E],p:22,sh:'bush',r:35}];
+for(const P of JPL){P.p=P.k==='t'?Math.max(20,Math.round(P.p*.45)):Math.max(2,Math.round(P.p*.4))}
+// el cicle de cada planta: de temporada (la flor viu la seva estació i es pansa), bulb (dorm i torna), perenne (fulla persistent) o caduca (perd la fulla a l'hivern)
+const jplCy=P=>P.ev?'e':P.k==='u'?'u':P.k==='f'&&!P.pe?'a':'c';
 const JPLM=Object.fromEntries(JPL.map(p=>[p.id,p]));
 const JFAM=['vm','rs','ll','gr','bl','vd'];
 // els llocs: jardineres (al llarg de la terrassa), parterre esquerre, parterre dret i racons per a arbres
@@ -11330,10 +11355,14 @@ const jarSnow=()=>SEASON===SE_H||!!(L&&L.snow);
 // un dia de jardí: plou → regat; reg per degoteig → regat; a l'hivern els parterres dormen sota la neu
 function jarDays(){const G=jarG();if(!G.s)G.s={};const d=gDay();if(G.day==null){G.day=d;return}let ch=0;
  while(G.day<d){G.day++;const rain=bolRain(G.day),win=gSeaOf(G.day)===SE_H;
+  const seCh=gSeaOf(G.day)!==gSeaOf(G.day-1),seN=gSeaOf(G.day);
   for(const sl of JSL){const q=G.s[sl.id];if(!q||q.dead)continue;const P=JPLM[q.p];if(!P)continue;
+   // les de temporada: quan arriba una estació que no és la seva i ja han florit, es panseixen; toca canviar-les
+   if(seCh&&jplCy(P)==='a'&&!P.s.includes(seN)&&(q.g||0)>=1){q.dead=1;q.sea=1;G.seaN=(G.seaN||0)+1;continue}
    const sleep=win&&sl.z!=='jard',wet=rain||jarUp('reg')||sleep||P.k==='t'&&q.g>=6;
    if(wet)q.w=3;else q.w=(q.w||0)-1;
    if(q.w>0){if(!sleep)q.g=(q.g||0)+1;q.dry=0}else{q.dry=(q.dry||0)+1;if(q.dry>=(P.k==='t'?6:4))q.dead=1}}ch=1}
+ if(G.seaN){const n=G.seaN;G.seaN=0;ch=1;try{whenFree(()=>showHint(`<p>${t('jd.seaGone',{n})}</p>`,8),1500)}catch(e){}}
  if(ch)jarSave()}
 const jarStage=(q,P)=>{const g=q.g||0,M=P.k==='t'?12:P.k==='b'?7:4;return g<1?0:g<M?1:2};
 const jarBloom=(q,P,se)=>jarStage(q,P)===2&&P.s.includes(se||SEASON)&&!q.dead;
@@ -11442,7 +11471,7 @@ function jarPickHTML(){const G=jarG(),sl=JSL.find(s=>s.id===JSEL),q=G.s&&G.s[JSE
   return h+`<div class="k-card"><div class="k-name"><b>${esc(t('pl.'+P.id))}</b><small>${t(st)} · ${t(jarBloom(q,P)?'jd.bloomNow':P.s.length?'jd.bloomIn':'jd.ever',{s:P.s.map(s=>t('season.'+s)).join(', ')})}</small><small>${esc(t('pl.'+P.id+'.d'))}</small></div><button type="button" class="k-buy" data-jrm="1">${t('jd.remove')}</button></div>`}
  const L2=JPL.filter(P=>jarSlotOk(sl.z,P)&&jplOpen(P)&&(!JFIL||P.fm===JFIL));
  const nE=JSL.filter(s=>s.z===sl.z&&!(G.s&&G.s[s.id])).length;h+=`<p class="k-note">${t('jd.pick.'+sl.z)}</p>${nE>1?`<label class="jd-all"><input type="checkbox" data-jall="1"${JALL?' checked':''}> ${t('jd.fillAll',{n:nE})}</label>`:''}<div class="h-seg jd-fam"><button type="button" data-jfam="" aria-pressed="${!JFIL}">${t('jd.all')}</button>${JFAM.map(f=>`<button type="button" data-jfam="${f}" aria-pressed="${JFIL===f}"><i class="jd-dot jd-${f}"></i></button>`).join('')}</div>`;
- h+=L2.map(P=>`<div class="k-card jd-pl"><i class="jd-sw" style="--c:${P.c}"></i><div class="k-name"><b>${esc(t('pl.'+P.id))}${P.r!=null?` <em class="jd-nat">${t('jd.native')}</em>`:''}</b><small>${P.s.length?t('jd.bloomIn',{s:P.s.map(s=>t('season.'+s)).join(', ')}):t('jd.ever')}</small></div><button type="button" class="k-buy" data-jpl="${P.id}">${fmtNum(P.p*(JALL&&nE>1?nE:1))}</button></div>`).join('')||`<p class="k-dim">${t('jd.none')}</p>`;
+ h+=L2.map(P=>`<div class="k-card jd-pl"><i class="jd-sw" style="--c:${P.c}"></i><div class="k-name"><b>${esc(t('pl.'+P.id))}${P.r!=null?` <em class="jd-nat">${t('jd.native')}</em>`:''}</b><small>${P.s.length?t('jd.bloomIn',{s:P.s.map(s=>t('season.'+s)).join(', ')}):t('jd.ever')} · <span class="jd-cy">${t('jd.cy.'+jplCy(P))}</span></small></div><button type="button" class="k-buy" data-jpl="${P.id}">${fmtNum(P.p*(JALL&&nE>1?nE:1))}</button></div>`).join('')||`<p class="k-dim">${t('jd.none')}</p>`;
  return h}
 function jarHerbHTML(){const nO=JPL.filter(jplOpen).length;let h=`<p class="k-note">${t('jd.herbN',{n:nO,m:JPL.length})}</p>`;
  h+=JPL.map(P=>{const op=jplOpen(P),reg=P.r!=null?(CAPS[P.r]?capName(CAPS[P.r]):''):t('jd.shop');
@@ -11658,7 +11687,7 @@ function jarVisitor(){const T=performance.now();if(jarVisitor.t&&T-jarVisitor.t<
   for(const n of NPCS){if((n.only&&!n.only())||n.hide||n.bye&&n.bye.gone)continue;if(n.x>Z[0]-M&&n.x<Z[2]+M&&n.y>Z[1]-M&&n.y<Z[3]+M&&!(n.x>Z[0]&&n.x<Z[2]&&n.y>Z[1]&&n.y<Z[3])){const dx=Math.max(Z[0]-n.x,0,n.x-Z[2]),dy=Math.max(Z[1]-n.y,0,n.y-Z[3]),d=Math.hypot(dx,dy)-(n.id==='agent'?1000:0);if(d<bd){bd=d;v=n}}}}catch(e){}return jarVisitor.v=v}
 function vigPt(v){const Z=JARIN;return {x:clamp(v.x,Z[0]+18,Z[2]-18),y:clamp(v.y,Z[1]+18,Z[3]-18)}}
 function updYard(d,dt){
- if(d.fam==='p'&&!(d.pet>0)&&!(d.mimo>0)&&d.ya!=='vigila'&&d.stage!=='cachorro'){const v=jarVisitor();if(v&&(v.id==='agent'||d.ya!=='duerme'||Math.random()<dt*.3)){toyDrop(d);d.ya='vigila';d.vg=v;d.pal=null;d.tgt=null;d.yt=40;d.lie=0}}if(d.job&&adStep(d,dt))return;if(d.hop>0){d.hop-=dt;if(d.hop<=0){d.hop=0;d.yhop=0}}if(d.wet>0&&d.ya!=='piscina'){d.wet=0;d.shake=1.1;for(let k=0;k<10;k++)toySplash(d.x,d.y,.6)}if(yardFull&&yardSel===d&&!(d.mimo>0)){d.pet=Math.max(d.pet||0,.6);petAt={x:d.x,y:d.y+120}}d.yt-=dt;if(d.ate>0)d.ate-=dt;if(d.pet>0)d.pet-=dt;
+ if(d.fam==='p'&&!(d.pet>0)&&!(d.mimo>0)&&d.ya!=='vigila'&&d.stage!=='cachorro'){const v=jarVisitor();if(v&&(v.id==='agent'||d.ya!=='duerme'||Math.random()<dt*.3)){toyDrop(d);d.ya='vigila';d.vg=v;d.pal=null;d.tgt=null;d.yt=40;d.lie=0}}if(d.app&&adFollow(d,dt))return;if(d.job&&adStep(d,dt))return;if(d.hop>0){d.hop-=dt;if(d.hop<=0){d.hop=0;d.yhop=0}}if(d.wet>0&&d.ya!=='piscina'){d.wet=0;d.shake=1.1;for(let k=0;k<10;k++)toySplash(d.x,d.y,.6)}if(yardFull&&yardSel===d&&!(d.mimo>0)){d.pet=Math.max(d.pet||0,.6);petAt={x:d.x,y:d.y+120}}d.yt-=dt;if(d.ate>0)d.ate-=dt;if(d.pet>0)d.pet-=dt;
  if(d.yt<=0||(d.pal&&!dogs.includes(d.pal))||(d.ya==='juega'&&d.pal&&d.pal.ya!=='juega')||(d.ya==='cuerda'&&d.pal&&d.pal.ya!=='cuerda')){if(d.ya==='come')d.ate=40;if((d.ya==='juega'||d.ya==='cuerda')&&d.pal&&d.pal.ya===d.ya){d.pal.ya=null;d.pal.yt=0}yardPick(d)}
  let tx=d.x,ty=d.y,want=0,lie=false,look=null,wagS=4,spin=0;const sp=d.spd;
  const go=(p,v)=>{tx=p.x;ty=p.y;want=v};
@@ -11965,7 +11994,7 @@ function heartBurst(d){const L0=$('yHearts'),b=document.querySelector('[data-y=p
 function yardCard(){const c=$('yCard');if(!yardSel){c.classList.remove('on');$('yHint').hidden=false;return}$('yHint').hidden=true;
  const o=KEN.dogs.find(x=>x.id===yardSel.own);if(!o){c.classList.remove('on');return}
  const B=BR[o.b],sg=stageOf(o),st=dogStats(o),ret=sg==='jubilado',mini=STATN.map((n,k)=>k===6&&B.fam!=='p'&&B.st[6]<4?'':`<div class="y-st"><span>${t('stat.'+k)}</span><i><b style="width:${st[k]*10}%"></b><u style="left:${B.st[k]*10}%"></u></i><em>${fmtN(st[k])}</em></div>`).join('');
- c.innerHTML=`<button type="button" class="y-x" data-y="close" aria-label="${t('aria.back')}">×</button><div class="y-top">${pic(o,sg==='cachorro'?'pup':'')}<div class="k-name"><b>${esc(o.n)}</b><small>${roleTag(B)}${bName(B)}</small><small><span class="k-sg ${sg}">${stageN(sg)}</span> · ${t('ken.level',{n:lvlOf(o.xp)})}${!ret&&tired(o)?` · <span class="k-tired">${t('ken.needsRest')}</span>`:''}</small></div></div>
+ c.innerHTML=`<button type="button" class="y-x" data-y="close" aria-label="${t('aria.back')}">×</button><div class="y-top">${pic(o,sg==='cachorro'?'pup':'')}<div class="k-name"><b>${esc(o.n)}</b><small>${roleTag(B)}${bName(B)}</small><small><span class="k-sg ${sg}">${stageN(sg)}</span> · ${esc(dogAge(o))} · ${t('ken.level',{n:lvlOf(o.xp)})}${!ret&&tired(o)?` · <span class="k-tired">${t('ken.needsRest')}</span>`:''}</small></div></div>
   <div class="y-bars">${mini}<div class="y-st" title="${t('af.x')}"><span>${t('af.n')}</span><i><b style="width:${afOf(o)}%;background:#e0537a"></b></i><em>${Math.round(afOf(o))}</em></div></div>${ret?'':energy(o)}
   <div class="row y-acts"><button type="button" class="pri" data-y="pet">${t('yard.pet')}</button><button type="button" data-y="full">${t('yard.full')}</button></div>`;
  c.classList.add('on')}
@@ -14269,7 +14298,7 @@ function farmWhy(k){if(k==='mk'){if(!RAM||![...new Set(RAM.c.map(c=>c.b))].some(
  const S=shearInfo();return S.ok?'farm.esHow':S.cold?'farm.shearWait':S.done?'farm.shearDone':'farm.noWool'}
 function farmUpd(dt){if(!L||!L.prac||!(typeof ramOn==='function'&&ramOn()))return;if(!RAM)ramLoad();if(!RAM)return;const P=ramProd();
  if(!FST){const nb={},K0={};for(const s of sheep)if(s.b)nb[s.b]=(nb[s.b]||0)+1;for(const b in nb)K0[b]=woolKg(b);const GRm={},GRs={};if(grpBig()){const G=grpDay();for(const b in nb){const ad=ramAdOf(b);GRm[b]=Math.max(nb[b],ad-(G.mk[b]||0));GRs[b]=Math.max(nb[b],ad-(G.sh[b]||0))}}FST={nb,K0,GRm,GRs,W0:{...P.wl},U0:{...P.ud},se:gSeaOf(dayN()),mk:{st:null,c:0,q:0,sum:1},es:{st:null,c:0,q:0,sum:1},told:{}}}const F=FST;
- for(const k of ['mk','es']){const fk=k==='mk'?'mk':'sh';if(farmBusyK()===fk||festiu())continue;const R=FZ[fk],S=F[k],DUR=k==='mk'?.9:1.3,N=salaN(fk),cx=(R[0]+R[2])/2,sy=R[1]+(k==='mk'?62:46);
+ for(const k of ['mk','es']){const fk=k==='mk'?'mk':'sh';if(farmBusyK()===fk||festiu())continue;const R=FZ[fk],S=F[k],DUR=k==='mk'?.55:.85,N=salaN(fk),cx=(R[0]+R[2])/2,sy=R[1]+(k==='mk'?62:46);
   const can=s=>k==='mk'?!s.milked&&s.b&&rTr(s.b)[4]>0&&(P.ud[s.b]||0)>.005:!s.shorn&&s.b&&SHN(s.b)&&(F.W0[s.b]||0)>=.6&&F.se!=='hivern';
   const inside=sheep.filter(s=>inRect(s,R,8));
   if(!F.told[k]&&inside.length){F.told[k]=1;showHint(`<p class="story-k">${t(k==='mk'?'farm.mkName':'farm.esName')}</p><p>${t(farmWhy(k))}</p>`,6)}
@@ -19236,10 +19265,12 @@ setInterval(()=>{try{if(L&&L.casa&&!VIS){becTick();becIntro()}}catch(e){}},2000)
 function openEscola(){const F=famLoad(),P=polLoad(),esc=eqnOk('escola'),kids=[];for(const f of F.l){if(!famHere(f))continue;f.k.forEach((k,j)=>{const a=kidAge(f,k);if(a>=3&&a<=16)kids.push({f,k,j,a})})}
  // els sis primers: els quatre d'en Mohamed i els dos d'en Josep Maria
  if(esc)for(const id of ['mhk0','mhk1','mhk2','mhk3','jmk0','jmk1']){if(/^mhk/.test(id)?!polHere('mohamed'):!polFerHere())continue;kids.push({f:{ks:npcHash(id),s:/^mhk/.test(id)?'Benali':'Vilaplana'},k:{n:npcName(id)},j:0,a:AGE[id]})}
+ // de pobles del voltant que no tenen escola (la ZER): els primers cursos, dos o tres nens més que pugen cada dia
+ if(esc)for(const [i,z] of [['Aleix','Pradell'],['Jana','Coll de Vent'],['Biel','Malfet']].entries()){if(i===2&&srnd(VSEED*5+1)()<.5)continue;kids.push({f:{ks:npcHash('zer'+i),s:t('esc.from',{p:z[1]})},k:{n:z[0]},j:0,a:6+((i*3+VSEED)%6)})}
  kids.sort((x,y)=>x.a-y.a);const sub=['mat','llen','nat'],fmt1=v=>fmtP(Math.round(v*10)/10);let tot=0;
  const rows=kids.map(o=>{const g=sub.map((s,i)=>kidGrade(o.f,o.k,o.j,i)),m=(g[0]+g[1]+g[2])/3;tot+=m;return `<tr><td><b>${esc_(o.k.n)}</b> <span class="k-dim">${esc_(o.f.s)}</span></td><td>${o.a}</td>${g.map(v=>`<td>${fmt1(v)}</td>`).join('')}<td><b>${fmt1(m)}</b></td></tr>`}).join('');
  const avg=kids.length?tot/kids.length:0;
- let h=`<div class="k-box"><p>${t(esc?'esc.intro':'esc.none')}</p>${esc&&FEAT.metge&&conLv()?`<p class="k-dim">${t(['','esc.cut1','esc.cut2','esc.cut3'][conLv()])}</p>`:''}<ul class="pol-l">`+polBar(t('esc.pup'),Math.min(100,kids.length*5),'#6ab0a0',String(kids.length))+polBar(t('esc.teach'),esc?Math.min(100,escTch(kids.length)*30):0,'#5a9ad0',String(esc?escTch(kids.length):0))+(esc&&kids.length?polBar(t('esc.ratio'),Math.min(100,kids.length/escTch(kids.length)*4),kids.length/escTch(kids.length)>18?'#d0705a':'#8ab06a',String(Math.round(kids.length/escTch(kids.length)))):'')+(kids.length?polBar(t('pol.edu'),polEdu()*100,'#c9a46a',Math.round(polEdu()*100)+'%')+polBar(t('esc.avg'),avg*10,'#b58ad0',fmt1(avg)):polBar(t('pol.edu'),0,'#6a5a4a','—')+polBar(t('esc.avg'),0,'#6a5a4a','—'))+`</ul>`+
+ let h=`<div class="k-box"><p>${t(esc?'esc.intro':'esc.none')}</p>${esc&&SEASON==='estiu'?`<p class="k-dim">${t('esc.vac')}</p>`:''}${esc&&FEAT.metge&&conLv()?`<p class="k-dim">${t(['','esc.cut1','esc.cut2','esc.cut3'][conLv()])}</p>`:''}<ul class="pol-l">`+polBar(t('esc.pup'),Math.min(100,kids.length*5),'#6ab0a0',String(kids.length))+polBar(t('esc.teach'),esc?Math.min(100,escTch(kids.length)*30):0,'#5a9ad0',String(esc?escTch(kids.length):0))+(esc&&kids.length?polBar(t('esc.ratio'),Math.min(100,kids.length/escTch(kids.length)*4),kids.length/escTch(kids.length)>18?'#d0705a':'#8ab06a',String(Math.round(kids.length/escTch(kids.length)))):'')+(kids.length?polBar(t('pol.edu'),polEdu()*100,'#c9a46a',Math.round(polEdu()*100)+'%')+polBar(t('esc.avg'),avg*10,'#b58ad0',fmt1(avg)):polBar(t('pol.edu'),0,'#6a5a4a','—')+polBar(t('esc.avg'),0,'#6a5a4a','—'))+`</ul>`+
   `<p class="k-dim">${t(polBib()?'esc.bibY':'esc.bibN')}</p>`+(P.lv>=2?`<p class="k-dim">${t('esc.cut')}</p>`:'')+`</div>`;
  h+=kids.length?`<div class="k-box"><table class="c-tab esc-tab"><tr class="k-dim"><td>${t('esc.name')}</td><td>${t('esc.age')}</td><td>${t('esc.s.mat')}</td><td>${t('esc.s.llen')}</td><td>${t('esc.s.nat')}</td><td>${t('esc.s.avg')}</td></tr>${rows}</table></div>`:`<div class="k-box"><p class="k-dim">${t('esc.noKids')}</p></div>`;
  OBSCR=true;ONL.scr=false;try{h+=becHTML()}catch(e){}try{h+=afaHTML()}catch(e){}$('concScr').classList.remove('aj');$('cTitle').textContent=t('esc.title');$('cList').innerHTML=h;$('concScr').classList.add('on');$('cList').scrollTop=0}
@@ -20253,7 +20284,7 @@ function farmHtml(){const P=ramProd();
  h+=`<div class="k-card fm-c"><span class="k-pic ho-ic fm-ic">${FMIC.milk}</span><div class="k-name"><b>${t('farm.milk')}</b><small>${dairy.length?t('farm.udder',{n:fmtL(ud)}):t('farm.noDairy')}</small></div></div>`;
  h+=`<div class="k-card fm-c"><span class="k-pic ho-ic fm-ic">${FMIC.wool}</span><div class="k-name"><b>${t('farm.wool')}</b><small>${S.ok?t('farm.shearOk',{n:fmtNum(S.n),kg:fmtNum(Math.round(S.kg))}):S.cold?t('farm.shearWait'):S.done?t('farm.shearDone'):t('farm.noWool')}</small></div></div>`;
  h+=`<div class="fm-game"><p class="k-note">${t('farm.goRam')}</p><button type="button" class="pe-btn fm-btn" data-ra="tab:flock">${t('farm.goRamB')}</button></div>`;
- h+=adHTML();if(FEAT.salaUp){h+=`<h3 class="k-sec">${t('farm.salas')}</h3><p class="k-note">${t('farm.salaNote')}</p>`;
+ if(FEAT.salaUp){h+=`<h3 class="k-sec">${t('farm.salas')}</h3><p class="k-note">${t('farm.salaNote')}</p>`;
   for(const [fk,ic] of [['mk',FMIC.milk],['sh',FMIC.wool]]){const l=salaL(fk),n=1+l,pr=SALAP[l];h+=`<div class="k-card fm-c"><span class="k-pic ho-ic fm-ic">${ic}</span><div class="k-name"><b>${t(fk==='mk'?'farm.mkName':'farm.esName')}</b><small>${t(n===1?'farm.place1':'farm.placeN',{n})}</small></div>${l<SALAMX?`<button type="button" class="k-buy" data-ra="fsala:${fk}">${t('farm.salaUp',{n:fmtN(pr),coin:COIN})}</button>`:`<small class="k-dim">${t('farm.salaMax')}</small>`}</div>`}}
  h+=`<h3 class="k-sec">${t('farm.store')}</h3>`;
  const row=(k,ic,q,v)=>`<div class="k-card fm-c"><span class="k-pic ho-ic fm-ic">${ic}</span><div class="k-name"><b>${q}</b><small>${t('farm.worth',{n:fmtN(Math.round(v)),coin:COIN})}</small></div>${v>=1?`<button type="button" class="k-buy" data-ra="fsell:${k}">${t('farm.sell')}</button>`:''}</div>`;
@@ -20298,6 +20329,7 @@ function ramRender(){coinsUI();for(const b of $('raTabs').querySelectorAll('butt
  const d=dayN(),tot=ramTot();
  if(rTab==='flock'){const lambs=RAM.c.filter(c=>d-c.d<RYEAR).reduce((a,c)=>a+c.n,0),old=RAM.c.filter(c=>d-c.d>RLIFE-60).reduce((a,c)=>a+c.n,0),ret=(RAM.ret||[]).reduce((a,r)=>a+r.n,0);
   {const g=ramGD(),f=ramGF();h+=`<div class="k-box ra-st"><p><b>${t(f>=1.25?'ram.g.happy':f>=1?'ram.g.ok':f>=.8?'ram.g.want':'ram.g.hungry')}</b> <span class="k-dim">${RAM.pg==null?t('ram.g.never'):g===0?t('ram.g.today'):t(g===1?'ram.g.ago1':'ram.g.ago',{n:g})} · ${t('ram.g.prod',{n:Math.round(f*100)})}</span></p><div class="ra-act"><p class="ra-dog">${ICO.dog||''}<b>${esc(t('ram.g.withDog',{d:(()=>{try{const g=(yardOn&&dogs[0])||(KEN.dogs||[])[0];return g&&g.name||t('ev.gat.dog')}catch(e){return t('ev.gat.dog')}})()}))}</b></p>${grpPick()}<button type="button" class="pe-btn ra-go" data-ra="fgo">${t('ram.g.out')}</button><div class="ra-two">${fgoB('mk')}${fgoB('sh')}</div></div></div>`}
+  h+=`<p class="k-note ra-tired">${t('ram.tiredNote')}</p>`+adHTML();
   h+=ramReadyHtml()+`<div class="mp-stats"><div><b>${fmtNum(tot)}</b>${t('ram.total',{cap:fmtNum(RCAP)})}</div><div><b>${fmtNum(lambs)}</b>${t('ram.lambs')}</div><div><b>${fmtNum(RAM.born||0)}</b>${t('ram.born')}</div><div><b>${fmtNum(RAM.died||0)}</b>${t('ram.died')}</div></div>`;
   h+=`<p class="k-note">${t('ram.note',{n:fmtNum(ramN())})}${old?' '+t('ram.old',{n:old}):''}${ret?' '+t('ram.ret',{n:ret}):''}</p>`;
   h+=RORDER.filter(b=>ramOf(b)>0).map(b=>{const coh=RAM.c.filter(c=>c.b===b),n=ramOf(b),l=coh.filter(c=>d-c.d<RYEAR).reduce((a,c)=>a+c.n,0);return `<div class="k-card"><img class="k-pic ho-ic" src="${ramIcon(b)}" alt=""><div class="k-name"><b>${t('sb.'+b)} · ${fmtNum(n)}</b><small>${ramFrom(b)}${l?' · '+t(l===1?'ram.lambs1':'ram.lambsN',{n:l}):''}${n<2?' · <span class="k-tired">'+t('ram.alone')+'</span>':''}</small>${trHtml(b)}${prodHtml(b,coh,d)}</div></div>`}).join('')}
@@ -21359,15 +21391,16 @@ let PRAC=null,PB=null,PRACF=null;
 // només mentre ets al poble. Com a molt, dos alhora. El kelpie no fa servir portes: salta els murs.
 const ADB=['border','atura','kelpie'],ADLV=8,ADMAX=10,ADG=40;let AD=[];
 const adLv=o=>o&&ADB.includes(o.b)?lvlOf(o.xp||0):0;
-function adDogs(){if(!FEAT.grup||!KEN)return [];return KEN.dogs.filter(o=>ADB.includes(o.b)&&adLv(o)>=ADLV&&stageOf(o)!=='jubilado')}
+const adCan=o=>!!o&&(stageOf(o)==='jubilado'||ADB.includes(o.b)&&adLv(o)>=ADLV);
+function adDogs(){if(!FEAT.grup||!KEN)return [];return KEN.dogs.filter(adCan)}
 // a la fitxa del gos (Gossos): demanar-li que porti un grup a munyir o a esquilar, cada vegada
-function adKenHTML(o){try{if(!FEAT.grup||!ADB.includes(o.b)||stageOf(o)==='jubilado')return '';const lv=adLv(o);let s=`<h3 class="k-sec">${t('grp.dogs')}</h3>`;
- if(lv<ADLV)return s+`<p class="k-note">${t('grp.dogLearn',{n:ADLV})}</p>`;
+function adKenHTML(o){try{const rt=stageOf(o)==='jubilado';if(!FEAT.grup||!ADB.includes(o.b)&&!rt)return '';const lv=adLv(o);let s=`<h3 class="k-sec">${t('grp.dogs')}</h3>`+(rt?`<p class="k-note">${t('grp.retNote')}</p>`:'');
+ if(!rt&&lv<ADLV)return s+`<p class="k-note">${t('grp.dogLearn',{n:ADLV})}</p>`;
  const J=AD.find(j=>j.id===o.id);if(J)return s+`<p class="k-note">${t(J.f==='mk'?'grp.dogDoMk':'grp.dogDoSh')}</p>`;
- if(!grpBig())return s+`<p class="k-note">${t('grp.dogSmall')}</p>`;
+
  return s+`<p class="k-note">${t('grp.dogAsk')}</p><div class="fm-row"><button type="button" class="k-buy" data-kad="${o.id}.mk"${grpLeft('mk')?'':' disabled'}>${t('farm.mkName')}</button><button type="button" class="k-buy" data-kad="${o.id}.sh"${grpLeft('sh')?'':' disabled'}>${t('farm.esName')}</button></div>`}catch(e){return ''}}
 $('kList').addEventListener('click',e=>{const b=e.target.closest('[data-kad]');if(!b)return;e.stopPropagation();const [id,f]=b.dataset.kad.split('.');if(!yardOn||!(L&&L.casa)){toast(t('grp.dogHome'),3.4);return}closeKennel();adOrder(+id,f)},true);
-function adHTML(){if(!grpBig())return '';const L0=adDogs();let s=`<h3 class="k-sec">${t('grp.dogs')}</h3>`;
+function adHTML(){if(!FEAT.grup||!(typeof ramOn==='function'&&ramOn()))return '';const L0=adDogs();let s=`<h3 class="k-sec">${t('grp.dogs')}</h3>`;
  if(!L0.length)return s+`<p class="k-note">${t('grp.dogNone')}</p>`;s+=`<p class="k-note">${t('grp.dogNote')}</p>`;
  for(const o of L0){const lv=adLv(o),J=AD.find(j=>j.id===o.id);s+=`<div class="k-card fm-c"><img class="k-pic" src="${portrait(o)}" alt=""><div class="k-name"><b>${esc_(o.n)}</b><small>${bName(BR[o.b])} · ${t('grp.dogLv',{n:lv})}</small></div>`+
   (J?`<small class="k-dim">${t(J.f==='mk'?'grp.dogDoMk':'grp.dogDoSh')}</small>`:`<div class="fm-row"><button type="button" class="k-buy" data-ra="adg:${o.id}.mk">${t('farm.mkName')}</button><button type="button" class="k-buy" data-ra="adg:${o.id}.sh">${t('farm.esName')}</button></div>`)+`</div>`}
@@ -21375,9 +21408,17 @@ function adHTML(){if(!grpBig())return '';const L0=adDogs();let s=`<h3 class="k-s
 function adOrder(id,f){if(festiu()){toast(t('farm.closedF'),4.5);return}if(!yardOn||!(L&&L.casa)){toast(t('grp.dogHome'),3.4);return}if(AD.length>=2){toast(t('grp.dogTwo'),3.4);return}
  if(!grpLeft(f)){toast(t(f==='mk'?'farm.noneMk':'farm.noneSh'),3.4);return}if(!adStart(id,f)){toast(t('grp.dogHome'),3.4);return}hap('ok');FARM=null;closeRam()}
 function adStart(id,f){const d=dogs.find(x=>x.own===id&&!x.vis);if(!d||d.job)return false;const o=KEN.dogs.find(x=>x.id===id);
- const J={id,f,d,ph:'go',kel:o&&o.b==='kelpie',grp:[],G:null,path:null,t:0,gate:0,n:0,l:0,v:0};d.job=J;AD.push(J);
- whenFree(()=>showHint(`<p>${t(f==='mk'?'grp.dGoMk':'grp.dGoSh',{n:esc_(o?o.n:'')})}</p>`,5),200);return true}
-function adEnd(J){for(const s of J.grp){s.fol=null;s.tg=null;s.wait=rnd(1,4)}J.grp=[];if(J.d){J.d.job=null;J.d.ya=null;J.d.yt=0}AD=AD.filter(x=>x!==J);
+ const old=!!o&&stageOf(o)==='jubilado';const J={id,f,d,ph:'go',kel:o&&o.b==='kelpie'&&!old,sl:old?.68:1,grp:[],G:null,path:null,t:0,gate:0,n:0,l:0,v:0};d.job=J;AD.push(J);
+ // així s'ensenya: el gos que sap la feina s'endú un cadell, que el segueix i aprèn
+ let pup=null;try{const C=dogs.filter(x=>x!==d&&!x.job&&!x.app&&!x.vis&&x.own!=null).map(x=>[x,KEN.dogs.find(k=>k.id===x.own)]).filter(([x,k])=>k&&(stageOf(k)==='cachorro'||stageOf(k)==='joven'));C.sort((a,b)=>(stageOf(a[1])==='cachorro'?0:1)-(stageOf(b[1])==='cachorro'?0:1));if(C.length){pup=C[0];J.app=pup[0];pup[0].app=J;pup[0].sn=0}}catch(e){}
+ whenFree(()=>showHint(`<p>${t(f==='mk'?'grp.dGoMk':'grp.dGoSh',{n:esc_(o?o.n:'')})}${pup?' '+t('grp.withPup',{p:esc_(pup[1].n)}):''}</p>`,6),200);return true}
+// el cadell aprenent: va darrere del mestre, una mica endarrerit; de tant en tant s'atura a ensumar i després corre a atrapar-lo
+function adFollow(d,dt){const J=d.app;if(!J||!AD.includes(J)||!J.d){d.app=null;return false}const m=J.d;
+ if(d.sn>0){d.sn-=dt;d.cur=0;d.vx=d.vy=0;return true}if(Math.random()<dt*.08)d.sn=rnd(.8,2);
+ const a=m.h||0,tx=m.x-Math.cos(a)*48+Math.sin(T*.9+d.own)*14,ty=m.y-Math.sin(a)*48+Math.cos(T*.9+d.own)*14,dx=tx-d.x,dy=ty-d.y,dd=Math.hypot(dx,dy);
+ if(dd<8){d.cur=0;d.vx=d.vy=0;return true}const v=Math.min(dd>160?230:dd*1.6,230);d.h=Math.atan2(dy,dx);d.cur=v;d.lx=d.x;d.ly=d.y;d.x+=Math.cos(d.h)*v*dt;d.y+=Math.sin(d.h)*v*dt;d.vx=Math.cos(d.h)*v;d.vy=Math.sin(d.h)*v;return true}
+function adEnd(J){if(J.app){const pd=J.app;pd.app=null;pd.sn=0;try{const po=KEN.dogs.find(x=>x.id===pd.own),mo=KEN.dogs.find(x=>x.id===J.id);if(po&&J.n){const g=mo&&stageOf(mo)==='jubilado'?70:45;po.xp=(po.xp||0)+g;kenSave();whenFree(()=>showHint(`<p>${t('grp.pupLearn',{p:esc_(po.n),m:esc_(mo?mo.n:'')})}</p>`,6),2600)}}catch(e){}J.app=null}
+ for(const s of J.grp){s.fol=null;s.tg=null;s.wait=rnd(1,4)}J.grp=[];if(J.d){J.d.job=null;J.d.ya=null;J.d.yt=0}AD=AD.filter(x=>x!==J);
  if(J.n){if(FEAT.town&&J.v>0){const fee=Math.min(KEN.coins,Math.max(1,Math.round(J.v*TWFEE)));if(fee>0){ecoTag('granja');addCoins(-fee);twAdd('fee',fee,1)}}
   const o=KEN.dogs.find(x=>x.id===J.id);whenFree(()=>showHint(`<p>${J.f==='mk'?t('grp.dDoneMk',{n:esc_(o?o.n:''),m:fmtNum(J.n),l:fmtL(J.l)}):t('grp.dDoneSh',{n:esc_(o?o.n:''),m:fmtNum(J.n),kg:fmtNum(Math.round(J.l))})}</p>`,6),400)}}
 // la feina de veritat, una ovella rere l'altra: el mateix compte que quan ho fas tu
@@ -21400,7 +21441,7 @@ function adStep(d,dt){const J=d.job;if(!J||!AD.includes(J)){d.job=null;return fa
  // el kelpie salta les tanques: quan en travessa una, fa un bot
  const dx=tg.x-d.x,dy=tg.y-d.y,dist=Math.hypot(dx,dy),want=dist<8?0:(dist>160?Math.max(v,150):v)*Math.min(1,.35+dist/80);
  if(want>0){const hd=Math.atan2(dy,dx);d.h+=clamp(adiff(d.h,hd),-6*dt,6*dt)}d.cur+=(want-d.cur)*Math.min(1,dt*3);
- const nx=d.x+Math.cos(d.h)*d.cur*dt,ny=d.y+Math.sin(d.h)*d.cur*dt;
+ const nx=d.x+Math.cos(d.h)*d.cur*(J.sl||1)*dt,ny=d.y+Math.sin(d.h)*d.cur*(J.sl||1)*dt;
  if(J.kel){const Z=PASTZ,ins=(x,y)=>x>Z[0]&&x<Z[2]&&y>Z[1]&&y<Z[3];if(ins(nx,ny)!==ins(d.x,d.y)&&!(d.hop>0)){d.hop=.45;d.yhop=1}}
  d.lx=d.x;d.ly=d.y;d.vx=Math.cos(d.h)*d.cur;d.vy=Math.sin(d.h)*d.cur;d.x=nx;d.y=ny;if(!J.kel)bevPush(d);
  if(d.hop>0){d.hop-=dt;if(d.hop<=0){d.hop=0;d.yhop=0}}
@@ -21415,7 +21456,7 @@ function adTick(dt){if(!AD.length)return;for(const J of AD.slice()){const d=J.d;
   if(J.t>2.2){const g=adGate(),F=adFarm(J.f);J.gate=4;J.path=[{x:g.x,y:g.y+20},{x:g.x,y:g.y-40},{x:F.gx,y:F.gy+60},{x:F.gx,y:F.gy-10},{x:F.cx,y:F.cy}];J.ph='out';J.t=0}}
  else if(J.ph==='out'||J.ph==='back'){const G=J.G,p=J.path[0];if(!p){if(J.ph==='out'){J.ph='work';J.t=0;J.qi=0}else{for(const s of J.grp){s.fol=null;s.tg=null;s.wait=rnd(2,6)}J.grp=[];J.ph=grpLeft(J.f)>0&&adKeep(J)?'gath':'home';J.t=0}continue}
   const dx=p.x-G.x,dy=p.y-G.y,dd=Math.hypot(dx,dy),sp=(Math.hypot(d.x-G.x,d.y-G.y)>200?0:40)*dt;G.h=Math.atan2(dy,dx);if(dd<sp+2){G.x=p.x;G.y=p.y;J.path.shift();if(J.ph==='back'&&J.path.length===3)J.gate=4}else{G.x+=dx/dd*sp;G.y+=dy/dd*sp}}
- else if(J.ph==='work'){J.t+=dt;const DUR=J.f==='mk'?.9:1.3,N=salaN(J.f==='mk'?'mk':'sh');while(J.qi<J.grp.length&&J.t>=(J.qi+1)*DUR/N){adProc(J,J.grp[J.qi]);J.qi++}
+ else if(J.ph==='work'){J.t+=dt;const DUR=J.f==='mk'?.55:.85,N=salaN(J.f==='mk'?'mk':'sh');while(J.qi<J.grp.length&&J.t>=(J.qi+1)*DUR/N){adProc(J,J.grp[J.qi]);J.qi++}
   if(J.qi>=J.grp.length&&J.t>2){const g=adGate(),F=adFarm(J.f);J.path=[{x:F.gx,y:F.gy-10},{x:F.gx,y:F.gy+60},{x:g.x,y:g.y-40},{x:g.x,y:g.y+30},{x:g.x+rnd(-80,80),y:(PASTZ[1]+PASTZ[3])/2}];J.ph='back'}}
  // les ovelles segueixen el punt del grup, cadascuna al seu lloc
  if(J.G)for(const s of J.grp){const a=J.G.h,c=Math.cos(a),sn=Math.sin(a),ty=J.G.y-s.oy*sn+s.ox*c,gx0=(PASTZ[0]+PASTZ[2])/2,tx0=J.G.x-s.oy*c-s.ox*sn,tx=Math.abs(ty-PASTZ[1])<80||Math.abs(s.y-PASTZ[1])<50?gx0+clamp(tx0-gx0,-20,20):tx0,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy);if(s.dr>0){s.dr-=dt;s.st=0;continue}if(dd<120&&Math.random()<dt*.2&&bevNear(s.x,s.y,24)){s.dr=rnd(1.5,3);continue}if(dd>2){const v=Math.min(dd,(dd>30?70:30)*dt);s.x+=dx/dd*v;s.y+=dy/dd*v;s.h+=adiff(s.h,Math.atan2(dy,dx))*Math.min(1,dt*4);bevPush(s)}s.st=dd>3?.5:0}}}
