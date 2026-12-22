@@ -2179,7 +2179,7 @@ const I18N_ES=/*ES-INICIO*/{
  "hort.min":"{n} min",
  "hort.hmin":"{h} h {m} min",
  "hort.h":"{n} h",
- "hort.noteBed":"Las plantas tardan días en crecer y solo crecen regadas: hay que regar cada día. El estiércol da más cosecha. Lo que plantas fuera de temporada, o lo que se queda a medio crecer cuando cambia la estación, se marchitará.",
+ "hort.noteBed":"Labra, echa estiércol, siembra y riega. Las plantas tardan días en crecer y solo crecen regadas: hay que regar cada día. Con estiércol dan la mitad más de cosecha; si no tienes, puedes comprarlo para cada bancal. Lo que plantas fuera de temporada, o lo que se queda a medio crecer cuando cambia la estación, se marchitará.",
  "hort.water":"Regar todo",
  "hort.fems":"Estiércol: {n}. Las ovejas lo dan cuando pastan, y también se compra en el mercado.",
  "hort.empty":"Vacío",
@@ -6320,7 +6320,7 @@ const I18N_ES=/*ES-INICIO*/{
  "fin.cr.14":"Zumbido de los drones",
  "fin.cr.15":"Agradecimientos especiales",
  "ram.st":"Estado",
- "hort.auto":"Labrar, sembrar y regar",
+ "hort.auto":"Labrar, abonar, sembrar y regar",
  "hort.autoOk":"{n} bancales sembrados y regados.",
  "hort.nowW":"Ahora riégalo.",
  "hort.g.sown":"Acabas de sembrar: riégalo ahora. Sin agua, la semilla no germina.",
@@ -7401,7 +7401,10 @@ const I18N_ES=/*ES-INICIO*/{
  "tl.f.info":"Avisos",
  "tl.f.coin":"Dinero",
  "tl.f.act":"Por hacer",
- "tl.none":"Todavía no hay nada."}/*ES-FIN*/;
+ "tl.none":"Todavía no hay nada.",
+ "hort.feedB":"Estiércol",
+ "hort.fedAll":"Estiércol a todo ({n})",
+ "hort.fedAllT":"Estiércol echado en {n} bancales: darán más cosecha."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -13097,7 +13100,7 @@ function openCon(){if(!KEN)kenLoad();conEl();$('conTitle').textContent=t('con.ti
 // amb l'ultradreta tot s'encareix, i com més buit el poble, més: les botigues viuen dels quatre que queden i dels de cap de setmana
 const prK=()=>FEAT.metge?[1,1.12,1.3,1.6][conLv()]*(conLv()?1+clamp(.97-(polLoad().pop??1),0,.6)*1.3:1):1,rnK=()=>FEAT.metge?[1,1.3,1.8,2.5][conLv()]:1;
 const pk=n=>n<20?Math.ceil(n*prK()):Math.round(n*prK()/5)*5,rk=n=>Math.ceil(n*rnK());
-const SKIFEE=()=>rk(SKIFEE0),GOLFFEE=()=>rk(GOLFFEE0),GLFEE=()=>rk(GLFEE0),HIPFEE=()=>rk(HIPFEE0),PQFEE=()=>rk(PQFEE0),PATFEE=()=>rk(PATFEE0),FEMP=()=>pk(FEMP0);
+const SKIFEE=()=>rk(SKIFEE0),GOLFFEE=()=>rk(GOLFFEE0),GLFEE=()=>rk(GLFEE0),HIPFEE=()=>rk(HIPFEE0),PQFEE=()=>rk(PQFEE0),PATFEE=()=>rk(PATFEE0),FEMP=()=>pk(FEMP0),FEM1=()=>Math.max(1,Math.ceil(pk(FEMP0)/3));
 // quan torna la Montse i l'Octavi se'n va, l'Ajuntament li compra la casa a preu raonable i la fa lloguer social
 const CASAL=[12,30,75,180],CASAS=0,CASAB=900,casaSoc=()=>{try{return !!polLoad().cs}catch(e){return false}},casaRent=()=>!FEAT.metge?0:casaSoc()&&!conLv()?CASAS:CASAL[conLv()];
 // l'impost sobre la renda, per trams, sobre el que has guanyat cada estació; la dreta retalla sobretot el tram de dalt i al final hi ha un tipus únic
@@ -20033,14 +20036,15 @@ function hortRender(){hortTick();coinsUI();const L0=$('hoList');for(const b of $
   else if(!seeds.length&&(tilled>=0||raw>=0)){g=t('hort.g.buy',{s:sea});gb=`<button type="button" class="k-buy" data-ho="tab:shop">${t('hort.goShop')}</button>`;st=0}
   else{g=t('hort.g.wait');st=3}
   if(seeds.length&&(tilled>=0||raw>=0))gb+=`<button type="button" class="k-buy" data-ho="auto">${t('hort.auto')}</button>`;
+  {const nf=hUnfed().length;if(nf){const st0=Math.min(nf,HORT.fems||0),buy=nf-st0;gb+=`<button type="button" class="k-buy ho-sec" data-ho="fedall">${t('hort.fedAll',{n:nf})}${buy?' · '+fmtN(buy*FEM1())+' '+COIN:''}</button>`}}
   h+=`<div class="ho-guide"><div class="ho-steps">${['buy','till','sow','water','harv','sell'].map((k,i)=>`<span${i===st?' class="on"':''}>${t('hort.st.'+k)}</span>`).join('')}</div><p>${g}</p>${gb}</div>`;
   h+=`<p class="k-note">${t('hort.noteBed')} ${t('hort.fems',{n:HORT.fems||0})}</p>`;
   h+=`<div class="ho-grid">`+B.map((b,i)=>{const st=bedStage(b),v=b.k&&VEGK[b.k];let sub,btn='';
    if(!v&&!b.t){sub=t('hort.untilled');btn=`<button type="button" class="k-buy" data-ho="till:${i}">${t('hort.till')}</button>`}
-   else if(!v){sub=t('hort.tilled');btn=`<button type="button" class="k-buy" data-ho="pick:${i}">${t('hort.sow')}</button>`}
+   else if(!v){sub=t('hort.tilled')+(b.f?' · '+t('hort.fed'):'');btn=`<button type="button" class="k-buy" data-ho="pick:${i}">${t('hort.sow')}</button>`+(b.f?'':HORT.fems>0?`<button type="button" class="k-buy ho-sec" data-ho="feed:${i}">${t('hort.feed')}</button>`:`<button type="button" class="k-buy ho-sec" data-ho="feedb:${i}"${KEN.coins<FEM1()?' data-short="1"':''}>${t('hort.feedB')} · ${fmtN(FEM1())} ${COIN}</button>`)}
    else if(st===4){sub=t('hort.dead');btn=`<button type="button" class="k-buy ho-sec" data-ho="pull:${i}">${t('hort.pull')}</button>`}
    else if(st===3){sub=t('hort.readyN',{n:Math.round(v.y*(b.f?1.5:1))});btn=`<button type="button" class="k-buy" data-ho="harv:${i}">${t('hort.harvest')}</button>`}
-   else{sub=t('hort.left',{t:fmtLeft(bedLeft(b))})+'<br>'+(bedWet(b)?t('hort.wet'):`<span class="k-tired">${t('hort.dry')}</span>`)+(b.f?' · '+t('hort.fed'):'');btn=!b.f&&HORT.fems>0?`<button type="button" class="k-buy ho-sec" data-ho="feed:${i}">${t('hort.feed')}</button>`:''}
+   else{sub=t('hort.left',{t:fmtLeft(bedLeft(b))})+'<br>'+(bedWet(b)?t('hort.wet'):`<span class="k-tired">${t('hort.dry')}</span>`)+(b.f?' · '+t('hort.fed'):'');btn=(b.f?'':HORT.fems>0?`<button type="button" class="k-buy ho-sec" data-ho="feed:${i}">${t('hort.feed')}</button>`:`<button type="button" class="k-buy ho-sec" data-ho="feedb:${i}"${KEN.coins<FEM1()?' data-short="1"':''}>${t('hort.feedB')} · ${fmtN(FEM1())} ${COIN}</button>`)}
    const pr=v?Math.round(b.p*100):0;
    return `<div class="ho-bed${st===3?' rdy':''}"><img src="${bedImg(b)}" alt=""><b>${v?vegN(v.k):t('hort.bedN',{n:i+1})}</b><small>${sub}</small>${v&&st<3?`<i class="k-xp"><b style="width:${pr}%"></b></i>`:''}${btn}</div>`}).join('')+`</div>`;
   if(hPick!==null){const own=VEG.filter(v=>(HORT.inv[v.k]||0)>0),ok=own.filter(inSeason),off=own.filter(v=>!inSeason(v));
@@ -20063,6 +20067,7 @@ function hortRender(){hortTick();coinsUI();const L0=$('hoList');for(const b of $
   else{const tot=ks.reduce((a,v)=>a+HORT.reb[v.k]*sellP(v.k),0);h+=ks.map(v=>{const n=HORT.reb[v.k],p=sellP(v.k);return `<div class="k-card"><img class="k-pic ho-ic" src="${VEGK[v.k]?vegImg(v.k,'p'):fruImg(v.k)}" alt=""><div class="k-name"><b>${prN(v.k)} × ${n}</b><small>${t('hort.each',{p,coin:COINW()})}${v.k===dv?` · <span class="k-pts">${t('hort.dayVeg')}</span>`:''}</small></div><button type="button" class="k-buy" data-ho="sell:${v.k}">${fmtN(n*p)} ${COIN}</button></div>`}).join('')+
    `<button type="button" class="k-buy ho-all" data-ho="sellall">${t('hort.sellAll',{p:fmtN(tot),coin:COINW()})}</button>`}}
  L0.innerHTML=h;if(hPick!==null&&hTab==='bed'){const e=$('hoPick');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})}}
+const hUnfed=()=>HORT.beds.filter(b=>!b.f&&!b.dead&&(b.k?b.p<1:b.t));
 function hortAct(a){const [k,x]=a.split(':');const now=GT();initAudio();
  if(k==='tab'){hTab=x;hPick=null;hortRender();$('hoList').scrollTop=0;return}
  if(k==='water'){let n=0;for(const b of HORT.beds){bedAdv(b,now);if(b.k&&b.p<1&&!bedWet(b))n++;b.w=now+HWAT;if(b.k)b.wd=1}hortSave();buzz(20);toast(t(n?'hort.watered':'hort.wetAll'),2.4);hortRender();return}
@@ -20070,15 +20075,16 @@ function hortAct(a){const [k,x]=a.split(':');const now=GT();initAudio();
  if(k==='pick'){hPick=+x;hortRender();return}
  if(k==='fbuy'){const Q=FRUK[x],F=fruTrees(),SL=fruSlots();if(!Q)return;const used=new Set(F.map(q=>q.s)),s0=SL.findIndex((_,i)=>!used.has(i));if(s0<0){toast(t('hort.fru.full'),2.4);return}if(KEN.coins<Q.p){needCoins(Q.p);return}KEN.coins-=Q.p;kenSave();F.push({k:x,s:s0,d:gDay()});hortSave();buzz(30);upSfx&&upSfx('pum');toast(t('hort.fru.planted',{v:t('fru.'+x)}),3);hortRender();return}
  if(k==='fharv'){const q=fruTrees()[+x];if(!q||!fruReady(q))return;const Q=FRUK[q.k];q.h=gDay();HORT.reb[Q.f]=(HORT.reb[Q.f]||0)+Q.y;hDex(Q.f,Q.y);hortSave();buzz(30);upSfx&&upSfx('pum');toast(t('hort.fru.got',{n:Q.y,f:t('fru.f.'+Q.f)}),2.6);hortRender();return}
- if(k==='auto'){const sd=VEG.filter(v=>inSeason(v)&&(HORT.inv[v.k]||0)>0).sort((a,b)=>HORT.inv[b.k]-HORT.inv[a.k]);let n=0,i0=0;HORT.beds.forEach((b,i)=>{if(b.k)return;const v=sd.find(v=>HORT.inv[v.k]>0);if(!v)return;HORT.inv[v.k]--;HORT.beds[i]={k:v.k,p:0,last:now,pt:now,w:now+HWAT,f:0,t:1,s:SEASON};n++});for(const b of HORT.beds)if(b.k&&b.p<1){bedAdv(b,now);b.w=now+HWAT}hPick=null;hortSave();buzz(30);upSfx&&upSfx('pum');toast(t('hort.autoOk',{n}),2.8);hortRender();return}
+ if(k==='auto'){const sd=VEG.filter(v=>inSeason(v)&&(HORT.inv[v.k]||0)>0).sort((a,b)=>HORT.inv[b.k]-HORT.inv[a.k]);let n=0,i0=0;HORT.beds.forEach((b,i)=>{if(b.k)return;const v=sd.find(v=>HORT.inv[v.k]>0);if(!v)return;HORT.inv[v.k]--;let f=b.f?1:0;if(!f&&(HORT.fems||0)>0){HORT.fems--;f=1}HORT.beds[i]={k:v.k,p:0,last:now,pt:now,w:now+HWAT,f,t:1,s:SEASON};n++});for(const b of HORT.beds)if(b.k&&b.p<1){bedAdv(b,now);b.w=now+HWAT}hPick=null;hortSave();buzz(30);upSfx&&upSfx('pum');toast(t('hort.autoOk',{n}),2.8);hortRender();return}
  if(k==='tillall'){let n=0;for(const b of HORT.beds)if(!b.k&&!b.t){b.t=1;n++}if(n){hortSave();buzz(25);upSfx&&upSfx('pum');toast(t('hort.tilledN',{n}),2.2)}hortRender();return}
- if(k==='plantall'){const v=VEGK[x];if(!v)return;let n=0;HORT.beds.forEach((b,i)=>{if(!b.k&&(HORT.inv[x]||0)>0){HORT.inv[x]--;HORT.beds[i]={k:x,p:0,last:now,pt:now,w:0,f:0,t:1,s:SEASON};n++}});hPick=null;hortSave();buzz(25);toast(t('hort.plantedN',{v:vegN(x),n})+' '+t('hort.nowW'),3.2);hortRender();return}
+ if(k==='plantall'){const v=VEGK[x];if(!v)return;let n=0;HORT.beds.forEach((b,i)=>{if(!b.k&&(HORT.inv[x]||0)>0){HORT.inv[x]--;HORT.beds[i]={k:x,p:0,last:now,pt:now,w:b.w||0,f:b.f?1:0,t:1,s:SEASON};n++}});hPick=null;hortSave();buzz(25);toast(t('hort.plantedN',{v:vegN(x),n})+' '+t('hort.nowW'),3.2);hortRender();return}
  if(k==='till'){const b=HORT.beds[+x];if(!b||b.k)return;b.t=1;hortSave();buzz(25);upSfx&&upSfx('pum');toast(t('hort.tilledT'),2);hortRender();return}
  if(k==='pull'){const b=HORT.beds[+x];if(!b||!b.dead)return;HORT.beds[+x]={w:b.w||0};hortSave();buzz(20);hortRender();return}
  if(k==='harvall'){let tot=0,kinds=0;HORT.beds.forEach((b,i)=>{if(b.k&&!b.dead&&b.p>=1){const n=Math.round(VEGK[b.k].y*(b.f?1.5:1));HORT.reb[b.k]=(HORT.reb[b.k]||0)+n;hDex(b.k,n);HORT.n=(HORT.n||0)+1;tot+=n;kinds++;HORT.beds[i]={w:b.w||0}}});if(tot){hortSave();buzz(30);upSfx&&upSfx('pum');toast(t('hort.gotAll',{n:tot}),2.6);hortRender()}return}
- if(k==='plant'){const i=hPick,b=HORT.beds[i];if(i===null||!b||b.k||!(HORT.inv[x]>0))return;HORT.inv[x]--;HORT.beds[i]={k:x,p:0,last:now,pt:now,w:0,f:0,t:1,s:SEASON};hPick=null;hortSave();buzz(20);toast(t('hort.planted',{v:vegN(x)})+' '+t('hort.nowW'),3.2);hortRender();return}
+ if(k==='plant'){const i=hPick,b=HORT.beds[i];if(i===null||!b||b.k||!(HORT.inv[x]>0))return;HORT.inv[x]--;HORT.beds[i]={k:x,p:0,last:now,pt:now,w:b.w||0,f:b.f?1:0,t:1,s:SEASON};hPick=null;hortSave();buzz(20);toast(t('hort.planted',{v:vegN(x)})+' '+t('hort.nowW'),3.2);hortRender();return}
  if(k==='harv'){const b=HORT.beds[+x];if(!b||!b.k||b.p<1)return;const n=Math.round(VEGK[b.k].y*(b.f?1.5:1));HORT.reb[b.k]=(HORT.reb[b.k]||0)+n;hDex(b.k,n);HORT.n=(HORT.n||0)+1;HORT.beds[+x]={w:b.w||0};hortSave();buzz(30);upSfx&&upSfx('pum');toast(t('hort.got',{v:vegN(b.k),n}),2.6);hortRender();return}
- if(k==='feed'){const b=HORT.beds[+x];if(!b||!b.k||b.f||!(HORT.fems>0))return;HORT.fems--;b.f=1;hortSave();buzz(16);toast(t('hort.fedT')+(bedWet(b)?'':' '+t('hort.nowW')),3);hortRender();return}
+ if(k==='fedall'){const U=hUnfed();if(!U.length)return;const st0=Math.min(U.length,HORT.fems||0),c=(U.length-st0)*FEM1();if(KEN.coins<c){needCoins(c);return}if(c){KEN.coins-=c;kenSave();try{ecoAdd('out','compra',c)}catch(e){}}HORT.fems=(HORT.fems||0)-st0;for(const b of U)b.f=1;hortSave();buzz(20);toast(t('hort.fedAllT',{n:U.length}),2.8);hortRender();return}
+ if(k==='feed'||k==='feedb'){const b=HORT.beds[+x];if(!b||!(b.k||b.t)||b.f)return;if(k==='feedb'||!(HORT.fems>0)){const c=FEM1();if(KEN.coins<c){needCoins(c);return}KEN.coins-=c;kenSave();try{ecoAdd('out','compra',c)}catch(e){}}else HORT.fems--;b.f=1;hortSave();buzz(16);toast(t('hort.fedT')+(b.k&&!bedWet(b)?' '+t('hort.nowW'):''),3);hortRender();return}
  if(k==='buy'){const v=VEGK[x];if(!v)return;if(KEN.coins<v.sp){needCoins(v.sp);return}KEN.coins-=v.sp;kenSave();HORT.inv[x]=(HORT.inv[x]||0)+1;hortSave();buzz(20);toast(t('hort.bought',{v:vegN(x)}),2);hortRender();return}
  if(k==='bed'){const p=HBEDP[HORT.beds.length-HBED0];if(p==null)return;if(KEN.coins<p){needCoins(p);return}KEN.coins-=p;kenSave();HORT.beds.push({});hortSave();hortZone();buzz(30);toast(t('hort.bedOk'),2.4);hortRender();return}
  const sell=(kk,n)=>{n=Math.min(n,HORT.reb[kk]||0);if(!n)return 0;const p=n*sellP(kk);rcpAdd('s:h:'+kk,n,p);HORT.reb[kk]-=n;if(!HORT.reb[kk])delete HORT.reb[kk];ecoTag('venda');addCoins(p);return p};
