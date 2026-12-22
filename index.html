@@ -13474,9 +13474,12 @@ function npcTalk(n){const id=n.id,base=EVNPC[id];if(base){evTalk(n);return}
 const EVNPC={arnau:1,exc0:1,exc1:1,exc2:1,fira:1};
 function srnd(s){s=(s*2654435761)>>>0;return ()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 let EV=null;
+function evKOf(d){if(d<0)return null;const x=srnd(d*7919+101)();return x<.12?null:x<.5?'esc':x<.66?'carter':x<.78?'ovella':x<.88?'gat':(typeof twSt==='function'&&twSt()>=2)?'excursio':'esc'}
 function evToday(){const d=gDay();if(EV&&EV.d===d)return EV;let st=null;try{st=JSON.parse(localStorage.getItem('gos.evt')||'null')}catch(e){}
- const r=srnd(d*7919+101),x=r(),k=(HIST.s||0)<2?null:x<.1?null:x<.32?'esc':x<.5?'carter':x<.64?'ovella':x<.76?'gat':'excursio';
- EV={d,k,sc:Math.floor(r()*1000),done:!!(st&&st.d===d&&st.done),told:!!(st&&st.d===d&&st.told),lt:Math.floor(r()*5),ov:Math.floor(r()*6)};return EV}
+ const r=srnd(d*7919+101);r();const sc=Math.floor(r()*1000);let k=(HIST.s||0)<2?null:evKOf(d);
+ // el mateix tipus d'avís no torna fins al cap d'uns dies (els excursionistes, el gat, el carter...)
+ if(k&&k!=='esc'){for(let q=1;q<=(k==='excursio'?12:6);q++)if(evKOf(d-q)===k){k='esc';break}}
+ EV={d,k,sc,done:!!(st&&st.d===d&&st.done),told:!!(st&&st.d===d&&st.told),lt:Math.floor(r()*5),ov:Math.floor(r()*6)};return EV}
 const evSave=()=>{try{localStorage.setItem('gos.evt',JSON.stringify({d:EV.d,done:EV.done,told:EV.told}))}catch(e){}};
 const evOn=k=>{const E=evToday(),h=gHour();if(k==='mercat')return (HIST.s||0)>=2&&gWd()===5&&h>=8&&h<14.5&&!(typeof polClosed==='function'&&polClosed());return E.k===k&&!E.done&&h>=8&&h<20};
 const EVLET=['subv','nebot','concurs','max','llavors'];
