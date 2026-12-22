@@ -6452,7 +6452,7 @@ const I18N_ES=/*ES-INICIO*/{
  "fil.w.recic":"el punto de reciclaje. Es una prioridad de la legislatura, ya aprobada: el vertedero huele mal y nadie vendrá a vivir a un pueblo que huele mal. Es barato y la caja puede pagarlo ya.",
  "fil.w.escola":"la escuela. Es una prioridad de la legislatura, ya aprobada: ahora que el pueblo no huele mal, hay familias jóvenes que se quedarían, pero sin escuela no pueden. Hacerla es barato; mantenerla cuesta cada día. Trae juventud, impuestos y el AMPA.",
  "fil.w.casal":"el casal. Lo propone el AFA: los padres están agradecidos por la escuela y quieren un lugar para todo el pueblo, también para la gente mayor. Con el casal llegan las sardanas y los castells.",
- "fil.cond":"El punto de reciclaje y la escuela no se votan: son las prioridades de la legislatura, ya aprobadas en el pleno. Solo falta hacerlas. El centro social viene después, cuando lo pida el AMPA. Después, cada propuesta la defiende alguien y se vota en el pleno.",
+ "fil.cond":"El punto de reciclaje y la escuela no se votan: son las prioridades de la legislatura, ya aprobadas en el pleno. Solo falta hacerlas. Después, todo se propone y se vota en el pleno: el casal, la petanca, la hípica, la pista… Tú eliges qué quieres sacar adelante.",
  "fil.free":"El pueblo ya camina solo. Ahora, cada propuesta la defiende alguien y se vota en el pleno: habla con los vecinos para convencerlos. La comisaría y la estatua solo las puede proponer Josep Maria cuando manda; el golf, también.",
  "fil.who":"Lo propone: {w}",
  "fil.afa":"el AFA (los padres de la escuela)",
@@ -7520,7 +7520,20 @@ const I18N_ES=/*ES-INICIO*/{
  "nfe.poem.3":"Bon Nadal!",
  "nfe.n.tom":"Tom",
  "nfe.p.17t":"Ahora Tom, uno de los pequeños, da un paso adelante y dice el poema que han aprendido en clase.",
- "eco.x.ret":"Retención (a cuenta de la renta)"}/*ES-FIN*/;
+ "eco.x.ret":"Retención (a cuenta de la renta)",
+ "ob.ex.0":"Quim, es la primera propuesta que se vota en el pleno: {p}. Te explico cómo va.",
+ "ob.ex.1":"En el pleno votan {m} vecinos. Para que salga, hacen falta {n} votos a favor. Junto a cada propuesta verás quién ya está a favor: algunas tienen muchos apoyos y otras casi ninguno.",
+ "ob.ex.2":"El pleno es dentro de {n} días, aquí en el Ayuntamiento. Hasta entonces, habla con la gente: hay quien lo ve claro y quien se lo tiene que pensar.",
+ "ob.ex.3":"Si sale, la caja del pueblo paga la obra. Si no, se puede volver a presentar. Esto es democracia: lenta, pero de todos.",
+ "ob.dl":"Faltan {n} días para el pleno del Ayuntamiento",
+ "ob.dl0":"El pleno es hoy",
+ "ob.how2":"Cómo funciona: alguien presenta la propuesta, hablas con los vecinos y el día del pleno votan en el Ayuntamiento. Hacen falta {n} votos a favor. Quien no hayas ido a ver vota lo que ya pensaba; quien duda se abstiene.",
+ "ob.afa":"Las familias de la escuela (AFA) están a favor y lo defenderán en el pleno.",
+ "ob.maj":"Ya hay suficientes votos a favor. Faltan {n} días para el pleno.",
+ "ob.ple.ok":"Hoy ha habido pleno en el Ayuntamiento: {p}, {y} a favor, {n} en contra y {a} abstenciones. ¡Aprobado! Pasa por el Ayuntamiento a pagar la obra.",
+ "ob.ple.no":"Hoy ha habido pleno: {p} no ha salido ({y} a favor, {n} en contra, {a} abstenciones). Se puede volver a presentar.",
+ "ob.ple.re":"Hoy había pleno, pero {p} solo tiene {y} votos a favor y hacen falta {n}. El AFA lo vuelve a presentar dentro de tres días: habla con quien duda.",
+ "ob.prom":"Era una promesa de Montse en las elecciones: tiene mucha gente a favor."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -13630,8 +13643,9 @@ function obLot(k){const m={casal:2,glorieta:3,parc:0,monument:1};return LOTC[m[k
 function nvOrder(){const r=srnd(VSEED*3+1);return NVK.map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
 const obName=k=>/^eqn:/.test(k)?t('eqn.'+k.slice(4)):t('ob.k.'+k),obDesc=k=>/^eqn:/.test(k)?t('eqnd.'+k.slice(4)):t('ob.d.'+k),obCost=k=>/^eqn:/.test(k)?EQN[k.slice(4)].c:OBC[k],obCap=k=>{const n=obName(k);return n.charAt(0).toUpperCase()+n.slice(1)};
 // què en pensa cada veí d'una obra: a favor, s'ho ha de pensar, o en contra (sempre n'hi ha prou per aprovar-la si els convences)
-function obStances(k){const r=srnd(VSEED+(OBK.includes(k)?OBK.indexOf(k):matHash(k)%997)*101+13),o={};for(const id of VOTERS){const x=r();o[id]=id==='montse'?'si':x<.42?'si':x<.84?'dubte':'no'}
- if(!VOTERS.some(id=>id!=='montse'&&o[id]==='si')){const id=VOTERS.find(id=>o[id]==='dubte');if(id)o[id]='si'}
+const OBAD={casal:.62,glorieta:.3,'eqn:pista':.04,'eqn:golf':.08};
+function obStances(k){const r=srnd(VSEED+(OBK.includes(k)?OBK.indexOf(k):matHash(k)%997)*101+13),o={},pa=OBAD[k]!=null?OBAD[k]:.22;for(const id of VOTERS){const x=r();o[id]=id==='montse'&&k==='casal'?'si':x<pa?'si':x<pa+.48?'dubte':'no'}
+ if(k==='casal'&&!VOTERS.some(id=>id!=='montse'&&o[id]==='si')){const id=VOTERS.find(id=>o[id]==='dubte');if(id)o[id]='si'}
  let ok=VOTERS.filter(id=>o[id]!=='no').length;for(const id of VOTERS){if(ok>=OBNEED+1)break;if(o[id]==='no'){o[id]='dubte';ok++}}return o}
 const obYes=()=>{const C=obLoad().cur;return C?Object.values(C.v||{}).filter(v=>v===1).length:0};
 // parlar amb un veí mentre hi ha una votació oberta: et diu què vota (o que s'ho pensarà fins demà)
@@ -13640,20 +13654,32 @@ function obVoteTalk(n){if(VIS)return false;const O=obLoad(),C=O.cur;if(!C||C.ph!
  let k;if(st==='si'){k='ob.si.'+id;C.v[id]=1}else if(st==='no'){k='ob.no.'+id;C.v[id]=0}
  else if(v&&v.d!=null&&d>v.d){k='ob.ok.'+id;C.v[id]=1}else if(v&&v.d!=null){k='ob.wait';}else{k='ob.dubte.'+id;C.v[id]={d}}
  obSave();const yes=obYes();DLG=null;
- dialogLines([[id,[k,{p}]]],()=>{vTalk=null;if(C.ph==='vots'&&yes>=OBNEED){C.ph='aprov';obSave();toast(t('ob.approved',{p}),6)}else toast(t('ob.count',{n:yes,m:OBNEED}),3.5);vGoalUI()});return true}
+ dialogLines([[id,[k,{p}]]],()=>{vTalk=null;const dl=Math.max(0,(C.dv||d)-gDay());toast(yes>=OBNEED?t('ob.maj',{n:dl}):t('ob.count',{n:yes,m:OBNEED})+' · '+t('ob.dl',{n:dl}),4);vGoalUI()});return true}
 // el fil del poble: primer el punt de reciclatge, després l'escola i després el casal. Aquests no es voten: són el pas que toca. Després, tot es vota al ple
-function filStep(){try{if(!polOn())return null;const P=polLoad();if(P.may==='ferran'&&P.lv>=2)return null;if(twSt()<2)return 'recic';if(!eqnOk('escola'))return 'escola';if(!casalOn())return 'casal'}catch(e){}return null}
+function filStep(){try{if(!polOn())return null;const P=polLoad();if(P.may==='ferran'&&P.lv>=2)return null;if(twSt()<2)return 'recic';if(!eqnOk('escola'))return 'escola'}catch(e){}return null}
 const PROPW={escola:'montse',casal:'afa',camp:'max',bib:'vera',gr1:'edu',gr2:'edu',gr3:'edu',petanca:'dolors',hipica:'carla',glorieta:'ramon',pista:'edu'};
 // qui la proposa (en gran) i els veïns que ja hi estan a favor (petits, a la vora)
-function obSupHTML(k){const S=obStances(k),w=PROPW[k.replace(/^eqn:/,'')],yes=VOTERS.filter(id=>S[id]==='si'&&id!==w),n=VOTERS.filter(id=>S[id]==='si').length;
+function obSupHTML(k){const S=obStances(k),w=PROPW[k.replace(/^eqn:/,'')],yes=VOTERS.filter(id=>S[id]==='si'&&id!==w).concat(OBPRE[k]||[]),n=VOTERS.filter(id=>S[id]==='si').length+(OBPRE[k]||[]).length;
  const pro=w==='afa'?`<span class="ob-pro afa"><i>AFA</i></span>`:w?`<span class="ob-pro"><img src="${portraitOf(w)}" alt=""></span>`:'';
  return `<span class="ob-sup">${pro}<span class="ob-yes">${yes.map(id=>`<img src="${portraitOf(id)}" alt="${esc(npcName(id))}" title="${esc(npcName(id))}">`).join('')}</span><small>${t('ob.supN',{n,m:OBNEED})}</small></span>`}
 const propWho=k=>{const w=PROPW[k.replace(/^eqn:/,'')];return w==='afa'?t('fil.afa'):w?npcName(w):''};
 function filHTML(){const f=filStep();if(!f)return polOn()?`<h3 class="k-sec">${t('fil.t')}</h3><div class="k-box fil-box"><p>${t('fil.free')}</p></div>`:'';
  // el punt de reciclatge i l'escola van en paral·lel: qui juga tria per on comença; el casal ve després
- const dn={recic:twSt()>=2,escola:eqnOk('escola'),casal:casalOn()},w=f==='recic'&&dn.escola?'recic2':f==='escola'&&(()=>{try{return polLoad().mh!=null}catch(e){return false}})()?'escola3':f;
- return `<h3 class="k-sec">${t('fil.t')}</h3><div class="k-box fil-box"><ol class="fil-l">${['recic','escola','casal'].map(k=>`<li class="${dn[k]?'ok':(k===f||(f==='ini'&&k!=='casal'))?'on':''}">${t('fil.s.'+k)}</li>`).join('')}</ol><p><b>${t('fil.now')}</b> ${t('fil.w.'+w)}</p><p class="k-dim">${t('fil.cond')}</p></div>`}
-function obStart(k){const O=obLoad();if(O.cur)return;const cond=k==='casal'&&filStep()==='casal';O.cur={k,ph:cond?'aprov':'vots',v:{},d:gDay(),cond:cond?1:0};obSave();openObres();toast(t(cond?'fil.go':'ob.go'),6)}
+ const dn={recic:twSt()>=2,escola:eqnOk('escola')},w=f==='recic'&&dn.escola?'recic2':f==='escola'&&(()=>{try{return polLoad().mh!=null}catch(e){return false}})()?'escola3':f;
+ return `<h3 class="k-sec">${t('fil.t')}</h3><div class="k-box fil-box"><ol class="fil-l">${['recic','escola'].map(k=>`<li class="${dn[k]?'ok':(k===f||(f==='ini'&&k!=='casal'))?'on':''}">${t('fil.s.'+k)}</li>`).join('')}</ol><p><b>${t('fil.now')}</b> ${t('fil.w.'+w)}</p><p class="k-dim">${t('fil.cond')}</p></div>`}
+const OBPLE=5,OBPRE={casal:['mohamed']};
+function obStart(k){const O=obLoad();if(O.cur)return;const v={};for(const id of OBPRE[k]||[])v[id]=1;O.cur={k,ph:'vots',v,d:gDay(),dv:gDay()+OBPLE,cond:0};obSave();
+ // la primera proposta que es vota: la Montse explica com funciona
+ if(!O.exp){O.exp=1;obSave();const p=obName(k);$('concScr').classList.remove('on');OBSCR=false;dialogLines([['montse',['ob.ex.0',{p}]],['montse',['ob.ex.1',{n:OBNEED,m:VOTERS.length}]],['montse',['ob.ex.2',{n:OBPLE}]],['montse','ob.ex.3']],()=>{vGoalUI()});return}
+ openObres();toast(t('ob.go'),6)}
+// el dia del ple: es vota a l'Ajuntament. Qui has convençut vota a favor; qui no has anat a veure vota el que ja pensava (els dubtosos s'abstenen)
+function obTally(C){const S=obStances(C.k);let y=0,n=0,a=0;for(const id of VOTERS){const v=(C.v||{})[id];if(v===1)y++;else if(v===0)n++;else if(v&&v.d!=null)a++;else if(S[id]==='si')y++;else if(S[id]==='no')n++;else a++}for(const id of OBPRE[C.k]||[])if((C.v||{})[id]===1)y++;return {y,n,a}}
+function obPle(dd){if(VIS)return;const O=obLoad(),C=O.cur;if(!C||C.ph!=='vots')return;if(C.dv==null){C.dv=dd+3;obSave();return}if(dd<C.dv)return;
+ const r=obTally(C),p=obName(C.k),ok=r.y>=OBNEED;
+ if(ok){C.ph='aprov';obSave();whenFree(()=>showHint(`<p>${t('ob.ple.ok',{p,y:r.y,n:r.n,a:r.a})}</p>`,10,true),900)}
+ else if(C.k==='casal'){C.dv=dd+3;obSave();whenFree(()=>showHint(`<p>${t('ob.ple.re',{p,y:r.y,n:OBNEED})}</p>`,10,true),900)}
+ else{O.cur=null;obSave();whenFree(()=>showHint(`<p>${t('ob.ple.no',{p,y:r.y,n:r.n,a:r.a})}</p>`,10,true),900)}
+ try{vGoalUI()}catch(e){}}
 function obPay(){const O=obLoad(),C=O.cur;if(!C||C.ph!=='aprov')return;const c=obCost(C.k);if(FEAT.town){if(twLoad().cash<twc(c)){toast(t('tw.short',{n:fmtNum(Math.ceil(twc(c)-twLoad().cash))}),3.4);return}twAdd('obra',-c)}else{if(KEN.coins<c){needCoins(c);return}addCoins(-c)}if(/^eqn:/.test(C.k)){const P=polLoad();P.eqn[C.k.slice(4)]={d0:gDay()+gHour()/24};polSave();O.cur=null;obSave();buzz(30);vGridDirty();openObres();return}C.ph='obra';C.d0=gDay()+gHour()/24;obSave();buzz(30);openObres()}
 const obProg=()=>{const C=obLoad().cur;if(!C||C.ph!=='obra')return 0;return clamp((gDay()+gHour()/24-C.d0)/OBD[C.k],0,1)};
 // cada dia: les obres avancen; quan s'acaben, s'inauguren; i de tant en tant algú compra un solar
@@ -13903,7 +13929,9 @@ function openObres(){if(ajLocked()){ONL.scr=false;OBSCR=true;$('concScr').classL
  if(C){const p=obName(C.k),S=obStances(C.k);h+=`<div class="k-box"><h3>${esc(obCap(C.k))}</h3><p class="k-dim">${obDesc(C.k)}</p>${propWho(C.k)?`<p class="k-dim">${t('fil.who',{w:propWho(C.k)})}</p>`:''}`;
   if(C.cond)h+=`<p>${t('fil.condC')}</p>`;
   else if(C.ph==='vots'||C.ph==='aprov'){h+=`<p><b>${t('ob.count',{n:obYes(),m:OBNEED})}</b></p><div class="ob-votes">${VOTERS.map(id=>{const v=(C.v||{})[id],s=v===1?'si':v===0?'no':v&&v.d!=null?'dubte':'';return `<span class="ob-v ob-${s||'res'}"><img src="${portraitOf(id)}" alt=""><b>${npcName(id)}</b><small>${t('ob.st.'+(s||'res'))}</small></span>`}).join('')}</div>`;
-   if(C.ph==='vots')h+=`<p class="k-dim">${t('ob.howto')}</p>`}
+   for(const id of OBPRE[C.k]||[])if((C.v||{})[id]===1)h=h.replace(/<\/div>$/,`<span class="ob-v ob-si"><img src="${portraitOf(id)}" alt=""><b>${npcName(id)}</b><small>${t('ob.st.si')}</small></span></div>`);
+   if(C.k==='casal')h+=`<p class="k-dim">${t('ob.afa')}</p>`;
+   if(C.ph==='vots'){const dl=Math.max(0,(C.dv||gDay())-gDay());h+=`<p><b>${dl?t('ob.dl',{n:dl}):t('ob.dl0')}</b></p><p class="k-dim">${t('ob.how2',{n:OBNEED})}</p><p class="k-dim">${t('ob.howto')}</p>`}}
   if(C.ph==='aprov')h+=`</div><button type="button" class="h-play c-again" data-ob="pay"><b>${t('ob.pay',{c:fmtNum(twc(obCost(C.k)))})}</b></button>`;
   else if(C.ph==='obra'){const p2=obProg(),left=Math.max(1,Math.ceil(OBD[C.k]*(1-p2)));h+=`<div class="ob-bar"><i style="width:${Math.round(p2*100)}%"></i></div><p>${t('ob.left',{n:left})}</p></div>`}
   else h+=`</div><button type="button" class="h-sec c-exit" data-ob="drop">${t('ob.drop')}</button>`}
@@ -13911,7 +13939,7 @@ function openObres(){if(ajLocked()){ONL.scr=false;OBSCR=true;$('concScr').classL
   // després del fil, els equipaments nous també es proposen i es voten al ple
   const eq=fs||!polOn()||(PP&&PP.lv>=2)?[]:Object.keys(EQN).filter(k=>k!=='escola'&&!(PP.eqn[k])&&!(EQN[k].need&&!eqnOk(EQN[k].need))).map(k=>'eqn:'+k);
   const all=todo.concat(eq);
-  if(all.length){h+=all.map(k=>{const cond=k==='casal'&&fs==='casal',d=/^eqn:/.test(k)?EQN[k.slice(4)].d:OBD[k];return `<div class="k-card ob-c"><span class="k-info"><b>${obCap(k)}</b><span class="k-dim">${obDesc(k)}</span>${propWho(k)?`<span class="k-dim">${t('fil.who',{w:propWho(k)})}</span>`:''}${cond?'':obSupHTML(k)}<span class="k-dim">${t('ob.cost',{c:fmtNum(twc(obCost(k))),n:d})}</span><span class="k-dim eq-ben">${t(cond?'fil.tagC':'fil.tagV')}</span></span><button type="button" class="k-buy" data-ob="prop" data-k="${k}">${t(cond?'fil.start':'ob.propose')}</button></div>`}).join('')}
+  if(all.length){h+=all.map(k=>{const cond=false,d=/^eqn:/.test(k)?EQN[k.slice(4)].d:OBD[k];return `<div class="k-card ob-c"><span class="k-info"><b>${obCap(k)}</b><span class="k-dim">${obDesc(k)}</span>${propWho(k)?`<span class="k-dim">${t('fil.who',{w:propWho(k)})}</span>`:''}${k==='casal'?`<span class="k-dim">${t('ob.prom')}</span>`:''}${cond?'':obSupHTML(k)}<span class="k-dim">${t('ob.cost',{c:fmtNum(twc(obCost(k))),n:d})}</span><span class="k-dim eq-ben">${t(cond?'fil.tagC':'fil.tagV')}</span></span><button type="button" class="k-buy" data-ob="prop" data-k="${k}">${t(cond?'fil.start':'ob.propose')}</button></div>`}).join('')}
   else if(fs&&fs!=='casal')B.lock.push(t('fil.lockO'))}
  if(h)(C?B.now:B.todo).push(h);h=hh;
  for(const k of obKs())if(O.done[k]!=null)B.done.push(obCap(k));
@@ -15266,6 +15294,7 @@ function twTick(){try{polTick()}catch(e){}if(!FEAT.town||VIS)return;const T=twLo
   if(typeof ramOn==='function'&&ramOn()){const r=srnd(dd*17+3)(),se=gSeaOf(dd),k=se==='primavera'?1.4:se==='hivern'?.5:1;twAdd('ram',Math.round((3+r*4)*k)+([1,4].includes(gWd(dd))?Math.round((4+r*5)*k):0))}
   if(FEAT.brossa){const K=dxKg(dd),R=K.org+K.pla+K.pap+K.vid+K.reb;if(twSt()>=2){twAdd('abo',-Math.round(K.reb*.05));twAdd('recic',Math.round(K.pla*.09+K.pap*.07+K.vid*.05+K.org*.03))}else twAdd('abo',-Math.round(R*.06))}
   if(FEAT.metge)twAdd('mCon',-Math.round(10*polBudget()));
+  try{obPle(dd)}catch(e){}
   if(polOn()&&gWd(dd)>=5)twAdd('torn',[8,30,70,140][polGr()]||8);
   if(twSt()>=4){const w=gSeaOf(dd)==='hivern',r=srnd(dd*31+7)();twAdd('ski',Math.round(w?(gWd(dd)>=5?70:35)+r*25:(gWd(dd)>=5?18:6)+r*8))}
   if(KEN&&Math.floor(dd/7)!==T.wk){T.wk=Math.floor(dd/7);const p=Math.min(KEN.coins,Math.round(24*polTax()));if(p>0){const pi=Math.round(6*p/10);ecoTag('ibi');addCoins(-pi);ecoTag('brossa');addCoins(-(p-pi));brSkip();twAdd('mine',6*p/10,1);twAdd('res',4*p/10,1)}
