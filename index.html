@@ -14408,7 +14408,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(FEAT.bolets&&near(BOSCSIGN,80))return ['bosc',BOSCSIGN.x,BOSCSIGN.y+30];
  if(FEAT.brossa&&twStR()>=3&&inRect(w,[PISZ[0]-120,PISZ[1]-40,PISZ[2]+60,PISZ[3]+60],0)){const A=pisLift().a;return ['pista',A.x-60,A.y+80]}
  if(FEAT.brossa&&inRect(w,[DUMP[0]-30,DUMP[1]-90,DUMP[2]+30,DUMP[3]+30],0))return ['deix',BRDOOR.x,BRDOOR.y+30];
- if(finOwn('gal')){const z=galZ();if(inRect(w,[z[0]-20,z[1]-50,z[2]+20,z[3]+20],0))return ['gal',(z[0]+z[2])/2,z[1]-40]}
+ if(finOwn('gal')){const z=galZW(),a=((zDeg('gal')||0)%360+360)%360;if(inRect(w,[z[0]-20,z[1]-50,z[2]+20,z[3]+20],0))return ['gal',a===270?z[0]-34:a===90?z[2]+34:(z[0]+z[2])/2,a===180?z[3]+40:a?(z[1]+z[3])/2:z[1]-40]}
  {const m=MASX();if(inRect(w,[m[0]-(upL('casa')>=4?112:0),m[1],m[2],m[3]],0))return ['casa',MASH.x,m[3]+40]}
  if(inRect(w,[TURZ[0]-20,TURZ[1]-50,TURZ[2]+20,TURZ[3]+70],0))return [ramOn()?'tur':'turR',TURDOOR.x,TURDOOR.y+30];
  if(ramOn()&&pastOn()&&inRect(w,[PASTZ[0]-10,PASTZ[1]-10,PASTZ[2]+10,PASTZ[3]+50],0))return ['ramat',(PASTZ[0]+PASTZ[2])/2,PASTZ[3]+30];
@@ -14541,7 +14541,7 @@ function drawFarm(t){const se=L.season||'';drawTur(t);if(!ramOn()){if(finOwn('ga
  if(finOwn('gal'))drawGal(t);try{drawPast()}catch(e){}drawFarmSigns()}
 function drawFarmSigns(){const on=typeof ramOn==='function'&&ramOn(),tap=!!(yardOn&&yardFull);
  if(on){const bz=farmBusyK();const R=(drawFarmSigns.c&&performance.now()-drawFarmSigns.c.t<4000)?drawFarmSigns.c.r:(drawFarmSigns.c={t:performance.now(),r:ramReady()}).r;drawSign((FZ.mk[0]+FZ.mk[2])/2,FZ.barn[1]-26,bz==='mk'?t2('farm.busy'):R.mk.length?t('farm.signR',{s:t2('farm.mkName')}):t2('farm.mkName'),tap,festiu(),R.mk.length?'c':'');drawSign((FZ.sh[0]+FZ.sh[2])/2,FZ.barn[1]-26,bz==='sh'?t2('farm.busy'):R.sh.length?t('farm.signR',{s:t2('farm.esName')}):t2('farm.esName'),tap,festiu(),R.sh.length?'c':'');drawSign((FZ.mk[2]+FZ.sh[0])/2,FZ.sh[3]+92,t2('ram.sign'),tap,0,RAM&&RAM.milk>0.5?'v':'')}
- if(finOwn('gal'))drawSign((galZ()[0]+galZ()[2])/2,galZ()[1]-30,FEAT.galDoor&&GAL&&GAL.lv?t('gal.title')+' · '+t(GAL.dr?'gal.stO':'gal.stC'):t2('gal.title'),tap,0,GAL&&GAL.nest>0?'c':'');
+ if(finOwn('gal'))drawSign((galZW()[0]+galZW()[2])/2,galZW()[1]-30,FEAT.galDoor&&GAL&&GAL.lv?t('gal.title')+' · '+t(GAL.dr?'gal.stO':'gal.stC'):t2('gal.title'),tap,0,GAL&&GAL.nest>0?'c':'');
  if(HIST.dron||(HIST.met&&(HIST.s||0)>=2))drawSign(VZ.max[0]+180,VZ.max[3]+34,t2('dr.sign'),tap)}
 // ---- el galliner ----
 let GAL=null,GALH=[];
@@ -14560,6 +14560,8 @@ function galTick(){if(!GAL)galLoad();const d=GT()/864e5;if(!GAL.t||GAL.t>d+2)GAL
 const HENC=[['#b5652e','#8a4520'],['#f1ece0','#d8d0c0'],['#3a302a','#241d19'],['#d9a441','#b5822a'],['#9a7a5a','#6f553c']];
 // el corral creix amb cada ampliació: més ample cap a llevant i més llarg cap al prat
 function galZ(){const [x0,y0,x1,y1]=FZ.coop,lv=GAL&&GAL.lv||0;return lv>=3?[x0,y0-170,x1+95,y1]:lv>=2?[x0,y0-85,x1+50,y1]:[x0,y0,x1,y1]}
+// el galliner tal com es veu al poble, girat o no: el rectangle que ocupa
+function galZW(){const a=zDeg('gal')||0;if(!a)return galZ();const F=FZ.coop,U=zUnrot(F,a),lv=GAL&&GAL.lv||0,z=lv>=3?[U[0],U[1]-170,U[2]+95,U[3]]:lv>=2?[U[0],U[1]-85,U[2]+50,U[3]]:U,cx=(F[0]+F[2])/2,cy=(F[1]+F[3])/2,r=a*Math.PI/180,P=[[z[0],z[1]],[z[2],z[1]],[z[2],z[3]],[z[0],z[3]]].map(([x,y])=>[cx+(x-cx)*Math.cos(r)-(y-cy)*Math.sin(r),cy+(x-cx)*Math.sin(r)+(y-cy)*Math.cos(r)]);return [Math.min(...P.map(q=>q[0])),Math.min(...P.map(q=>q[1])),Math.max(...P.map(q=>q[0])),Math.max(...P.map(q=>q[1]))]}
 function galHens(){const z=galZ(),n=GAL&&GAL.lv?Math.min(GAL.n,GALCAP[GAL.lv]):0;while(GALH.length<n)GALH.push({x:rnd(z[0]+40,z[2]-30),y:rnd(z[1]+24,z[3]-118),tx:0,ty:0,h:rnd(0,TAU),w:rnd(0,2),pk:0,c:GALH.length%HENC.length});GALH.length=n;return GALH}
 function drawGal(t){if(!GAL)galLoad();if(!drawGal.k||t-drawGal.k>4){drawGal.k=t;galTick();galFox()}galCrow();const z=galZ(),[x0,y0,x1,y1]=z,lv=GAL.lv,se=L.season||'';
  artDraw('gal',lv+se,x0-20,y0-20,x1-x0+50,y1-y0+50,g=>{
@@ -20533,6 +20535,10 @@ function intFloorArt(g,L0){const rr=seeded('int'+INT.k+INT.f);
  for(const w of INT.W){g.strokeStyle='rgba(30,16,6,.3)';g.lineWidth=16;g.beginPath();g.moveTo(w[0]+4,w[1]+5);g.lineTo(w[2]+4,w[3]+5);g.stroke();g.strokeStyle='#d9ccb0';g.lineWidth=15;g.beginPath();g.moveTo(w[0],w[1]);g.lineTo(w[2],w[3]);g.stroke();g.strokeStyle='#f3ead8';g.lineWidth=8;g.beginPath();g.moveTo(w[0],w[1]);g.lineTo(w[2],w[3]);g.stroke()}
  if(cel){g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=22;for(let x=150;x<L0.w;x+=200){g.beginPath();g.moveTo(x,0);g.lineTo(x,L0.h);g.stroke()}g.strokeStyle='rgba(190,175,150,.10)';g.lineWidth=14;for(let x=145;x<L0.w;x+=200){g.beginPath();g.moveTo(x,0);g.lineTo(x,L0.h);g.stroke()}}
  for(const it of L0.items)if(ITK[it.k]&&ITK[it.k].s===0&&it.k!=='porta')intItem(g,it);for(const it of L0.items)if(ITK[it.k]&&ITK[it.k].s!==0)intItem(g,it)}
+// per a l'admin (dissenyador d'interiors): la foto d'una planta, un moble sol i les coses on no s'arriba
+function admIntPic(k,f,L0){const sv=INT;INT={k,f,L:L0,W:intWalls(L0)};try{const q=1.5,c=document.createElement('canvas');c.width=(L0.w+80)*q;c.height=(L0.h+80)*q;const g=c.getContext('2d');g.setTransform(q,0,0,q,40*q,40*q);intFloorArt(g,L0);for(const it of L0.items)if(it.k==='porta'||it.k==='llum'){if(it.k==='porta')intItem(g,it)}return c.toDataURL('image/jpeg',.88)}finally{INT=sv}}
+function admIntSpr(it,th){const R=intR(it),q=2,c=document.createElement('canvas'),w=R[2]-R[0]+40,h=R[3]-R[1]+40;c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.setTransform(q,0,0,q,(20-R[0])*q,(20-R[1])*q);intItem(g,it);return {u:c.toDataURL('image/png')}}
+function admIntChk(k,f,L0){const sv=INT;INT={k,f,L:L0,W:intWalls(L0),q:{x:0,y:0}};try{intGrid();const E=L0.items.find(i=>i.k==='porta')||L0.items.find(i=>i.k==='escala');if(!E)return '[]';const R=intR(E),p=intFree((R[0]+R[2])/2,E.k==='porta'?R[1]-24:R[3]+24);INT.q.x=p[0];INT.q.y=p[1];const o=[];L0.items.forEach((it,i)=>{if(!ITK[it.k]||!ITK[it.k].a)return;const Q=intR(it),P=intPath((Q[0]+Q[2])/2,(Q[1]+Q[3])/2),e=P[P.length-1]||p;if(Math.hypot(Math.max(Q[0]-e[0],0,e[0]-Q[2]),Math.max(Q[1]-e[1],0,e[1]-Q[3]))>34)o.push(i)});return JSON.stringify(o)}finally{INT=sv}}
 // finestres: a les parets de fora de la planta
 const intWin=L0=>INT.f!=='planta'?[]:[[L0.w*.2,-1],[L0.w*.8,-1],[-1,L0.h*.36],[-1,L0.h*.76],[L0.w+1,L0.h*.3]];
 function intDraw(tm){const now=performance.now(),dt=Math.min(.05,(now-(INT.lt||now))/1000);INT.lt=now;if(!DLG&&!document.querySelector('.ov.on'))intStep(dt);
