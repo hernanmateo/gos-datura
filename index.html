@@ -12759,8 +12759,10 @@ const vFont=(x,y,m)=>!!(L&&L.casa)&&Math.hypot(x-(VZ.plaza[0]+VZ.plaza[2])/2,y-(
 // tots els objectes del poble i del pati són sòlids: bancs, arbres, el foc, la llenya, les cames, els cuencos, el cementiri...
 // c: cercle [x,y,r] · r: rectangle [x0,y0,x1,y1] · s: segment (mur) [x0,y0,x1,y1]
 let VSOL=null,VSOL_K='';
-function vSolids(){if(!L||!L.casa)return [];const k=(conVis()?'c':'')+['cama','hogar','vet','juego','pienso','casa'].map(upL).join('')+':'+((KEN&&KEN.esq&&KEN.esq.length)|0)+':'+obRects().map(r=>r.join(',')).join(';');if(VSOL&&VSOL_K===k)return VSOL;VSOL_K=k;const o=FEAT.metge&&conVis()?[{r:CONZ}]:[],P=VZ.plaza,c=L.casa,[fx,fy]=c.fuego;
+function vSolids(){if(!L||!L.casa)return [];const k=(conVis()?'c':'')+['cama','hogar','vet','juego','pienso','casa'].map(upL).join('')+':'+((KEN&&KEN.esq&&KEN.esq.length)|0)+':'+obRects().map(r=>r.join(',')).join(';')+':'+(FEAT.brossa?twSt()+RECZ.join(','):'');if(VSOL&&VSOL_K===k)return VSOL;VSOL_K=k;const o=FEAT.metge&&conVis()?[{r:CONZ}]:[],P=VZ.plaza,c=L.casa,[fx,fy]=c.fuego;
  for(const b of VBANCS){const a=(b[4]||0)*Math.PI/180,c=Math.cos(a)*30,sn=Math.sin(a)*30;o.push({s:[b[0]-c,b[1]-sn,b[0]+c,b[1]+sn]})}try{for(const w of bevWalls())o.push({s:w.slice(0,4)})}catch(e){}o.push({r:BARZ()});
+ // la tanca del punt de reciclatge: només s'hi entra per la porta de baix
+ try{if(FEAT.brossa&&twSt()>=2){const R=RECZ,gx=(R[0]+R[2])/2;o.push({s:[R[0],R[1],R[2],R[1]]},{s:[R[0],R[1],R[0],R[3]]},{s:[R[2],R[1],R[2],R[3]]},{s:[R[0],R[3],gx-36,R[3]]},{s:[gx+36,R[3],R[2],R[3]]})}}catch(e){}
  for(const px of [P[0]+70,P[2]-70])o.push({c:[px,(P[1]+P[3])/2,16]});
  o.push({c:[fx,fy,30]});
  const uc=Math.min(3,upL('cama')),uh=Math.min(3,upL('hogar')),uv=Math.min(3,upL('vet')),uj=Math.min(3,upL('juego'));
@@ -12819,6 +12821,7 @@ function vGrid(){const key=L.file+':'+veraHere()+':'+vSolids().length+':'+obs.le
 const vCell=(x,y)=>[clamp(Math.floor((x-VX0)/VG),0,VC-1),clamp(Math.floor((y-VY0)/VG),0,VR-1)];
 const VNB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 // A*: por la hierba también se va, pero por los caminos cuesta menos (en Quim va por donde iría cualquiera)
+let VCUR=null,VCUR_K='';function vCurves(){const k=VPATHS.length+':'+VPATHS.reduce((a,v)=>a+v.length+(v[0]?v[0][0]+v[0][1]:0),0);if(VCUR&&VCUR_K===k)return VCUR;VCUR_K=k;VCUR=VPATHS.filter(v=>v.length>1).map(v=>{let p;try{p=pathSample(v,10)}catch(e){p=v}let b=[1e9,1e9,-1e9,-1e9];for(const q of p){b=[Math.min(b[0],q[0]-40),Math.min(b[1],q[1]-40),Math.max(b[2],q[0]+40),Math.max(b[3],q[1]+40)]}return {p,b}});return VCUR}
 function vPath(tx,ty,sx,sy){vGrid();if(ROTON){const q=zW(tx,ty);tx=q[0];ty=q[1]}if(sx==null){sx=QM.x;sy=QM.y}const [si,sj]=vCell(sx,sy);let [ti,tj]=vCell(tx,ty);
  if(VGRID[ti+tj*VC]===1){let best=null,bd=1e9;for(let j=Math.max(0,tj-8);j<Math.min(VR,tj+9);j++)for(let i=Math.max(0,ti-8);i<Math.min(VC,ti+9);i++)if(VGRID[i+j*VC]!==1){const d=(i-ti)**2+(j-tj)**2;if(d<bd){bd=d;best=[i,j]}}if(!best)return [];[ti,tj]=best;tx=VX0+ti*VG+VG/2;ty=VY0+tj*VG+VG/2}
  const NN=VC*VR,dist=new Float32Array(NN).fill(1e9),prev=new Int32Array(NN).fill(-1),s0=si+sj*VC,goal=ti+tj*VC,H=[];
@@ -12831,6 +12834,9 @@ function vPath(tx,ty,sx,sy){vGrid();if(ROTON){const q=zW(tx,ty);tx=q[0];ty=q[1]}
    if(di&&dj&&(VGRID[ci+di+cj*VC]===1||VGRID[ci+(cj+dj)*VC]===1))continue;const nd=d+l*(VGRID[n]===2?1:VGRID[n]===3?.75:1.8);if(nd<dist[n]){dist[n]=nd;prev[n]=c;push(n,nd+hh(n))}}}
  if(prev[goal]<0)return [{x:tx,y:ty}];
  let pts=[];for(let c=goal;c!==s0;c=prev[c])pts.unshift([VX0+(c%VC)*VG+VG/2,VY0+((c/VC)|0)*VG+VG/2]);pts.pop();pts.push([tx,ty]);pts.unshift([sx,sy]);
+ // pel camí, se segueix la corba que es dibuixa (no l'escala de la quadrícula): cada punt sobre el camí s'enganxa a la seva línia central
+ try{const S=vCurves();if(S.length){pts=pts.map((p,k)=>{if(k===0||k===pts.length-1)return p;const [ci,cj]=vCell(p[0],p[1]);if(VGRID[ci+cj*VC]!==2)return p;let bd=40,bp=null;for(const C of S){const b=C.b;if(p[0]<b[0]||p[0]>b[2]||p[1]<b[1]||p[1]>b[3])continue;const P=C.p;for(let i=0;i<P.length-1;i++){const r=segDist(p[0],p[1],P[i][0],P[i][1],P[i+1][0],P[i+1][1]);if(r[0]<bd){bd=r[0];bp=[r[1],r[2]]}}}return bp||p});
+  const o=[pts[0]];for(let k=1;k<pts.length;k++){const q=o[o.length-1];if(Math.hypot(pts[k][0]-q[0],pts[k][1]-q[1])>=9||k===pts.length-1)o.push(pts[k])}pts=o}}catch(e){}
  // se redondea (Chaikin): curvas suaves, nada de ángulos rectos
  for(let it=0;it<3;it++){if(pts.length<3)break;const o=[pts[0]];for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(pts[pts.length-1]);pts=o}
  // els pals prims (fanals) no tallen el pas, però s'esquiven per un pam
@@ -15041,7 +15047,8 @@ const brSep=()=>twSt()>=2,brTypes=()=>brSep()?BRT:['mix'],brCap=k=>k==='mix'?1.4
 const brTonight=d=>gWd(d==null?gDay():d)===5?[]:brSep()?BRCAL[gWd(d==null?gDay():d)]:['mix'];
 function brPut(k,n){const B=brLoad();if(!brSep())k='mix';const c=brCap(k),v=(B.lv[k]||0)+n;if(v>c){B.over=Math.min(6,(B.over||0)+v-c);B.ot=B.ot||{};B.ot[k]=(B.ot[k]||0)+v-c;B.lv[k]=c}else B.lv[k]=v}
 // on va en Quim a llençar les bosses: amb punt de reciclatge, davant dels contenidors; si no, a la pila de l'abocador
-const brDest=()=>brSep()?{x:RECZ[0]+110,y:RECZ[1]-80}:{x:BRDOOR.x,y:BRDOOR.y+30};
+// amb reciclatge s'entra pel portal de baix i es llença davant dels contenidors; sense, des de la porta de l'abocador
+const brDest=()=>brSep()?{x:(RECZ[0]+RECZ[2])/2,y:Math.min(RECZ[1]+150,RECZ[3]-40)}:{x:BRDOOR.x,y:BRDOOR.y+30};
 const brBinAt=k=>{const i=['pla','pap','vid','org','reb'].indexOf(k);return i<0?null:{x:RECZ[0]+30+i*60+23,y:RECZ[1]+44}};
 // el que compres ve embolicat: plàstic i paper
 function brSpend(){if(!FEAT.brossa||VIS||!KEN)return;const B=brLoad();if(B.lc==null){B.lc=KEN.coins;return}const s=B.lc-KEN.coins;B.lc=KEN.coins;if(s>0){brPut('pla',Math.min(.1,s/1600));brPut('pap',Math.min(.06,s/2600));brSave()}}
@@ -15099,13 +15106,15 @@ function drawDeix(tm){if(!FEAT.brossa)return;const st=twStR(),r=srnd(77);
   ctx.fillStyle='#e8e4da';ctx.fillRect(D[0]+330,D[1]+150,34,48);ctx.fillStyle='#bdb8ac';ctx.fillRect(D[0]+330,D[1]+170,34,3);
   for(let i=0;i<5;i++)brFlies(D[0]+150+i*170,D[1]+120+(i%2)*200,9,tm+i,70);
   for(let i=0;i<4;i++)brStink(D[0]+220+i*200,D[1]+200+(i%2)*150,tm+i*.3);
+  {const x=BRDOOR.x,y=BRDOOR.y;ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x-38,y-2,8,10);ctx.fillRect(x+32,y-2,8,10);ctx.fillStyle='#5a4a32';ctx.fillRect(x-40,y-6,8,12);ctx.fillRect(x+32,y-6,8,12);ctx.save();ctx.translate(x-36,y);ctx.rotate(-1.1);for(let k=0;k<8;k++){ctx.fillStyle=k%2?'#f4f0e6':'#c8382e';ctx.fillRect(k*8,-2.5,8,5)}ctx.restore();ctx.strokeStyle='rgba(120,100,70,.5)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(x-80,y);ctx.lineTo(x-40,y);ctx.moveTo(x+40,y);ctx.lineTo(x+80,y);ctx.stroke();ctx.setLineDash([])}
   drawSign(BRDOOR.x,BRDOOR.y-34,t('br.dump'),1)}
  if(st===1){obBuilding(RECZ,twProg(),()=>drawRecic(tm,1),tm);drawSign((RECZ[0]+RECZ[2])/2,RECZ[1]-24,t('br.recic'),1)}
  if(st>=2)drawRecic(tm);
  if(st===3)obBuilding(PISZ,twProg(),()=>drawPista(tm),tm);
  if(st>=4)drawPista(tm)}
 function drawRecic(tm,noSign){const R=RECZ;ctx.fillStyle='#b8b2a2';ctx.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.fillStyle='rgba(255,255,255,.12)';for(let x=R[0]+10;x<R[2];x+=22)for(let y=R[1]+10;y<R[3];y+=22)ctx.fillRect(x,y,3,3);
- fenceRect(R);const cs=['pla','pap','vid','org','reb'];cs.forEach((k,i)=>{const x=R[0]+30+i*60,y=R[1]+40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,46,70);ctx.fillStyle=BRC[k];ctx.fillRect(x,y,46,70);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y,46,10);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+10,y+20,26,4)});
+ {const gx=(R[0]+R[2])/2,G=36;ctx.fillStyle='#a49c8a';ctx.fillRect(gx-G,R[3]-30,G*2,40);ctx.strokeStyle='#8a6a42';ctx.lineWidth=3;ctx.lineCap='round';for(const o of [-3,3]){ctx.beginPath();ctx.moveTo(gx-G,R[3]+o);ctx.lineTo(R[0],R[3]+o);ctx.lineTo(R[0],R[1]+o);ctx.lineTo(R[2],R[1]+o);ctx.lineTo(R[2],R[3]+o);ctx.lineTo(gx+G,R[3]+o);ctx.stroke()}
+  ctx.fillStyle='#5a4a32';for(const sx of [-1,1]){ctx.fillRect(gx+sx*G-4,R[3]-6,8,12)}ctx.strokeStyle='#7d8a8f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(gx-G,R[3]);ctx.lineTo(gx-G-6,R[3]+30);ctx.moveTo(gx+G,R[3]);ctx.lineTo(gx+G+6,R[3]+30);ctx.stroke()}const cs=['pla','pap','vid','org','reb'];cs.forEach((k,i)=>{const x=R[0]+30+i*60,y=R[1]+40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,46,70);ctx.fillStyle=BRC[k];ctx.fillRect(x,y,46,70);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y,46,10);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+10,y+20,26,4)});
  hut(R[2]-110,R[3]-90,90,62,'#7a8a5a');for(let i=0;i<3;i++){ctx.fillStyle='#4f8a3a';ctx.beginPath();ctx.arc(R[0]+40+i*36,R[3]-24,13,0,TAU);ctx.fill()}
  if(!noSign)drawSign((R[0]+R[2])/2,R[1]-24,t('br.recic'),1)}
 // la pista: a l'hivern, neu, telesquí i gent esquiant; la resta de l'any, baixada en bici (primavera i tardor) o trineu d'herba (estiu)
@@ -15236,7 +15245,7 @@ function brBagsDraw(tm){const B=brLoad(),n=B.carry|0;
    if(q<1){done=false;const x=BRTH.x+(g.x-BRTH.x)*q,y=BRTH.y+(g.y-BRTH.y)*q-Math.sin(q*Math.PI)*(g.inb?80:55);brBag(x,y,i,q*6,g.k);return}
    if(!g.hit){g.hit=1;brThud();buzz(12)}const p=T-i*.38-.55;if(g.inb){if(p<.35){done=false;ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(g.x-23,g.y-6,46,5*(1-p/.35))}return}if(p<2.2){done=false;brBag(g.x,g.y,i,0,g.k);if(p<.5){ctx.strokeStyle=`rgba(200,180,150,${.6*(1-p/.5)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(g.x,g.y+3,10+p*40,5+p*16,0,0,TAU);ctx.stroke()}}});
   if(done){BRTH=null;brCarryDone()}}}
-function brCarryDone(){const B=brLoad(),n=B.over;B.over=0;brSave();hap('ok');toast(t(twSt()>=2?'br.carriedR':'br.carried'),3.4)}
+function brCarryDone(){const B=brLoad(),n=B.over;B.over=0;brSave();hap('ok');try{if(brSep()&&QM&&inRect(QM,RECZ,0))setTimeout(()=>{if(QM&&!QM.goal)vGo((RECZ[0]+RECZ[2])/2,RECZ[3]+60)},500)}catch(e){}toast(t(twSt()>=2?'br.carriedR':'br.carried'),3.4)}
 // ---- què en diuen els veïns ----
 // la càmera va un moment a mirar allò de què parlen, i torna a poc a poc
 let CAMLOOK=null,CAMBACK=0;function camLook(x,y){if(!yardFull)return;CAMLOOK={x,y,a:0};CAMBACK=2.5}
