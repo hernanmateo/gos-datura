@@ -11645,6 +11645,8 @@ function molTop(tm){const g=ctx;
  if(gr<1){// la grua i el camió
   g.strokeStyle='#e0a020';g.lineWidth=4;g.beginPath();g.moveTo(x-60,y+40);g.lineTo(x-60+90*gr,y-40*gr);g.stroke();g.fillStyle='#e0a020';g.fillRect(x-80,y+34,40,18);g.fillStyle='#c84a2a';g.fillRect(x+40,y+30,48,20);g.fillStyle='#ddd';g.fillRect(x+40,y+30,14,20);return}
  const a0=tm*1.4;molSnd(a0);g.fillStyle='#f4f4f2';g.save();g.translate(x,y);g.fillRect(-9,-6,18,12);for(let k=0;k<3;k++){g.save();g.rotate(a0+k*TAU/3);g.beginPath();g.moveTo(0,-3);g.lineTo(96,-1);g.lineTo(96,1.6);g.lineTo(0,4);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.15)';g.lineWidth=1;g.stroke();g.restore()}g.fillStyle='#d8d8d4';g.beginPath();g.arc(0,0,4,0,TAU);g.fill();g.restore();
+ // la balisa: una llum vermella intermitent dalt de la góndola, que marca l'alçada als avions (de dia i de nit)
+ {const on=(tm%2)<.9;g.fillStyle=on?'#ff2a1a':'#6a1a14';g.beginPath();g.arc(x,y+6,2,0,TAU);g.fill();if(on){const nk=typeof nightK==='function'?nightK():0,R=8+16*nk,gl=g.createRadialGradient(x,y+6,0,x,y+6,R);gl.addColorStop(0,`rgba(255,50,30,${.45+.35*nk})`);gl.addColorStop(1,'rgba(255,50,30,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y+6,R,0,TAU);g.fill()}}
  g.fillStyle='rgba(0,0,0,.12)';g.save();g.translate(x+40,y+30);for(let k=0;k<3;k++){g.save();g.rotate(a0+k*TAU/3);g.fillRect(0,-2,90,4);g.restore()}g.restore()}
 // ---------- les pancartes (un botó: mantén premut per pintar quan el pinzell passa per sobre de les lletres) i la consulta ----------
 let PAN=null;
@@ -21908,8 +21910,9 @@ function drawVNight(t){let k=0;if(CONC){if(!CONC.night)return;k=1}else if(L.casa
   HOUSES.forEach((hh,i)=>{if(hh.kind==='paller'||hh.kind==='caseta'||hh.kind==='font')return;const lv=houseLit(i);if(lv<=0)return;const y=hh.y+hh.h/2+14;hole(hh.x,y,130,.7*lv);glow.push([hh.x,y,90,.26*lv])});
   for(const kz of ['shop','toys','vet'])if(shopOpenK(kz)){const z=VZ[kz],x=(z[0]+z[2])/2;hole(x,z[1]+30,200,.85);glow.push([x,z[1]+30,130,.3])}
   {const a=VZ.ajunt;hole((a[0]+a[2])/2,a[3]+20,200,.8);hole((a[0]+a[2])/2,a[1]-10,90,.7)}
-  const stad=(M,cx,cy,r)=>{for(const [x,y] of M){hole(x,y,r*.5,1);for(const f of [.3,.6]){const px=x+(cx-x)*f,py=y+(cy-y)*f;hole(px,py,r,1)}const px=x+(cx-x)*.4,py=y+(cy-y)*.4;glow.push([px,py,r*1.05,.55,'240,248,255']);glow.push([x,y,r*.3,.9,'255,255,255'])}};
-  if(stadOn()){const z=VZ.camp;stad(CAMPM(),(z[0]+z[2])/2,(z[1]+z[3])/2,420)}if(hipLit()&&stadOn())stad(HIPF(),(HIPA[0]+HIPA[2])/2,(HIPA[1]+HIPA[3])/2,250);if(typeof brTruck==='function'){const P=brTruck();if(P){hole(P.x,P.y,190,.85);glow.push([P.x,P.y,110,.3])}if(twSt()>=2){hole((RECZ[0]+RECZ[2])/2,RECZ[1],160,.6)}}if(mxBuilt()){for(const [x,y] of MAXL()){hole(x,y,170,.85);glow.push([x,y,110,.22])}{const [fx,fy]=maxFC(),z=VZ.max;hole(fx-(z[2]-z[0])*.22,fy,240,.6);hole(fx+(z[2]-z[0])*.22,fy,240,.6)}}
+  const stad=(M,cx,cy,r)=>{for(const [x,y] of M){hole(x,y,r*.22,.9);for(const f of [.35,.65]){const px=x+(cx-x)*f,py=y+(cy-y)*f;hole(px,py,r*.8,.9)}const px=x+(cx-x)*.5,py=y+(cy-y)*.5;glow.push([px,py,r*.85,.16,'235,244,255']);glow.push([x,y,r*.14,.6,'255,255,255'])}};
+  try{if(FEAT.moli&&HIST.mol&&molGrow()>=1&&(T%2)<.9){const bx=MOLP.x,by=MOLP.y+19;hole(bx,by,50,.9);glow.push([bx,by,70,.75,'255,45,25']);glow.push([bx,by,14,1,'255,120,100'])}}catch(e){}
+  if(stadOn()){const z=VZ.camp;stad(CAMPM(),(z[0]+z[2])/2,(z[1]+z[3])/2,420);glow.wr=[z]}if(hipLit()&&stadOn()){stad(HIPF(),(HIPA[0]+HIPA[2])/2,(HIPA[1]+HIPA[3])/2,250);(glow.wr=glow.wr||[]).push(HIPA)}if(typeof brTruck==='function'){const P=brTruck();if(P){hole(P.x,P.y,190,.85);glow.push([P.x,P.y,110,.3])}if(twSt()>=2){hole((RECZ[0]+RECZ[2])/2,RECZ[1],160,.6)}}if(mxBuilt()){for(const [x,y] of MAXL()){hole(x,y,170,.85);glow.push([x,y,110,.22])}{const [fx,fy]=maxFC(),z=VZ.max;hole(fx-(z[2]-z[0])*.22,fy,240,.6);hole(fx+(z[2]-z[0])*.22,fy,240,.6)}}
   if(cmpLit()){for(const [x,y] of CMPL()){hole(x,y,150,.8);glow.push([x,y,95,.24])}}
   banqHoles(hole,glow);sjHoles(hole,glow);try{fyHoles(hole,glow)}catch(e){}try{obHoles(hole,glow)}catch(e){}
   if(festaNit()&&!fyDark()){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2;hole(cx,cy,330,.9);glow.push([cx,cy,260,.28]);const O=obLoad();if(O.done.glorieta!=null){const G=obLot('glorieta');hole((G[0]+G[2])/2,(G[1]+G[3])/2,200,.85)}}
@@ -21917,6 +21920,7 @@ function drawVNight(t){let k=0;if(CONC){if(!CONC.night)return;k=1}else if(L.casa
   if(yardOn){if(QM&&yardFull){hole(QM.x,QM.y,170,.85);glow.push([QM.x,QM.y,110,.22])}for(const n of NPCS)if(!n.only||n.only())hole(n.x,n.y,80,.4)}
   else{for(const d of dogs)hole(d.x,d.y,d.hab==='nocturno'?320:220,.9);if(F.n)hole(F.cx,F.cy,F.r+120,.55);if(SH)hole(SH.x,SH.y,180,.85);hole(PENC.x,PENC.y,220,.7)}}
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='multiply';ctx.fillStyle=CONC?'#c4d0e0':k>=1?'#8fa5c0':'#c7d0de';ctx.fillRect(0,0,vw,vh);ctx.globalCompositeOperation='source-over';ctx.drawImage(vnC,0,0,vw,vh);ctx.restore();
+ if(glow.wr){ctx.globalCompositeOperation='screen';ctx.fillStyle=`rgba(225,236,255,${.1*k})`;for(const [a0,b0,a1,b1] of glow.wr)ctx.fillRect(a0,b0,a1-a0,b1-b0);ctx.globalCompositeOperation='source-over'}
  for(const [x,y,r,a,cl] of glow){const c0=cl||'255,196,120',gr=ctx.createRadialGradient(x,y,0,x,y,r);ctx.globalCompositeOperation=cl?'screen':'source-over';gr.addColorStop(0,`rgba(${c0},${a*k})`);gr.addColorStop(1,`rgba(${c0},0)`);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}ctx.globalCompositeOperation='source-over';
  if(!CONC&&L.casa){drawFestaTop(t);drawSJTop(t);try{drawFyTop(t)}catch(e){}drawBanqTop(t)}}
 // los focos del concurso: torres en las esquinas del campo; de noche iluminan todo como en un estadio
