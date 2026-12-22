@@ -7374,7 +7374,15 @@ const I18N_ES=/*ES-INICIO*/{
  "rcp.town":"El Ayuntamiento",
  "rcp.twIn":"ha ingresado",
  "rcp.twOut":"ha gastado",
- "rcp.twCash":"en caja"}/*ES-FIN*/;
+ "rcp.twCash":"en caja",
+ "qn.banT":"Carteles de las quinas",
+ "qn.banN":"El AFA te pide una mano: pinta un cartel para colgar en las balas de paja de las entradas del pueblo. Ya hay {n} de {m}.",
+ "qn.ban.0":"QUINAS DE NAVIDAD",
+ "qn.ban.1":"VEN A LAS QUINAS",
+ "qn.ban.2":"PREMIOS PARA TODOS",
+ "qn.banOk":"Cartel terminado: {p} % bien pintado. Ya lo cuelgan en las balas de paja ({n} de {m}). Cuanto más bonitos, más gente viene a las quinas.",
+ "rcp.lambs":"Corderos nacidos",
+ "rcp.chicks":"Pollitos nacidos"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11467,6 +11475,8 @@ function molResult(){const M=HIST.mol;if(!M||M.st!==3||DLG||uiBusy()||!yardFull)
  if(M.res){M.st=5;M.how='c';M.b0=gDay()+1;rotLog('molY')}else{M.st=9;rotLog('molN');try{const P=polLoad();P.mood=Math.min(98,(P.mood||76)+4);polSave()}catch(e){}}histSave();
  dialogLines([['narr',['mol.res.0',{p:M.pct}]],['montse',M.res?'mol.res.y':'mol.res.n'],['quim',M.res?'mol.res.yq':'mol.res.nq']],()=>{vTalk=null;vGoalUI()},'pueblo')}
 const molGoal=()=>{const M=HIST.mol;if(!M||!FEAT.moli)return null;if(M.st===1&&gDay()===M.eng&&gHour()<20)return 'mol.g.eng';if(M.st===3)return gDay()>=M.vote?'mol.g.vote':'mol.g.ban';return null};
+setInterval(()=>{try{if(!qnPostOk()||!yardFull||DLG||uiBusy())return;const A=afaLoad(),d=gDay(),h=gHour();if(A.qph===d||h<9||h>=21)return;A.qph=d;afaSave();showHint(`<p class="story-k">${t('qn.banT')}</p><p>${t('qn.banN',{n:(A.qpost||[]).length,m:QNBAL.length})}</p><button type="button" class="k-buy" data-qnpan="1">${t('mol.paint')}</button>`,14,true);hint.classList.add('tap')}catch(e){}},4000);
+document.addEventListener('click',e=>{if(e.target.closest('[data-qnpan]')){hideHint();openPan('qn')}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-molpan]')&&$('bar').classList.contains('on'))$('bar').classList.remove('on');if(e.target.closest('[data-molgo]')){hideHint();vGo(MOLT.x,MOLT.y+40);return}if(e.target.closest('[data-molvote]')){hideHint();openPan('vote');return}if(e.target.closest('[data-molpan]')){hideHint();openPan('ban')}});
 // el dibuix: els enginyers a la plaça, i el molí al bosc (grua i obres, després les pales girant)
 function molDraw(tm){if(!FEAT.moli||!HIST.mol)return;const g=ctx;
@@ -11493,15 +11503,18 @@ function molTop(tm){const g=ctx;
  g.fillStyle='rgba(0,0,0,.12)';g.save();g.translate(x+40,y+30);for(let k=0;k<3;k++){g.save();g.rotate(a0+k*TAU/3);g.fillRect(0,-2,90,4);g.restore()}g.restore()}
 // ---------- les pancartes (un botó: mantén premut per pintar quan el pinzell passa per sobre de les lletres) i la consulta ----------
 let PAN=null;
-function openPan(m){const M=HIST.mol;if(!M||M.st!==3)return;if(m==='ban'&&(M.bd===gDay()||(M.ban||[]).length>=3)){toast(t((M.ban||[]).length>=3?'mol.ban3':'mol.banDay'),3.5);return}
+// els cartells de les quines: el mateix minijoc de pintar; cada cartell que pintes es penja a unes bales de palla de les entrades del poble
+const qnPostOk=()=>{try{const A=afaLoad();return qnPromo()&&!qnDay()&&(A.qpost||[]).length<QNBAL.length&&A.qpd!==gDay()}catch(e){return false}};
+function openPan(m){if(m==='qn'){if(!qnPostOk())return;openPanTxt('qn',t('qn.ban.'+((afaLoad().qpost||[]).length%3)),t('qn.banT'));return}const M=HIST.mol;if(!M||M.st!==3)return;if(m==='ban'&&(M.bd===gDay()||(M.ban||[]).length>=3)){toast(t((M.ban||[]).length>=3?'mol.ban3':'mol.banDay'),3.5);return}
  $('pan').classList.add('on');$('paTitle').textContent=t(m==='vote'?'mol.voteT':'mol.banT');const B=$('paBody');
  if(m==='vote'){PAN=null;B.innerHTML=`<div class="pa-wrap"><p class="k-note">${t('mol.voteQ')}</p><div class="pa-vote"><button type="button" class="k-buy" data-mv="1">${t('mol.yes')}</button><button type="button" class="k-buy" data-mv="0">${t('mol.no')}</button></div></div>`;return}
- const i=(M.ban||[]).length,txt=t('mol.s.'+i);B.innerHTML=`<div class="pa-wrap"><p class="k-note">${t('mol.banH')}</p><canvas id="paCv" width="680" height="300"></canvas><p class="pa-sc" id="paSc"></p><button type="button" class="pa-big" id="paBtn">${t('mol.paint')}</button></div>`;
+ openPanTxt('ban',t('mol.s.'+(M.ban||[]).length))}
+function openPanTxt(m,txt,ttl){$('pan').classList.add('on');if(ttl)$('paTitle').textContent=ttl;const B=$('paBody');B.innerHTML=`<div class="pa-wrap"><p class="k-note">${t('mol.banH')}</p><canvas id="paCv" width="680" height="300"></canvas><p class="pa-sc" id="paSc"></p><button type="button" class="pa-big" id="paBtn">${t('mol.paint')}</button></div>`;
  const cv2=$('paCv'),g=cv2.getContext('2d'),W=680,H=300,mk=document.createElement('canvas');mk.width=W;mk.height=H;const mg=mk.getContext('2d');
  let fs=150;mg.font=`900 ${fs}px Outfit,system-ui,sans-serif`;const words=txt.split(' ');let lines=[txt];if(mg.measureText(txt).width>W-40){const h2=Math.ceil(words.length/2);lines=[words.slice(0,h2).join(' '),words.slice(h2).join(' ')]}
  fs=Math.min(150,Math.floor((W-50)/Math.max(...lines.map(l=>mg.measureText(l).width/150)))) ;fs=Math.min(fs,lines.length>1?110:150);mg.font=`900 ${fs}px Outfit,system-ui,sans-serif`;mg.textAlign='center';mg.textBaseline='middle';mg.fillStyle='#000';lines.forEach((l,k)=>mg.fillText(l,W/2,H/2+(k-(lines.length-1)/2)*fs*1.02));
  const md=mg.getImageData(0,0,W,H).data,col=new Uint8Array(W);let tc=0;for(let x=0;x<W;x++){for(let y=0;y<H;y+=3)if(md[(y*W+x)*4+3]>40){col[x]=1;break}tc+=col[x]}
- PAN={x:0,hold:false,good:0,bad:0,tc,col,done:false,last:performance.now(),g,mk,W,H,paint:document.createElement('canvas')};PAN.paint.width=W;PAN.paint.height=H;
+ PAN={m,x:0,hold:false,good:0,bad:0,tc,col,done:false,last:performance.now(),g,mk,W,H,paint:document.createElement('canvas')};PAN.paint.width=W;PAN.paint.height=H;
  const btn=$('paBtn'),on=v=>e=>{e.preventDefault();if(PAN)PAN.hold=v};btn.addEventListener('pointerdown',on(true));btn.addEventListener('pointerup',on(false));btn.addEventListener('pointerleave',on(false));btn.addEventListener('pointercancel',on(false));
  requestAnimationFrame(panLoop)}
 function panLoop(now){const P=PAN;if(!P||P.done||!$('pan').classList.contains('on'))return;const dt=Math.min(.05,(now-P.last)/1000);P.last=now;const sp=P.W/7.5;const x0=P.x;P.x+=sp*dt;
@@ -11510,6 +11523,9 @@ function panLoop(now){const P=PAN;if(!P||P.done||!$('pan').classList.contains('o
   if(!P.col[Math.floor(P.x)]){pg.fillStyle='rgba(200,48,42,.55)';for(let k=0;k<3;k++){pg.beginPath();pg.arc(P.x+(Math.random()-.5)*10,P.H*.5+(Math.random()-.5)*P.H*.7,2+Math.random()*4,0,TAU);pg.fill()}}}
  const g=P.g;g.fillStyle='#f6f1e4';g.fillRect(0,0,P.W,P.H);g.strokeStyle='rgba(58,38,25,.25)';g.lineWidth=2;g.globalAlpha=.25;g.drawImage(P.mk,0,0);g.globalAlpha=1;g.drawImage(P.paint,0,0);
  g.fillStyle='#3a2619';g.fillRect(P.x-3,0,6,P.H);g.fillStyle='#e0b060';g.fillRect(P.x-10,P.H*.42,20,P.H*.16);
+ if(P.x>=P.W&&P.m==='qn'){P.done=true;const sc=clamp(P.good/Math.max(1,P.tc)-P.bad/P.W*.9,0,1),c=document.createElement('canvas');c.width=170;c.height=75;const cg=c.getContext('2d');cg.drawImage(g.canvas,0,0,170,75);
+  const A=afaLoad();A.qpost=A.qpost||[];let img='';try{img=c.toDataURL('image/jpeg',.8)}catch(e){}A.qpost.push({s:Math.round(sc*100)/100,img});A.qpd=gDay();afaSave();QNPI=[];hap('ok');
+  $('paSc').textContent=t('qn.banOk',{p:Math.round(sc*100),n:A.qpost.length,m:QNBAL.length});$('paBtn').textContent=t('mol.banDone');$('paBtn').onclick=()=>{$('pan').classList.remove('on')};return}
  if(P.x>=P.W){P.done=true;const sc=clamp(P.good/Math.max(1,P.tc)-P.bad/P.W*.9,0,1);const M=HIST.mol;M.ban=M.ban||[];M.ban.push(Math.round(sc*100)/100);M.bd=gDay();histSave();hap('ok');
   $('paSc').textContent=t('mol.banOk',{p:Math.round(sc*100)});$('paBtn').textContent=t('mol.banDone');$('paBtn').onclick=()=>{$('pan').classList.remove('on')};return}
  requestAnimationFrame(panLoop)}
@@ -14175,7 +14191,7 @@ function galTick(){if(!GAL)galLoad();const d=GT()/864e5;if(!GAL.t||GAL.t>d+2)GAL
  if(GAL.lv&&GAL.n){const se=gSeaOf(dayN());GAL.nest=Math.min(GAL.n*4,GAL.nest+GAL.n*dd*.9*(GALSEA[se]||.6)*(GAL.dr||!FEAT.galDoor?1:.4))}
  if(FEAT.gall&&GAL.lv&&GAL.gall){const cap=GALCAP[GAL.lv],gd=gDay();GAL.ch=(GAL.ch||[]).filter(c=>{if(gd-c>=7){if(GAL.n<cap)GAL.n++;else GAL.pl=(GAL.pl||0)+1;return false}return true});
   // amb el galliner ple, els pollets que sobren van a la gàbia dels pollets i es poden vendre
-  if(GAL.n>=2&&GAL.ch.length<4&&(GAL.pl||0)<12&&gSeaOf(gd)!=='hivern'&&(GAL.hc==null||gd>=GAL.hc)){if(GAL.hc!=null){GAL.ch.push(gd);if(L&&L.casa)toast(t('gal.chick'),3)}GAL.hc=gd+4+Math.floor(Math.random()*5)}}
+  if(GAL.n>=2&&GAL.ch.length<4&&(GAL.pl||0)<12&&gSeaOf(gd)!=='hivern'&&(GAL.hc==null||gd>=GAL.hc)){if(GAL.hc!=null){GAL.ch.push(gd);rcpAdd('p:chick',1);if(L&&L.casa)toast(t('gal.chick'),3)}GAL.hc=gd+4+Math.floor(Math.random()*5)}}
  galSave()}
 const HENC=[['#b5652e','#8a4520'],['#f1ece0','#d8d0c0'],['#3a302a','#241d19'],['#d9a441','#b5822a'],['#9a7a5a','#6f553c']];
 function galHens(){const z=FZ.coop,n=GAL&&GAL.lv?Math.min(GAL.n,GALCAP[GAL.lv]):0;while(GALH.length<n)GALH.push({x:rnd(z[0]+40,z[2]-30),y:rnd(z[1]+24,z[3]-118),tx:0,ty:0,h:rnd(0,TAU),w:rnd(0,2),pk:0,c:GALH.length%HENC.length});GALH.length=n;return GALH}
@@ -17172,7 +17188,7 @@ const QNV=['montse','ramon','remei','dolors','rosa','pep','nuri','jaume','vera',
 function qnPeople(d){const r=srnd(d*17+3),o=[];for(const id of QNV){try{if(pqHere(id)&&r()<.75)o.push({id,nm:npcName(id)})}catch(e){}}
  try{for(const f of famLoad().l){if(!famHere(f))continue;if(r()<.7)o.push({id:famNpcId(f),nm:f.ad[0].n})}}catch(e){}
  const nOut=Math.round(o.length*.5+4+r()*6);for(let i=0;i<nOut;i++)o.push({id:null,nm:t('qn.out.'+(i%8))});return o}
-function qnSettle(){if(!FEAT.quines)return;const A=afaLoad(),gd=gDay(),h=gHour();for(let d=gd-GSEAL;d<=gd;d++){if(!qnDay(d)||A.qd[d]!=null)continue;if(d===gd&&h<22)continue;const n=Math.round(qnPeople(d).length*1.35);A.qd[d]=n*QNP;afaSave();afaCollect(n*QNP,'qn')}}
+function qnSettle(){if(!FEAT.quines)return;const A=afaLoad(),gd=gDay(),h=gHour();for(let d=gd-GSEAL;d<=gd;d++){if(!qnDay(d)||A.qd[d]!=null)continue;if(d===gd&&h<22)continue;const qp=A.qpost||[],pk=qp.length?1+.15*qp.reduce((a,q)=>a+q.s,0)/QNBAL.length:1,n=Math.round(qnPeople(d).length*1.35*pk);A.qd[d]=n*QNP;afaSave();afaCollect(n*QNP,'qn')}}
 // ---- la pantalla ----
 let QN=null;
 function qnEl(){if($('qnScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='qnScr';
@@ -17184,10 +17200,11 @@ function qnArrive(){if(!qnOn()){toast(t('qn.closed'),4.5);return}const org=nwOrg
  qnOpen()}
 // a les entrades del poble: dues bales de palla, una sobre l'altra, amb el cartell de les quines
 // als camins que vénen de fora: el camí ral, el de la deixalleria i el que va a casa d'en Max
-const QNBAL=[[-938,790],[-1000,1760],[2815,648]];
+const QNBAL=[[-938,790],[-1000,1760],[2815,648]];let QNPI=[];
 function qnBales(tm){if(!qnPromo())return;const g=ctx,sn=L.season==='hivern'||L.snow,f=qnFirst()??gDay(),a=(f%GSEAL)+1;
  for(const [x,y] of QNBAL){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-30,y-8,64,30);
   for(const [dx,dy] of [[-30,-4],[2,-4],[-14,-26]]){g.fillStyle='#d8b65e';g.fillRect(x+dx,y+dy,30,22);g.fillStyle='#c49c42';for(let k=1;k<4;k++)g.fillRect(x+dx,y+dy+k*5.5,30,1);g.fillStyle='#8a6a2a';g.fillRect(x+dx+8,y+dy,1.5,22);g.fillRect(x+dx+21,y+dy,1.5,22);if(sn){g.fillStyle='#fbfcfe';g.fillRect(x+dx,y+dy,30,4)}}
+  {const qi=QNBAL.findIndex(q=>q[0]===x&&q[1]===y),Q=(afaLoad().qpost||[])[qi];if(Q&&Q.img){if(!QNPI[qi]){QNPI[qi]=new Image();QNPI[qi].src=Q.img}const im=QNPI[qi];if(im.complete&&im.naturalWidth){g.save();g.translate(x,y-8);g.rotate(-.05);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(-32,-14,68,34);g.drawImage(im,-34,-16,68,30);g.fillStyle='#3a2616';g.font='700 5.5px Outfit,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t('qn.post.s',{a,b:a+5}),0,19,60);g.restore();continue}}}
   g.save();g.translate(x,y-8);g.rotate(-.05);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(-28,-12,60,32);g.fillStyle='#fffaf0';g.fillRect(-30,-14,60,32);g.strokeStyle='#c0303a';g.lineWidth=2;g.strokeRect(-28,-12,56,28);
   g.fillStyle='#c0303a';g.textAlign='center';g.textBaseline='middle';g.font='900 8px Outfit,system-ui,sans-serif';g.fillText(t('qn.post.t'),0,-4);g.fillStyle='#3a2616';g.font='700 6px Outfit,system-ui,sans-serif';g.fillText(t('qn.post.s',{a,b:a+5}),0,7,52);g.restore()}}
 // si marxes a mitja partida, et guarden el cartró una hora (del joc) per tornar a acabar-la
@@ -21112,6 +21129,13 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
  // ayuntamiento: piedra, tejado, torre del reloj y balcón
  zr('ajunt',()=>{const x=A[0],y=A[1],w=A[2]-A[0],h=A[3]-A[1];ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+10,y+12,w,h);ctx.fillStyle='#c9bba0';ctx.fillRect(x,y,w,h);roofRect(ctx,x,y,w,h*.62,'#a8492a',true,7);if(win)snowRoof(ctx,x,y,w,h*.62,true);
   ctx.fillStyle='#bfb092';ctx.fillRect(x,y+h*.62,w,h*.38);ctx.fillStyle='#8a6a42';ctx.fillRect(x+30,y+h*.62+4,w-60,8);
+  // la façana: finestres amb porticons verds i ampit de pedra (a la nit, amb llum); balconeres al centre, sobre la porta
+  {const fy=y+h*.62+16,fh=Math.max(18,h*.38-34),n=6,sp=(w-60)/n;for(let k=0;k<n;k++){const cx=x+30+sp*(k+.5);if(Math.abs(cx-(x+w/2))<sp*.6)continue;const ww=Math.min(22,sp*.42),bal=Math.abs(cx-(x+w/2))<sp*1.6,hh=bal?fh+6:fh,yy=bal?fy-4:fy;
+   ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(cx-ww/2+2,yy+2,ww,hh);ctx.fillStyle='#8f826a';ctx.fillRect(cx-ww/2-3,yy-3,ww+6,hh+6);ctx.fillStyle=on?'#ffd98a':'#3d4a52';ctx.fillRect(cx-ww/2,yy,ww,hh);
+   if(on){ctx.fillStyle='rgba(255,210,120,.22)';ctx.beginPath();ctx.arc(cx,yy+hh/2,ww*1.1,0,TAU);ctx.fill()}else{ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(cx-ww/2+2,yy+2,ww*.35,hh-4)}
+   ctx.strokeStyle='#e8e0cc';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx,yy);ctx.lineTo(cx,yy+hh);ctx.moveTo(cx-ww/2,yy+hh*.45);ctx.lineTo(cx+ww/2,yy+hh*.45);ctx.stroke();
+   ctx.fillStyle='#4f7a4a';ctx.fillRect(cx-ww/2-8,yy,6,hh);ctx.fillRect(cx+ww/2+2,yy,6,hh);ctx.fillStyle='rgba(0,0,0,.15)';for(let q=yy+3;q<yy+hh;q+=4){ctx.fillRect(cx-ww/2-8,q,6,1);ctx.fillRect(cx+ww/2+2,q,6,1)}
+   ctx.fillStyle='#d8ccb0';ctx.fillRect(cx-ww/2-5,yy+hh+2,ww+10,4);if(bal){ctx.strokeStyle='#2f2a26';ctx.lineWidth=1.4;ctx.strokeRect(cx-ww/2-4,yy+hh*.55,ww+8,hh*.45+2);for(let q=cx-ww/2;q<cx+ww/2;q+=4){ctx.beginPath();ctx.moveTo(q,yy+hh*.55);ctx.lineTo(q,yy+hh+2);ctx.stroke()}}}}
   const tx=x+w/2-36,ty=y-40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(tx+8,ty+10,72,80);ctx.fillStyle='#d6c9ad';ctx.fillRect(tx,ty,72,80);ctx.fillStyle='#8f3d22';ctx.fillRect(tx-4,ty-6,80,20);if(win){ctx.fillStyle='rgba(246,249,253,.9)';ctx.fillRect(tx-2,ty-4,76,14)}
   ctx.fillStyle=on?'#fff3cf':'#f4efe4';ctx.beginPath();ctx.arc(tx+36,ty+40,18,0,TAU);ctx.fill();const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)/12*TAU,mn=d.getMinutes()/60*TAU;ctx.strokeStyle='#3a2c22';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(tx+36,ty+40);ctx.lineTo(tx+36+Math.sin(hr)*9,ty+40-Math.cos(hr)*9);ctx.moveTo(tx+36,ty+40);ctx.lineTo(tx+36+Math.sin(mn)*14,ty+40-Math.cos(mn)*14);ctx.stroke();
   ctx.fillStyle='#5a3a24';ctx.fillRect(x+w/2-22,y+h-6,44,16);for(const fx of [x+w/2-60,x+w/2+50]){ctx.fillStyle='#c94a3a';ctx.fillRect(fx,y+h-4,10,16);ctx.fillStyle='#f2c14e';ctx.fillRect(fx,y+h-4,10,5)}
@@ -21310,7 +21334,7 @@ function preSleep(){whenFree(()=>{if(SLEEPING)return;SLEEPING=1;fadeCard(t('h.pr
   setTimeout(()=>{fadeCard(null,false);SLEEPING=0;vGoalUI()},2600)},3200)},600)}
 // ---------- el resum del dia: en anar a dormir, tot el que ha passat des de l'última vegada que vas dormir ----------
 function rcpSnap(){if(!KEN)kenLoad();const E=ecoLoad();if(typeof PLOG==='undefined'||!PLOG)try{plogLoad()}catch(e){}const PL=(typeof PLOG!=='undefined'&&PLOG)||{f:{},n:0},B=bolLoad();if(!HORT)hortLoad();let G={};try{G=jarG()}catch(e){}
- return {d:gDay(),all:JSON.parse(JSON.stringify(E.all||{in:{},out:{},tax:{}})),f:Object.keys(PL.f||{}),fn:PL.n||0,b:Object.keys(B.dex||{}),bn:Object.values(B.dex||{}).reduce((a,x)=>a+((x&&x.n)||0),0),h:Object.assign({},HORT.dex||{}),pl:Object.keys(G.dex||{}),tro:(KEN.tro||[]).length,milk:(()=>{try{return RAM?ramProd().milk||0:0}catch(e){return 0}})(),wool:(()=>{try{return RAM?ramProd().wool||0:0}catch(e){return 0}})(),tw:(()=>{try{return FEAT.town?Object.assign({},twLoad().log):null}catch(e){return null}})(),twc:(()=>{try{return FEAT.town?twLoad().cash:null}catch(e){return null}})()}}
+ return {d:gDay(),all:JSON.parse(JSON.stringify(E.all||{in:{},out:{},tax:{}})),f:Object.keys(PL.f||{}),fn:PL.n||0,b:Object.keys(B.dex||{}),bn:Object.values(B.dex||{}).reduce((a,x)=>a+((x&&x.n)||0),0),h:Object.assign({},HORT.dex||{}),pl:Object.keys(G.dex||{}),tro:(KEN.tro||[]).length,milk:(()=>{try{return RAM?ramProd().milk||0:0}catch(e){return 0}})(),wool:(()=>{try{return RAM?ramProd().wool||0:0}catch(e){return 0}})(),born:(()=>{try{return RAM?RAM.born||0:0}catch(e){return 0}})(),tw:(()=>{try{return FEAT.town?Object.assign({},twLoad().log):null}catch(e){return null}})(),twc:(()=>{try{return FEAT.town?twLoad().cash:null}catch(e){return null}})()}}
 function rcpLoad(){try{return JSON.parse(localStorage.getItem('gos.recap')||'null')}catch(e){return null}}
 const rcpSave=o=>{if(VIS)return;try{localStorage.setItem('gos.recap',JSON.stringify(o))}catch(e){}};
 function rcpHtml(){try{ecoSync()}catch(e){}const A=rcpLoad(),B=rcpSnap();if(!A)return {h:'',n:0,B};const N=x=>fmtNum(Math.round(x)),dif=(k)=>{const o={},a=(A.all||{})[k]||{},b=B.all[k]||{};for(const c in b){const v=b[c]-(a[c]||0);if(v>=.5)o[c]=v}return o},sum=o=>Object.values(o).reduce((x,y)=>x+y,0);
@@ -21318,7 +21342,7 @@ function rcpHtml(){try{ecoSync()}catch(e){}const A=rcpLoad(),B=rcpSnap();if(!A)r
  let h='',n=0;const sec=(ttl,body)=>{h+=`<h3 class="k-sec">${ttl}</h3><div class="k-box tw-box">${body}</div>`;n++};
  if(si||so||sx){const bal=si-so-sx;sec(t('rcp.money'),`<div class="mp-stats"><div><b>${N(si)}</b>${t('eco.in')}</div><div><b>${N(so)}</b>${t('eco.outAll')}</div><div><b>${N(sx)}</b>${t('eco.tax')}</div></div><p class="eco-bal">${t('rcp.bal')}: <b class="${bal<0?'neg':'pos'}">${bal<0?'−':'+'}${N(Math.abs(bal))}</b></p><ul class="tw-log">${li(I,'eco.i.',0)}${li(O,'eco.o.',1)}${li(X,'eco.x.',1)}</ul>`)}
  const DL=rcpGet(),dv=k=>DL[k]||{n:0,v:0};
- {const eg=dv('p:egg').n,mk=Math.max(0,B.milk-(A.milk||0))+dv('s:milk').n,wl=Math.max(0,B.wool-(A.wool||0))+dv('s:wool').n,R0=[];if(eg)R0.push([t('rcp.s.egg'),fmtNum(eg)]);if(mk>=.1)R0.push([t('rcp.s.milk'),fmtL(mk)+' L']);if(wl>=.1)R0.push([t('rcp.s.wool'),fmtNum(Math.round(wl*10)/10)+' kg']);
+ {const eg=dv('p:egg').n,mk=Math.max(0,B.milk-(A.milk||0))+dv('s:milk').n,wl=Math.max(0,B.wool-(A.wool||0))+dv('s:wool').n,R0=[];if(eg)R0.push([t('rcp.s.egg'),fmtNum(eg)]);if(mk>=.1)R0.push([t('rcp.s.milk'),fmtL(mk)+' L']);if(wl>=.1)R0.push([t('rcp.s.wool'),fmtNum(Math.round(wl*10)/10)+' kg']);const lb=Math.max(0,(B.born||0)-(A.born!=null?A.born:(B.born||0))),ck=dv('p:chick').n;if(lb)R0.push([t('rcp.lambs'),fmtNum(lb)]);if(ck)R0.push([t('rcp.chicks'),fmtNum(ck)]);
   if(R0.length)sec(t('rcp.prod'),`<ul class="tw-log">${R0.map(([a,b])=>`<li><span>${esc(a)}</span><b>${b}</b></li>`).join('')}</ul>`)}
  {const nm=k=>k.startsWith('s:h:')?(FRU.some(q=>q.f===k.slice(4))?prN(k.slice(4)):vegN(k.slice(4))):t('rcp.s.'+k.slice(2)),qty=(k,n)=>!n?'':k==='s:milk'?fmtL(n)+' L':k==='s:wool'?fmtNum(Math.round(n*10)/10)+' kg':'× '+fmtNum(n);
   const S0=Object.keys(DL).filter(k=>k.startsWith('s:')&&DL[k].v>0).sort((a,b)=>DL[b].v-DL[a].v);
