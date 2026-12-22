@@ -7359,7 +7359,22 @@ const I18N_ES=/*ES-INICIO*/{
  "rcp.first":"primera vez",
  "rcp.pl":"Plantas nuevas en el jardín",
  "rcp.tro":"Trofeos ganados",
- "rcp.bal":"Balance"}/*ES-FIN*/;
+ "rcp.bal":"Balance",
+ "rcp.prod":"Lo que has producido",
+ "rcp.sold":"Lo que has vendido",
+ "rcp.soldT":"Total de ventas",
+ "rcp.s.egg":"Huevos",
+ "rcp.s.milk":"Leche",
+ "rcp.s.wool":"Lana",
+ "rcp.s.chk":"Pollos",
+ "rcp.s.bol":"Setas",
+ "rcp.s.fish":"Pescado",
+ "rcp.s.lle":"Leña",
+ "rcp.s.dog":"Perros",
+ "rcp.town":"El Ayuntamiento",
+ "rcp.twIn":"ha ingresado",
+ "rcp.twOut":"ha gastado",
+ "rcp.twCash":"en caja"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -8579,6 +8594,9 @@ function kenSave(){try{ecoSync()}catch(e){}try{localStorage.setItem('gos.perrera
 // ---------- les meves comptes: tot el que guanyes, gastes i pagues d'impostos, per estacions ----------
 // Cada canvi de monedes s'apunta amb l'etiqueta que hi posa qui el fa (ecoTag). Els preus porten l'IVA inclòs: d'aquí surt la part que pagues d'impost en cada compra, i la meitat va a la caixa del poble.
 const IVA=.21,IVAPOB=.5,ECOIN=['premi','venda','regal','troba','gemma','retorn','altres'],ECOOUT=['compra','lloguer','inscrip','don','metge','asseg','casa','sou'],ECOTAX=['ibi','brossa','granja','iva','renda','auto'];
+// el diari del dia: què has venut i què has produït des de l'última nit (per al resum en anar a dormir)
+function rcpAdd(k,n,v){if(typeof VIS!=='undefined'&&VIS)return;try{const D=JSON.parse(localStorage.getItem('gos.rcpd')||'{}'),o=D[k]=D[k]||{n:0,v:0};o.n=Math.round((o.n+(+n||0))*10)/10;o.v=Math.round((o.v+(+v||0))*10)/10;localStorage.setItem('gos.rcpd',JSON.stringify(D))}catch(e){}}
+const rcpGet=()=>{try{return JSON.parse(localStorage.getItem('gos.rcpd')||'{}')||{}}catch(e){return {}}},rcpClear=()=>{try{localStorage.removeItem('gos.rcpd')}catch(e){}};
 let ECO=null,ECOK=null;const ecoTag=k=>{ECOK=k};
 function ecoLoad(){if(ECO)return ECO;try{ECO=JSON.parse(localStorage.getItem('gos.eco')||'null')}catch(e){}if(!ECO)ECO={last:KEN?KEN.coins:0,p:{},tot:{in:0,out:0,tax:0}};return ECO}
 const ecoSave=()=>{if(VIS||!ECO)return;try{localStorage.setItem('gos.eco',JSON.stringify(ECO))}catch(e){}};
@@ -8755,7 +8773,7 @@ function openLle(){lleTick();const L0=lleLoad(),s=Math.floor(L0.s),need=lleNeed(
  h+=`<p class="k-dim">${t(now?'lle.nowFire':'lle.noFire',{n:need})}</p>`;
  h+=s<need?`<p class="k-dim">${t('lle.short',{n:need-s})}</p>`:ex>0?`<button type="button" class="h-play c-again" data-lle="sell"><b>${t('lle.sell',{n:ex,c:fmtNum(ex*LLEP),coin:COINW()})}</b></button><p class="k-dim">${t('lle.sellNote')}</p>`:`<p class="k-dim">${t('lle.just')}</p>`;
  h+=`<p class="k-dim">${t('lle.where')}</p>`;$('lleList').innerHTML=h;$('lleScr').classList.add('on')}
-function lleSell(){const L0=lleLoad(),ex=Math.max(0,Math.floor(L0.s)-lleNeed());if(ex<=0)return;L0.s-=ex;lleSave();ecoTag('venda');addCoins(ex*LLEP);hap('ok');toast(t('lle.sold',{n:ex,c:fmtNum(ex*LLEP),coin:COINW()}),3.6);openLle()}
+function lleSell(){const L0=lleLoad(),ex=Math.max(0,Math.floor(L0.s)-lleNeed());if(ex<=0)return;L0.s-=ex;lleSave();rcpAdd('s:lle',ex,ex*LLEP);ecoTag('venda');addCoins(ex*LLEP);hap('ok');toast(t('lle.sold',{n:ex,c:fmtNum(ex*LLEP),coin:COINW()}),3.6);openLle()}
 // el minijoc: un tronc a la soca, una marca que va i ve; toca quan és a la franja i el tronc s'obre
 let LG=null;
 function lleArt(st){const logs=st==='split'?`<g fill="#c98d55" stroke="#6b4426" stroke-width="2"><path d="M62 70h34v-38h-28z"/><path d="M104 32h34v38h-34z" transform="rotate(10 120 50)"/></g><g fill="#e8c08a"><rect x="66" y="34" width="26" height="6" rx="2"/></g>`:`<g stroke="#6b4426" stroke-width="2"><rect x="70" y="26" width="60" height="44" rx="6" fill="#a8703f"/><ellipse cx="100" cy="27" rx="30" ry="7" fill="#e8c08a"/><path d="M100 22v10M90 27h20" stroke="#b5803f"/></g>`;
@@ -8931,7 +8949,7 @@ function fairStock(){const r=seeded('fira'+gToday()),out=[];
 function buyFair(fid){const o=fairStock().find(x=>x.fid===fid);if(!o)return;if(KEN.coins<o.price){needCoins(o.price);return}
  KEN.coins-=o.price;KEN.fb=(KEN.fb||[]).filter(x=>x.startsWith(gToday()+'-')).concat(fid);const p=o.price;delete o.fid;delete o.price;const d=addDog(o);buzz(30);toast(t('buy.fairOk',{name:d.n,p,coin:COINW()}),3);kenTab('mine',d.id)}
 function sellDog(id){const o=KEN.dogs.find(d=>d.id===id);if(!o)return;if(KEN.dogs.filter(d=>stageOf(d)!=='jubilado').length<=1&&stageOf(o)!=='jubilado'){toast(t('sell.last'),2.4);return}
- const p=sellPrice(o);KEN.dogs=KEN.dogs.filter(d=>d!==o);KEN.team=KEN.team.filter(x=>x!==id);fixTeam();ecoTag('venda');KEN.coins+=p;kenSave();coinsUI();toast(t('sell.ok',{name:o.n,p,coin:COINW()}),3)}
+ const p=sellPrice(o);KEN.dogs=KEN.dogs.filter(d=>d!==o);KEN.team=KEN.team.filter(x=>x!==id);fixTeam();rcpAdd('s:dog',1,p);ecoTag('venda');KEN.coins+=p;kenSave();coinsUI();toast(t('sell.ok',{name:o.n,p,coin:COINW()}),3)}
 // ---------- compras con dinero real ----------
 // Packs de monedas. En la web no se cobra: las compras van por la App Store (StoreKit) en la app.
 // Estrategia: regalo diario con racha, oferta del día, pack de bienvenida (una vez, 72 h), la primera compra vale el doble
@@ -14261,9 +14279,9 @@ $('glList').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');i
  if(k==='gall'){if(G.gall||!pay(GALLP))return;G.gall=1;G.hc=null;galSave();hap('ok');buzz(30);toast(t('gal.gallOk'),2.6);crowSnd(.1)}
  if(k==='hen'){if(G.n>=GALCAP[G.lv]||!pay(HENP))return;G.n++;galSave();hap('ok');toast(t('gal.henOk'),2.2)}
  if(k==='door'){G.dr=G.dr?0:1;galSave();hap('ok');pClick(G.dr?700:300,.06);toast(t(G.dr?'gal.opened':'gal.closed'),2.4)}
- if(k==='collect'){const n=Math.floor(G.nest);if(!n)return;G.nest-=n;G.st+=n;galSave();hap('ok');pClick(1800,.05);toast(t('gal.got',{n}),2.2)}
- if(k==='sellpl'){const v=(G.pl||0)*CHKP;if(!v)return;ecoTag('venda');addCoins(v);G.pl=0;galSave();hap('ok');toast(t('farm.sold',{n:fmtN(v),coin:COINW()}),2.4)}
- if(k==='sell'){const v=G.st*EGGP;if(!v)return;addCoins(v);G.st=0;galSave();hap('ok');toast(t('farm.sold',{n:fmtN(v),coin:COINW()}),2.4)}
+ if(k==='collect'){const n=Math.floor(G.nest);if(!n)return;G.nest-=n;G.st+=n;rcpAdd('p:egg',n);galSave();hap('ok');pClick(1800,.05);toast(t('gal.got',{n}),2.2)}
+ if(k==='sellpl'){const v=(G.pl||0)*CHKP;if(!v)return;rcpAdd('s:chk',G.pl,v);ecoTag('venda');addCoins(v);G.pl=0;galSave();hap('ok');toast(t('farm.sold',{n:fmtN(v),coin:COINW()}),2.4)}
+ if(k==='sell'){const v=G.st*EGGP;if(!v)return;rcpAdd('s:egg',G.st,v);ecoTag('venda');addCoins(v);G.st=0;galSave();hap('ok');toast(t('farm.sold',{n:fmtN(v),coin:COINW()}),2.4)}
  galRender()});
 // ---------- la casa d'en Quim: de mig enrunada a mas de postal, nivell a nivell (la reforma de la botiga) ----------
 const MASH={x:1210,y:560,w:290,h:170};
@@ -15473,7 +15491,7 @@ function openBolets(){if(!FEAT.bolets)return;const B=bolLoad(),sat=gWd()===5,v=M
  h+=`<h3 class="k-sec">${t('bo.book')}</h3><p class="k-dim">${t('bo.foundN',{n:found,m:BOLS.length})}</p><div class="bo-grid">${BOLS.map(b=>{const D=B.dex[b.k];return `<div class="k-card bo-c${D?'':' unk'}"><img src="${bolImg(b.k,!D)}" alt=""><span class="k-info"><b>${D?esc(t('bo.n.'+b.k)):'?'}</b><span class="bo-tags"><i class="r${b.r}">${t(['','bo.r1','bo.r2','bo.r3','bo.r4'][b.r])}</i>${D?`<i class="${b.x===2?'mort':b.x?'tox':'ok'}">${t(b.x===2?'bo.mort':b.x?'bo.tox':'bo.ok')}</i>`:''}</span><span class="k-dim">${D?esc(t('bo.d.'+b.k)):t('bo.unk')+' · '+seaN(b.s)}</span>${D?`<span class="k-dim">${t('bo.times',{n:D.n,s:seaN(b.s)})}</span>`:''}</span></div>`}).join('')}</div><p class="k-dim bo-warn">${t('bo.warn')}</p>`;
  $('boList').innerHTML=h;$('bolScr').classList.add('on')}
 $('boClose').onclick=()=>$('bolScr').classList.remove('on');
-$('boList').addEventListener('click',e=>{const b=e.target.closest('[data-bo]');if(!b)return;if(b.dataset.bo==='sell'){const B=bolLoad(),sat=gWd()===5,v=Math.round(bolValue()*(sat?1.25:1));if(v<=0)return;B.bk={};bolSave();ecoTag('venda');addCoins(v);hap('ok');toast(t(sat?'bo.soldM':'bo.soldR',{n:fmtNum(v),coin:COINW()}),3.4);openBolets()}});
+$('boList').addEventListener('click',e=>{const b=e.target.closest('[data-bo]');if(!b)return;if(b.dataset.bo==='sell'){const B=bolLoad(),sat=gWd()===5,v=Math.round(bolValue()*(sat?1.25:1));if(v<=0)return;rcpAdd('s:bol',0,v);B.bk={};bolSave();ecoTag('venda');addCoins(v);hap('ok');toast(t(sat?'bo.soldM':'bo.soldR',{n:fmtNum(v),coin:COINW()}),3.4);openBolets()}});
 
 const polT=(...a)=>t(...a);
 // ---------- la política del poble: en Josep Maria Vilaplana, en Octavi, les eleccions, el manteniment i l'ànim; en Mohamed, l'agutzil ----------
@@ -19971,7 +19989,7 @@ function hortAct(a){const [k,x]=a.split(':');const now=GT();initAudio();
  if(k==='feed'){const b=HORT.beds[+x];if(!b||!b.k||b.f||!(HORT.fems>0))return;HORT.fems--;b.f=1;hortSave();buzz(16);toast(t('hort.fedT')+(bedWet(b)?'':' '+t('hort.nowW')),3);hortRender();return}
  if(k==='buy'){const v=VEGK[x];if(!v)return;if(KEN.coins<v.sp){needCoins(v.sp);return}KEN.coins-=v.sp;kenSave();HORT.inv[x]=(HORT.inv[x]||0)+1;hortSave();buzz(20);toast(t('hort.bought',{v:vegN(x)}),2);hortRender();return}
  if(k==='bed'){const p=HBEDP[HORT.beds.length-HBED0];if(p==null)return;if(KEN.coins<p){needCoins(p);return}KEN.coins-=p;kenSave();HORT.beds.push({});hortSave();hortZone();buzz(30);toast(t('hort.bedOk'),2.4);hortRender();return}
- const sell=(kk,n)=>{n=Math.min(n,HORT.reb[kk]||0);if(!n)return 0;const p=n*sellP(kk);HORT.reb[kk]-=n;if(!HORT.reb[kk])delete HORT.reb[kk];ecoTag('venda');addCoins(p);return p};
+ const sell=(kk,n)=>{n=Math.min(n,HORT.reb[kk]||0);if(!n)return 0;const p=n*sellP(kk);rcpAdd('s:h:'+kk,n,p);HORT.reb[kk]-=n;if(!HORT.reb[kk])delete HORT.reb[kk];ecoTag('venda');addCoins(p);return p};
  if(k==='sell1'||k==='sell'){const p=sell(x,k==='sell1'?1:1e9);if(p){hortSave();buzz(20);toast(t('hort.sold',{p,coin:COINW()}),2.2);hortRender()}return}
  if(k==='sellall'){let p=0;for(const kk of Object.keys(HORT.reb))p+=sell(kk,1e9);if(p){hortSave();buzz(30);toast(t('hort.sold',{p,coin:COINW()}),2.6);hortRender()}}}
 $('hoTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hortAct('tab:'+b.dataset.t)});
@@ -20080,7 +20098,7 @@ function farmAct(k,x){if(k==='adg'){const [id,f]=String(x).split('.');adOrder(+i
   else{F.done=Math.min(F.tot,F.done+Math.max(1,Math.ceil(F.tot/14)));pClick(2600,.04);hap('tick');
    if(F.done>=F.tot){P.wool+=F.kg;P.woolV+=F.v;P.yr=ramYear();ramSave();FARM=null;hap('ok');buzz(30);toast(t('farm.shearDone2',{n:fmtNum(Math.round(F.kg))}),2.6)}}
   ramRender();return true}
- if(k==='fsell'){const v=Math.round(x==='milk'?P.milkV:P.woolV);if(v<1)return true;ecoTag('venda');addCoins(v);if(x==='milk'){P.milk=0;P.milkV=0}else{P.wool=0;P.woolV=0}ramSave();hap('ok');toast(t('farm.sold',{n:fmtN(v),coin:COINW()}),2.4);ramRender();return true}
+ if(k==='fsell'){const v=Math.round(x==='milk'?P.milkV:P.woolV);if(v<1)return true;rcpAdd('s:'+x,x==='milk'?P.milk:P.wool,v);ecoTag('venda');addCoins(v);if(x==='milk'){P.milk=0;P.milkV=0}else{P.wool=0;P.woolV=0}ramSave();hap('ok');toast(t('farm.sold',{n:fmtN(v),coin:COINW()}),2.4);ramRender();return true}
  return true}
 // la icona d'una raça, vista des de dalt
 const RIC=new Map();
@@ -20391,7 +20409,7 @@ function pDraw(cv){const P=PSF,g=cv.getContext('2d'),W=P.W,H=P.H;g.setTransform(
 function pCaught(){const P=PSF,f=P.fish;P.st='caught';const cm=f.k==='bota'?0:P.cm;
  const val=0;   // pesca esportiva: el peix torna a l'aigua (només es guarda a la llibreta)
  const old=PLOG.f[f.k],rec=!old||cm>old.cm,fresh=!old;
- if(f.k!=='bota')PLOG.f[f.k]={cm:Math.max(cm,old?old.cm:0),n:(old?old.n:0)+1};PLOG.n=(PLOG.n||0)+1;plogSave();if(val){ecoTag('venda');addCoins(val)};hap('ok');initAudio();upSfx&&upSfx('pum');
+ if(f.k!=='bota')PLOG.f[f.k]={cm:Math.max(cm,old?old.cm:0),n:(old?old.n:0)+1};PLOG.n=(PLOG.n||0)+1;plogSave();if(val){rcpAdd('s:fish',1,val);ecoTag('venda');addCoins(val)};hap('ok');initAudio();upSfx&&upSfx('pum');
  const c=$('peCard');c.hidden=false;c.innerHTML=`<img src="${fishImg(f.k)}" alt=""><b>${fishN(f.k)}</b><small>${f.k==='bota'?t('pesca.boot'):t('pesca.size',{cm})}${fresh&&f.k!=='bota'?' · '+t('pesca.new'):rec&&f.k!=='bota'?' · '+t('pesca.record'):''}</small>${f.k!=='bota'?`<small>${t('pesca.rel')}</small>`:''}`;pMsg('');
  pBtn()}
 $('peTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pTab=b.dataset.t;pRender()}});
@@ -21292,13 +21310,22 @@ function preSleep(){whenFree(()=>{if(SLEEPING)return;SLEEPING=1;fadeCard(t('h.pr
   setTimeout(()=>{fadeCard(null,false);SLEEPING=0;vGoalUI()},2600)},3200)},600)}
 // ---------- el resum del dia: en anar a dormir, tot el que ha passat des de l'última vegada que vas dormir ----------
 function rcpSnap(){if(!KEN)kenLoad();const E=ecoLoad();if(typeof PLOG==='undefined'||!PLOG)try{plogLoad()}catch(e){}const PL=(typeof PLOG!=='undefined'&&PLOG)||{f:{},n:0},B=bolLoad();if(!HORT)hortLoad();let G={};try{G=jarG()}catch(e){}
- return {d:gDay(),all:JSON.parse(JSON.stringify(E.all||{in:{},out:{},tax:{}})),f:Object.keys(PL.f||{}),fn:PL.n||0,b:Object.keys(B.dex||{}),bn:Object.values(B.dex||{}).reduce((a,x)=>a+((x&&x.n)||0),0),h:Object.assign({},HORT.dex||{}),pl:Object.keys(G.dex||{}),tro:(KEN.tro||[]).length}}
+ return {d:gDay(),all:JSON.parse(JSON.stringify(E.all||{in:{},out:{},tax:{}})),f:Object.keys(PL.f||{}),fn:PL.n||0,b:Object.keys(B.dex||{}),bn:Object.values(B.dex||{}).reduce((a,x)=>a+((x&&x.n)||0),0),h:Object.assign({},HORT.dex||{}),pl:Object.keys(G.dex||{}),tro:(KEN.tro||[]).length,milk:(()=>{try{return RAM?ramProd().milk||0:0}catch(e){return 0}})(),wool:(()=>{try{return RAM?ramProd().wool||0:0}catch(e){return 0}})(),tw:(()=>{try{return FEAT.town?Object.assign({},twLoad().log):null}catch(e){return null}})(),twc:(()=>{try{return FEAT.town?twLoad().cash:null}catch(e){return null}})()}}
 function rcpLoad(){try{return JSON.parse(localStorage.getItem('gos.recap')||'null')}catch(e){return null}}
 const rcpSave=o=>{if(VIS)return;try{localStorage.setItem('gos.recap',JSON.stringify(o))}catch(e){}};
 function rcpHtml(){try{ecoSync()}catch(e){}const A=rcpLoad(),B=rcpSnap();if(!A)return {h:'',n:0,B};const N=x=>fmtNum(Math.round(x)),dif=(k)=>{const o={},a=(A.all||{})[k]||{},b=B.all[k]||{};for(const c in b){const v=b[c]-(a[c]||0);if(v>=.5)o[c]=v}return o},sum=o=>Object.values(o).reduce((x,y)=>x+y,0);
  const I=dif('in'),O=dif('out'),X=dif('tax'),si=sum(I),so=sum(O),sx=sum(X),li=(o,pre,neg)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<li><span>${t(pre+k)}</span><b class="${neg?'neg':''}">${neg?'−':'+'}${N(o[k])}</b></li>`).join('');
  let h='',n=0;const sec=(ttl,body)=>{h+=`<h3 class="k-sec">${ttl}</h3><div class="k-box tw-box">${body}</div>`;n++};
  if(si||so||sx){const bal=si-so-sx;sec(t('rcp.money'),`<div class="mp-stats"><div><b>${N(si)}</b>${t('eco.in')}</div><div><b>${N(so)}</b>${t('eco.outAll')}</div><div><b>${N(sx)}</b>${t('eco.tax')}</div></div><p class="eco-bal">${t('rcp.bal')}: <b class="${bal<0?'neg':'pos'}">${bal<0?'−':'+'}${N(Math.abs(bal))}</b></p><ul class="tw-log">${li(I,'eco.i.',0)}${li(O,'eco.o.',1)}${li(X,'eco.x.',1)}</ul>`)}
+ const DL=rcpGet(),dv=k=>DL[k]||{n:0,v:0};
+ {const eg=dv('p:egg').n,mk=Math.max(0,B.milk-(A.milk||0))+dv('s:milk').n,wl=Math.max(0,B.wool-(A.wool||0))+dv('s:wool').n,R0=[];if(eg)R0.push([t('rcp.s.egg'),fmtNum(eg)]);if(mk>=.1)R0.push([t('rcp.s.milk'),fmtL(mk)+' L']);if(wl>=.1)R0.push([t('rcp.s.wool'),fmtNum(Math.round(wl*10)/10)+' kg']);
+  if(R0.length)sec(t('rcp.prod'),`<ul class="tw-log">${R0.map(([a,b])=>`<li><span>${esc(a)}</span><b>${b}</b></li>`).join('')}</ul>`)}
+ {const nm=k=>k.startsWith('s:h:')?(FRU.some(q=>q.f===k.slice(4))?prN(k.slice(4)):vegN(k.slice(4))):t('rcp.s.'+k.slice(2)),qty=(k,n)=>!n?'':k==='s:milk'?fmtL(n)+' L':k==='s:wool'?fmtNum(Math.round(n*10)/10)+' kg':'× '+fmtNum(n);
+  const S0=Object.keys(DL).filter(k=>k.startsWith('s:')&&DL[k].v>0).sort((a,b)=>DL[b].v-DL[a].v);
+  if(S0.length)sec(t('rcp.sold'),`<ul class="tw-log">${S0.map(k=>`<li><span>${esc(nm(k))}${DL[k].n?` <small class="k-dim">${qty(k,DL[k].n)}</small>`:''}</span><b>+${N(DL[k].v)}</b></li>`).join('')}<li class="tw-sum"><span>${t('rcp.soldT')}</span><b>+${N(S0.reduce((a,k)=>a+DL[k].v,0))}</b></li></ul>`)}
+ if(B.tw&&A.tw){const D0={};for(const k in B.tw){const v=B.tw[k]-(A.tw[k]||0);if(Math.abs(v)>=.5)D0[k]=v}const ks=Object.keys(D0);
+  if(ks.length){const inc=ks.filter(k=>D0[k]>0).sort((a,b)=>D0[b]-D0[a]),exp=ks.filter(k=>D0[k]<0).sort((a,b)=>D0[a]-D0[b]),ti=inc.reduce((a,k)=>a+D0[k],0),te=exp.reduce((a,k)=>a-D0[k],0),row=k=>`<li><span>${t('tw.c.'+k)}</span><b class="${D0[k]<0?'neg':''}">${D0[k]>0?'+':'−'}${N(Math.abs(D0[k]))}</b></li>`;
+   sec(t('rcp.town'),`<div class="mp-stats"><div><b>${N(ti)}</b>${t('rcp.twIn')}</div><div><b>${N(te)}</b>${t('rcp.twOut')}</div><div><b>${N(B.twc||0)}</b>${t('rcp.twCash')}</div></div><ul class="tw-log">${inc.map(row).join('')}${exp.map(row).join('')}</ul>`)}}
  const nf=B.f.filter(k=>!A.f.includes(k)&&k!=='bota'),fc=B.fn-(A.fn||0);if(nf.length||fc>0)sec(t('rcp.fish'),`${fc>0?`<p>${t('rcp.fishN',{n:fc})}</p>`:''}${nf.length?`<p class="rcp-new">${t('rcp.new')}: ${nf.map(k=>`<span><img src="${fishImg(k,false)}" alt="">${esc(fishN(k))}</span>`).join('')}</p>`:''}`);
  const nb=B.b.filter(k=>!A.b.includes(k)),bc=B.bn-(A.bn||0);if(nb.length||bc>0)sec(t('rcp.bol'),`${bc>0?`<p>${t('rcp.bolN',{n:bc})}</p>`:''}${nb.length?`<p class="rcp-new">${t('rcp.new')}: ${nb.map(k=>`<span><img src="${bolImg(k,false)}" alt="">${esc(t('bo.n.'+k))}</span>`).join('')}</p>`:''}`);
  {const hv=Object.keys(B.h).map(k=>[k,B.h[k]-((A.h||{})[k]||0)]).filter(x=>x[1]>0);if(hv.length)sec(t('rcp.hort'),`<ul class="tw-log">${hv.map(([k,v])=>{const isF=FRU.some(q=>q.f===k);return `<li><span>${esc(isF?prN(k):vegN(k))}${(A.h||{})[k]?'':' · '+t('rcp.first')}</span><b>× ${v}</b></li>`}).join('')}</ul>`)}
@@ -21308,10 +21335,10 @@ function rcpHtml(){try{ecoSync()}catch(e){}const A=rcpLoad(),B=rcpSnap();if(!A)r
 function rcpEl(){if($('rcpScr'))return;const d=document.createElement('div');d.className='ov menu kennel';d.id='rcpScr';
  d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="rcpTitle"><div class="k-head"><h2 id="rcpTitle"></h2><span class="k-coins">${COIN} <b class="coins">0</b></span></div><div class="k-list" id="rcpList"></div><div class="rcp-foot"><button type="button" class="k-buy" id="rcpOk"></button></div></div>`;document.body.appendChild(d)}
 function sleepNow(){if(SLEEPING||ASM||DLG||$('rcpScr')&&$('rcpScr').classList.contains('on'))return;let R=null;try{R=rcpHtml()}catch(e){R=null}
- if(!R||!R.B){sleepGo();return}if(!R.n){rcpSave(R.B);sleepGo();return}
+ if(!R||!R.B){sleepGo();return}if(!R.n){rcpSave(R.B);rcpClear();sleepGo();return}
  rcpEl();$('rcpTitle').textContent=t('rcp.title');$('rcpOk').textContent=t('rcp.ok');$('rcpList').innerHTML=`<p class="k-intro">${t(R.days>1?'rcp.introN':'rcp.intro',{n:R.days})}</p>`+R.h;coinsUI();$('rcpScr').classList.add('on');$('rcpList').scrollTop=0;
- $('rcpOk').onclick=()=>{$('rcpScr').classList.remove('on');rcpSave(R.B);sleepGo()}}
-setTimeout(()=>{try{if(!rcpLoad()&&KEN)rcpSave(rcpSnap())}catch(e){}},5000);
+ $('rcpOk').onclick=()=>{$('rcpScr').classList.remove('on');rcpSave(R.B);rcpClear();sleepGo()}}
+setTimeout(()=>{try{if(!rcpLoad()&&KEN){rcpSave(rcpSnap());rcpClear()}}catch(e){}},5000);
 function sleepGo(){if(SLEEPING||ASM||DLG)return;SLEEPING=1;const hh=gHour(),nap=hh>=7&&hh<18;fadeCard(t(nap?'sleep.nap':'sleep.night'),true);for(const d of dogs)d.yt=0;
  setTimeout(()=>{const d=gDay();GCK.m=(hh>=7?d+1:d)*GDAYM+7*60;gSave();const se=realSeason(),seC=se!==SEASON;DAYT=realHour();if(L&&L.casa){HORA=pickHora();HL=HORAS[HORA]}for(const dd of dogs)dd.yt=0;
   if(seC){SEASON=se;YARD=null;if(yardOn){yardOn=false;enterYard();setTimeout(()=>{if(yardOn&&!yardFull)enterHouse()},900)}}
