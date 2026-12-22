@@ -1162,7 +1162,10 @@ function pbNames(g,V){const fs=14/V.s;g.save();g.font=`700 ${fs}px Outfit,system
  PB.vh.forEach((v,i)=>{const o=pbOwner(i);T(o.length?o.join(', '):'casa '+(i+1),v[0],v[1])});
  if(PB.lake)T('Llac (pesca)',PB.lake.x,PB.lake.y);if(PB.mol)T('Molí de vent',PB.mol.x,PB.mol.y-60);g.restore()}
 // dues caselles que es poden combinar: veure el dibuix del joc i veure l'esquema
-const pbVis=()=>{PB.sch=!$('pVImg').checked;PB.net=!$('pVSch').checked;pbDraw()};$('pVImg').onchange=pbVis;$('pVSch').onchange=pbVis;$('pVMov').onchange=()=>pbDraw();$('pVLbl').onchange=()=>pbDraw();
+// la vista (dibuix, esquema, noms, canvis) es recorda en refrescar
+const PVK=['pVImg','pVSch','pVLbl','pVMov'],pvSave=()=>{try{localStorage.setItem('adm.vista',JSON.stringify(Object.fromEntries(PVK.map(k=>[k,$(k).checked]))))}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem('adm.vista')||'null');if(o)for(const k of PVK)if(k in o)$(k).checked=!!o[k]}catch(e){}
+const pbVis=()=>{PB.sch=!$('pVImg').checked;PB.net=!$('pVSch').checked;pvSave();pbDraw()};$('pVImg').onchange=pbVis;$('pVSch').onchange=pbVis;$('pVMov').onchange=()=>{pvSave();pbDraw()};$('pVLbl').onchange=()=>{pvSave();pbDraw()};PB.sch=!$('pVImg').checked;PB.net=!$('pVSch').checked;
 const pbNet=()=>{$('pVSch').checked=!$('pVSch').checked;pbVis()};
 addEventListener('keydown',e=>{if((e.key==='n'||e.key==='N')&&!$('pPoble').hidden&&e.target===document.body&&!e.metaKey&&!e.ctrlKey){pbNet();e.preventDefault()}});
 
