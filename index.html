@@ -7695,10 +7695,12 @@ const ADMOF=[['no','Encara no'],['obra','En obres'],['fet','Fet']];
 const ADMPH=[['escola','Escola',ADMOF],['bib','Biblioteca',ADMOF],['camp','Càmping',ADMOF],['hipica','Hípica',ADMOF],['petanca','Petanca',ADMOF],
  ['gr1','Graderies 1',ADMOF],['gr2','Graderies 2',ADMOF],['gr3','Graderies 3',ADMOF],['casal','Casal',ADMOF],['glorieta','Glorieta de ball',ADMOF],
  ['recic','Punt de reciclatge',ADMOF],['pista','Pista (on era l\'abocador)',ADMOF],['fa','Can Riera (casa de l\'Octavi)',ADMOF]];
-const ADMUP=[['casa','Casa meva',8],['cama','Gossera: descans',8],['hogar','Gossera: llar',8],['vet','Gossera: veterinari',8],['juego','Gossera: zona de joc',8],['smk','Sala de munyir: places de més',3],['ssh','Esquilador: places de més',3],['afa','Pati de l\'escola (compres de l\'AFA)',14]];
+const ADMUP=[['casa','Casa meva',8],['cama','Gossera: descans',8],['hogar','Gossera: llar',8],['vet','Gossera: veterinari',8],['juego','Gossera: zona de joc',8],['smk','Sala de munyir: places de més',3],['ssh','Esquilador: places de més',3],['afa','Pati de l\'escola (compres de l\'AFA)',14],['hort','Hort: bancals de més',8],['gal','Galliner (mida)',3],['flock','Pleta: mida del ramat',4]];
+// la pleta a l'admin: quantes ovelles es veuen (Sense = com al joc)
+let ADMFL=0;const ADMFLV=[0,40,200,600,1100];
 let ADMS0=null;
 function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obLoad(),Fi=finLoad(),T=FEAT.town?twLoad():{};
- if(!KEN)kenLoad();KEN.up=KEN.up||{};const AF=afaLoad();if(!ADMS0)ADMS0={P:c(P),O:c(O),F:c(Fi),T:c(T),H:c(HIST),G:GCK.m,SE:SEASON,DT:DAYT,U:c(KEN.up),AB:c(AF.b)};KEN.up=c(ADMS0.U);AF.b=c(ADMS0.AB);GCK.m=ADMS0.G;SEASON=ADMS0.SE;DAYT=ADMS0.DT;try{HORA=DAYT}catch(e){}const rs=(o,b)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,c(b))};rs(P,ADMS0.P);rs(O,ADMS0.O);rs(Fi,ADMS0.F);rs(T,ADMS0.T);rs(HIST,ADMS0.H);
+ if(!KEN)kenLoad();KEN.up=KEN.up||{};const AF=afaLoad();if(!ADMS0)ADMS0={P:c(P),O:c(O),F:c(Fi),T:c(T),H:c(HIST),G:GCK.m,SE:SEASON,DT:DAYT,U:c(KEN.up),AB:c(AF.b),HO:(()=>{try{if(!HORT)hortLoad();return c(HORT.beds)}catch(e){return null}})(),GA:(()=>{try{if(!GAL)galLoad();return c(GAL)}catch(e){return null}})()};ADMFL=0;try{if(ADMS0.HO)HORT.beds=c(ADMS0.HO);if(ADMS0.GA)GAL=c(ADMS0.GA)}catch(e){}KEN.up=c(ADMS0.U);AF.b=c(ADMS0.AB);GCK.m=ADMS0.G;SEASON=ADMS0.SE;DAYT=ADMS0.DT;try{HORA=DAYT}catch(e){}const rs=(o,b)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,c(b))};rs(P,ADMS0.P);rs(O,ADMS0.O);rs(Fi,ADMS0.F);rs(T,ADMS0.T);rs(HIST,ADMS0.H);
  if(!on)return;const S=new Set(on);P.eqn=P.eqn||{};P.re=P.re||{};O.done=O.done||{};
  if(S.has('mx')){HIST.s=Math.max(HIST.s||0,1);HIST.mxB=null}if(S.has('granja'))HIST.s=Math.max(HIST.s||0,5);if(S.has('jar')){HIST.fin=1;HIST.vr={...(HIST.vr||{}),jar:1}}
  for(const k of ['hort','gal'])if(S.has(k))Fi[k]=1;if(S.has('cem'))HIST.cemD=-9999;for(const k of ['casal','glorieta','parc','monument'])if(S.has(k))O.done[k]=-30;
@@ -7713,7 +7715,7 @@ function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obL
    else if(OBD[k]){delete O.done[k];O.cur={k,ph:'obra',d0:d-OBD[k]/2}}
    else if(k==='recic'){T.st=1;T.pj={k:'recic',d0:d-TWEQ.recic.d/2}}else if(k==='pista'){T.st=3;T.pj={k:'pista',d0:d-TWEQ.pista.d/2}}
    else if(k==='fa'){HIST.s=Math.max(HIST.s||0,5);P.fa=d-VILLA_D/2}}
-  const u=/^up:(\w+):(\d+)$/.exec(x);if(u){const n=+u[2];if(u[1]==='afa')AF.b=AFAB.slice(0,n).map(it=>({k:it.k,d:-30}));else{KEN.up[u[1]]=n;if(u[1]==='smk'||u[1]==='ssh'){FEAT.salaUp=true;HIST.s=Math.max(HIST.s||0,5)}}}}
+  const u=/^up:(\w+):(\d+)$/.exec(x);if(u){const n=+u[2];if(u[1]==='afa')AF.b=AFAB.slice(0,n).map(it=>({k:it.k,d:-30}));else if(u[1]==='hort'){Fi.hort=1;try{if(!HORT)hortLoad();while(HORT.beds.length<HBED0+n)HORT.beds.push({});HORT.beds.length=HBED0+Math.min(n,HBEDP.length);HZC=null}catch(e){}}else if(u[1]==='gal'){Fi.gal=1;try{if(!GAL)galLoad();GAL.lv=n;GAL.n=GALCAP[n];GALH.length=0;delete ARTC.gal}catch(e){}}else if(u[1]==='flock'){ADMFL=ADMFLV[n]||0;HIST.s=Math.max(HIST.s||0,5)}else{KEN.up[u[1]]=n;if(u[1]==='smk'||u[1]==='ssh'){FEAT.salaUp=true;HIST.s=Math.max(HIST.s||0,5)}}}}
  {const pp=on.find(x=>/^pop\d+$/.test(x));if(pp)P.pop=+pp.slice(3)/100;ADMOCC=S.has('occ')}
  // l'hora del dia de la foto (matí, migdia, tarda, vespre, nit): el rellotge, la llum i els fanals hi van d'acord
  {const hh=on.find(x=>/^h:/.test(x)),H=hh&&{alba:7.5,dia:12,dorada:18.6,tarde:20.6,noche:23.2}[hh.slice(2)];if(H!=null){GCK.m=Math.floor(GCK.m/GDAYM)*GDAYM+Math.round(H*60);DAYT=hh.slice(2);HORA=DAYT;HL=HORAS[HORA]}}
@@ -12258,7 +12260,7 @@ function visPick(d){const pal=dogs.filter(o=>o!==d&&o.vis===d.vis&&o.ya!=='juega
 // las ovejas pastan tranquilas en el corral
 // el ramat de veritat al poble: el corral s'omple (fins a PENV) i la resta pastura a la pleta del costat; si n'hi ha molts, se'n dibuixen uns quants i el cartell diu quantes són
 const PENV=44,PASTV=170,PASTZ=[1990,300,2420,620];
-const yardFlock=()=>{let n=16;try{if(typeof ramOn==='function'&&ramOn()){if(!RAM)ramLoad();if(RAM)n=ramTot()}}catch(e){}return n};
+const yardFlock=()=>{if(ADMFL)return ADMFL;let n=16;try{if(typeof ramOn==='function'&&ramOn()){if(!RAM)ramLoad();if(RAM)n=ramTot()}}catch(e){}return n};
 const pastOn=()=>yardFlock()>PENV;
 function yardSheep(){const P=penR();if(!P||(typeof HIST!=='undefined'&&HIST&&HIST.s===0&&!HIST.esc))return [];const out=[],tot=yardFlock(),np=Math.min(tot,PENV),nz=Math.min(Math.max(0,tot-PENV),FEAT.grup?1000:PASTV);
  // tot el ramat es veu: la pleta s'eixampla cap a llevant com més ovelles hi ha
@@ -20051,7 +20053,8 @@ function hortFit(M){const [fw,fh]=hortFoot(4,Math.ceil((HBED0+HBEDP.length)/4)),
  if(!best)best=[cx-fw/2,cy-fh/2];return [Math.round(best[0]),Math.round(best[1]),Math.round(best[0]+fw),Math.round(best[1]+fh)]}
 function hortZone(){if(!HORT)hortLoad();const n=HORT.beds.length,cols=n<=6?3:4,rows=Math.max(2,Math.ceil(n/cols)),M=VZ.hortMax||[1090,100,1490,440];
  const key=M.join()+':'+VPATHS.length+':'+VHOUSES.length+':'+(VZ.prado||[]).join()+':'+LOTH.join()+LOTC.join();if(HZK!==key||!HZC){HZK=key;try{const [fw,fh]=hortFoot(4,Math.ceil((HBED0+HBEDP.length)/4)),cx=(M[0]+M[2])/2,cy=(M[1]+M[3])/2;HZC=[Math.round(cx-fw/2),Math.round(cy-fh/2),Math.round(cx+fw/2),Math.round(cy+fh/2)]}catch(e){HZC=[M[0],M[1],M[0]+474,M[1]+458]}VZ.hortF=HZC}
- const F=HZC,[w,h]=hortFoot(cols,rows),x0=Math.round((F[0]+F[2])/2-w/2);VZ.hort=[x0,F[3]-h,x0+w,F[3]];return {cols,rows}}
+ // l'hort queda centrat dins del quadrat «Hort (màxim)» de l'admin, en tots dos sentits
+ const [w,h]=hortFoot(cols,rows),x0=Math.round((M[0]+M[2])/2-w/2),y0=Math.round((M[1]+M[3])/2-h/2);VZ.hort=[x0,y0,x0+w,y0+h];return {cols,rows}}
 // abans que la Rosa te'ls cedeixi: l'hort i el galliner hi són, però abandonats (ortigues, bancals desfets, el galliner esfondrat)
 function drawAband(){const ho=!finOwn('hort'),ga=!finOwn('gal');if(!ho&&!ga)return;const se=L.season||'';
  if(ho){hortZone();const [x0,y0,x1,y1]=VZ.hort;artDraw('abH',se,x0-30,y0-30,x1-x0+60,y1-y0+60,g=>{const r=seeded('abH');
