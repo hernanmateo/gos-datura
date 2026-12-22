@@ -16728,7 +16728,7 @@ const HIPZ=[-480,1830,420,2250];   // al sud-oest, entre el camp de concurs i el
 const HIPCF=[0,0,0,0],HIPA=[HIPZ[0]+20,HIPZ[1]+20,HIPZ[0]+300,HIPZ[3]-20],HIPS=[HIPZ[2]-240,HIPZ[1]+20,HIPZ[2]-20,HIPZ[1]+130],HIPP=[HIPZ[2]-240,HIPZ[1]+160,HIPZ[2]-20,HIPZ[3]-20];
 // la pista, l'estable i el prat de la hípica van amb el rectangle de la hípica
 // les parts de dins (pista, estables, prat) sempre amb la hípica sense girar: si està girada, es giren totes juntes en dibuixar-la
-function hipSync(){const Z=typeof ROTS!=='undefined'&&!ROTS.has(HIPZ)&&typeof zDeg==='function'&&zDeg('hip')?zUnrot(HIPZ,zDeg('hip')):HIPZ;const W=Z[2]-Z[0],aw=Math.round(clamp(W*.3,200,300));HIPA.splice(0,4,Z[0]+20,Z[1]+20,Z[0]+20+aw,Z[3]-20);HIPS.splice(0,4,Z[2]-240,Z[1]+20,Z[2]-20,Z[1]+130);HIPP.splice(0,4,Z[2]-240,Z[1]+160,Z[2]-20,Z[3]-20);
+function hipSync(){const Z=typeof ROTS!=='undefined'&&!ROTS.has(HIPZ)&&typeof zDeg==='function'&&zDeg('hip')?zUnrot(HIPZ,zDeg('hip')):HIPZ;const W=Z[2]-Z[0],H=Z[3]-Z[1]-40,aw=Math.round(Math.max(160,Math.min(H,W-310,Math.max(200,W*.42)))),ay=Math.round((Z[1]+Z[3])/2-aw/2);HIPA.splice(0,4,Z[0]+20,ay,Z[0]+20+aw,ay+aw);HIPS.splice(0,4,Z[2]-240,Z[1]+20,Z[2]-20,Z[1]+130);HIPP.splice(0,4,Z[2]-240,Z[1]+160,Z[2]-20,Z[3]-20);
  // el camp de competició, entre la pista d'entrenament i les quadres (si hi cap)
  if(HIPS[0]-30-(HIPA[2]+30)>=180)HIPCF.splice(0,4,HIPA[2]+30,Z[1]+20,HIPS[0]-30,Z[3]-20);else HIPCF.splice(0,4,0,0,0,0);
  if(typeof HIPG!=='undefined'){HIPG.x=HIPCF[2]>HIPCF[0]?(HIPCF[0]+HIPCF[2])/2:(HIPA[2]+HIPS[0])/2;HIPG.y=Z[3]+34}}
@@ -16757,7 +16757,7 @@ function hipHorses(tm){const P=HIPP,dt=Math.min(.05,tm-(hipHorses.t||tm));hipHor
 const hipOpenH=()=>{const h=gHour();return h>=9&&h<13||h>=16&&h<20};
 function hipFence(R,col){const [x0,y0,x1,y1]=R;ctx.strokeStyle=col||'#f4efe4';ctx.lineWidth=3;ctx.strokeRect(x0,y0,x1-x0,y1-y0);ctx.fillStyle='#8a6a42';for(let x=x0;x<=x1;x+=30){ctx.fillRect(x-2,y0-2,4,4);ctx.fillRect(x-2,y1-2,4,4)}for(let y=y0;y<=y1;y+=30){ctx.fillRect(x0-2,y-2,4,4);ctx.fillRect(x1-2,y-2,4,4)}}
 const HIPJ=[[.12,'#d7352a'],[.37,'#3d7fd0'],[.62,'#efbb5c'],[.87,'#3f8f5f']];
-function hipTrack(s){const [x0,y0,x1,y1]=HIPA,cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2-34,ry=(y1-y0)/2-34,a=s*TAU;return {x:cx+Math.cos(a)*rx,y:cy+Math.sin(a)*ry,h:a+Math.PI/2}}
+function hipTrack(s){const [x0,y0,x1,y1]=HIPA,cx=(x0+x1)/2,cy=(y0+y1)/2,r=Math.min(x1-x0,y1-y0)/2-34,a=s*TAU;return {x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,h:a+Math.PI/2}}
 // el camp de competició: gespa ben tallada, un recorregut de salts de colors (verticals, oxers, una triple barra i la ria), sortida i arribada, la caseta del jurat i una graderia
 function hipComp(g,sn,tm){const [x0,y0,x1,y1]=HIPCF;if(x1<=x0)return;const W=x1-x0,H=y1-y0;
  g.fillStyle=sn?'#e6eaee':'#6fa24a';g.fillRect(x0,y0,W,H);if(!sn){g.fillStyle='rgba(255,255,255,.06)';for(let k=0;k<W;k+=36)g.fillRect(x0+k,y0,18,H)}
@@ -16780,7 +16780,7 @@ function hipComp(g,sn,tm){const [x0,y0,x1,y1]=HIPCF;if(x1<=x0)return;const W=x1-
 function hipWorld(tm){const sn=L.season==='hivern'||L.snow,g=ctx;
  // la pista de salts
  const [ax0,ay0,ax1,ay1]=HIPA;g.fillStyle=sn?'#e8e2d6':'#d9c08a';g.fillRect(ax0,ay0,ax1-ax0,ay1-ay0);g.fillStyle='rgba(150,110,60,.25)';for(let k=0;k<80;k++){const r=srnd(k+3);g.fillRect(ax0+r()*(ax1-ax0),ay0+r()*(ay1-ay0),3,2)}
- g.strokeStyle='rgba(140,100,50,.3)';g.lineWidth=10;g.beginPath();g.ellipse((ax0+ax1)/2,(ay0+ay1)/2,(ax1-ax0)/2-34,(ay1-ay0)/2-34,0,0,TAU);g.stroke();hipFence(HIPA);
+ g.strokeStyle='rgba(140,100,50,.3)';g.lineWidth=10;g.beginPath();g.arc((ax0+ax1)/2,(ay0+ay1)/2,Math.min(ax1-ax0,ay1-ay0)/2-34,0,TAU);g.stroke();hipFence(HIPA);
  for(const [s,c] of HIPJ){const p=hipTrack(s),ux=Math.cos(p.h),uy=Math.sin(p.h),px=-uy,py=ux;g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.moveTo(p.x-px*18,p.y-py*18);g.lineTo(p.x+px*18,p.y+py*18);g.stroke();g.strokeStyle='#f4efe4';g.setLineDash([5,5]);g.beginPath();g.moveTo(p.x-px*18,p.y-py*18);g.lineTo(p.x+px*18,p.y+py*18);g.stroke();g.setLineDash([]);g.fillStyle='#f4efe4';for(const d of [-20,20]){g.fillRect(p.x+px*d-3,p.y+py*d-3,6,6)}}
  try{hipComp(g,sn,tm)}catch(e){}
  // el prat
