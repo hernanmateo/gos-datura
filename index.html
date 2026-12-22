@@ -476,7 +476,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 .h-story{background:#4f7a3a!important;color:#f5ebd9!important}.k-info{flex:1;display:flex;flex-direction:column;text-align:left;gap:2px}
 .c-ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}.c-big{font-size:28px;font-weight:700;margin:4px 0}.c-rec{color:#efbb5c;font-weight:700}
 .c-tab{width:100%;border-collapse:collapse}.c-tab td{padding:6px 2px;border-bottom:1px solid rgba(245,235,217,.08)}.c-tab td:last-child{text-align:right;white-space:nowrap}.c-res{text-align:center}
-.c-again{width:100%}.c-exit{width:100%;min-height:48px}.c-online{text-align:center;margin-top:6px}
+.ba-sec{margin:22px 0 2px;display:flex;align-items:center;gap:8px;font-size:18px;color:#f3e3c3;padding-bottom:6px;border-bottom:1px solid rgba(243,227,195,.18)}.ba-onH{color:#9fd0f0;border-bottom-color:rgba(159,208,240,.35)}.ba-onH .ico{width:20px;height:20px}.ba-onl{border:1.5px solid rgba(143,195,230,.55);background:rgba(70,120,160,.14)}.c-again{width:100%}.c-exit{width:100%;min-height:48px}.c-online{text-align:center;margin-top:6px}
 body.conc #info .count{display:none}body.conc #info.compact h1,body.conc #info.compact .sub{display:block}body.conc #info .fold{display:none}
 .k-card .k-buy{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:auto}
 .c-hud b{color:#efbb5c}.c-do{display:block;margin:3px 0;font-size:14.5px;line-height:1.35;color:var(--ink);white-space:normal}.c-meta{display:block;opacity:.75;font-size:12.5px}.c-tab td:nth-child(2){opacity:.75;text-align:right}.c-tab td:last-child{text-align:right;font-weight:600}body.conc #bDog,body.conc #bDogLess{display:none}
@@ -7326,7 +7326,11 @@ const I18N_ES=/*ES-INICIO*/{
  "fru.f.cirera":"cerezas",
  "fru.f.ametlla":"almendras",
  "fru.f.figa":"higos",
- "fru.f.oliva":"aceitunas"}/*ES-FIN*/;
+ "fru.f.oliva":"aceitunas",
+ "bar.secOff":"En el bar, con los vecinos",
+ "bar.secOffS":"Sin conexión: juegas con la gente del pueblo.",
+ "bar.secOn":"En línea, con amigos",
+ "bar.secOnS":"Necesitas conexión a internet: juegas con personas de verdad a través de un enlace."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -20310,9 +20314,12 @@ function barRender(){coinsUI();try{rlBtn()}catch(e){}const B=$('baBody');$('baTi
  if(barView==='boto'){botoRender();return}
  const day=gToday(),seed=[...day].reduce((a,c)=>a*31+c.charCodeAt(0),3)>>>0,hr=gHour(),late=FEAT.nit&&hr<7,ram=!late||hr<.5,here=late?[]:BARP.filter((p,i)=>((seed>>i)&1)||p==='dolors'||p==='jaume'||p==='pep');
  B.innerHTML=`<div class="k-list">${ram?`<div class="k-card ba-p"><img class="k-pic" src="${portraitOf('ramon')}" alt=""><div class="k-name"><b>Ramon</b><small>${esc(t(FEAT.nit&&(hr>=23.5||hr<.5)?'bar.closing':npcLine('ramon')||'v.ramon.0'))}</small></div></div>`:''}<p class="k-note">${t(late?'bar.night':'bar.note')}</p>${ram?barDrinkHTML()+barMenuHTML():''}${barRotHTML()}`+here.map((p,i)=>{const pl=npcLines(p),ln=t(pl[(seed+i*7)%pl.length]||'v.'+p+'.0');return `<div class="k-card ba-p"><img class="k-pic" src="${portraitOf(p)}" alt=""><div class="k-name"><b>${npcName(p)}</b><small>${esc(ln)}</small></div></div>`}).join('')+
+  `<h3 class="k-sec ba-sec">${t('bar.secOff')}</h3><p class="k-note">${t('bar.secOffS')}</p>`+
   `<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.title')}</b><small>${t(late?'bar.noOne':'dom.sub')}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baPlay"'}>${t('dom.play')}</button></div>`+
-  (FEAT.domOnline?`<div class="k-card ba-dom"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`:'')+
-  `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${late?t('bar.noOne'):t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baBot"'}>${t('dom.play')}</button></div><div class="k-card ba-dom"><div class="k-name"><b>${t('bt.onTitle')}</b><small>${t('bt.onSub')}</small></div><button type="button" class="k-buy" data-bto="open">${t('dom.play')}</button></div>`:'')+`</div>`;
+  `<div class="k-card ba-dom"><div class="k-name"><b>${t('sol.title')}</b><small>${t('sol.sub')}</small></div><button type="button" class="k-buy" id="baSol">${t('dom.play')}</button></div>`+(FEAT.botif?`<div class="k-card ba-dom"><div class="k-name"><b>${t('bt.title')}</b><small>${late?t('bar.noOne'):t('bt.sub',{g:BTGOAL,c:BTCOIN})}</small></div><button type="button" class="k-buy" ${late?'data-short="1" data-nope="1"':'id="baBot"'}>${t('dom.play')}</button></div>`:'')+
+  (FEAT.domOnline||FEAT.botif?`<h3 class="k-sec ba-sec ba-onH"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>${t('bar.secOn')}</h3><p class="k-note">${t('bar.secOnS')}</p>`:'')+
+  (FEAT.domOnline?`<div class="k-card ba-dom ba-onl"><div class="k-name"><b>${t('dom.onTitle')}</b><small>${t('dom.onSub')}</small></div><button type="button" class="k-buy" data-dm="open">${t('dom.play')}</button></div>`:'')+
+  (FEAT.botif?`<div class="k-card ba-dom ba-onl"><div class="k-name"><b>${t('bt.onTitle')}</b><small>${t('bt.onSub')}</small></div><button type="button" class="k-buy" data-bto="open">${t('dom.play')}</button></div>`:'')+`</div>`;
  if($('baPlay'))$('baPlay').onclick=()=>{if(!unPass('dom',()=>$('baPlay')&&$('baPlay').click()))return;initAudio();domNew();barView='dom';barRender()};$('baSol').onclick=()=>{initAudio();if(!SOL||SOL.won)solNew();barView='sol';barRender()};for(const x of B.querySelectorAll('[data-nope]'))x.onclick=()=>nope(t('bar.noOne'));const bb=$('baBot');if(bb)bb.onclick=()=>{if(!unPass('bot',()=>$('baBot')&&$('baBot').click()))return;initAudio();botoStop();if(!BOT||BOT.over&&BOT.over.win)botNew();barView='bot';barRender();botStep()}}
 // ---- dòmino: 28 fitxes, 4 jugadors, 7 cadascú; tu i la Dolors contra en Pep i en Jaume; a 50 punts
 let DSEAT=['quim','pep','dolors','jaume'];const DSEAT0=DSEAT.slice(),DGOAL=50;
