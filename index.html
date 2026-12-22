@@ -413,7 +413,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 .ho-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ho-bed{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:rgba(70,46,30,.55);border:1px solid rgba(245,235,217,.1);border-radius:18px;padding:10px 12px 12px}
 .ho-bed.rdy{border-color:#efbb5c;box-shadow:0 0 0 1px rgba(239,187,92,.4)}
-.ho-bed img{width:76px;height:76px;align-self:center}.ho-bed b{font-size:15px}.ho-bed small{font-size:12.5px;opacity:.85;line-height:1.35}.ho-bed .k-xp{width:100%}.ho-bed .k-buy{width:100%;margin-top:4px}
+.ho-w{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px}.ho-w svg{width:17px;height:17px;fill:currentColor}.ho-bed .ho-w{margin-top:auto}.ho-bed .k-xp+.ho-w{margin-top:8px}.ho-bed img{width:98px;height:98px;margin:-8px 0;align-self:center}.ho-bed b{font-size:15px}.ho-bed small{font-size:12.5px;opacity:.85;line-height:1.35}.ho-bed .k-xp{width:100%}.ho-bed .k-buy{width:100%;margin-top:4px}
 .k-pic.ho-ic{border-radius:12px;background:rgba(245,235,217,.08);box-shadow:none}
 .k-buy.ho-sec{background:rgba(245,235,217,.12);color:var(--ink,#f5ebd9)}.k-card .k-buy.ho-sec{margin-left:auto}.k-card .k-buy.ho-sec+.k-buy{margin-left:6px}
 .k-buy.ho-all{min-height:46px;font-size:15px;margin-top:6px}
@@ -2182,7 +2182,7 @@ const I18N_ES=/*ES-INICIO*/{
  "hort.h":"{n} h",
  "hort.noteBed":"Labra, echa estiércol, siembra y riega. Las plantas tardan días en crecer y solo crecen regadas: hay que regar cada día. Con estiércol dan la mitad más de cosecha; si no tienes, puedes comprarlo para cada bancal. Lo que plantas fuera de temporada, o lo que se queda a medio crecer cuando cambia la estación, se marchitará.",
  "hort.water":"Regar todo",
- "hort.fems":"Estiércol: {n}. Las ovejas lo dan cuando pastan, y también se compra en el mercado.",
+ "hort.fems":"Estiércol: {n}. Las ovejas lo dan cuando pastan, y también se compra en la Agropecuaria.",
  "hort.empty":"Vacío",
  "hort.plant":"Plantar",
  "hort.readyN":"Lista para cosechar: {n}",
@@ -7900,7 +7900,9 @@ const I18N_ES=/*ES-INICIO*/{
  "bl.drag":"La blanca, detrás de la línea.",
  "bl.goal":"La negra, en la tronera marcada.",
  "bl.x2":"2 tiros",
- "bl.l8p":"La negra ha caído en otra tronera."}/*ES-FIN*/;
+ "bl.l8p":"La negra ha caído en otra tronera.",
+ "hort.water1":"Regar",
+ "hort.watered1":"{v}: regado."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -20978,7 +20980,7 @@ function vegImg(k,mode){const id=k+':'+mode;if(VIC.has(id))return VIC.get(id);co
  if(mode==='pk'){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(12,7,34,46);g.fillStyle='#efe2c2';g.fillRect(10,4,34,46);g.fillStyle='#d8c59a';g.fillRect(10,4,34,7);g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=1;for(let x=12;x<44;x+=3){g.beginPath();g.moveTo(x,4);g.lineTo(x+1.5,7);g.stroke()}g.fillStyle=v.c2;g.globalAlpha=.25;g.fillRect(10,40,34,10);g.globalAlpha=1;vegProd(g,v,27,28,.72)}
  else if(mode==='p')vegProd(g,v,28,28,1.15);
  const u=c.toDataURL();VIC.set(id,u);return u}
-function bedImg(b){const st=bedStage(b),wet=bedWet(b),id='b:'+(b.k||'')+':'+st+':'+wet+':'+(b.t?1:0);if(VIC.has(id))return VIC.get(id);const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d');g.scale(2,2);bedPaint(g,4,6,48,44,b,0,wet);const u=c.toDataURL();VIC.set(id,u);return u}
+function bedImg(b){const st=bedStage(b),wet=bedWet(b),id='b:'+(b.k||'')+':'+st+':'+wet+':'+(b.t?1:0);if(VIC.has(id))return VIC.get(id);const c=document.createElement('canvas');c.width=c.height=144;const g=c.getContext('2d');g.scale(2,2);g.translate(8,8);bedPaint(g,4,6,48,44,b,0,wet);const u=c.toDataURL();VIC.set(id,u);return u}
 function bedPaint(g,x,y,w,h,b,t,wet){if(!b.k&&!b.t){g.fillStyle='#6b4a2a';g.beginPath();g.roundRect?g.roundRect(x-2,y-2,w+4,h+4,5):g.rect(x-2,y-2,w+4,h+4);g.fill();g.fillStyle='#8f7a4c';g.fillRect(x,y,w,h);g.fillStyle='#6f9a3e';for(let i=0;i<9;i++){const px=x+3+((i*19)%(w-6)),py=y+3+((i*31)%(h-6));g.fillRect(px,py,1.6,3.2);g.fillRect(px+2,py+1,1.4,2.4)}return}
  g.fillStyle='#6b4a2a';g.beginPath();g.roundRect?g.roundRect(x-2,y-2,w+4,h+4,5):g.rect(x-2,y-2,w+4,h+4);g.fill();g.fillStyle=wet?'#4a3220':'#7a5634';g.fillRect(x,y,w,h);g.strokeStyle=wet?'rgba(30,18,10,.45)':'rgba(60,38,20,.35)';g.lineWidth=1.2;
  const vert=h>w,n=3;for(let i=1;i<n;i++){g.beginPath();if(vert){g.moveTo(x+3,y+h*i/n);g.lineTo(x+w-3,y+h*i/n)}else{g.moveTo(x+w*i/n,y+3);g.lineTo(x+w*i/n,y+h-3)}g.stroke()}
@@ -21550,7 +21552,7 @@ function hortRender(){hortTick();coinsUI();const L0=$('hoList');for(const b of $
    else if(!v){sub=t('hort.tilled')+(b.f?' · '+t('hort.fed'):'');btn=`<button type="button" class="k-buy" data-ho="pick:${i}">${t('hort.sow')}</button>`+(b.f?'':HORT.fems>0?`<button type="button" class="k-buy ho-sec" data-ho="feed:${i}">${t('hort.feed')}</button>`:`<button type="button" class="k-buy ho-sec" data-ho="feedb:${i}"${KEN.coins<FEM1()?' data-short="1"':''}>${t('hort.feedB')} · ${fmtN(FEM1())} ${COIN}</button>`)}
    else if(st===4){sub=t('hort.dead');btn=`<button type="button" class="k-buy ho-sec" data-ho="pull:${i}">${t('hort.pull')}</button>`}
    else if(st===3){sub=t('hort.readyN',{n:Math.round(v.y*(b.f?1.5:1))});btn=`<button type="button" class="k-buy" data-ho="harv:${i}">${t('hort.harvest')}</button>`}
-   else{sub=t('hort.left',{t:fmtLeft(bedLeft(b))})+'<br>'+(bedWet(b)?t('hort.wet'):`<span class="k-tired">${t('hort.dry')}</span>`)+(b.f?' · '+t('hort.fed'):'');btn=(b.f?'':HORT.fems>0?`<button type="button" class="k-buy ho-sec" data-ho="feed:${i}">${t('hort.feed')}</button>`:`<button type="button" class="k-buy ho-sec" data-ho="feedb:${i}"${KEN.coins<FEM1()?' data-short="1"':''}>${t('hort.feedB')} · ${fmtN(FEM1())} ${COIN}</button>`)}
+   else{sub=t('hort.left',{t:fmtLeft(bedLeft(b))})+'<br>'+(bedWet(b)?t('hort.wet'):`<span class="k-tired">${t('hort.dry')}</span>`)+(b.f?' · '+t('hort.fed'):'');btn=`<button type="button" class="k-buy ho-w${bedWet(b)?' ho-sec':''}" data-ho="water1:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500s6.500 7 6.500 11a6.500 6.500 0 0 1-13 0c0-4 6.500-11 6.500-11z"/></svg>${t('hort.water1')}</button>`+(b.f?'':HORT.fems>0?`<button type="button" class="k-buy ho-sec" data-ho="feed:${i}">${t('hort.feed')}</button>`:`<button type="button" class="k-buy ho-sec" data-ho="feedb:${i}"${KEN.coins<FEM1()?' data-short="1"':''}>${t('hort.feedB')} · ${fmtN(FEM1())} ${COIN}</button>`)}
    const pr=v?Math.round(b.p*100):0;
    return `<div class="ho-bed${st===3?' rdy':''}"><img src="${bedImg(b)}" alt=""><b>${v?vegN(v.k):t('hort.bedN',{n:i+1})}</b><small>${sub}</small>${v&&st<3?`<i class="k-xp"><b style="width:${pr}%"></b></i>`:''}${btn}</div>`}).join('')+`</div>`;
   if(hPick!==null){const own=VEG.filter(v=>(HORT.inv[v.k]||0)>0),ok=own.filter(inSeason),off=own.filter(v=>!inSeason(v));
@@ -21576,6 +21578,7 @@ function hortRender(){hortTick();coinsUI();const L0=$('hoList');for(const b of $
 const hUnfed=()=>HORT.beds.filter(b=>!b.f&&!b.dead&&(b.k?b.p<1:b.t));
 function hortAct(a){const [k,x]=a.split(':');const now=GT();initAudio();
  if(k==='tab'){hTab=x;hPick=null;hortRender();$('hoList').scrollTop=0;return}
+ if(k==='water1'){const b=HORT.beds[+x];if(!b||!b.k||b.dead)return;bedAdv(b,now);b.w=now+HWAT;b.wd=1;hortSave();buzz(12);hap('ok');toast(t('hort.watered1',{v:vegN(b.k)}),2);hortRender();return}
  if(k==='water'){let n=0;for(const b of HORT.beds){bedAdv(b,now);if(b.k&&b.p<1&&!bedWet(b))n++;b.w=now+HWAT;if(b.k)b.wd=1}hortSave();buzz(20);toast(t(n?'hort.watered':'hort.wetAll'),2.4);hortRender();return}
  if(k==='femb'){if((HORT.fems||0)>=FEMX){toast(t('hort.femFull'),2.4);return}if(KEN.coins<FEMP()){needCoins(FEMP());return}KEN.coins-=FEMP();kenSave();HORT.fems=Math.min(FEMX,(HORT.fems||0)+3);hortSave();buzz(20);toast(t('hort.femGot'),2);hortRender();return}
  if(k==='pick'){hPick=+x;hortRender();return}
