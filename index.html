@@ -16679,7 +16679,7 @@ function hipWorld(tm){const sn=L.season==='hivern'||L.snow,g=ctx;
   drawPerson(cx,cy,Math.atan2(hipTrack((tm*.018+.4)%1).y-cy,hipTrack((tm*.018+.4)%1).x-cx),AV.gemma||FESTAV[2],0,false);
   // algun pare mirant des de la tanca
   for(let i=0;i<(wk?3:1);i++)drawPerson(ax0+30+i*26,ay1+16,-Math.PI/2,FESTAV[(i+5)%FESTAV.length],0,false)}}}
-function drawHip(tm){if(!FEAT.hip||!(L&&L.casa))return;const P=polLoad(),e=P.eqn.hipica;if(!e)return;const dr=()=>hipWorld(tm);if(!e.ok)obBuilding(HIPZ,polProg(e.d0,EQN.hipica.d),dr,tm);else{dr();try{hipRide(tm)}catch(err){}}}
+function drawHip(tm){if(!FEAT.hip||!(L&&L.casa))return;const P=polLoad(),e=P.eqn.hipica;if(!e)return;const dr=()=>hipWorld(tm);if(!e.ok)obBuilding(HIPZ,polProg(e.d0,EQN.hipica.d),dr,tm);else{dr();{const so=stadOn(),cx=(HIPA[0]+HIPA[2])/2,cy=(HIPA[1]+HIPA[3])/2;for(const [mx,my] of HIPF())mast(mx,my,cx,cy,so,.7)}try{hipRide(tm)}catch(err){}}}
 // i per fer el poble viu: a mig matí i a mitja tarda, un genet baixa a passeig fins a la plaça i torna
 let HIPR=null;function hipRide(tm){if(ADMSNAP)return;const h=gHourS();const win=[[10.4,11.6],[17.2,18.4]].find(w=>h>=w[0]&&h<w[1]);if(!win)return;const d=gDay();
  if(!HIPR||HIPR.d!==d){const P=VZ.plaza;let q=[];try{q=vPath((P[0]+P[2])/2-60,P[1]+40,HIPG.x,HIPG.y)}catch(e){}const pts=[[HIPG.x,HIPG.y]].concat(q.map(o=>[o.x,o.y]));let Lg=0;const c=[0];for(let k=1;k<pts.length;k++){Lg+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);c.push(Lg)}HIPR={d,pts,c,L:Lg}}
@@ -21286,6 +21286,11 @@ const maxFC=()=>{const z=VZ.max;return [(z[0]+z[2])/2+10,(z[1]+240+z[3])/2]};
 const CMPL=()=>{const [x0,y0,x1,y1]=CMPZ;return [[x0+120,y0+80],[x0+(x1-x0)/2+40,y0+110],[x1-30,y0+110],[x0+30,y1-30],[x0+(x1-x0)/2,y1-24],[x1-120,y1-24]]};
 const cmpLit=()=>{try{const e=polOn()&&polLoad().eqn.camp;return !!(e&&e.ok)}catch(_){return false}};
 const lampOn=()=>{if(CONC&&CONC.night)return true;if(typeof hAuto==='function'&&hAuto()){const h=gHour();return h>=19.9||h<6.9}return DAYT==='noche'||DAYT==='tarde'};
+// els focus de l'estadi i de la hípica: llum blanca forta de nit, però a les 12 s'apaguen (només els fanals queden encesos)
+const stadOn=()=>{if(CONC&&CONC.night)return true;if(!lampOn())return false;if(typeof hAuto==='function'&&hAuto()){const h=gHour();return h>=12}return true};
+// la hípica: dos pals de focus més petits a les cantonades de la pista
+const HIPF=()=>[[HIPA[0]-16,HIPA[1]-16],[HIPA[2]+16,HIPA[3]+16]];
+const hipLit=()=>{try{const e=FEAT.hip&&polLoad().eqn.hipica;return !!(e&&e.ok)}catch(_){return false}};
 function lampPost(x,y,on,t){ctx.fillStyle=L.shadow;ctx.beginPath();ctx.ellipse(x+14,y+16,5,4,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+16,y+18);ctx.stroke();
  ctx.fillStyle='#2f2b27';ctx.beginPath();ctx.arc(x,y,5.5,0,TAU);ctx.fill();
  if(on){const g=ctx.createRadialGradient(x,y,0,x,y,34);g.addColorStop(0,'rgba(255,226,150,.75)');g.addColorStop(1,'rgba(255,200,110,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,34,0,TAU);ctx.fill()}
@@ -21342,7 +21347,7 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
   ctx.fillStyle='rgba(205,180,130,.55)';ctx.beginPath();ctx.ellipse(gx,y1+4,52,20,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx-50,y1-2,8,12);ctx.fillRect(gx+46,y1-2,8,12);ctx.fillStyle='#7a5532';ctx.fillRect(gx-54,y1-8,9,14);ctx.fillRect(gx+45,y1-8,9,14);ctx.fillStyle='#8a6440';ctx.fillRect(gx-56,y1-14,112,7);ctx.fillStyle='#d8483a';for(let k=0;k<7;k++){ctx.beginPath();ctx.moveTo(gx-48+k*16,y1-7);ctx.lineTo(gx-40+k*16,y1-7);ctx.lineTo(gx-44+k*16,y1+1);ctx.closePath();ctx.fill()}for(let y=y0;y<=y1;y+=40){ctx.fillRect(x0-3,y-3,6,6);ctx.fillRect(x1-3,y-3,6,6)}
   for(let k=0;k<6;k++){const fx2=x0+90+k*70,fl=k%2?'#f2eee6':'#d8483a';for(const fy2 of [y1-120,y1-60]){ctx.strokeStyle='#5a4a3a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx2,fy2);ctx.lineTo(fx2,fy2-16);ctx.stroke();ctx.fillStyle=fl;ctx.beginPath();ctx.moveTo(fx2,fy2-16);ctx.lineTo(fx2+12,fy2-12);ctx.lineTo(fx2,fy2-8);ctx.fill()}}
   ctx.setLineDash([8,6]);ctx.strokeStyle='rgba(255,250,230,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x0+150,y0+140,64,0,TAU);ctx.stroke();ctx.setLineDash([]);
-  fenceRect([x1-170,y0+60,x1-50,y0+180]);ctx.restore();const cx=(x0+x1)/2,cy=(y0+y1)/2,sy=up?y0-28:y1+28;for(const [mx,my] of CAMPM())mast(mx,my,cx,cy,on,1);if(FEAT.fil&&!HIST.met&&(HIST.s||0)<=1)drawSignLock(cx,sy,t2('v.place.camp'));else drawSign(cx,sy,t2('v.place.camp'),1)});
+  fenceRect([x1-170,y0+60,x1-50,y0+180]);ctx.restore();const cx=(x0+x1)/2,cy=(y0+y1)/2,sy=up?y0-28:y1+28;{const so=stadOn();for(const [mx,my] of CAMPM())mast(mx,my,cx,cy,so,1)}if(FEAT.fil&&!HIST.met&&(HIST.s||0)<=1)drawSignLock(cx,sy,t2('v.place.camp'));else drawSign(cx,sy,t2('v.place.camp'),1)});
  // la granja de en Max: nave con placas solares, silo, tractor eléctrico, campos en hileras perfectas y un enjambre de drones
  zr('max',()=>{if(!mxBuilt())mxSite(t);else {const [x0,y0,x1,y1]=M;ctx.fillStyle='rgba(120,150,70,.35)';ctx.fillRect(x0+20,y0+240,x1-x0-20,y1-y0-250);ctx.strokeStyle=win?'rgba(255,255,255,.7)':'rgba(70,110,40,.55)';ctx.lineWidth=5;for(let y=y0+256;y<y1-10;y+=18){ctx.beginPath();ctx.moveTo(x0+34,y);ctx.lineTo(x1-14,y);ctx.stroke()}
   ctx.strokeStyle='#c6ccd2';ctx.lineWidth=3;ctx.strokeRect(x0+20,y0+240,x1-x0-20,y1-y0-250);
@@ -21803,7 +21808,7 @@ function drawVNight(t){let k=0;if(CONC){if(!CONC.night)return;k=1}else if(L.casa
   HOUSES.forEach((hh,i)=>{if(hh.kind==='paller'||hh.kind==='caseta'||hh.kind==='font')return;const lv=houseLit(i);if(lv<=0)return;const y=hh.y+hh.h/2+14;hole(hh.x,y,130,.7*lv);glow.push([hh.x,y,90,.26*lv])});
   for(const kz of ['shop','toys','vet'])if(shopOpenK(kz)){const z=VZ[kz],x=(z[0]+z[2])/2;hole(x,z[1]+30,200,.85);glow.push([x,z[1]+30,130,.3])}
   {const a=VZ.ajunt;hole((a[0]+a[2])/2,a[3]+20,200,.8);hole((a[0]+a[2])/2,a[1]-10,90,.7)}
-  for(const [x,y] of CAMPM())hole(x,y,380,.75);if(typeof brTruck==='function'){const P=brTruck();if(P){hole(P.x,P.y,190,.85);glow.push([P.x,P.y,110,.3])}if(twSt()>=2){hole((RECZ[0]+RECZ[2])/2,RECZ[1],160,.6)}}if(mxBuilt()){for(const [x,y] of MAXL()){hole(x,y,170,.85);glow.push([x,y,110,.22])}{const [fx,fy]=maxFC(),z=VZ.max;hole(fx-(z[2]-z[0])*.22,fy,240,.6);hole(fx+(z[2]-z[0])*.22,fy,240,.6)}}
+  if(stadOn())for(const [x,y] of CAMPM())hole(x,y,380,.75);if(hipLit()&&stadOn()){const cx=(HIPA[0]+HIPA[2])/2,cy=(HIPA[1]+HIPA[3])/2;for(const [x,y] of HIPF()){const px=x+(cx-x)*.45,py=y+(cy-y)*.45;hole(px,py,230,.85);glow.push([px,py,160,.2,'235,245,255'])}}if(typeof brTruck==='function'){const P=brTruck();if(P){hole(P.x,P.y,190,.85);glow.push([P.x,P.y,110,.3])}if(twSt()>=2){hole((RECZ[0]+RECZ[2])/2,RECZ[1],160,.6)}}if(mxBuilt()){for(const [x,y] of MAXL()){hole(x,y,170,.85);glow.push([x,y,110,.22])}{const [fx,fy]=maxFC(),z=VZ.max;hole(fx-(z[2]-z[0])*.22,fy,240,.6);hole(fx+(z[2]-z[0])*.22,fy,240,.6)}}
   if(cmpLit()){for(const [x,y] of CMPL()){hole(x,y,150,.8);glow.push([x,y,95,.24])}}
   banqHoles(hole,glow);sjHoles(hole,glow);try{fyHoles(hole,glow)}catch(e){}try{obHoles(hole,glow)}catch(e){}
   if(festaNit()&&!fyDark()){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2;hole(cx,cy,330,.9);glow.push([cx,cy,260,.28]);const O=obLoad();if(O.done.glorieta!=null){const G=obLot('glorieta');hole((G[0]+G[2])/2,(G[1]+G[3])/2,200,.85)}}
@@ -21811,7 +21816,7 @@ function drawVNight(t){let k=0;if(CONC){if(!CONC.night)return;k=1}else if(L.casa
   if(yardOn){if(QM&&yardFull){hole(QM.x,QM.y,170,.85);glow.push([QM.x,QM.y,110,.22])}for(const n of NPCS)if(!n.only||n.only())hole(n.x,n.y,80,.4)}
   else{for(const d of dogs)hole(d.x,d.y,d.hab==='nocturno'?320:220,.9);if(F.n)hole(F.cx,F.cy,F.r+120,.55);if(SH)hole(SH.x,SH.y,180,.85);hole(PENC.x,PENC.y,220,.7)}}
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='multiply';ctx.fillStyle=CONC?'#c4d0e0':k>=1?'#8fa5c0':'#c7d0de';ctx.fillRect(0,0,vw,vh);ctx.globalCompositeOperation='source-over';ctx.drawImage(vnC,0,0,vw,vh);ctx.restore();
- for(const [x,y,r,a] of glow){const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(255,196,120,${a*k})`);gr.addColorStop(1,'rgba(255,196,120,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+ for(const [x,y,r,a,cl] of glow){const c0=cl||'255,196,120',gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c0},${a*k})`);gr.addColorStop(1,`rgba(${c0},0)`);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
  if(!CONC&&L.casa){drawFestaTop(t);drawSJTop(t);try{drawFyTop(t)}catch(e){}drawBanqTop(t)}}
 // los focos del concurso: torres en las esquinas del campo; de noche iluminan todo como en un estadio
 const FLOODS=[[-90,-90],[1200,-130],[2490,-90],[-90,1690],[1200,1730],[2490,1690]];
