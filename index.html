@@ -16724,14 +16724,18 @@ function drawMestreCar(tm){if(!FEAT.mestres||!polOn())return;let on=false;try{co
 
 // ================= LA HÍPICA (opcional: FEAT.hip): a sobre del camp de concurs =================
 // un equipament de l'Ajuntament: costa farratge, ferrador i veterinari; hi guanya amb els genets de fora que paguen per muntar
-const HIPZ=[-480,1830,420,2250];   // al sud-oest, entre el camp de concurs i el riu
+const HIPZ=[-480,1830,420,2530];   // al sud-oest, entre el camp de concurs i el riu
 const HIPCF=[0,0,0,0],HIPA=[HIPZ[0]+20,HIPZ[1]+20,HIPZ[0]+300,HIPZ[3]-20],HIPS=[HIPZ[2]-240,HIPZ[1]+20,HIPZ[2]-20,HIPZ[1]+130],HIPP=[HIPZ[2]-240,HIPZ[1]+160,HIPZ[2]-20,HIPZ[3]-20];
 // la pista, l'estable i el prat de la hípica van amb el rectangle de la hípica
 // les parts de dins (pista, estables, prat) sempre amb la hípica sense girar: si està girada, es giren totes juntes en dibuixar-la
-function hipSync(){const Z=typeof ROTS!=='undefined'&&!ROTS.has(HIPZ)&&typeof zDeg==='function'&&zDeg('hip')?zUnrot(HIPZ,zDeg('hip')):HIPZ;const W=Z[2]-Z[0],H=Z[3]-Z[1]-40,aw=Math.round(Math.max(160,Math.min(H,W-310,Math.max(200,W*.42)))),ay=Math.round((Z[1]+Z[3])/2-aw/2);HIPA.splice(0,4,Z[0]+20,ay,Z[0]+20+aw,ay+aw);HIPS.splice(0,4,Z[2]-240,Z[1]+20,Z[2]-20,Z[1]+130);HIPP.splice(0,4,Z[2]-240,Z[1]+160,Z[2]-20,Z[3]-20);
- // el camp de competició, entre la pista d'entrenament i les quadres (si hi cap)
- if(HIPS[0]-30-(HIPA[2]+30)>=180)HIPCF.splice(0,4,HIPA[2]+30,Z[1]+20,HIPS[0]-30,Z[3]-20);else HIPCF.splice(0,4,0,0,0,0);
- if(typeof HIPG!=='undefined'){HIPG.x=HIPCF[2]>HIPCF[0]?(HIPCF[0]+HIPCF[2])/2:(HIPA[2]+HIPS[0])/2;HIPG.y=Z[3]+34}}
+function hipSync(){const Z=typeof ROTS!=='undefined'&&!ROTS.has(HIPZ)&&typeof zDeg==='function'&&zDeg('hip')?zUnrot(HIPZ,zDeg('hip')):HIPZ;
+ // a dalt, en una fila: la pista quadrada amb el cercle, les quadres i el prat dels cavalls; a sota, l'estadi de competició, de tota l'amplada
+ const W=Z[2]-Z[0],H=Z[3]-Z[1],big=H>=420,hT=big?Math.round(clamp(H*.42,200,320)):H,sd=Math.round(Math.max(140,Math.min(hT-40,W-300)));
+ HIPA.splice(0,4,Z[0]+20,Z[1]+20,Z[0]+20+sd,Z[1]+20+sd);
+ HIPS.splice(0,4,HIPA[2]+30,Z[1]+20,Math.min(Z[2]-20,HIPA[2]+260),Z[1]+130);
+ HIPP.splice(0,4,HIPS[0],Z[1]+150,Z[2]-20,Z[1]+hT-20);
+ if(big)HIPCF.splice(0,4,Z[0]+20,Z[1]+hT+20,Z[2]-20,Z[3]-20);else HIPCF.splice(0,4,0,0,0,0);
+ if(typeof HIPG!=='undefined'){HIPG.x=(Z[0]+Z[2])/2;HIPG.y=Z[3]+34}}
 const HIPG={x:(HIPA[2]+HIPS[0])/2,y:HIPZ[3]+34};
 EQN.hipica={z:HIPZ,c:2600,d:9,m:5,mt:6};
 const hipOk=()=>FEAT.hip&&eqnOk('hipica');
