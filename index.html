@@ -7449,7 +7449,22 @@ const I18N_ES=/*ES-INICIO*/{
  "farm.goPas":"Déjalas pastar por el prado un rato. Cuando quieras, reúnelas con el perro y devuélvelas al redil. Cuanto más pastan, más contentas y más corderos.",
  "farm.goRam":"Para sacar el rebaño a pastar, a ordeñar o a esquilar con el perro, ve a «Tu rebaño». Aquí se gestiona lo que sale de las salas y se vende.",
  "farm.goRamB":"Ir a «Tu rebaño»",
- "rcp.pf":"en impuestos, de lo que has movido (ganado + gastado)"}/*ES-FIN*/;
+ "rcp.pf":"en impuestos, de lo que has movido (ganado + gastado)",
+ "pn.el1pre.0":"En el tablón del Ayuntamiento hay un papel nuevo: dentro de tres días, elecciones municipales. Solo se ha presentado una candidatura: la de Montse.",
+ "pn.el1pre.1":"Una sola candidata. Esto no son elecciones, es una revisión de la ITV. Yo votaré en blanco, y os recomiendo lo mismo: el blanco no sube impuestos.",
+ "pn.el1pre.2":"Josep Maria hace campaña por el blanco. Es la primera campaña que veo sin candidato y con tantos carteles.",
+ "pn.el1day.0":"Hoy hay elecciones. La urna está en el Ayuntamiento, al lado del radiador. Solo hay una papeleta: la de Montse. También puedes votar en blanco.",
+ "pn.el1day.1":"Recordad: en blanco. Que se sepa que aquí hay gente que paga.",
+ "pn.el1day.2":"Voten lo que voten, mañana la basura se recoge igual. Eso sí que es un programa.",
+ "pn.el1.0":"Resultados de las elecciones: Montse, la única candidata, vuelve a ser alcaldesa. Ha habido bastantes votos en blanco, casi todos escritos con la misma letra.",
+ "pn.el1.1":"Gracias. El punto de reciclaje y la escuela los aprobó el pleno la legislatura pasada, pero no había presupuesto. La promesa de esta es hacerlos, y todo lo que la caja nos deje.",
+ "pn.el1.1b":"Gracias. El punto de reciclaje y la escuela, que el pleno había aprobado y no había dinero para hacer, ya están hechos. Esta legislatura, todo lo que la caja nos deje.",
+ "pn.el1.2":"En el pueblo hay elecciones cada año. Hasta las próximas, el Ayuntamiento tiene que hacer todo lo que pueda.",
+ "pn.el1.3":"Mucho blanco. Que lo vayan apuntando: cada obra nueva es un impuesto nuevo.",
+ "pn.el1.4":"¿Y tú también, Quim? No, no me digas nada. El voto es secreto. Pero te he visto sonreír.",
+ "pol.voteQ1":"El colegio electoral está aquí mismo. Solo hay una candidata. ¿Qué votas?",
+ "dn.p.el1.h":"Montse, alcaldesa sin rival",
+ "dn.p.el1.b":"Una sola candidatura y una campaña por el voto en blanco con más carteles que votos. La promesa: hacer lo que ya estaba aprobado."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -11448,7 +11463,7 @@ function jarShow(x,y,txt){if(!(L&&L.casa&&yardFull)){toast(txt,6);return}$('jar'
 // ---------- El Rotatiu: el diari del poble, un número per estació ----------
 // Cada número parla de l'estació que s'acaba: les obres, els equipaments nous, la política, la festa major, el temps i la caixa.
 // A més, breus i anuncis (amb humor) i l'agenda. Els números vells queden a l'hemeroteca. D'aquí en surten trames, com la del molí.
-const ROTPOL=['el','party','com','est','mh','mhgone','mhcut','mhback','vgone','vback','vbuy','boom','empty','fam','desn','rec','recd','rlv','soc','agbye','eq','molr'];
+const ROTPOL=['el1','el','party','com','est','mh','mhgone','mhcut','mhback','vgone','vback','vbuy','boom','empty','fam','desn','rec','recd','rlv','soc','agbye','eq','molr'];
 const ROTPRI={rec:0,est:0,com:0,empty:0,desn:0,el:1,soc:0,molr:0,boom:1,party:1,mh:1,mhgone:1,vgone:1,rlv:1};
 const ROTNB=18,ROTNA=12;
 function rotLog(k){try{const L=HIST.rlog=HIST.rlog||[];L.push({d:gDay(),k});if(L.length>120)L.splice(0,L.length-120);histSave()}catch(e){}}
@@ -15681,7 +15696,8 @@ const polStory=()=>(HIST.s||0)<5&&!HIST.fin;
 const polOn=()=>!!FEAT.politica&&!VIS&&!polStory();
 const polTax=()=>polOn()?[1,.7,.45,.25][polLoad().lv]:1;
 const polBudget=()=>[1,.82,.45,.2][polLoad().lv];
-const polElDay=d=>{const s0=Math.floor(d/GSEAL)*GSEAL;return d<=s0+21?s0+21:s0+GSEAL+21};
+const polElDay=d=>{const P=PLT||(()=>{try{return polLoad()}catch(e){return {}}})();if(P&&P.e1d!=null){const Y=GSEAL*4;if(d<=P.e1d)return P.e1d;return P.e1d+Math.ceil((d-P.e1d)/Y)*Y}const s0=Math.floor(d/GSEAL)*GSEAL;return d<=s0+21?s0+21:s0+GSEAL+21};
+const el1On=P=>P.e1d!=null&&!P.el1&&!P.party;
 const polCamp=()=>{const P=polLoad();if(!P.party||P.lv>=3)return false;const d=gDay();return polElDay(d)-d<=7};
 const polFerHere=()=>!!FEAT.politica&&!VIS&&(HIST.s||0)>=3;
 const polOctHere=()=>{const P=polLoad();return P.fa!=null&&gDay()>=P.fa+VILLA_D&&!P.oct};
@@ -15725,8 +15741,12 @@ function polDay(dd){const P=polLoad();try{polDonDay(dd)}catch(e){}
  // en Mohamed arriba el dia que s'inaugura el punt de reciclatge (el poble ja no fa pudor): llavors s'obre l'escola
  if(P.mh==null&&(HIST.s||0)>=5&&(HIST.fin||!FEAT.fin)&&(!FEAT.town||twStR()>=1)){P.mh=dd;P.mh2=1;polNews('mh')}
  else if(P.mh!=null&&!P.mh2&&HIST.fin&&(!FEAT.town||twStR()>=1)){P.mh=dd;P.mh2=1;polNews('mh')}
- // la trama d'en Josep Maria comença quan ja s'han inaugurat el punt de reciclatge i l'escola (les prioritats de la legislatura)
- if(P.fa==null&&P.mh!=null&&dd>=P.mh+5&&(FEAT.town?twSt()>=2&&eqnOk('escola'):(HIST.s||0)>=5)){P.fa=dd;polNews('fa0')}
+ // les primeres eleccions, poc després d'acabar la història: només s'hi presenta la Montse (votar-la o en blanc)
+ if(P.e1d==null&&!P.party&&(HIST.s||0)>=5&&(HIST.fin||!FEAT.fin)){P.e1d=dd+3;polNews('el1pre')}
+ if(el1On(P)&&dd===P.e1d)polNews('el1day');
+ if(el1On(P)&&dd-1>=P.e1d){P.el1=dd;P.may='montse';P.lv=0;P.e1v=P.vote&&P.vote.d===P.e1d?P.vote.w:null;polNews('el1')}
+ // la trama d'en Josep Maria comença després de les primeres eleccions (ell hi va fer campanya pel blanc)
+ if(P.fa==null&&(P.el1?dd>=P.el1+3:P.e1d==null&&P.mh!=null&&dd>=P.mh+5&&(FEAT.town?twSt()>=2&&eqnOk('escola'):(HIST.s||0)>=5))){P.fa=dd;polNews('fa0')}
  if(P.fa!=null&&dd===P.fa+VILLA_D)polNews('fa');
  // preus que pugen i botigues que tanquen mentre el poble es buida
  if(P.may==='ferran'&&P.lv>=1){const pop=P.pop??1;P.shut=P.shut||{};
@@ -15795,6 +15815,9 @@ function polNewsShow(){if(!polOn()||uiBusy())return false;const P=polLoad();if(!
  let lk=null;try{if(k==='fa0')lk={x:(FERZ[0]+FERZ[2])/2,y:(FERZ[1]+FERZ[3])/2+60}}catch(e){}if(lk&&yardFull)CAMLOOK={x:lk.x,y:lk.y,a:0,f:.8};
  dialogLines(L0,()=>{vTalk=null;if(lk){CAMLOOK=null;if(QM)QM.follow=true}vGridDirty();vGoalUI()},'pueblo');return true}
 function polLines(k){const P=polLoad(),R=P.last||{};
+ if(k==='el1pre')return [['narr','pn.el1pre.0'],['ferran','pn.el1pre.1'],['montse','pn.el1pre.2']];
+ if(k==='el1day')return [['narr','pn.el1day.0'],['ferran','pn.el1day.1'],['montse','pn.el1day.2']];
+ if(k==='el1'){const done=(()=>{try{return twSt()>=2&&eqnOk('escola')}catch(e){return false}})();return [['narr','pn.el1.0'],['montse',done?'pn.el1.1b':'pn.el1.1'],['narr','pn.el1.2'],['ferran','pn.el1.3'],...(P.e1v==='blanc'?[['ferran','pn.el1.4']]:[])]}
  if(k==='vbuy')return [['narr','pn.vbuy.0'],['vera','pn.vbuy.1'],['quim','pn.vbuy.2'],['vera','pn.vbuy.3']];
  if(k==='desn'){let s='';try{const f=famById(P.evict.id);s=f?f.s:''}catch(e){}const vh=polHere('vera');return [['narr',['pn.desn.0',{s}]],vh?['vera',['pn.desn.v1',{s}]]:['narr','pn.desn.n1']]}
  if(/^shut_/.test(k)){const z=k.slice(5),o=SHOPOWN[z];const L1=[['narr','pn.'+k+'.0']];if(polHere(o))L1.push([o,'pn.'+k+'.1']);L1.push(['quim','pn.'+k+'.2']);return L1}
@@ -19130,16 +19153,16 @@ function polHTML(){if(!polOn())return '';polTick();const P=polLoad(),d=gDay(),mo
  return h}
 // votar: el gest d'en Quim. Un vot entre vuitanta; de vegades, el que decideix
 // el dia de les eleccions: el rellotge t'espera i, a l'Ajuntament, el col·legi electoral amb la teva papereta
-function voteDue(){try{if(!FEAT.politica||!polOn())return false;const P=polLoad(),d=gDay(),h=gHour();return !!(P.party&&P.lv<3&&polElDay(d)===d&&!(P.vote&&P.vote.d===d)&&h>=9&&h<21)}catch(e){return false}}
+function voteDue(){try{if(!FEAT.politica||!polOn())return false;const P=polLoad(),d=gDay(),h=gHour();return !!((P.party&&P.lv<3||el1On(P))&&polElDay(d)===d&&!(P.vote&&P.vote.d===d)&&h>=9&&h<21)}catch(e){return false}}
 const votePos=()=>{const A=VZ.ajunt;return {x:(A[0]+A[2])/2,y:A[3]+50}};
 function voteOpen(){const P=polLoad(),d=gDay();$('vtTitle').textContent=t('pol.elToday');$('vtBody').innerHTML=`<div class="vt-wrap"><p>${t('pn.elday.0')}</p>${voteHTML(P,d)}</div>`;$('voteScr').classList.add('on')}
 document.addEventListener('click',e=>{if(e.target.closest('#vtClose'))$('voteScr').classList.remove('on')});
 function voteHTML(P,d){if(P.vote&&P.vote.d===d)return `<div class="pol-vote"><div class="pv-urn" aria-hidden="true"><i class="pv-env pv-in"></i></div><p>${t('pol.voted')}</p></div>`;
  const c=(w,img)=>`<button type="button" class="pv-c" data-pol="vote" data-k="${w}">${img?`<img src="${portraitOf(img)}" alt="">`:''}<b>${t('pol.vt.'+w)}</b></button>`;
- return `<div class="pol-vote"><p>${t('pol.voteQ')}</p><div class="pv-row">${c('montse','montse')}${c('ferran','ferran')}${c('blanc')}</div><p class="k-dim">${t('pol.voteN')}</p></div>`}
+ return `<div class="pol-vote"><p>${t(P.party?'pol.voteQ':'pol.voteQ1')}</p><div class="pv-row">${c('montse','montse')}${P.party?c('ferran','ferran'):''}${c('blanc')}</div><p class="k-dim">${t('pol.voteN')}</p></div>`}
 // el tauler d'anuncis de l'Ajuntament: eleccions, obres, tornejos
 function anuncisHTML(){const P=polLoad(),d=gDay(),a=[];
- if(P.party&&P.lv<3)a.push(t('an.el',{n:polElDay(d)-d}));
+ if(P.party&&P.lv<3||el1On(P))a.push(t('an.el',{n:polElDay(d)-d}));
  for(const k in P.eqn){const e=P.eqn[k];if(!e.ok)a.push(t('an.obra',{p:t('eqn.'+k),n:Math.max(1,Math.ceil(e.d0+EQN[k].d-d-gHour()/24))}))}
  try{const tn=torNext();if(tn)a.push(t(tn.d?'an.tor':'an.torT',{p:t('tor.n.'+tn.lv),n:tn.d}))}catch(e){}
  try{const cn=cpNext();if(cn)a.push(t(cn.d?'an.cp':'an.cpT',{p:t(CPN[cn.k]),n:cn.d})+` <button type="button" class="k-buy an-cp" data-cp="open">${t('cp.see')}</button>`)}catch(e){}
