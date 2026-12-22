@@ -12958,7 +12958,9 @@ function qmTired(){try{if(!FEAT.nit||VIS||!yardFull||!HIST.fin)return 0;const h=
 const qmSpd=()=>1-.45*qmTired();
 setInterval(()=>{try{const f=qmTired();if(f<=0)return;const nk=nightKey();
  if(HIST.sonH!==nk&&f>.05&&yardFull&&!DLG&&!uiBusy()){HIST.sonH=nk;histSave();showHint(`<p class="story-k">${t('son.t')}</p><p>${t(HIST.cafe===nk?'son.h2':'son.h')}</p>`,9,true)}
- if(f>=1&&HIST.sonZ!==nk&&yardFull&&!DLG&&!uiBusy()&&!FIN&&!FNL){HIST.sonZ=nk;histSave();toast(t('son.z'),3.5);setTimeout(()=>{try{sleepNow()}catch(e){}},1800)}}catch(e){}},2000);
+ if(f>=1&&HIST.sonZ!==nk&&yardFull&&!DLG&&!uiBusy()&&!FIN&&!FNL&&!FOXA&&!SLEEPING&&!vTalk&&hint.classList.contains('off')&&!$('toast').classList.contains('on')){HIST.sonZ=nk;histSave();showHint(`<p class="story-k">${t('son.t')}</p><p>${t('son.z')}</p><button type="button" class="k-buy" data-sonz="1">${t('cg.ok')}</button>`,'stay',true);hint.classList.add('tap')}}catch(e){}},2000);
+// l'avís de «no pot més» espera que acabi el que passa (la guineu, un diàleg...) i en Quim se'n va a dormir quan prems D'acord
+document.addEventListener('click',e=>{if(!e.target.closest('[data-sonz]'))return;hideHint();setTimeout(()=>{try{sleepNow()}catch(er){}},300)});
 // la consumició del bar: una al dia. El que es pren depèn de com està el poble: com més segones residències, més car i més «gourmet»
 function barDrink(){let lv=0;try{const P=polLoad();lv=polOn()&&P.may==='ferran'?Math.min(3,1+(P.lv||0)):0}catch(e){}return {lv,c:[3,7,16,42][lv]}}
 function barRotHTML(){let h='';const R=HIST.rot||[];if(R.length)h+=`<div class="k-card"><div class="k-name"><b>${t('rot.title')}</b><small>${t('rot.barSub',{n:R[R.length-1].n})}</small></div><button type="button" class="k-buy" data-rotbar="1">${t('rot.read')}</button></div>`;
