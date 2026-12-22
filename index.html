@@ -11028,16 +11028,16 @@ const kdy=()=>FEAT.jardi?KDY:0;
 const kdyU=()=>FEAT.jardi?KDY+60:0;
 // el jardí de davant de casa: gespa, un caminet de lloses de la terrassa fins a la sortida i la vora per a les jardineres
 function jarDraw(t){if(!FEAT.jardi)return;const g=ctx,sn=L.season==='hivern'||L.snow,au=L.season==='tardor',se=L.season,X0=884,Y0=772,X1=1456,Y1=998;
- // la gespa, segada a franges, i una vora suau
- g.fillStyle=sn?'#e8eef2':au?'#9aa65a':'#78ad55';g.beginPath();g.roundRect(X0,Y0,X1-X0,Y1-Y0,18);g.fill();if(!sn){g.save();g.beginPath();g.roundRect(X0,Y0,X1-X0,Y1-Y0,18);g.clip();g.fillStyle='rgba(255,255,255,.07)';for(let x=X0;x<X1;x+=36)g.fillRect(x,Y0,18,Y1-Y0);g.restore()}
+ // res de gespa retallada: és el mateix prat del poble, amb clapes de flors silvestres, gramínies i mates que s'hi barregen
  const FL=sn?['#f4f6f8']:au?['#e08a3a','#c8552e','#e9c46a','#b5532e']:['#e0533f','#f2c14e','#d98ac0','#f5ebd9','#9b6fd0','#ef8a3c','#7fa8e0'];
- const bed=(x,y,w,h,sd)=>{const r=srnd(sd);g.fillStyle=sn?'#d6dde2':'#6b4a2e';g.beginPath();g.roundRect(x,y,w,h,6);g.fill();g.fillStyle=sn?'#e9eef1':'#4f8a33';for(let k=0;k<w*h/60;k++){g.beginPath();g.arc(x+4+r()*(w-8),y+4+r()*(h-8),3+r()*3,0,TAU);g.fill()}if(!sn)for(let k=0;k<w*h/45;k++){g.fillStyle=FL[Math.floor(r()*FL.length)];g.beginPath();g.arc(x+3+r()*(w-6),y+3+r()*(h-6),1.8,0,TAU);g.fill()}g.strokeStyle=sn?'#c9d0d4':'#b3a58a';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,6);g.stroke()};
- // els parterres al llarg del mur (a l'esquerra i a baix, deixant la porta) i davant la terrassa
- bed(X0+4,Y0+30,18,Y1-Y0-46,31);bed(X0+26,Y1-24,1232-40-X0-26,18,32);bed(1232+40,Y1-24,X1-40-1272,18,33);g.fillStyle=sn?'rgba(220,225,232,.8)':'#8a6440';g.fillRect(1010,762,410,8);
- // la bardissa retallada que tanca el jardí per la dreta
- for(let y=Y0+8;y<Y1-6;y+=14){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.arc(X1-6,y+3,10,0,TAU);g.fill();g.fillStyle=sn?'#b9c4b4':'#3f7a34';g.beginPath();g.arc(X1-8,y,10,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(X1-11,y-3,4,0,TAU);g.fill()}
- // el caminet: un llit de grava amb lloses irregulars i fanalets solars a banda i banda
- const P=[[1215,770],[1222,840],[1230,910],[1232,990]];g.strokeStyle=sn?'rgba(210,214,222,.9)':'#d9cfba';g.lineWidth=40;g.lineCap='round';g.beginPath();g.moveTo(P[0][0],P[0][1]);for(const q of P.slice(1))g.lineTo(q[0],q[1]);g.stroke();g.lineCap='butt';
+ const drift=(cx,cy,rx,ry,sd,dense)=>{const r=srnd(sd);if(!sn){g.fillStyle=au?'rgba(120,110,50,.35)':'rgba(70,120,45,.35)';g.beginPath();for(let k=0;k<=18;k++){const a=k/18*TAU,q=.75+r()*.35;k?g.lineTo(cx+Math.cos(a)*rx*q,cy+Math.sin(a)*ry*q):g.moveTo(cx+Math.cos(a)*rx*q,cy+Math.sin(a)*ry*q)}g.closePath();g.fill()}
+  const n=Math.round(rx*ry/(dense||40));for(let k=0;k<n;k++){const a=r()*TAU,d=Math.sqrt(r()),x=cx+Math.cos(a)*rx*d*.9,y=cy+Math.sin(a)*ry*d*.9;if(r()<.35){g.strokeStyle=sn?'#c9d0d4':au?'#b59a5a':'#7aa060';g.lineWidth=1;for(let b=0;b<3;b++){g.beginPath();g.moveTo(x,y);g.lineTo(x+(b-1)*3,y-6-r()*3);g.stroke()}}else if(!sn){g.fillStyle=FL[Math.floor(r()*FL.length)];g.beginPath();g.arc(x,y,1.7+r()*.8,0,TAU);g.fill()}}};
+ // al llarg del mur, en tongades irregulars, i alguna mata d'espígol o de romaní
+ drift(X0+24,Y0+70,26,46,31);drift(X0+30,Y0+170,30,40,32,34);drift(X0+120,Y1-22,60,16,33);drift(1232-90,Y1-26,38,14,34);drift(1232+95,Y1-24,50,15,35);drift(X1-70,Y1-30,52,20,36,34);drift(X1-26,Y0+90,24,60,37);drift(X1-40,Y0+40,30,22,38);
+ for(const [mx,my,c] of [[X0+50,Y0+30,'#7aa060'],[X1-20,Y0+170,'#6f8f5a'],[X0+200,Y1-20,'#8fae7a'],[X1-150,Y1-18,'#6f8f5a']]){g.fillStyle='rgba(0,0,0,.15)';g.beginPath();g.arc(mx+2,my+2,9,0,TAU);g.fill();g.fillStyle=sn?'#b9c4b4':c;g.beginPath();g.arc(mx,my,9,0,TAU);g.fill();if(!sn&&!au){g.fillStyle='#9b7fd0';for(let k=0;k<6;k++){g.beginPath();g.arc(mx-5+k*2,my-4+(k%2)*5,1.4,0,TAU);g.fill()}}}
+ g.fillStyle=sn?'rgba(220,225,232,.8)':'rgba(110,80,50,.55)';g.fillRect(1010,763,410,6);
+ // el caminet: lloses irregulars posades sobre l'herba, i fanalets solars a banda i banda
+ const P=[[1215,770],[1222,840],[1230,910],[1232,990]];
  g.fillStyle=sn?'rgba(200,205,215,.95)':'#bfae8c';
  for(let k=0;k<P.length-1;k++){const [ax,ay]=P[k],[bx,by]=P[k+1];for(let s2=0;s2<3;s2++){const u=s2/3,x=ax+(bx-ax)*u,y=ay+(by-ay)*u,r=srnd(k*7+s2);g.beginPath();g.ellipse(x+(r()-.5)*6,y,13+r()*4,9+r()*3,r(),0,TAU);g.fill()}}
  const night=gHour()>=19.5||gHour()<7;for(let k=0;k<4;k++){const y=800+k*55,x=1222+(y-800)*.06;for(const sx of [-1,1]){const lx=x+sx*30;if(night){const gg=g.createRadialGradient(lx,y,1,lx,y,18);gg.addColorStop(0,'rgba(255,220,150,.5)');gg.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=gg;g.beginPath();g.arc(lx,y,18,0,TAU);g.fill()}g.fillStyle='#4a4a46';g.beginPath();g.arc(lx,y,3.4,0,TAU);g.fill();g.fillStyle=night?'#ffe2a0':'#d8d4c8';g.beginPath();g.arc(lx,y,2,0,TAU);g.fill()}}
@@ -19717,18 +19717,42 @@ function drawAband(){const ho=!finOwn('hort'),ga=!finOwn('gal');if(!ho&&!ga)retu
   for(let k=0;k<50;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),s=4+r()*8;g.fillStyle=se==='hivern'?'rgba(120,112,80,.8)':['#4d6b2a','#5b7d32','#3f5a22'][k%3];g.beginPath();g.ellipse(x,y,s,s*.4,r()*3,0,TAU);g.fill()}
   for(let k=0;k<4;k++){g.save();g.translate(x0+120+r()*80,y0+120+r()*80);g.rotate(r()*3);g.fillStyle='#7a5c3a';g.fillRect(-22,-3,44,6);g.restore()}})}}
 function drawHort(t){drawAband();if(!finOwn('hort'))return;if(!HORT)hortLoad();const HL2=hortZone();const z=VZ.hort;if(!z)return;if(!drawHort.k||t-drawHort.k>5){drawHort.k=t;hortTick()}const [x0,y0,x1,y1]=z;
- ctx.fillStyle='rgba(120,90,50,.28)';ctx.fillRect(x0-6,y0-6,x1-x0+12,y1-y0+12);
+ const g=ctx,se=L.season||'',win=se==='hivern'||L.snow,W=x1-x0,H=y1-y0,h=gHour(),day=h>=7&&h<20.5;
+ // el terra: palla entre els bancals i una vora de gespa amb flors
+ g.fillStyle=win?'#d9dcd6':'#d8c38a';g.beginPath();{const r=srnd(771);g.moveTo(x0+2,y0+2);for(let x=x0+2;x<=x1-2;x+=14)g.lineTo(x,y0+2+r()*3);for(let y=y0+2;y<=y1-2;y+=14)g.lineTo(x1-2-r()*3,y);for(let x=x1-2;x>=x0+2;x-=14)g.lineTo(x,y1-2-r()*3);for(let y=y1-2;y>=y0+2;y-=14)g.lineTo(x0+2+r()*3,y)}g.closePath();g.fill();
+ if(!win){const r=srnd(5521);g.strokeStyle='rgba(170,140,70,.55)';g.lineWidth=1;for(let k=0;k<W*H/90;k++){const px=x0+4+r()*(W-8),py=y0+4+r()*(H-8),a=r()*3;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*5,py+Math.sin(a)*5);g.stroke()}}
  const per=HL2.cols,bw=52,bh=68;
- const ox=40+(x1-x0-40-(per*bw+(per-1)*12))/2;HORT.beds.forEach((b,i)=>{const r=(i/per)|0,c=i%per,bx=x0+ox+c*(bw+12),by=y0+14+r*80;bedPaint(ctx,bx,by,bw,bh,b,t,bedWet(b))});
- // amb més bancals, l'hort es fa més seu: una bota per a l'aigua, el compostador i un cobert d'eines
- {const n=HORT.beds.length;if(n>=8){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x1+20,y1-28,13,11,0,0,TAU);ctx.fill();ctx.fillStyle='#7a5634';ctx.beginPath();ctx.arc(x1+17,y1-31,12,0,TAU);ctx.fill();ctx.fillStyle='#4f86a8';ctx.beginPath();ctx.arc(x1+17,y1-31,8.5,0,TAU);ctx.fill();ctx.strokeStyle='#3a2a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x1+17,y1-31,12,0,TAU);ctx.stroke()}
-  if(n>=11){ctx.fillStyle='#6b4a2a';ctx.fillRect(x0+6,y1-52,30,40);ctx.fillStyle='#4a3020';ctx.fillRect(x0+10,y1-48,22,32);ctx.fillStyle='#5a7a3a';ctx.beginPath();ctx.arc(x0+21,y1-32,8,0,TAU);ctx.fill()}
-  if(n>=14){ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x1+12,y0+16,46,40);ctx.fillStyle='#9a7448';ctx.fillRect(x1+6,y0+10,46,40);ctx.fillStyle='#7d3a22';ctx.fillRect(x1+2,y0+6,54,20)}}
- // tanca baixa de fusta amb la porta a la dreta
- ctx.strokeStyle='#8a6440';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,y0+(y1-y0)*.62);ctx.lineTo(x1,y1);ctx.lineTo(x0,y1);ctx.lineTo(x0,y0);ctx.lineTo(x1,y0);ctx.lineTo(x1,y0+(y1-y0)*.38);ctx.stroke();
- ctx.fillStyle='#6b4a2a';for(let x=x0;x<=x1;x+=33){ctx.fillRect(x-2,y0-2,4,4);ctx.fillRect(x-2,y1-2,4,4)}for(let y=y0;y<=y1;y+=33){ctx.fillRect(x0-2,y-2,4,4)}
- // espantaocells
- const sx=x0+18,sy=y0+20;ctx.strokeStyle='#5a3e24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx-14,sy);ctx.lineTo(sx+14,sy);ctx.stroke();ctx.fillStyle='#b8563a';ctx.beginPath();ctx.ellipse(sx,sy,7,9,0,0,TAU);ctx.fill();ctx.fillStyle='#d8b060';ctx.beginPath();ctx.arc(sx,sy-2,6,0,TAU);ctx.fill();ctx.fillStyle='#e8cf8a';ctx.beginPath();ctx.ellipse(sx,sy-2,10,8,0,0,TAU);ctx.globalAlpha=.6;ctx.fill();ctx.globalAlpha=1;
+ const ox=40+(x1-x0-40-(per*bw+(per-1)*12))/2;
+ // els bancals, amb una vora de fusta
+ HORT.beds.forEach((b,i)=>{const r=(i/per)|0,c=i%per,bx=x0+ox+c*(bw+12),by=y0+14+r*80;g.fillStyle='rgba(0,0,0,.18)';g.fillRect(bx-1,by+2,bw+4,bh+3);g.fillStyle='#8a6440';g.fillRect(bx-4,by-4,bw+8,bh+8);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(bx-4,by-4,bw+8,2);bedPaint(g,bx,by,bw,bh,b,t,bedWet(b))});
+ // la columna de l'esquerra: l'espiral d'aromàtiques (romaní, farigola, sàlvia, espígol) i l'espantaocells
+ {const cx=x0+20,cy=y0+H*.62,F=win?['#b8c2b4']:['#6f8f5a','#7aa060','#8fae7a','#9b7fd0'];g.fillStyle='#b3a58a';g.beginPath();g.arc(cx,cy,15,0,TAU);g.fill();for(let k=0;k<16;k++){const a=k*.75,rr=3+k*.75;g.fillStyle=F[k%F.length];g.beginPath();g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,3,0,TAU);g.fill()}if((se==='primavera'||se==='estiu')&&!win){g.fillStyle='#b39ddb';for(let k=0;k<6;k++){g.beginPath();g.arc(cx-8+k*3,cy+9-(k%2)*3,1.5,0,TAU);g.fill()}}}
+ // la tanca de fusta amb estaques, l'obertura a la dreta i les mongetes o els pèsols enfilant-s'hi
+ const gy0=y0+H*.38,gy1=y0+H*.62;g.strokeStyle='#9c7450';g.lineWidth=2;for(const off of [-2,2]){g.beginPath();g.moveTo(x1+off*.5,gy1);g.lineTo(x1+off*.5,y1);g.lineTo(x0,y1+off*.5);g.lineTo(x0+off*.5,y0);g.lineTo(x1,y0+off*.5);g.lineTo(x1+off*.5,gy0);g.stroke()}
+ g.fillStyle='#6b4a2a';const post=(x,y)=>{g.fillRect(x-2.5,y-2.5,5,5);g.fillStyle='#8a6440';g.fillRect(x-1.5,y-1.5,3,3);g.fillStyle='#6b4a2a'};for(let x=x0;x<=x1;x+=28){post(x,y0);post(x,y1)}for(let y=y0;y<=y1;y+=28){post(x0,y);if(y<gy0||y>gy1)post(x1,y)}
+ if(!win&&se!=='hivern'){const r=srnd(611);for(let x=x0+6;x<x1-4;x+=5){const yy=y0+(r()-.5)*3;g.fillStyle=se==='tardor'?'#a89a4a':'#4f8a33';g.beginPath();g.arc(x,yy,2.6,0,TAU);g.fill();if(se==='estiu'&&r()<.3){g.fillStyle='#7aa040';g.fillRect(x-1,yy+1,2,6)}if(se==='primavera'&&r()<.25){g.fillStyle=r()<.5?'#e9a6c4':'#f5ebd9';g.beginPath();g.arc(x,yy-1,1.6,0,TAU);g.fill()}}}
+ // la vora de flors de fora: gira-sols a l'estiu, calèndules a la primavera, carabasses a la tardor
+ if(!win){for(let k=0;k<Math.floor(W/22);k++){const fx=x0+10+k*22,fy=y1+11;if(se==='estiu'){g.fillStyle='#4f8a33';g.beginPath();g.arc(fx,fy,6,0,TAU);g.fill();g.fillStyle='#f2c230';for(let p=0;p<10;p++){const a=p*TAU/10;g.beginPath();g.arc(fx+Math.cos(a)*5,fy+Math.sin(a)*5,2.3,0,TAU);g.fill()}g.fillStyle='#5a3a1a';g.beginPath();g.arc(fx,fy,3,0,TAU);g.fill()}
+   else if(se==='tardor'){if(k%2){g.fillStyle='#e07a2e';g.beginPath();g.ellipse(fx,fy,6,5,0,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=1;g.beginPath();g.moveTo(fx,fy-5);g.lineTo(fx,fy+5);g.stroke();g.fillStyle='#4f6a2a';g.fillRect(fx-1,fy-7,2,3)}}
+   else{g.fillStyle='#4f8a33';g.beginPath();g.arc(fx,fy,4.5,0,TAU);g.fill();g.fillStyle=k%2?'#f2a91e':'#e0533f';g.beginPath();g.arc(fx,fy-1,2.6,0,TAU);g.fill()}}}
+ // la bota de l'aigua amb la regadora, la carretilla amb fems i el banc a l'ombra, a fora de la tanca
+ {const bx=x1+20,by=y1-20;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(bx+3,by+3,13,11,0,0,TAU);g.fill();g.fillStyle='#7a5634';g.beginPath();g.arc(bx,by,12,0,TAU);g.fill();g.fillStyle=win?'#dfe8ee':'#4f86a8';g.beginPath();g.arc(bx,by,8.5,0,TAU);g.fill();g.strokeStyle='#3a2a1a';g.lineWidth=1.6;g.beginPath();g.arc(bx,by,12,0,TAU);g.stroke();
+  g.fillStyle='#3f8f5f';g.beginPath();g.ellipse(bx+20,by+8,7,5,0,0,TAU);g.fill();g.strokeStyle='#3f8f5f';g.lineWidth=2;g.beginPath();g.moveTo(bx+26,by+6);g.lineTo(bx+33,by+1);g.stroke();g.beginPath();g.arc(bx+20,by+3,4,Math.PI,0);g.stroke()}
+ {const wx=x1+24,wy=y0+H*.25;g.save();g.translate(wx,wy);g.rotate(.4);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(-9,-12,20,26);g.fillStyle='#7d8a8f';g.fillRect(-11,-14,20,26);g.fillStyle='#5a3a22';g.fillRect(-9,-12,16,20);g.strokeStyle='#5a3e24';g.lineWidth=2;g.beginPath();g.moveTo(-8,12);g.lineTo(-8,24);g.moveTo(6,12);g.lineTo(6,24);g.stroke();g.fillStyle='#222';g.beginPath();g.arc(-1,-16,3,0,TAU);g.fill();g.restore()}
+ // l'espantaocells, amb barret de palla i un mocador que es mou amb el vent
+ {const sx=x0+18,sy=y0+22;g.strokeStyle='#5a3e24';g.lineWidth=3;g.beginPath();g.moveTo(sx-15,sy+2);g.lineTo(sx+15,sy+2);g.stroke();g.fillStyle='#4a6a9a';g.beginPath();g.ellipse(sx,sy+4,8,10,0,0,TAU);g.fill();g.fillStyle='#e0533f';g.beginPath();g.moveTo(sx+4,sy-2);g.lineTo(sx+14+Math.sin(t*2)*3,sy-6);g.lineTo(sx+12+Math.sin(t*2+1)*3,sy+1);g.fill();g.fillStyle='#e8cf8a';g.beginPath();g.ellipse(sx,sy-2,11,9,0,0,TAU);g.fill();g.fillStyle='#c9a85a';g.beginPath();g.arc(sx,sy-2,5.5,0,TAU);g.fill();g.fillStyle='#e9a94a';for(const sx2 of [-1,1]){g.fillRect(sx+sx2*15-1,sy,2,5)}}
+ // papallones i alguna abella entre les flors (de dia, a la primavera i a l'estiu)
+ if(day&&(se==='primavera'||se==='estiu')&&!win&&!ADMSNAP){for(let k=0;k<4;k++){const ph=t*.25+k*1.7,bx=x0+W*(.2+.6*((Math.sin(ph*.7+k)+1)/2)),by=y0+H*(.15+.7*((Math.cos(ph*.5+k*2)+1)/2)),f=Math.abs(Math.sin(t*9+k))*.9+.2;g.fillStyle=['#f2c14e','#f5ebd9','#e9a6c4','#9fc6dd'][k];g.beginPath();g.ellipse(bx-2.6*f,by,2.8*f,2,0,0,TAU);g.ellipse(bx+2.6*f,by,2.8*f,2,0,0,TAU);g.fill();g.fillStyle='#3a2a1a';g.fillRect(bx-.5,by-2,1,4)}
+  for(let k=0;k<2;k++){const a=t*1.3+k*3,bx=x0+W*.5+Math.cos(a)*W*.3,by=y1+10+Math.sin(a*1.7)*6;g.fillStyle='#f2c230';g.beginPath();g.ellipse(bx,by,2.2,1.6,a,0,TAU);g.fill();g.fillStyle='#2a2a2a';g.fillRect(bx-.4,by-1.6,.8,3.2)}}
+ // un pomer vell a fora, a l'esquerra, amb un banc a l'ombra per seure a mirar l'hort
+ {const tx=x0-46,ty=y0+30;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(tx+6,ty+8,30,0,TAU);g.fill();g.fillStyle=win?'#8a7a6a':se==='tardor'?'#b98a3a':'#5a8f3e';g.beginPath();g.arc(tx,ty,28,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(tx-9,ty-9,11,0,TAU);g.fill();
+  if(se==='primavera'){g.fillStyle='#f6d6e2';for(let k=0;k<22;k++){const a=k*2.4,d=6+(k%4)*5;g.beginPath();g.arc(tx+Math.cos(a)*d,ty+Math.sin(a)*d,2.2,0,TAU);g.fill()}}else if(se==='estiu'||se==='tardor'){g.fillStyle='#d8323a';for(let k=0;k<9;k++){const a=k*2.1,d=8+(k%3)*6;g.beginPath();g.arc(tx+Math.cos(a)*d,ty+Math.sin(a)*d,2.6,0,TAU);g.fill()}}
+  g.fillStyle='rgba(0,0,0,.2)';g.fillRect(tx-14,ty+40,32,9);g.fillStyle='#8a6440';g.fillRect(tx-16,ty+38,32,8);g.fillStyle='#5a3e24';g.fillRect(tx-16,ty+38,32,2)}
+ // lloses des de l'entrada de l'hort fins al camí
+ {g.fillStyle=win?'rgba(205,210,218,.95)':'#c4b796';for(let k=0;k<5;k++){const r=srnd(880+k);g.beginPath();g.ellipse(x1+16+k*24,y0+H*.5+(r()-.5)*8,10+r()*3,7+r()*2,r(),0,TAU);g.fill()}}
+ // amb més bancals, l'hort es fa més seu: el compostador i el cobert d'eines
+ {const n=HORT.beds.length;if(n>=11){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x1+8,y1-80,32,32);g.fillStyle='#6b4a2a';g.fillRect(x1+6,y1-82,30,30);g.fillStyle='#4a3020';g.fillRect(x1+9,y1-79,24,24);g.fillStyle='#5a7a3a';g.beginPath();g.arc(x1+21,y1-67,7,0,TAU);g.fill()}
+  if(n>=14){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x1+12,y0+16,46,40);g.fillStyle='#9a7448';g.fillRect(x1+6,y0+10,46,40);roofRect(g,x1+2,y0+6,54,24,'#7d3a22',true,77)}}
  const ready=HORT.beds.some(b=>b.k&&b.p>=1);drawSign((x0+x1)/2,y0-24,t2('hort.title')+(ready?' · '+t2('hort.ready'):''),1)}
 // ---- la pantalla
 function openHort(tab){if(!HORT)hortLoad();hortTick();hTab=tab||'bed';hPick=null;$('hort').classList.add('on');hortRender();$('hoList').scrollTop=0}
