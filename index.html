@@ -7647,6 +7647,13 @@ function mkW(){const c=document.createElement('canvas');c.width=WW*RS;c.height=H
 // la hierba pisada cubre todo donde pueden ir las ovejas (no solo el campo: si no, se veía un corte recto)
 const TM=OX-EDGE,RT=.36;function mkT(){const c=document.createElement('canvas');c.width=Math.round((W+2*TM)*RT);c.height=Math.round((H+2*TM+OT)*RT);const g=c.getContext('2d');g.scale(RT,RT);g.translate(TM,TM+OT);return [c,g]}
 const [ground,gg]=mkW(),[canopy,cg]=mkW(),[trail,tg]=mkT(),[paint,pg]=mk();
+// les corbes de les cruïlles: per a cada extrem de camí que cau sobre un altre camí, una corba de 46 px cap a cada banda
+// de l'altre camí, si el gir és prou marcat (si segueix recte no cal)
+function pathFillets(){const out=[],D=46,walk=(S,i,dir)=>{let d=0;for(let k=i;k+dir>=0&&k+dir<S.length;k+=dir){const a=S[k],b=S[k+dir];d+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d>=D)return b}return d>D*.6?S[dir>0?S.length-1:0]:null};
+ const SM=VPATHS.map(P=>P.length>1?pathSample(P,10):null);
+ VPATHS.forEach((P,pi)=>{const S=SM[pi];if(!S)return;for(const end of [0,1]){const ei=end?S.length-1:0,e=S[ei];
+  VPATHS.forEach((Q,qi)=>{const T=SM[qi];if(qi===pi||!T)return;let bi=-1,bd=1e9;T.forEach((q,i)=>{const d=Math.hypot(q[0]-e[0],q[1]-e[1]);if(d<bd){bd=d;bi=i}});if(bd>14)return;
+   const J=T[bi],pa=walk(S,ei,end?-1:1);if(!pa)return;for(const dir of [-1,1]){const pb=walk(T,bi,dir);if(!pb)continue;const a1=Math.atan2(pa[1]-J[1],pa[0]-J[0]),a2=Math.atan2(pb[1]-J[1],pb[0]-J[0]);if(Math.abs(adiff(a1,a2))>2.7)continue;out.push({st:VPST[pi]?1:0,a:pa,j:[J[0],J[1]],b:pb})}})}});return out}
 function smoothAdd(g,pts,j){const b=g.beginPath;g.beginPath=()=>{};try{smooth(g,pts,j)}finally{delete g.beginPath}}
 // el traç d'un camí: corbes pels punts del mig; si el primer i l'últim es toquen, el camí és tancat i la unió també és rodona.
 // els punts marcats amb 2 són cruïlles afegides (on s'hi enganxa un altre camí): no canvien la forma, només hi són per unir
@@ -7722,12 +7729,14 @@ function drawGround(){
  if(!L.noPath)for(const [w,c,j] of PS){gg.strokeStyle=c;gg.lineWidth=w;smooth(gg,route,j);gg.stroke()}
  if(L.casa){const DP=VPATHS.filter((vp,vi)=>vp.length>1&&!VPST[vi]),SP=VPATHS.filter((vp,vi)=>vp.length>1&&VPST[vi]);
   // cada capa de tots els camins en un sol traç: on es creuen no es fa una taca més fosca
-  const lay=(P,w,c,j)=>{if(!P.length)return;gg.strokeStyle=c;gg.lineWidth=w;gg.beginPath();for(const vp of P)smoothAdd(gg,vp,j);gg.stroke()};
-  for(const [w,c,j] of PS)lay(DP,w*.8,c,j*.6);
+  // cruïlles: on un camí acaba damunt d'un altre i gira, una corba suau de l'un a l'altre (no un angle)
+  const FL=pathFillets(),FD=FL.filter(f=>!f.st),FS=FL.filter(f=>f.st);
+  const lay=(P,w,c,j,F)=>{if(!P.length&&!(F&&F.length))return;gg.strokeStyle=c;gg.lineWidth=w;gg.beginPath();for(const vp of P)smoothAdd(gg,vp,j);for(const f of F||[]){gg.moveTo(f.a[0],f.a[1]);gg.quadraticCurveTo(f.j[0],f.j[1],f.b[0],f.b[1])}gg.stroke()};
+  for(const [w,c,j] of PS)lay(DP,w*.8,c,j*.6,FD);
   for(const vp of DP)for(let i=0;i<260;i++){const k=Math.random()*(vp.length-1),a=vp[k|0],b=vp[(k|0)+1],u=k%1;gg.fillStyle=Math.random()<.5?'rgba(120,98,60,.35)':'rgba(235,215,170,.35)';gg.beginPath();gg.arc(a[0]+(b[0]-a[0])*u+rnd(-18,18),a[1]+(b[1]-a[1])*u+rnd(-18,18),rnd(1,3),0,TAU);gg.fill()}
   // camins empedrats: vora fosca, base de sauló i llambordes; a les cruïlles, les pedres d'un camí no es posen sobre les de l'altre
-  for(const [w,c] of [[52,'rgba(70,62,50,.35)'],[44,'#9d927f'],[38,'#b2a690']])lay(SP,w,c,0);
-  const SPS=SP.map(vp=>pathSample(vp,10)),near=(x,y,vp)=>{for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<19)return true;return false};
+  for(const [w,c] of [[52,'rgba(70,62,50,.35)'],[44,'#9d927f'],[38,'#b2a690']])lay(SP,w,c,0,FS);
+  const SPS=SP.map(vp=>pathSample(vp,10)).concat(FS.map(f=>{const o=[];for(let k=0;k<=12;k++){const u=k/12,w=1-u;o.push([w*w*f.a[0]+2*w*u*f.j[0]+u*u*f.b[0],w*w*f.a[1]+2*w*u*f.j[1]+u*u*f.b[1]])}return o})),near=(x,y,vp)=>{for(let i=0;i<vp.length-1;i++)if(segDist(x,y,vp[i][0],vp[i][1],vp[i+1][0],vp[i+1][1])[0]<19)return true;return false};
   // les pedres segueixen el traç suau (no els punts en recte): a les corbes també queden dins del camí
   SPS.forEach((vp,pi)=>{const sg=[];let tl=0;for(let i=0;i<vp.length-1;i++){const l=Math.hypot(vp[i+1][0]-vp[i][0],vp[i+1][1]-vp[i][1]);sg.push([vp[i],vp[i+1],tl,l]);tl+=l}
    for(let d=0;d<tl;d+=11){const q=sg.find(z=>d<=z[2]+z[3])||sg[sg.length-1],u=(d-q[2])/(q[3]||1),a=q[0],b=q[1],tx=(b[0]-a[0])/(q[3]||1),ty=(b[1]-a[1])/(q[3]||1),cx=a[0]+(b[0]-a[0])*u,cy=a[1]+(b[1]-a[1])*u,rw=((d/11|0)%2)*5;
