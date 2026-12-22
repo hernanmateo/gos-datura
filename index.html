@@ -10252,7 +10252,7 @@ function updCam(dt){let fx,fy,ts;if(introT>0)introT-=dt;
   const ls=Math.log(cam.s);cam.vs+=(w*w*(Math.log(ts)-ls)-2*w*cam.vs)*dl;cam.s=Math.exp(ls+cam.vs*dl)}
  else{const k=Math.min(1,dt*(reduce?3:overview?1.6:yd?(yardSel?2.5:6):.8));cam.x+=(fx-cam.x)*k;cam.y+=(fy-cam.y)*k;cam.s+=(ts-cam.s)*(pinch||(yd&&yPinch)?1:Math.min(1,dt*(overview?2:yd?4:1.2)))}
  // límites: el mapa, ampliado lo justo para que los perros siempre se vean
- let bx0=BX0-75,bx1=BX1+75,by0=BY0-75,by1=BY1+75;if(!yd)for(const d of dogs){bx0=Math.min(bx0,d.x-70);bx1=Math.max(bx1,d.x+70);by0=Math.min(by0,d.y-70);by1=Math.max(by1,d.y+70)}
+ let bx0=BX0-75,bx1=BX1+75,by0=BY0-75,by1=BY1+75;if(yd){bx0=XA-340;bx1=XB+340;by0=YA-340;by1=YB+340}if(!yd)for(const d of dogs){bx0=Math.min(bx0,d.x-70);bx1=Math.max(bx1,d.x+70);by0=Math.min(by0,d.y-70);by1=Math.max(by1,d.y+70)}
  const hw=RW/2/cam.s+12,ht=RCY/cam.s+12,hb=(RH-RCY)/cam.s+12;cam.x=hw*2>=bx1-bx0?(bx0+bx1)/2:clamp(cam.x,bx0+hw,bx1-hw);cam.y=ht+hb>=by1-by0?(by0+by1)/2+(ht-hb)/2:clamp(cam.y,by0+ht,by1-hb);   // +12: el leve vaivén del dron no enseña el borde
  // los perros siempre en pantalla (con cámara dron se ve menos por abajo): si alguno se sale, la cámara se desplaza
  if(!yd&&!(phase==='done'||overview||introT>0)&&Math.hypot(pan.x,pan.y)<150){let sx0=1e9,sx1=-1e9,sy0=1e9,sy1=-1e9;
@@ -10419,7 +10419,8 @@ function ell(list,dx,dy,rx,ry,col){ctx.fillStyle=col;ctx.beginPath();for(const s
 function draw(t){
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=L.bg;ctx.fillRect(0,0,cv.width,cv.height);
  const S=cam.s*dpr,X=cam.x+cam.ox,Y=cam.y+cam.oy;ctx.setTransform(S,0,0,S,dpr*(RCX-X*cam.s),dpr*(RCY-Y*cam.s));
- ctx.drawImage(ground,XA,YA,WW,HH);
+ if(L.casa)try{drawOutForest()}catch(e){}
+ ctx.drawImage(ground,XA,YA,WW,HH);if(L.casa)try{drawOutRoads()}catch(e){}
  if(sparks.length){ctx.strokeStyle=`rgba(${HL.spark},.5)`;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const s of sparks){const [x,y,tx,ty]=riverAt(s.s),px=x-ty*s.o,py=y+tx*s.o;if(onBridge(px,py,0))continue;const l=4+s.a*6*(.6+.4*Math.sin(t*3+s.o));ctx.moveTo(px-tx*l,py-ty*l);ctx.lineTo(px+tx*l,py+ty*l)}ctx.stroke()}
  drawRipples();
  ctx.drawImage(trail,-TM,-TM-OT,W+2*TM,H+2*TM+OT);
@@ -10591,7 +10592,8 @@ function applyLevel(i,ent){pan.x=pan.y=0;raceApplied();if(ramPlay()&&!(ent&&ent.
  if(L.casa){const z=L.casa.zona;for(let k=obs.length-1;k>=0;k--){const o=obs[k];if(o.kind!=='pond'&&o.x>z[0]-40&&o.x<z[2]+40&&o.y>z[1]-70&&o.y<z[3]+40)obs.splice(k,1)}}
  if(L.casa&&FEAT.jardi){const z=JARZ;for(let k=obs.length-1;k>=0;k--){const o=obs[k];if(o.kind!=='pond'&&o.x>z[0]-30&&o.x<z[2]+30&&o.y>z[1]-40&&o.y<z[3]+20)obs.splice(k,1)}}   // el jardí: net, que hi plantaràs tu
  deco=[];if(!L.asfalto){const per=[[BX0,BY0,BX1,BY0,0,-1],[BX1,BY0,BX1,BY1,1,0],[BX1,BY1,BX0,BY1,0,1],[BX0,BY1,BX0,BY0,-1,0]];
-  for(const [x0,y0,x1,y1,nx,ny] of per){const len=Math.hypot(x1-x0,y1-y0);for(let t=-200;t<len+200;t+=rnd(34,58))for(const row of [45,115]){const cr=rnd(30,50),o=row+rnd(-15,15),x=x0+(x1-x0)*t/len+nx*o,y=y0+(y1-y0)*t/len+ny*o;deco.push({x,y,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)})}}}
+  const EXQ=L.casa?(()=>{try{return outExits()}catch(e){return []}})():[];
+  for(const [x0,y0,x1,y1,nx,ny] of per){const len=Math.hypot(x1-x0,y1-y0);for(let t=-200;t<len+200;t+=rnd(34,58))for(const row of [45,115]){const cr=rnd(30,50),o=row+rnd(-15,15),x=x0+(x1-x0)*t/len+nx*o,y=y0+(y1-y0)*t/len+ny*o;if(EXQ.some(q=>Math.abs(nx?y-q[1]:x-q[0])<95&&Math.hypot(x-q[0],y-q[1])<420))continue;deco.push({x,y,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)})}}}
  // bosque espeso alrededor del campo (decorado pintado una vez; las ovejas no entran: ver collide)
  if(L.forest){const fd=L.forest.d,band=950,sp=58;for(let y=-fd-band;y<H+fd+band;y+=sp)for(let x=-fd-band;x<W+fd+band;x+=sp){const jx=x+rnd(-20,20),jy=y+rnd(-20,20),out=Math.max(-fd-jx,jx-W-fd,-fd-jy,jy-H-fd);if(out<rnd(0,30))continue;
   const cr=rnd(34,54)+Math.min(14,out*.03);deco.push({x:jx,y:jy,cr,r:cr*.3,kind:'tree',rot:rnd(0,TAU)})}}
@@ -11897,7 +11899,7 @@ function yardDown(e){if(radialDog===QM&&QM&&!e.target.closest('#radial'))closeRa
 function yardMove(e){const P=yPtrs.get(e.pointerId);if(!P)return;P.t=performance.now();const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;
  if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()],m={x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2};zoomAt(m.x,m.y,()=>{ycam.z=clamp(yPinch.z0*Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.28,3.2)});
   const ddx=(m.x-yPinch.m.x)/cam.s,ddy=(m.y-yPinch.m.y)/cam.s;yPinch.m=m;ycam.x-=ddx;ycam.y-=ddy;cam.x-=ddx;cam.y-=ddy;return}
- if(!P.moved&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved){if(yardSel){yardSel=null;yardCard()}if(QM)QM.follow=false;ycam.x-=dx/cam.s;ycam.y-=dy/cam.s;cam.x-=dx/cam.s;cam.y-=dy/cam.s;ycam.x=clamp(ycam.x,-2500,2450);ycam.y=clamp(ycam.y,-2100,2050)}}
+ if(!P.moved&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved){if(yardSel){yardSel=null;yardCard()}if(QM)QM.follow=false;ycam.x-=dx/cam.s;ycam.y-=dy/cam.s;cam.x-=dx/cam.s;cam.y-=dy/cam.s;{const c=YC();ycam.x=clamp(ycam.x,XA-260-c.x,XB+260-c.x);ycam.y=clamp(ycam.y,YA-260-c.y,YB+260-c.y)}}}
 function yardUp(e){const P=yPtrs.get(e.pointerId);yPtrs.delete(e.pointerId);if(yPtrs.size<2)yPinch=null;if(P&&!P.moved&&e.type==='pointerup'&&yPtrs.size===0)yardTap(e.clientX,e.clientY)}
 // ---------- el pastor: siempre está, va despacio, las ovejas no le temen y, si las llama, le siguen ----------
 let SH=null,shP=null;const SH_SPD=20,SH_CALL=380,SH_DUR=20;
@@ -12174,6 +12176,19 @@ function signBadges(x,y,px,bd){const S=11*px;let bx=x+S+4*px;for(const k of bd){
   else if(k==='w'){ctx.beginPath();ctx.moveTo(bx,y-6*px);ctx.quadraticCurveTo(bx+5.5*px,y+1*px,bx,y+5.5*px);ctx.quadraticCurveTo(bx-5.5*px,y+1*px,bx,y-6*px);ctx.fill()}
   else{ctx.beginPath();ctx.arc(bx,y,5.5*px,0,TAU);ctx.fill();ctx.fillStyle=C;ctx.font=`800 ${Math.round(8*px)}px Outfit,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('€',bx,y+.5*px)}
   bx+=S*2+4*px}}
+// el bosc de fora del poble: capçades espesses fins on arriba la vista; on surt un camí, el bosc s'obre i el camí se'n va
+let OUTF=null;function outForestPat(){const se=(L&&L.season)||'',k=se+(L&&L.snow?1:0);if(OUTF&&OUTF.k===k)return OUTF.p;const c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d'),r=srnd(4242),win=se==='hivern'||(L&&L.snow),au=se==='tardor';
+ g.fillStyle=win?'#3a4a3e':'#27461f';g.fillRect(0,0,360,360);const C=win?['#4c5c50','#5c6c60','#e8eef2']:au?['#5a6a2a','#8a7a32','#b8843a','#3f5a2a']:['#3a6a2a','#4a7a32','#2f5a24','#558a3a','#3e7a2a'];
+ for(let i=0;i<70;i++){const x=r()*360,y=r()*360,R=26+r()*26,col=C[Math.floor(r()*C.length)];for(const [ox,oy] of [[0,0],[360,0],[-360,0],[0,360],[0,-360]]){g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.arc(x+ox+8,y+oy+10,R,0,TAU);g.fill();const gr=g.createRadialGradient(x+ox-R*.3,y+oy-R*.3,2,x+ox,y+oy,R);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(22,48,16,.96)');g.fillStyle=gr;g.beginPath();g.arc(x+ox,y+oy,R,0,TAU);g.fill()}}
+ OUTF={k,p:ctx.createPattern(c,'repeat')};return OUTF.p}
+function outExits(){const E=[],near=(x,y)=>Math.min(x-BX0,BX1-x,y-BY0,BY1-y)<140;try{for(const P of VPATHS){if(!P||P.length<2)continue;for(const q of [P[0],P[P.length-1]])if(near(q[0],q[1]))E.push([q[0],q[1]])}}catch(e){}if(typeof EXITW!=='undefined'&&!E.some(q=>Math.hypot(q[0]-EXITW.x,q[1]-EXITW.y)<200))E.push([EXITW.x,EXITW.y]);return E}
+function drawOutForest(){const P=outForestPat(),pad=4000;ctx.save();ctx.fillStyle=P;ctx.beginPath();ctx.rect(XA-pad,YA-pad,WW+2*pad,HH+2*pad);ctx.rect(XA,YA,WW,HH);ctx.fill('evenodd');
+ // les sortides: un camí de terra que travessa el bosc cap a fora, amb una mica de clariana a banda i banda
+ ctx.restore()}
+function drawOutRoads(){const win=L.season==='hivern'||L.snow;ctx.save();for(const [x,y] of outExits()){const d=[[x-XA,-1,0],[XB-x,1,0],[y-YA,0,-1],[YB-y,0,1]].sort((a,b)=>a[0]-b[0])[0],nx=d[1],ny=d[2],sx=x,sy=y,ex=(nx?(nx<0?XA:XB):x)+nx*900,ey=(ny?(ny<0?YA:YB):y)+ny*900;
+  const qx=nx?(nx<0?XA:XB):x,qy=ny?(ny<0?YA:YB):y;ctx.lineCap='butt';for(const [lw,a] of [[120,.35],[80,.5]]){ctx.strokeStyle=win?`rgba(200,210,205,${a})`:`rgba(80,120,50,${a})`;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(ex,ey);ctx.stroke()}ctx.lineCap='round';ctx.strokeStyle=win?'#d8dcd6':'#c9b48a';ctx.lineWidth=40;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=3;ctx.setLineDash([10,14]);ctx.beginPath();ctx.moveTo(sx-ny*8,sy-nx*8);ctx.lineTo(ex-ny*8,ey-nx*8);ctx.moveTo(sx+ny*8,sy+nx*8);ctx.lineTo(ex+ny*8,ey+nx*8);ctx.stroke();ctx.setLineDash([])}
+ ctx.restore()}
 function drawSign(x,y,txt,tap,off,bd){if(OBSQ){OBSQ.push([x,y,txt,tap,off,bd]);return}if(bd){const px0=clamp(1/cam.s*.9,1,2.1);ctx.save();ctx.font=`700 ${Math.round(17*px0)}px Outfit,system-ui,sans-serif`;const w0=ctx.measureText(txt).width+(tap?40:22)*px0;ctx.restore();signBadges(x+w0/2,y,px0,bd)}let px=clamp(1/cam.s*.9,1,2.1);ctx.font=`700 ${Math.round(17*px)}px Outfit,system-ui,sans-serif`;{const w0=(ctx.measureText(txt).width+(tap?40:22)*px)*cam.s,mx=vw-32;if(w0>mx){px*=mx/w0;ctx.font=`700 ${Math.max(6,17*px)}px Outfit,system-ui,sans-serif`}}const tw=ctx.measureText(txt).width,w=tw+(tap?40:22)*px,h=28*px;
  ctx.fillStyle='rgba(0,0,0,.22)';if(tap){rr(x-w/2+2*px,y-h/2+3*px,w,h,h/2);ctx.fill()}else ctx.fillRect(x-w/2+3*px,y-h/2+4*px,w,h);
  if(tap&&off){rr(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle='#a8a39a';ctx.fill();ctx.strokeStyle='#dedad2';ctx.lineWidth=2*px;ctx.stroke();ctx.fillStyle='#45413b';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x-7*px,y+1*px);const cx=x+tw/2+4*px;ctx.strokeStyle='#45413b';ctx.lineWidth=2.4*px;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,y-5*px);ctx.lineTo(cx+5*px,y);ctx.lineTo(cx,y+5*px);ctx.stroke();return}
@@ -19857,7 +19872,7 @@ function bedPaint(g,x,y,w,h,b,t,wet){if(!b.k&&!b.t){g.fillStyle='#6b4a2a';g.begi
 const HB={bw:70,bh:88,gx:16,ry:106};let HZC=null,HZK='';
 function hortFoot(cols,rows){return [70+cols*(HB.bw+HB.gx)+64,34+rows*HB.ry]}
 function hortFit(M){const [fw,fh]=hortFoot(4,Math.ceil((HBED0+HBEDP.length)/4)),cx=(M[0]+M[2])/2,cy=(M[1]+M[3])/2,pad=70,C=vCurves(),
-  SKIP={hort:1,hortMax:1,prado:1,granjaW:1,hortF:1},Z=Object.entries(VZ).filter(([k,z])=>!SKIP[k]&&Array.isArray(z)&&z.length===4&&typeof z[0]==='number'),
+  SKIP={hort:1,hortMax:1,prado:1,granjaW:1,hortF:1},Z=Object.entries(VZ).concat((()=>{try{return Object.entries(admXZ())}catch(e){return []}})()).filter(([k,z])=>!SKIP[k]&&Array.isArray(z)&&z.length===4&&typeof z[0]==='number'&&(z[2]-z[0])*(z[3]-z[1])>0),
   ok=(x0,y0)=>{const x1=x0+fw,y1=y0+fh,X0=x0-pad,Y0=y0-pad,X1=x1+pad,Y1=y1+pad;
    for(const c of C){const b=c.b;if(b[2]<X0||b[0]>X1||b[3]<Y0||b[1]>Y1)continue;for(const q of c.p)if(q[0]>X0+16&&q[0]<X1-16&&q[1]>Y0+16&&q[1]<Y1-16)return false}
    for(const h of VHOUSES)if(h[0]+h[2]/2>X0&&h[0]-h[2]/2<X1&&h[1]+h[3]/2>Y0&&h[1]-h[3]/2<Y1)return false;
@@ -19866,7 +19881,7 @@ function hortFit(M){const [fw,fh]=hortFoot(4,Math.ceil((HBED0+HBEDP.length)/4)),
  let best=null,bd=1e18;for(let dy=-900;dy<=900;dy+=30)for(let dx=-900;dx<=900;dx+=30){const d=dx*dx+dy*dy;if(d>=bd)continue;const x0=cx-fw/2+dx,y0=cy-fh/2+dy;if(ok(x0,y0)){bd=d;best=[x0,y0]}}
  if(!best)best=[cx-fw/2,cy-fh/2];return [Math.round(best[0]),Math.round(best[1]),Math.round(best[0]+fw),Math.round(best[1]+fh)]}
 function hortZone(){if(!HORT)hortLoad();const n=HORT.beds.length,cols=n<=6?3:4,rows=Math.max(2,Math.ceil(n/cols)),M=VZ.hortMax||[1090,100,1490,440];
- const key=M.join()+':'+VPATHS.length+':'+VHOUSES.length+':'+(VZ.prado||[]).join();if(HZK!==key||!HZC){HZK=key;try{HZC=hortFit(M)}catch(e){HZC=[M[0],M[1],M[0]+474,M[1]+458]}VZ.hortF=HZC}
+ const key=M.join()+':'+VPATHS.length+':'+VHOUSES.length+':'+(VZ.prado||[]).join()+':'+LOTH.join()+LOTC.join();if(HZK!==key||!HZC){HZK=key;try{HZC=hortFit(M)}catch(e){HZC=[M[0],M[1],M[0]+474,M[1]+458]}VZ.hortF=HZC}
  const F=HZC,[w,h]=hortFoot(cols,rows),x0=Math.round((F[0]+F[2])/2-w/2);VZ.hort=[x0,F[3]-h,x0+w,F[3]];return {cols,rows}}
 // abans que la Rosa te'ls cedeixi: l'hort i el galliner hi són, però abandonats (ortigues, bancals desfets, el galliner esfondrat)
 function drawAband(){const ho=!finOwn('hort'),ga=!finOwn('gal');if(!ho&&!ga)return;const se=L.season||'';
