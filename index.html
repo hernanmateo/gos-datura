@@ -7482,9 +7482,15 @@ function admXZ(){return {CHR,JARZ,PASTZ,PETZ,PISZ,RECZ,DUMP,TURZ,CONVR,BOSC0,BAR
 const ADMIT=[['mx','Casa d\'en Max'],['granja','Granja i ramat gran'],['jar','Jardí de casa'],['hort','Hort'],['gal','Galliner'],['casal','Casal'],['glorieta','Glorieta de ball'],
  ['escola','Escola'],['bib','Biblioteca'],['camp','Càmping'],['hipica','Hípica'],['petanca','Petanca'],['gr1','Graderies 1'],['gr2','Graderies 2'],['gr3','Graderies 3'],['recic','Punt de reciclatge'],['pista','Pista (on era l\'abocador)'],
  ['mol','Molí de vent'],['golf','Camp de golf'],['fa','Can Riera (casa de l\'Octavi)'],['com','Comissaria'],['epas','Escola de pastors (on era la comissaria)'],['est','Estàtua d\'en Josep Maria'],['cem','Cementiri (al joc, després del primer gos que es mor)']];
+// fases i millores que l'admin pot triar per veure-les al mapa: [clau, nom, opcions [valor, nom]]
+const ADMOF=[['no','Encara no'],['obra','En obres'],['fet','Fet']];
+const ADMPH=[['escola','Escola',ADMOF],['bib','Biblioteca',ADMOF],['camp','Càmping',ADMOF],['hipica','Hípica',ADMOF],['petanca','Petanca',ADMOF],
+ ['gr1','Graderies 1',ADMOF],['gr2','Graderies 2',ADMOF],['gr3','Graderies 3',ADMOF],['casal','Casal',ADMOF],['glorieta','Glorieta de ball',ADMOF],
+ ['recic','Punt de reciclatge',ADMOF],['pista','Pista (on era l\'abocador)',ADMOF],['fa','Can Riera (casa de l\'Octavi)',ADMOF]];
+const ADMUP=[['casa','Casa meva',8],['cama','Gossera: llits',3],['hogar','Gossera: llar',3],['vet','Gossera: racó del veterinari',3],['juego','Gossera: joguines',3],['afa','Pati de l\'escola (compres de l\'AFA)',14]];
 let ADMS0=null;
 function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obLoad(),Fi=finLoad(),T=FEAT.town?twLoad():{};
- if(!ADMS0)ADMS0={P:c(P),O:c(O),F:c(Fi),T:c(T),H:c(HIST),G:GCK.m,SE:SEASON,DT:DAYT};GCK.m=ADMS0.G;SEASON=ADMS0.SE;DAYT=ADMS0.DT;try{HORA=DAYT}catch(e){}const rs=(o,b)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,c(b))};rs(P,ADMS0.P);rs(O,ADMS0.O);rs(Fi,ADMS0.F);rs(T,ADMS0.T);rs(HIST,ADMS0.H);
+ if(!KEN)kenLoad();KEN.up=KEN.up||{};const AF=afaLoad();if(!ADMS0)ADMS0={P:c(P),O:c(O),F:c(Fi),T:c(T),H:c(HIST),G:GCK.m,SE:SEASON,DT:DAYT,U:c(KEN.up),AB:c(AF.b)};KEN.up=c(ADMS0.U);AF.b=c(ADMS0.AB);GCK.m=ADMS0.G;SEASON=ADMS0.SE;DAYT=ADMS0.DT;try{HORA=DAYT}catch(e){}const rs=(o,b)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,c(b))};rs(P,ADMS0.P);rs(O,ADMS0.O);rs(Fi,ADMS0.F);rs(T,ADMS0.T);rs(HIST,ADMS0.H);
  if(!on)return;const S=new Set(on);P.eqn=P.eqn||{};P.re=P.re||{};O.done=O.done||{};
  if(S.has('mx')){HIST.s=Math.max(HIST.s||0,1);HIST.mxB=null}if(S.has('granja'))HIST.s=Math.max(HIST.s||0,5);if(S.has('jar')){HIST.fin=1;HIST.vr={...(HIST.vr||{}),jar:1}}
  for(const k of ['hort','gal'])if(S.has(k))Fi[k]=1;if(S.has('cem'))HIST.cemD=-9999;for(const k of ['casal','glorieta','parc','monument'])if(S.has(k))O.done[k]=-30;
@@ -7493,6 +7499,13 @@ function admItems(on){const c=o=>JSON.parse(JSON.stringify(o)),P=polLoad(),O=obL
  if(['golf','fa','com','epas','est'].some(k=>S.has(k)))HIST.s=Math.max(HIST.s||0,5);if(S.has('golf')){P.golf=-50;P.gfi=1}if(S.has('fa'))P.fa=-200;if(S.has('com')||S.has('epas'))P.com={ph:'fet',d0:-99};if(S.has('epas'))P.re.com={k:'escola',ok:1,d0:-99};if(S.has('est'))P.est={ph:'fet',d0:-99};
  {const ep=on.find(x=>/^ep:/.test(x));if(ep){const E={nadal:['hivern',4,19.5],quines:['hivern',8,19],reis:['hivern',13,18],sgj:['primavera',9,12],prim:['primavera',-1,21.5],festa:['estiu',-1,12],sj:['estiu',23,22],cast:['tardor',25,17.5],tardor:['tardor',10,12],hivern:['hivern',20,12],estiu:['estiu',5,12],primavera:['primavera',3,12]}[ep.slice(3)];
   if(E){const b=Math.floor(gDay()/(GSEAL*4))*GSEAL*4+GSEAS.indexOf(E[0])*GSEAL;let k=E[1];if(k<0){for(k=14;k<=20&&gWd(b+k)!==5;k++);}GCK.m=(b+k)*GDAYM+Math.round(E[2]*60);SEASON=E[0];DAYT=realHour();HORA=DAYT}}}
+ // fases triades a l'admin: ph:<clau>:obra (a mig fer) i up:<millora>:<nivell>
+ for(const x of on){const m=/^ph:(\w+):obra$/.exec(x);if(m){const k=m[1],d=gDay();
+   if(EQN[k]||k==='hipica'||k==='petanca'){P.eqn[k]={ok:0,d0:d-((EQN[k]&&EQN[k].d)||6)/2}}
+   else if(OBD[k]){delete O.done[k];O.cur={k,ph:'obra',d0:d-OBD[k]/2}}
+   else if(k==='recic'){T.st=1;T.pj={k:'recic',d0:d-TWEQ.recic.d/2}}else if(k==='pista'){T.st=3;T.pj={k:'pista',d0:d-TWEQ.pista.d/2}}
+   else if(k==='fa'){HIST.s=Math.max(HIST.s||0,5);P.fa=d-VILLA_D/2}}
+  const u=/^up:(\w+):(\d+)$/.exec(x);if(u){const n=+u[2];if(u[1]==='afa')AF.b=AFAB.slice(0,n).map(it=>({k:it.k,d:-30}));else KEN.up[u[1]]=n}}
  {const pp=on.find(x=>/^pop\d+$/.test(x));if(pp)P.pop=+pp.slice(3)/100;ADMOCC=S.has('occ')}
  // l'hora del dia de la foto (matí, migdia, tarda, vespre, nit): el rellotge, la llum i els fanals hi van d'acord
  {const hh=on.find(x=>/^h:/.test(x)),H=hh&&{alba:7.5,dia:12,dorada:18.6,tarde:20.6,noche:23.2}[hh.slice(2)];if(H!=null){GCK.m=Math.floor(GCK.m/GDAYM)*GDAYM+Math.round(H*60);DAYT=hh.slice(2);HORA=DAYT;HL=HORAS[HORA]}}
