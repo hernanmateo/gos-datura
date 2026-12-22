@@ -16733,7 +16733,7 @@ function hipSync(){const Z=typeof ROTS!=='undefined'&&!ROTS.has(HIPZ)&&typeof zD
  const W=Z[2]-Z[0],H=Z[3]-Z[1],big=H>=420,hT=big?Math.round(clamp(H*.42,200,320)):H,sd=Math.round(Math.max(140,Math.min(hT-40,W-300)));
  HIPA.splice(0,4,Z[0]+20,Z[1]+20,Z[0]+20+sd,Z[1]+20+sd);
  HIPS.splice(0,4,HIPA[2]+30,Z[1]+20,Math.min(Z[2]-20,HIPA[2]+260),Z[1]+130);
- HIPP.splice(0,4,HIPS[0],Z[1]+150,Z[2]-20,Z[1]+hT-20);
+ HIPP.splice(0,4,HIPA[2]+20,Z[1]+12,Z[2]-12,big?Z[1]+hT+4:Z[3]-12);
  if(big)HIPCF.splice(0,4,Z[0]+20,Z[1]+hT+20,Z[2]-20,Z[3]-20);else HIPCF.splice(0,4,0,0,0,0);
  if(typeof HIPG!=='undefined'){HIPG.x=(Z[0]+Z[2])/2;HIPG.y=Z[3]+34}}
 const HIPG={x:(HIPA[2]+HIPS[0])/2,y:HIPZ[3]+34};
@@ -16754,11 +16754,15 @@ function drawHorse(g,x,y,h,c,gait,down,rider){const [b,m]=c,sw=Math.sin(gait*TAU
 const HIPH=[];
 function hipHorses(tm){const P=HIPP,dt=Math.min(.05,tm-(hipHorses.t||tm));hipHorses.t=tm;
  if(!HIPH.length)for(let i=0;i<3;i++)HIPH.push({x:P[0]+40+i*60,y:P[1]+60+i*30,h:0,g:0,c:HIPCOL[i+1],k:-1});
- HIPH.forEach((o,i)=>{const k=Math.floor(tm/9+i*.37);if(o.k!==k){o.k=k;const r=srnd(k*13+i*7);o.tx=P[0]+30+r()*(P[2]-P[0]-60);o.ty=P[1]+30+r()*(P[3]-P[1]-60)}
+ HIPH.forEach((o,i)=>{if(!hipOut(i)){o.x=HIPS[0]+18+(i+1)*(HIPS[2]-HIPS[0]-36)/3;o.y=HIPS[3]+26;o.k=-1;return}const k=Math.floor(tm/9+i*.37);if(o.k!==k){o.k=k;const r=srnd(k*13+i*7);o.tx=P[0]+30+r()*(P[2]-P[0]-60);o.ty=P[1]+30+r()*(P[3]-P[1]-60);const S=HIPS;if(o.tx>S[0]-30&&o.tx<S[2]+30&&o.ty<S[3]+30){if(P[2]-S[2]>90)o.tx=S[2]+40+r()*(P[2]-S[2]-70);else o.ty=Math.min(P[3]-25,S[3]+40+r()*Math.max(10,P[3]-S[3]-70))}}
   const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),v=d>4?18:0;if(v){o.x+=dx/d*v*dt;o.y+=dy/d*v*dt;o.h+=adiff(o.h,Math.atan2(dy,dx))*Math.min(1,dt*2);o.g+=dt*.9}
   drawHorse(ctx,o.x,o.y,o.h,o.c,o.g,!v,null)})}
 // el que hi ha a dins: la pista de salts, les quadres, el prat; i un genet que fa voltes a les hores d'obertura
 const hipOpenH=()=>{const h=gHour();return h>=9&&h<13||h>=16&&h<20};
+// la classe: caps de setmana al matí, entre setmana a la tarda
+const hipCls=()=>{const h=gHour(),wk=gWd()>=5;return !ADMSNAP&&!polClosed()&&(wk?h>=10&&h<13:h>=17&&h<19.3)};
+// on és cada cavall del prat (1-3): de nit, a la quadra; durant la classe, a la rodona; de dia, al prat o a la quadra (va canviant cada parell d'hores)
+const hipOut=i=>{const h=gHour();if(h<8||h>=20.5)return false;if(hipCls()&&i<(gWd()>=5?3:2))return false;return srnd(gDay()*7+Math.floor(h/2.5)*3+i)()<.72};
 function hipFence(R,col){const [x0,y0,x1,y1]=R;ctx.strokeStyle=col||'#f4efe4';ctx.lineWidth=3;ctx.strokeRect(x0,y0,x1-x0,y1-y0);ctx.fillStyle='#8a6a42';for(let x=x0;x<=x1;x+=30){ctx.fillRect(x-2,y0-2,4,4);ctx.fillRect(x-2,y1-2,4,4)}for(let y=y0;y<=y1;y+=30){ctx.fillRect(x0-2,y-2,4,4);ctx.fillRect(x1-2,y-2,4,4)}}
 const HIPJ=[[.12,'#d7352a'],[.37,'#3d7fd0'],[.62,'#efbb5c'],[.87,'#3f8f5f']];
 function hipTrack(s){const [x0,y0,x1,y1]=HIPA,cx=(x0+x1)/2,cy=(y0+y1)/2,r=Math.min(x1-x0,y1-y0)/2-34,a=s*TAU;return {x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,h:a+Math.PI/2}}
@@ -16793,7 +16797,7 @@ function hipWorld(tm){const sn=L.season==='hivern'||L.snow,g=ctx;
  // les quadres: quatre boxes amb mitja porta; per cada una treu el cap un cavall
  const [sx0,sy0,sx1,sy1]=HIPS,w=sx1-sx0,hh=sy1-sy0;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(sx0+8,sy0+10,w,hh);g.fillStyle='#e6d6b8';g.fillRect(sx0,sy0,w,hh);roofRect(g,sx0,sy0,w,hh-22,'#9a4a2e',true,41);if(sn)snowRoof(g,sx0,sy0,w,hh-22,true);
  g.fillStyle='#d9c7a4';g.fillRect(sx0,sy1-22,w,22);for(let k=0;k<4;k++){const dx=sx0+18+k*(w-36)/3;g.fillStyle='#6b4a2a';g.fillRect(dx-12,sy1-20,24,20);g.fillStyle='#8a6440';g.fillRect(dx-12,sy1-8,24,8);
-  const out=k===0&&hipOpenH();if(!out){const c=HIPCOL[k];g.fillStyle=c[0];g.beginPath();g.ellipse(dx,sy1-2+Math.sin(tm*.7+k)*1.5,6,8,0,0,TAU);g.fill();g.fillStyle=c[1];g.fillRect(dx-1,sy1-12,2,8)}}
+  const out=k===0?hipOpenH():(hipOut(k-1)||hipCls()&&k-1<(gWd()>=5?3:2));if(!out){const c=HIPCOL[k];g.fillStyle=c[0];g.beginPath();g.ellipse(dx,sy1-2+Math.sin(tm*.7+k)*1.5,6,8,0,0,TAU);g.fill();g.fillStyle=c[1];g.fillRect(dx-1,sy1-12,2,8)}}
  // bales de palla, la carretilla i el rètol
  for(const [bx,by] of [[sx0-30,sy0+20],[sx0-30,sy0+44]]){g.fillStyle='#e2c264';g.fillRect(bx,by,26,18);g.strokeStyle='rgba(140,100,30,.6)';g.lineWidth=1;g.strokeRect(bx,by,26,18)}
  drawSign(HIPG.x,HIPZ[3]+6,t('hip.title'),1);
@@ -16802,7 +16806,7 @@ function hipWorld(tm){const sn=L.season==='hivern'||L.snow,g=ctx;
  if(hipOpenH()&&!ADMSNAP){const s=(tm*.045)%1,p=hipTrack(s);let up=0;for(const [js] of HIPJ){const d=Math.abs(((s-js+1.5)%1)-.5);if(d<.03)up=Math.sin((1-d/.03)*Math.PI/2)}
   g.save();g.translate(p.x,p.y);g.scale(1+up*.25,1+up*.25);g.translate(-p.x,-p.y);drawHorse(g,p.x,p.y,p.h,HIPCOL[0],tm*2.4,false,{c:'#2f4a3a'});g.restore()}
  // la classe: dos o tres cavalls al pas, en fila per la pista, i la monitora al mig donant indicacions
- {const h=gHour(),wk=gWd()>=5,cls=!ADMSNAP&&!polClosed()&&(wk?h>=10&&h<13:h>=17&&h<19.3);if(cls){const [ax0,ay0,ax1,ay1]=HIPA,cx=(ax0+ax1)/2,cy=(ay0+ay1)/2,n=wk?3:2;
+ {const wk=gWd()>=5,cls=hipCls();if(cls){const [ax0,ay0,ax1,ay1]=HIPA,cx=(ax0+ax1)/2,cy=(ay0+ay1)/2,n=wk?3:2;
   for(let i=0;i<n;i++){const s2=((tm*.018)+.33+i*.07)%1,q=hipTrack(s2);drawHorse(g,q.x,q.y,q.h,HIPCOL[(i+1)%HIPCOL.length],tm*1.2,false,{c:['#c0392b','#2e6da4','#e8b23a'][i]})}
   drawPerson(cx,cy,Math.atan2(hipTrack((tm*.018+.4)%1).y-cy,hipTrack((tm*.018+.4)%1).x-cx),AV.gemma||FESTAV[2],0,false);
   // algun pare mirant des de la tanca
