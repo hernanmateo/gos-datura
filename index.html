@@ -10869,7 +10869,7 @@ async function loadLevels(){
  throw new Error('sin niveles')}
 // el poble retocat des de l'admin (niveles/poble.json): llocs (zones) i cases moguts
 async function pobLoad(base){if(/[?&]adm=1/.test(location.search))return;let j=null;try{const o=JSON.parse(localStorage.getItem('gos.adm')||'null');if(o&&o.on&&o.poble)j=o.poble}catch(e){}
- if(!j){try{const r=await fetch(base+'poble.json');if(r.ok)j=await r.json()}catch(e){}}if(!j)return;pobApply(j);try{pobSettle()}catch(e){console.error('pobSettle',e)}}
+ if(!j){try{const r=await fetch(base+'poble.json',{cache:'no-cache'});if(r.ok)j=await r.json()}catch(e){}}if(!j)return;pobApply(j);try{pobSettle(j)}catch(e){console.error('pobSettle',e)}}
 let POBB=null;
 // equipaments girats a l'admin (90, 180 o 270 graus): el rectangle del lloc ja és el girat (on xoca, on no hi ha arbres);
 // per dibuixar-lo, es torna un moment al rectangle original i es gira el llenç al voltant del centre
@@ -10914,7 +10914,8 @@ function pobApply(j){pobBase();VPST={};for(const i in j.pst||{})if(j.pst[i])VPST
  LBLOFF=j.lbl&&typeof j.lbl==='object'?j.lbl:{};LBLC=new Map();ZROT={};for(const k in j.zr||{}){const a=(((+j.zr[k]||0)%360)+360)%360;if(a)ZROT[k]=Math.round(a)}ROTON=Object.keys(ZROT).length>0;VSOL=null;
  pobAttFix();YARD=null}
 // el que creix (hort, galliner, abelles) i les cases dels veïns nous es deixen on són al mapa, però si a la mida màxima han de trepitjar res o queden encaixats, es corren el mínim perquè tot respiri
-function pobSettle(){const pen=POBPEN||[1869,618,2149,878],over=(a,b,m)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m,mv=(R,dx,dy)=>[R[0]+dx,R[1]+dy,R[2]+dx,R[3]+dy];
+// el que el mapa ja diu on va, no es toca mai: només es recol·loca el que el mapa no té posat
+function pobSettle(j){const jz=j&&j.vz||{},jx=j&&j.xz||{};const pen=POBPEN||[1869,618,2149,878],over=(a,b,m)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m,mv=(R,dx,dy)=>[R[0]+dx,R[1]+dy,R[2]+dx,R[3]+dy];
  const bmax=()=>{const l=[430,510,570,600][3],h=[320,335,375,410][3];return [Math.min(PASTZ[0],PASTZ[2]-l),PASTZ[3]-h,PASTZ[2]+20,PASTZ[3]+10]},M=MASX(),casa=[M[0]-114,M[1]-34,M[2]+118,M[3]+70];
  const galM=()=>galZW(3),
   hortM=()=>{const [fw,fh]=hortFoot(4,Math.ceil((HBED0+HBEDP.length)/4)),H=VZ.hortMax||[1090,100,1490,440],cx=(H[0]+H[2])/2,cy=(H[1]+H[3])/2;return [cx-fw/2,cy-fh/2,cx+fw/2,cy+fh/2]},abeM=()=>VZ.abe.slice();
@@ -10925,10 +10926,10 @@ function pobSettle(){const pen=POBPEN||[1869,618,2149,878],over=(a,b,m)=>a[0]<b[
  const sh=A=>(dx,dy)=>{A[0]+=dx;A[2]+=dx;A[1]+=dy;A[3]+=dy};
  if(!VZ.hortMax)VZ.hortMax=[1090,100,1490,440];
  // l'hort: si a la mida màxima arriba a la teulada, puja just el que cal; les abelles li deixen passadís
- {const H=hortM(),lap=H[3]-(M[1]-26);if(lap>0&&lap<120&&H[0]<casa[2]&&H[2]>casa[0])sh(VZ.hortMax)(0,-lap);const Q=hortM(),g=Q[2]+58-VZ.abe[0];if(g>0&&g<140&&VZ.abe[1]<Q[3]+20&&VZ.abe[3]>Q[1])sh(VZ.abe)(g,0)}
- go(galM,sh(FZ.coop),'',[]);
+ {const H=hortM(),lap=H[3]-(M[1]-26);if(!jz.hortMax&&lap>0&&lap<120&&H[0]<casa[2]&&H[2]>casa[0])sh(VZ.hortMax)(0,-lap);const Q=hortM(),g=Q[2]+58-VZ.abe[0];if(!jz.abe&&g>0&&g<140&&VZ.abe[1]<Q[3]+20&&VZ.abe[3]>Q[1])sh(VZ.abe)(g,0)}
+ if(!jz.gal)go(galM,sh(FZ.coop),'',[]);
  // la casa d'un veí nou que ha quedat encaixada entre altres coses, a un lloc amb aire
- for(let i=0;i<LOTH.length;i++){const R=LOTH[i].slice(),F0=fixed('NV'+i).filter(q=>q[0]&&q[0][2]>q[0][0]),tight=F0.filter(([z])=>over(R,z,34)).length;if(tight<2)continue;const P1=PP;let b=null,bd=1e9;for(let dy=-640;dy<=640;dy+=16)for(let dx=-640;dx<=640;dx+=16){const d=Math.hypot(dx,dy);if(d>=bd)continue;const Q=mv(R,dx,dy);if(Q[0]<BX0+80||Q[2]>BX1-80||Q[1]<BY0+80||Q[3]>BY1-80||VZ.bosc&&over(Q,VZ.bosc,10)||F0.some(([z])=>over(Q,z,64))||P1.some(q=>q[0]>Q[0]-44&&q[0]<Q[2]+44&&q[1]>Q[1]-44&&q[1]<Q[3]+44))continue;bd=d;b=[dx,dy]}if(b)sh(LOTH[i])(b[0],b[1])}
+ for(let i=0;i<LOTH.length;i++){if(jx['NV'+i])continue;const R=LOTH[i].slice(),F0=fixed('NV'+i).filter(q=>q[0]&&q[0][2]>q[0][0]),tight=F0.filter(([z])=>over(R,z,34)).length;if(tight<2)continue;const P1=PP;let b=null,bd=1e9;for(let dy=-640;dy<=640;dy+=16)for(let dx=-640;dx<=640;dx+=16){const d=Math.hypot(dx,dy);if(d>=bd)continue;const Q=mv(R,dx,dy);if(Q[0]<BX0+80||Q[2]>BX1-80||Q[1]<BY0+80||Q[3]>BY1-80||VZ.bosc&&over(Q,VZ.bosc,10)||F0.some(([z])=>over(Q,z,64))||P1.some(q=>q[0]>Q[0]-44&&q[0]<Q[2]+44&&q[1]>Q[1]-44&&q[1]<Q[3]+44))continue;bd=d;b=[dx,dy]}if(b)sh(LOTH[i])(b[0],b[1])}
  HZC=null;HZK=''}
 let POBPEN=null,POBDECO=null,VBANCS=[],VESC=[],VBEV=[],ADMSNAP=false;   // ADMSNAP: l'admin fa la foto del poble buit (ni cavalls, ni camions, ni repartidors)
 // les escales que posa l'admin: [x,y,'escala',amplada,graus,material]; pugen cap a dalt (en local, -y). S'hi passa per sobre.
