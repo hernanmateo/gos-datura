@@ -21801,7 +21801,7 @@ const ceBases=c=>[c.f?'folre':0,c.m&&!(c.n&&c.f)?'manilles':0,c.p?'puntals':0].f
 const CEC=new Map(),ceShape=c=>{let q=CEC.get(c.k);if(!q){q={N:ceNodes(c),T:ceTrunk(c),B:ceBases(c)};q.S=ceSec(q.N);CEC.set(c.k,q)}return q};
 // l'alineació: {p:{lloc:persona}, c:{sector:gent}}. La Queralt en fa una de correcta; afinar-la és feina teva
 function ceAuto(c,R,o){o=o||{};const Q=ceShape(c),used=new Set(),al={p:{},c:{}},fa=o.fa||{},keep=o.keep||{};for(const k in keep)if(R[keep[k]]){al.p[k]=keep[k];used.add(keep[k])}
- const r=srnd((o.seed||7)>>>0),ns=o.best?0:.17,pick=ro=>{let b=-1,bv=-9;for(let i=0;i<R.length;i++){const p=R[i];if(!p||used.has(i))continue;if(ro==='K'?!p.k:p.k)continue;const v=ceFit(p,ro)*(1-.55*(fa[p.id]||0))+(r()-.5)*ns-(p.d&&p.d[0]&&p.d[0]!==ro&&p.d[1]!==ro?.05:0);if(v>bv){bv=v;b=i}}if(b>=0)used.add(b);return b};
+ const r=srnd((o.seed||7)>>>0),ns=o.best?0:.26,pick=ro=>{let b=-1,bv=-9;for(let i=0;i<R.length;i++){const p=R[i];if(!p||used.has(i))continue;if(ro==='K'?!p.k:p.k)continue;const v=ceFit(p,ro)*(1-.55*(fa[p.id]||0))+(r()-.5)*ns-(p.d&&p.d[0]&&p.d[0]!==ro&&p.d[1]!==ro?.05:0);if(v>bv){bv=v;b=i}}if(b>=0)used.add(b);return b};
  const w=c.P?1:c.w,H=Array(w).fill(0),fl=(ids,ro)=>{const g=ids.filter(q=>al.p[q.id]==null).map(()=>pick(ro)).filter(i=>i>=0).sort((a,b)=>R[b].al-R[a].al),L=ids.filter(q=>al.p[q.id]==null).sort((a,b)=>H[a.i]-H[b.i]);L.forEach((q,j)=>{if(g[j]!=null)al.p[q.id]=g[j]});for(const q of ids)if(al.p[q.id]!=null)H[q.i]+=R[al.p[q.id]].al};
  fl(Q.N.filter(n=>n.ro==='B'),'B');const fm=Math.max(0,...Q.T.filter(t=>t.ro!=='K'&&!t.ag).map(t=>t.f));const set=(L,ro)=>{for(const n of L)if(al.p[n.id]==null){const i=pick(ro);if(i>=0)al.p[n.id]=i}};
  for(let f=1;f<=fm;f++){fl(Q.T.filter(t=>t.f===f&&!t.ag&&t.ro!=='K'),ceTr(f));if(f===1){set(Q.N.filter(n=>n.ro==='C'),'C');set(Q.N.filter(n=>n.ro==='X'),'X')}}
@@ -21816,64 +21816,72 @@ const ceSeat=(n,q)=>1+1.05*(1-Math.exp(-n*(q||.8)/5));
 // o: {M, m (mestria), seed, pl:{pend, vent, calor}, fa:{id:cansament}}
 function ceNew(S,c,R,al,o){o=o||{};const Q=ceShape(c),w=c.P?1:c.w,nt=c.P?c.pis-1:c.pis-3,E=S.E={c,w,nt,R,al,m:o.m||0,pl:o.pl||{},t:0,x:0,vx:0,y:0,vy:0,a:0,va:0,q:0,vq:0,u:0,lg:[],tp:[],mx:{},fx:0,sl:0,ord:0};
  E.P=cePlan(w);const per=k=>al.p[k]!=null?R[al.p[k]]:null,fa=o.fa||{};let sq=0,nq=0;for(const i of ceLeft(c,R,al)){sq+=ceFit(R[i],'M');nq++}E.cq=nq?sq/nq:.7;
- const mk=(n,p)=>({...n,p,q:p?ceFit(p,n.ro):.3,fa:p?Math.min(.8,fa[p.id]||0):0,e:0,bo:0,R:0,Rl:0,on:1,pk:0});
- E.N=Q.N.map(n=>{const p=per(n.id),z=mk(n,p),l=Math.hypot(n.x,n.y)||1;z.cd=al.c[n.id]||0;z.k=(n.ro==='M'||n.ro==='V')?ceSeat(z.cd,E.cq):1;if(!p){z.q=.12;z.on=.25}z.h=p?p.al:0;
+ // tothom (pinya, tronc i bases) surt del mateix motlle, amb els mateixos camps i en el mateix ordre: així el navegador els tracta tots igual i cada pas va el doble o el triple de ràpid (mateixos resultats)
+ const el=(n,p)=>{const z={id:n.id,ro:n.ro,i:n.i,f:n.f,ag:n.ag,x:n.x,y:n.y,n:n.n,b:n.b,j:n.j,p,q:.5,fa:.5,e:.5,bo:.5,R:.5,Rl:0,on:.5,pk:.5,buit:0,cd:0,k:.5,h:0,dx:.5,dy:.5,ps:.5,al:0,_v:.5,ld:.5,cp:.5,st:.5,Rt:.5,pt:.5,ce:0};z.fa=z.e=z.bo=z.R=z.pk=z._v=z.ld=z.cp=z.st=z.Rt=z.pt=z.dx=z.dy=z.ps=0;z.on=z.k=1;return z};
+ const mk=(n,p)=>{const z=el(n,p);z.q=p?ceFit(p,n.ro):.3;z.fa=p?Math.min(.8,fa[p.id]||0):0;return z};
+ E.N=Q.N.map(n=>{const p=per(n.id),z=mk(n,p),l=Math.hypot(n.x,n.y)||1;z.cd=al.c[n.id]||0;z.k=(n.ro==='M'||n.ro==='V')?ceSeat(z.cd,E.cq):1;if(!p){z.q=.12;z.on=.25;z.buit=1}z.h=p?p.al:0;
   const bp=E.P[n.i]||[0,0];z.dx=n.ro==='V'||w===1&&n.ro!=='X'?n.x/l:n.x-bp[0];z.dy=n.ro==='V'||w===1&&n.ro!=='X'?n.y/l:n.y-bp[1];const d=Math.hypot(z.dx,z.dy)||1;z.dx/=d;z.dy/=d;return z});
  E.T=Q.T.map(n=>{const p=per(n.id),z=mk(n,p);z.ps=p?p.ps:n.ro==='K'?30:62;z.al=p?p.al:n.ro==='K'?126:168;return z});
- E.F=Q.B.map((b,j)=>({b,j,ro:'M',q:E.cq*Math.min(1,.25+.75*(al.b??1)),n:ceBaseN(c,b)*(al.b??1),fa:0,e:0,bo:0,R:0,on:1,pk:0,id:b}));
+ E.F=Q.B.map((b,j)=>{const z=el({id:b,ro:'M',b,j,n:ceBaseN(c,b)*(al.b??1)},null);z.q=E.cq*Math.min(1,.25+.75*(al.b??1));return z});
  // les mides: si una rengla queda més alta que l'altra, el castell neix tort
  const Hc=Array(w).fill(0);for(const z of E.N)if(z.ro==='B')Hc[z.i]+=(z.h||170);for(const z of E.T)if(!z.ag&&z.ro!=='K')Hc[z.i]+=z.al;const hm=Hc.reduce((a,b)=>a+b,0)/w;let sx=0,sy=0,px=0,py=0;E.P.forEach((p,i)=>{sx+=(Hc[i]-hm)/100*p[0];sy+=(Hc[i]-hm)/100*p[1];px+=p[0]*p[0];py+=p[1]*p[1]});
  E.mx0=w>1?clamp(sx/Math.max(.2,px),-.2,.2)*.55:0;E.my0=w>1?clamp(sy/Math.max(.2,py),-.2,.2)*.55:0;E.px=px;E.py=py;E.Hc=Hc.map(h=>h-hm);
  E.kl=o.raw?CE1:ceKl(c);E.lv=Array(nt).fill(0);let h=0;for(let f=0;f<nt+3;f++){E.lv[f]=h;h+=f===0?1.42:f<nt?1.42:.72}
+ {let a=0,b=0,q=0;for(const z of E.N){const s=CECAP[z.ro]*(z.ro==='B'?.12:z.ro==='C'?.5:z.ro==='X'?.4:1);a+=s*z.dx;b+=s*z.dy;q+=s}E.as0=q?a/q:0;E.ay0=q?b/q:0}   // cada planta té la seva asimetria de mena; només compta la que hi afegeix la gent
  ceMeas(E,S.L.length);return E}
 // forces estàtiques amb «fl» pisos a dalt i la inclinació que hi hagi. Omple R de cadascú i les rigideses
-function ceMeas(E,fl){const c=E.c,w=E.w,W=Array(w).fill(0),up=E.T.filter(z=>!z.ag?(z.ro!=='K'||E.c.P?z.f<fl:z.f<fl):0);let G=0,I=0,Mt=0;const col=E._col=Array.from({length:w},()=>Array(E.nt+1).fill(0));
- const hs=E.F.reduce((a,b)=>a+(E.bs>b.j||E.pre?(b.on*(1-.5*b.fa)*b.q*.62):0),0);   // com més bases, més amunt comença el castell «lliure»
+// (es crida a cada pas: W i col es reaprofiten i no es crea cap llista ni cap funció nova)
+const CEK3=[.5,.32,.18],CECT=[0,330,268,214,168,140],CECG=[260,300,240,190,150,120],ceAct=z=>z.on*(1-.62*z.fa)*(1+.38*Math.min(1,z.bo));
+function ceMeas(E,fl){const c=E.c,w=E.w,W=E._W||(E._W=Array(w).fill(0));let G=0,I=0,Mt=0,col=E._col;if(!col)col=E._col=Array.from({length:w},()=>Array(E.nt+1).fill(0));else for(let i=0;i<w;i++){W[i]=0;col[i].fill(0)}
+ let hs=0;for(const b of E.F)hs+=E.bs>b.j||E.pre?(b.on*(1-.5*b.fa)*b.q*.62):0;   // com més bases, més amunt comença el castell «lliure»
  for(const z of E.T){if(z.ag){if(E.ag||E.pre){Mt+=z.ps*.35;G+=z.ps*.35*E.lv[z.f];I+=z.ps*E.lv[z.f]*E.lv[z.f]}continue}if(z.f>=fl)continue;const hh=E.lv[Math.min(z.f,E.lv.length-1)]+.8,he=Math.max(.35,hh-hs*1.15);G+=z.ps*he;I+=z.ps*hh*hh;Mt+=z.ps;
-  if(z.ro==='K'&&!c.P){const o=z.f===E.nt;for(let i=0;i<w;i++)W[i]+=z.ps*(w===3&&o?[.5,.32,.18][(i+z.i)%3]:1/w)}else{W[z.i]+=z.ps;for(let f=0;f<z.f;f++)col[z.i][f]+=z.ps}}
+  if(z.ro==='K'&&!c.P){const o=z.f===E.nt;for(let i=0;i<w;i++)W[i]+=z.ps*(w===3&&o?CEK3[(i+z.i)%3]:1/w)}else{W[z.i]+=z.ps;for(let f=0;f<z.f;f++)col[z.i][f]+=z.ps}}
  for(let i=0;i<w;i++){const kid=W[i]-col[i][0];if(kid>0)for(let f=0;f<E.nt;f++)col[i][f]+=kid}
  E.G=G;E.I=Math.max(60,I);E.Mt=Mt;
  // el pes que es desplaça quan s'inclina
  const mom=G*(E.pl.dyn||1);for(let i=0;i<w;i++){const p=E.P[i];W[i]+=w>1?.3*mom*((E.x+E.mx0*.6)*p[0]/Math.max(.25,E.px)+(E.y+E.my0*.6)*p[1]/Math.max(.25,E.py)):0;W[i]=Math.max(0,W[i])}
  E.W=W;const ds=c.s?1.16:1;let Kx=0,Ky=0,Ka=0,Kq=0,tq=0,tn=0;
- const act=z=>z.on*(1-.62*z.fa)*(1+.38*Math.min(1,z.bo)),V=CEV;
+ const act=ceAct,V=CEV;
  const by=E._by||(E._by=Array.from({length:w},(_,i)=>E.N.filter(n=>n.i===i&&n.ro!=='V')));const VT=E._vt||(E._vt=E.N.filter(n=>n.ro==='V'));
+ let vs=0,bs=0;if(VT.length){for(const z of VT)vs+=V.V*z.q*act(z)*z.k;vs=vs/w*(w===1?1:1.6)}for(const b of E.F)if(b.j<(E.bs||0)||E.pre)bs+=.2*b.q*act(b);   // vents i bases: igual per a totes les rengles
+ // (una rengla sense baix no s'aguanta: el lloc buit rep mitja rengla i cau de seguida; abans el pes «marxava» a la pinya i el castell es feia igualment)
  for(let i=0;i<w;i++){let sum=0,B=null,cA=0,xA=0,nx=0;for(const z of by[i]){if(z.ro==='B')B=z;else if(z.ro==='C')cA=z.q*act(z);else if(z.ro==='X'){xA+=z.q*act(z);nx++}z._v=(V[z.ro]||0)*z.q*act(z)*z.k;sum+=z._v}
-  const vs=VT.length?VT.reduce((a,z)=>a+V.V*z.q*act(z)*z.k,0)/w*(w===1?1:1.6):0;sum+=vs;let bs=0;for(const b of E.F)if(b.j<(E.bs||0)||E.pre)bs+=.2*b.q*act(b);const N=W[i]*ds*(1-Math.min(.5,bs)),den=Math.max(.05,sum);E._N=N;
-  for(const z of by[i]){let ld=0,cap=CECAP[z.ro]*z.q*act(z)/Math.max(.2,z.on);if(z.ro==='B'){ld=N*z._v/den;cap*=.52+.24*Math.min(1.3,cA)+.24*Math.min(1.3,nx?xA/nx:.3)}else if(z.ro==='C')ld=(B?N*B._v/den:0)*.17;else if(z.ro==='X')ld=(B?N*B._v/den:0)*.2/Math.max(1,nx);else{ld=N*z._v/den+(E.F.length?6*(E.bs||0):0);cap*=.55+.45*z.k}
+  sum+=vs;const N=W[i]*ds*(1-Math.min(.5,bs)),den=Math.max(.05,sum);
+  for(const z of by[i]){let ld=0,cap=CECAP[z.ro]*z.q*act(z)/Math.max(.2,z.on);if(z.ro==='B'){ld=N*z._v/den;if(z.buit)ld=Math.max(ld,N*.5);cap*=.22+.39*Math.min(1.3,cA)+.39*Math.min(1.3,nx?xA/nx:.1)}else if(z.ro==='C')ld=(B?N*B._v/den:0)*.17;else if(z.ro==='X')ld=(B?N*B._v/den:0)*.2/Math.max(1,nx);else{ld=N*z._v/den+(E.F.length?6*(E.bs||0):0);cap*=.55+.45*z.k}
    z.ld=ld;z.cp=cap}}
- const vN=E.W.reduce((a,b)=>a+b,0)*ds;for(const z of VT){const den=1.6;z.ld=vN*V.V*z.k/den/Math.max(1,VT.length)*(w===1?.8:1.25);z.cp=CECAP.V*z.q*act(z)/Math.max(.2,z.on)*(.55+.45*z.k)}
+ let vN=0;for(let i=0;i<w;i++)vN+=W[i];vN*=ds;for(const z of VT){const den=1.6;z.ld=vN*V.V*z.k/den/Math.max(1,VT.length)*(w===1?.8:1.25);z.cp=CECAP.V*z.q*act(z)/Math.max(.2,z.on)*(.55+.45*z.k)}
  // rigideses: cadascú aguanta en la direcció cap on empeny
- for(const z of E.N){const s=CECAP[z.ro]*z.q*act(z)*z.k*(z.ro==='B'?.12:z.ro==='C'?.5:z.ro==='X'?.4:1);const g=1.55;z.st=s;Kx+=s*z.dx*z.dx*g;Ky+=s*z.dy*z.dy*g;Ka+=s*(z.ro==='V'?1:z.ro==='L'?.34:z.ro==='X'?.16:.05);Kq+=s*(z.ro==='V'?.62:z.ro==='M'?.36:z.ro==='L'?.3:z.ro==='A'?.45:.06)}
- for(const b of E.F)if(b.j<(E.bs||0)||E.pre){const s=b.n*46*b.q*act(b)*.5;Kx+=s*1.25;Ky+=s*1.25;Ka+=s*.42;Kq+=s*.3;b.cp=b.n*30*b.q*act(b);b.ld=E.Mt*.2*(1-b.j*.18)}
+ for(const z of E.N){const s=CECAP[z.ro]*z.q*act(z)*z.k*(z.ro==='B'?.12:z.ro==='C'?.5:z.ro==='X'?.4:1);const g=1.55;z.st=s;Kx+=s*z.dx*z.dx*g;Ky+=s*z.dy*z.dy*g;Ka+=s*(z.ro==='V'?1:z.ro==='L'?.34:z.ro==='X'?.16:.05);Kq+=s*(z.ro==='V'?.26:z.ro==='M'?.66:z.ro==='L'?.3:z.ro==='A'?.45:.06)}   // el gir el paren els vents (i els laterals); la forma, les mans, que empenyen cada rengla cap a dins. Abans els vents manaven en totes dues coses i al quatre tant era on posaves els cordons
+ for(const b of E.F)if(b.j<(E.bs||0)||E.pre){const s=b.n*46*b.q*act(b)*.5;Kx+=s*1.25;Ky+=s*1.25;Ka+=s*.42;Kq+=s*.3;b.cp=b.n*30*b.q*act(b);b.ld=E.Mt*.2*(1-b.j*.18)}else{b.cp=0;b.ld=0}
  // els braços del tronc: qui sap agafar-se fa el castell més rígid
- for(const z of E.T)if(!z.ag&&z.f<fl&&z.ro!=='K'){const s=z.q*(1-.6*z.fa)*(1+.35*Math.min(1,z.bo));tq+=s;tn++;const cl=col[z.i][z.f],lean=w>1?1:1;z.ld=(cl+Math.max(0,W[z.i]-col[z.i][0])*.24*cl/Math.max(1,col[z.i][0]))*ds;for(const b of E.F)if((b.j<(E.bs||0)||E.pre)&&z.f<=b.j+1)z.ld*=.86;z.cp=[0,330,268,214,168,140][Math.min(5,z.f)]*z.q*(1-.55*z.fa)*(1+.3*Math.min(1,z.bo))}
+ for(const z of E.T)if(!z.ag&&z.f<fl&&z.ro!=='K'){const s=z.q*(1-.6*z.fa)*(1+.35*Math.min(1,z.bo));tq+=s;tn++;const cl=col[z.i][z.f];z.ld=(cl+Math.max(0,W[z.i]-col[z.i][0])*.24*cl/Math.max(1,col[z.i][0]))*ds;for(const b of E.F)if((b.j<(E.bs||0)||E.pre)&&z.f<=b.j+1)z.ld*=.86;z.cp=CECT[Math.min(5,z.f)]*z.q*(1-.55*z.fa)*(1+.3*Math.min(1,z.bo))}
   else if(z.ro==='K'&&z.f<fl){z.ld=z.f===E.nt&&!c.P?30:10;z.cp=66*z.q*(1-.5*z.fa)*(1+.4*Math.min(1,z.bo))}
- if(c.a&&(E.ag||E.pre))for(const z of E.T)if(z.ag){let a=0;for(const y of E.T)if(y.ag&&y.f>z.f)a+=y.ps;z.ld=a+18;z.cp=[260,300,240,190,150,120][Math.min(5,z.f)]*z.q*(1-.55*z.fa)*(1+.3*Math.min(1,z.bo))}
+  else z.cp=z.ld=0;   // qui no hi és (encara no ha pujat, ja ha baixat o l'agulla és desmuntada) no porta res: abans se li quedava la capacitat vella i el calibratge la tornava a multiplicar a cada pas
+ if(c.a&&(E.ag||E.pre))for(const z of E.T)if(z.ag){let a=0;for(const y of E.T)if(y.ag&&y.f>z.f)a+=y.ps;z.ld=a+18;z.cp=CECG[Math.min(5,z.f)]*z.q*(1-.55*z.fa)*(1+.3*Math.min(1,z.bo))}
  const tb=E.tb=tn?tq/tn:1;Kx+=G*(w===1?.12:.12+.34*Math.min(1.4,E.px))*tb;Ky+=G*(w===1?.12:.12+.34*Math.min(1.4,E.py))*tb;const fm=CEFM[w]||[.6,.6];E.Gx=G*1.04;E.Ga=G*.185*(.75+.4*fm[0]);E.Gq=w===1?G*.3:G*.2*(.55+.62*fm[1]);Ka+=G*.055*tb;Kq=w===1?G*.42*tb*tb+Kq*.10:Kq+G*(.16-.12*fm[1])*tb;
  const k=E.kl||CE1;E.Kx=Kx*k.x;E.Ky=Ky*k.y;E.Ka=Ka*k.a;E.Kq=Kq*k.q;for(const z of E.N){if(z.cp)z.cp*=z.ro==='B'||z.ro==='C'||z.ro==='X'?k.B:k.N;z.R=z.ld&&z.cp?z.ld/z.cp:0}for(const z of E.T){if(z.cp)z.cp*=z.ro==='K'?1:k.T;z.R=z.ld&&z.cp?z.ld/z.cp:0}for(const z of E.F){if(z.cp)z.cp*=k.F;z.R=z.ld&&z.cp?z.ld/z.cp:0}return E}
 // el calibratge: amb una colla justeta i una pinya correcta, cada castell té el marge que li toca segons la dificultat i la família.
 // Així tres, quatre, torre i pilar fallen per on fallen de debò, i el que canvia d'una pinya a l'altra ho decideix la gent que hi poses
 const CE1={x:1,y:1,a:1,q:1,B:1,N:1,T:1,F:1},CEKL=new Map();
 function ceKl(c){let k=CEKL.get(c.k);if(k)return k;const w=c.P?1:c.w,S={c,L:cgLevels(c),bases:9,ag:1,fill:99},Q=ceShape(c),al={p:{},c:{},b:1};let need=0;for(const b of Q.B)need+=ceBaseN(c,b);const n=Math.max(Q.S.length*1.5,c.need*1.08-Q.N.length-Q.T.length-need)/Q.S.length;for(const q of Q.S)al.c[q]=n;const E=ceNew(S,c,[],al,{raw:1});
- for(const z of E.N){z.q=.92;z.on=1}for(const z of E.T){z.q=.92;z.on=1;const r=CEQ[z.ro];z.ps=z.ro==='K'?[30,20,18][Math.min(2,z.f-E.nt)]:r[4]*.97}for(const z of E.F)z.q=.82;E.pre=1;E.kl=CE1;E.mx0=E.my0=0;E.x=E.y=0;ceMeas(E,S.L.length);const d=Math.min(c.dif,.7)+.55*Math.max(0,c.dif-.7),fm=CEFM[w]||[.6,.6],mR=f=>Math.max(.01,...f.map(z=>z.R)),tR=.70+.24*d;
- k={x:(1.86-.56*d-(w<=2?.12:0))*E.Gx/E.Kx,y:(2.05-.56*d)*E.Gx/E.Ky,a:(1.9-.42*d-.32*fm[0])*E.Ga/E.Ka,q:(1.9-.42*d-.32*(w===1?.8:fm[1]))*E.Gq/E.Kq,B:mR(E.N.filter(z=>'BCX'.includes(z.ro)))/tR,N:mR(E.N.filter(z=>!'BCX'.includes(z.ro)))/(tR-.05),T:mR(E.T.filter(z=>z.ro!=='K'))/tR,F:E.F.length?mR(E.F)/(tR-.05):1};CEKL.set(c.k,k);return k}
+ for(const z of E.N){z.q=.92;z.on=1;z.buit=0}for(const z of E.T){z.q=.92;z.on=1;const r=CEQ[z.ro];z.ps=z.ro==='K'?[30,20,18][Math.min(2,z.f-E.nt)]:r[4]*.97}for(const z of E.F)z.q=.82;E.pre=1;E.kl=CE1;E.mx0=E.my0=0;E.x=E.y=0;ceMeas(E,S.L.length);const d=Math.min(c.dif,.7)+.55*Math.max(0,c.dif-.7),fm=CEFM[w]||[.6,.6],mR=f=>Math.max(.01,...f.map(z=>z.R)),tR=.70+.24*d;
+ const pd=w===1?.30*Math.min(1,d*4):0;k={x:(1.86-.56*d-(w<=2?.12:0)-pd)*E.Gx/E.Kx,y:(2.05-.56*d-pd*1.25)*E.Gx/E.Ky,a:(1.9-.42*d-.32*fm[0])*E.Ga/E.Ka,q:(1.9-.42*d-.32*(w===1?.8:fm[1])-pd)*E.Gq/E.Kq,B:mR(E.N.filter(z=>'BCX'.includes(z.ro)))/(tR+.15),N:mR(E.N.filter(z=>!'BCX'.includes(z.ro)))/(tR-.05),T:mR(E.T.filter(z=>z.ro!=='K'))/tR,F:E.F.length?mR(E.F)/(tR-.05):1};CEKL.set(c.k,k);return k}
 // un pas de simulació (dt fix). ctl: inclinació del mòbil, de -1 a 1
 function ceTick(S,dt,ctl){const E=S.E,c=S.c,fl=S.fill;E.t+=dt;E.bs=S.bases;E.ag=S.ag;ceMeas(E,fl);const r=S.r,W=E.w,g=9.8;
- let ph=0,pn=0,fT=0,tT=0,n=0;for(const z of E.N){ph+=z.on*(1-.6*z.fa)*z.q;pn++}for(const z of E.T)if(z.f<fl&&!z.ag){fT+=z.fa;tT+=z.p?z.p.t/100:.4;n++}ph/=Math.max(1,pn);fT/=Math.max(1,n);tT/=Math.max(1,n);
+ let ph=0,pn=0,fT=0,tT=0,n=0;for(const z of E.N){ph+=z.on*(1-.6*z.fa)*z.q*(z.ro==='M'||z.ro==='V'?.45+.36*z.k:1);pn++}for(const z of E.T)if(z.f<fl&&!z.ag){fT+=z.fa;tT+=z.p?z.p.t/100:.4;n++}ph/=Math.max(1,pn);fT/=Math.max(1,n);tT/=Math.max(1,n);
  // la correcció arriba tard i té la força que li dona la pinya
  const tau=.10+.24*(1-tT)*(1-.5*E.m)+.12*fT;E.u+=(clamp(ctl||0,-1,1)-E.u)*Math.min(1,dt/tau);E.ph=ph;
  const wI=g/E.I,tr=(.42+.95*(1-tT))*(1+2.6*fT)*(1-.45*E.m)*(.45+1.3*(Math.min(c.dif,.65)+.45*Math.max(0,c.dif-.65))),hr=clamp(fl/S.L.length,.2,1),sq=Math.sqrt(dt);
  // qui puja o baixa fa anar el pes d'un costat a l'altre
- let mx=0,my=0,ma=0;if(S.cl&&/^lv|^down/.test(S.cl.k)&&fl>1){const dn=S.cl.k==='down',i=dn?fl-1:+S.cl.k.slice(2),u=dn?1-S.cl.u:S.cl.u,L=S.L[i];if(L){const Z=E.T.filter(z=>z.f===i&&!z.ag),l=E.lv[Math.min(E.lv.length-1,i)]*clamp((u-.1)/.85,0,1);Z.forEach((z,j)=>{const p=W>1&&z.ro!=='K'?E.P[z.i]:[(z.i%2?-.3:.3)*(dn?-1:1),0],sw=Math.sin(u*Math.PI*(2+i)+j*1.7);mx+=z.ps*(p[0]*.35+.10*sw)*Math.sin(u*Math.PI);my+=z.ps*(p[1]*.35+.07*sw)*Math.sin(u*Math.PI);ma+=z.ps*.05*sw;z.ck=1;
-   const f=Math.floor(l/1.42);for(const y of E.T)if(y.i===z.i&&y.f===f&&!y.ag)y.R+=z.ps/Math.max(60,y.cp)*.55});mx*=1.15*(1-.35*tT)}}
+ let mx=0,my=0,ma=0;if(S.cl&&/^lv|^down/.test(S.cl.k)&&fl>1){const dn=S.cl.k==='down',i=dn?fl-1:+S.cl.k.slice(2),u=dn?1-S.cl.u:S.cl.u,L=S.L[i];if(L){const l=E.lv[Math.min(E.lv.length-1,i)]*clamp((u-.1)/.85,0,1),f=Math.floor(l/1.42);let j=0;for(const z of E.T){if(z.f!==i||z.ag)continue;const tr=W>1&&z.ro!=='K',p0=tr?E.P[z.i][0]:(z.i%2?-.3:.3)*(dn?-1:1),p1=tr?E.P[z.i][1]:0,sw=Math.sin(u*Math.PI*(2+i)+j*1.7);j++;mx+=z.ps*(p0*.35+.10*sw)*Math.sin(u*Math.PI);my+=z.ps*(p1*.35+.07*sw)*Math.sin(u*Math.PI);ma+=z.ps*.05*sw;z.ck=1;
+   for(const y of E.T)if(y.i===z.i&&y.f===f&&!y.ag)y.R+=z.ps/Math.max(60,y.cp)*.55}let kq=0,kn=0;for(const z of E.T)if(z.f===i&&!z.ag){kq+=z.q;kn++}const kk=clamp(2.1-1.2*(kn?kq/kn:.9),.5,2);mx*=1.15*(1-.35*tT)*kk*(L.pom?1.9:1);my*=kk;ma*=kk*(L.pom?2:1)}}
  const pl=E.pl,wd=(pl.vent||0)*(.5+.5*Math.sin(E.t*.7+1)*Math.sin(E.t*.31))*fl*fl*.55;
  // de costat i endavant: pèndol invertit que la pinya redreça
- const kx=E.Kx-E.Gx,ky=E.Ky-E.Gx,zx=.85+.9*ph,zy=1.1+.9*ph,bx=E.Gx*(E.mx0+(pl.pend||0)*.05),byy=E.Gx*(E.my0+(pl.penf||0)*.05);let px=0,pp=0;for(const z of E.N){px+=z.st*z.dx;pp+=z.st}const as=pp?px/pp:0;
+ const kx=E.Kx-E.Gx,ky=E.Ky-E.Gx,zx=.85+.9*ph,zy=1.1+.9*ph,bx=E.Gx*(E.mx0+(pl.pend||0)*.05),byy=E.Gx*(E.my0+(pl.penf||0)*.05);let px=0,py=0,pp=0;for(const z of E.N){px+=z.st*z.dx;py+=z.st*z.dy;pp+=z.st}const as=pp?px/pp:0,ay=pp?py/pp:0;
  const A=(1.0+1.35*ph)*(1+.15*E.m);
  const nl=1-Math.min(.55,Math.abs(E.x)*1.25);   // com més tort, menys hi arriben les mans
- E.vx+=(wI*(-(E.Kx*nl-E.Gx)*E.x+bx+mx+wd-E.Gx*as*.12)-zx*E.vx+A*E.u*hr)*dt+(r()-.5)*tr*sq*hr;E.x+=E.vx*dt;
- E.vy+=(wI*(-(E.Ky*(1-Math.min(.55,Math.abs(E.y)*1.25))-E.Gx)*E.y+byy+my)-zy*E.vy)*dt+(r()-.5)*tr*.8*sq*hr;E.y+=E.vy*dt;
+ E.vx+=(wI*(-(E.Kx*nl-E.Gx)*E.x+bx+mx+wd-E.Gx*(as-E.as0)*.55)-zx*E.vx+A*E.u*hr)*dt+(r()-.5)*tr*sq*hr;E.x+=E.vx*dt;
+ E.vy+=(wI*(-(E.Ky*(1-Math.min(.55,Math.abs(E.y)*1.25))-E.Gx)*E.y+byy+my-E.Gx*(ay-E.ay0)*.5)-zy*E.vy)*dt+(r()-.5)*tr*.8*sq*hr;E.y+=E.vy*dt;
  // el gir i la forma (el rombe; al pilar, el vinclament)
  const fm=CEFM[W]||[.6,.6];E.va+=(wI*2.6*(-(E.Ka-E.Ga)*E.a+E.Ga*.05*fm[0]+ma+E.Ga*.34*fm[0]*E.x)-1.5*E.va)*dt+(r()-.5)*tr*(.55+.75*fm[0])*sq*hr;E.a+=E.va*dt;
  E.vq+=(wI*2.4*(-(E.Kq-E.Gq)*E.q+E.Gq*.06*(W===1?1:fm[1])+E.Gq*.3*Math.abs(E.x)*(W===1?1:fm[1]))-1.7*E.vq)*dt+(r()-.5)*tr*(W===1?1:.4+.8*fm[1])*sq*hr;E.q+=E.vq*dt;if(W>1&&E.q<-.12){E.q=-.12;E.vq=0}
@@ -21888,20 +21896,23 @@ function ceTick(S,dt,ctl){const E=S.E,c=S.c,fl=S.fill;E.t+=dt;E.bs=S.bases;E.ag=
 function ceFore(c,R,al,o){const S={c,L:cgLevels(c),bases:9,ag:1,fill:99},E=ceNew(S,c,R,al,o||{});E.pre=1;E.x=.07;E.y=.05;ceMeas(E,S.L.length);const u=(k,g,a,b)=>clamp((k/Math.max(1,g)-a)/(b-a),0,1);let mR=0,wk=[];for(const z of [...E.N,...E.T,...E.F]){const R0=z.R+(z.st?z.st*.075/Math.max(20,z.cp):0);z.Rf=R0;wk.push(z);mR=Math.max(mR,R0)}wk.sort((a,b)=>b.Rf-a.Rf);mR=(wk[0].Rf*1.4+wk[1].Rf+wk[2].Rf+wk[3].Rf)/4.4;
  const ms=Math.max(Math.abs(E.mx0),Math.abs(E.my0));let fa=0,fn=0;for(const z of wk.slice(0,12)){fa+=z.fa+Math.pow(Math.max(0,z.Rf-.42),1.5)*(1.5-(z.p?z.p.r/100:.6));fn++}
  return {E,wk,m:{pes:clamp((1.2-mR)/.56,0,1),costat:u(Math.min(E.Kx,E.Ky*.95),E.Gx,1.0,2.3),gir:u(E.Ka,E.Ga,1,2.4),forma:u(E.Kq,E.Gq,1,2.4),mides:clamp(1-ms/.075,0,1),aguant:clamp(1-(fa/Math.max(1,fn))*2.2,0,1)}}}
+// sense inclinar el mòbil, la pinya corregeix sola, però amb menys força i més tard
+const ceSelf=E=>clamp(-(E.x*2.1+E.vx*1.3),-.55,.55);
 const ceDur=(S,k)=>{const f=1.22-.22*S.m;if(k==='pinya')return 1.1;if(k==='agulla')return 1.7*f;if(!/^lv|^down/.test(k))return 1.15*f;const dn=k==='down',i=dn?Math.max(1,S.fill-1):+k.slice(2),L=S.L[i]||{k:1};return (.62+.2*i+.09*(L.k-1))*(L.pom?.82:1)*(dn?.6:1)*f};
-// jugador simulat, per comparar pinyes i donar consells: sk de 0 a 1
-function ceSim(c,R,al,o){o=o||{};const L=cgLevels(c),r=srnd((o.seed||5)>>>0),B=ceBases(c),st=['pinya',...B];for(let i=1;i<L.length;i++){if(c.a&&i===L.length-3)st.push('agulla');st.push('lv'+i)}const S={c,L,fill:0,bases:0,ag:0,cl:null,r,m:o.m||0,bot:1};ceNew(S,c,R,al,o);if(o.mod)o.mod(S.E);const E=S.E,sk=o.sk??.7,dt=1/30;let si=0,ph='up',hold=.4,tap=0,wait=0,res=null,top=0,ux=0,uv=0,why=null;const D=[];
- for(let n=0;n<30*240&&!res;n++){D.push([E.x,E.vx]);const lag=D[Math.max(0,D.length-1-Math.round(3+7*(1-sk)))];const ctl=clamp(-(lag[0]*(3.4*sk+.8)+lag[1]*(2.2*sk+.3))+(r()-.5)*.5*(1-sk),-1,1);
-  if(S.fill>1||S.cl&&S.fill>=1){why=ceTick(S,dt,o.tilt===false?0:ctl);if(why){res=top?'c':'i';break}}else E.t+=dt;
+// jugador simulat, per comparar pinyes i donar consells: sk de 0 a 1. o.dt: pas (1/30 si no es diu res; el joc va a 1/60); o.each(S,n): per fer proves a cada pas
+function ceSim(c,R,al,o){o=o||{};const L=cgLevels(c),r=srnd((o.seed||5)>>>0),B=ceBases(c),st=['pinya',...B];for(let i=1;i<L.length;i++){if(c.a&&i===L.length-3)st.push('agulla');st.push('lv'+i)}const S={c,L,fill:0,bases:0,ag:0,cl:null,r,m:o.m||0,bot:1};ceNew(S,c,R,al,o);if(o.mod)o.mod(S.E);const E=S.E,sk=o.sk??.7,dt=o.dt||1/30,lg=Math.round((3+7*(1-sk))/(30*dt)),nN=Math.round(240/dt);let si=0,ph='up',hold=.4,tap=0,wait=0,res=null,top=0,ux=0,uv=0,why=null;const D=[];
+ for(let n=0;n<nN&&!res;n++){if(o.each)o.each(S,n);D.push([E.x,E.vx]);const lag=D[Math.max(0,D.length-1-lg)];const ctl=clamp(-(lag[0]*(3.4*sk+.8)+lag[1]*(2.2*sk+.3))+(r()-.5)*.5*(1-sk),-1,1);
+  if(S.fill>1||S.cl&&S.fill>=1){why=ceTick(S,dt,o.tilt===false?ceSelf(E):ctl);if(why){res=top?'c':'i';break}}else E.t+=dt;
   if(S.cl){S.cl.u+=dt/S.cl.d;if(S.cl.u>=1){const k=S.cl.k;S.cl=null;hold=.35;if(k==='pinya')S.fill=1;else if(B.includes(k))S.bases++;else if(k==='agulla')S.ag=1;else if(k==='down'){if(S.ag&&S.fill===L.length-3)S.ag=0;else S.fill--;if(S.fill<=1)res='d'}else{S.fill++;ceKick(S,.5);if(S.fill===L.length){ph='down';top=1;hold=1.2}}}}
   else{hold-=dt;if(hold<=0){const calm=Math.abs(E.x)<.075&&Math.abs(E.vx)<.09&&Math.abs(E.a)<.2;wait+=dt;if(calm||wait>1.2+2*sk){if(!calm)ceKick(S,1);const k=ph==='up'?st[si++]:'down';S.cl={k,u:0,d:ceDur(S,k)};wait=0}}}
-  tap-=dt;if(tap<=0&&S.fill>1){let b=null,bv=.62+.3*(1-sk);for(const z of E._all||[])if((z.Rt||0)*.9>bv&&z.bo<=.2){bv=(z.Rt||0)*.9;b=z}const mv=Math.max(Math.abs(E.a)/.46,Math.abs(E.q)/.46);if(mv>.42&&mv>bv-.2){ceBoost(E,Math.abs(E.a)/.46>=mv-1e-6?'vents':'forma');tap=.7+.8*(1-sk)}else if(b){ceBoost(E,b.ro==='V'?'vents':b.f!=null?'lv'+b.f:b.b?b.b:b.ro==='B'?'lv0':b.x<0?'pinyaE':'pinyaD');tap=.7+.8*(1-sk)}}}
+  tap-=dt;if(tap<=0&&S.fill>1){let b=null,bv=.62+.3*(1-sk);for(const z of E._all||[])if((z.Rt||0)*.9>bv&&z.bo<=.2){bv=(z.Rt||0)*.9;b=z}const mv=Math.max(Math.abs(E.a)/.46,Math.abs(E.q)/.46),vb=(E._vt&&E._vt[0]||E).bo||0;if(mv>.42&&mv>bv-.2&&vb<=.45){ceBoost(E,Math.abs(E.a)/.46>=mv-1e-6?'vents':'forma');tap=.7+.8*(1-sk)}else if(b){ceBoost(E,b.ro==='V'?'vents':b.f!=null?'lv'+b.f:b.b?b.b:b.ro==='B'?'lv0':b.x<0?'pinyaE':'pinyaD');tap=.7+.8*(1-sk)}}}
  return {res:res||'i',why,E,t:E.t,top:S.fill}}
 // una empenta quan es puja amb el castell en moviment
 function ceKick(S,k){const E=S.E,q=clamp(Math.abs(E.x)/.12+Math.abs(E.vx)/.22,0,2.2)*k*(.35+.65*S.c.dif);E.vx+=(Math.sign(E.vx)||1)*.045*q;E.va+=(Math.sign(E.va)||1)*.05*q;for(const z of E.T)if(z.f===S.fill-1)z.e+=.03*q}
-// una ordre del cap de colla: uns segons amb més força, a canvi de cansar-se una mica
+// una ordre del cap de colla: uns segons amb més força, a canvi de cansar-se una mica.
+// Repetir-la mentre encara dura no frena res més: «nw» és com de nova és l'ordre (1 si el grup ja no en tenia, 0 si l'acaba de rebre). Abans, tocar «vents» sense parar matava el gir
 const ceGrp=(E,id)=>id==='pinyaE'?E.N.filter(z=>z.ro!=='B'&&z.x<.04):id==='pinyaD'?E.N.filter(z=>z.ro!=='B'&&z.x>-.04):id==='vents'?E.N.filter(z=>z.ro==='V'||z.ro==='L'):id==='forma'?[...E.N.filter(z=>z.ro==='V'||z.ro==='M'||z.ro==='A'),...E.T.filter(z=>z.f===1||z.f===2||E.w===1)]:id==='agulla'?E.T.filter(z=>z.ag):id==='canalla'?E.T.filter(z=>z.ro==='K'):id==='lv0'?E.N.filter(z=>z.ro==='B'||z.ro==='C'||z.ro==='X'):/^lv/.test(id)?E.T.filter(z=>z.f===+id.slice(2)&&!z.ag):E.F.filter(z=>z.b===id);
-function ceBoost(E,id){for(const z of ceGrp(E,id)){z.bo=1.25;z.fa=Math.min(.95,z.fa+.010);z.e=Math.max(0,z.e-.35)}if(id==='pinyaE'&&E.x<0||id==='pinyaD'&&E.x>0)E.vx*=.6,E.vx-=Math.sign(E.x)*.05;if(id==='vents'){E.va*=.45}if(id==='forma'){E.vq*=.45}if(/^lv/.test(id)){E.vq*=.7}}
+function ceBoost(E,id){let nw=0,n=0;for(const z of ceGrp(E,id)){const f=1-Math.min(1,z.bo/1.25);nw+=f;n++;z.bo=1.25;z.fa=Math.min(.95,z.fa+.010);z.e=Math.max(0,z.e-.35*f)}nw=n?nw/n:1;if(id==='pinyaE'&&E.x<0||id==='pinyaD'&&E.x>0)E.vx*=1-.4*nw,E.vx-=Math.sign(E.x)*.05*nw;if(id==='vents'){E.va*=1-.55*nw}if(id==='forma'){E.vq*=1-.55*nw}if(/^lv/.test(id)){E.vq*=1-.3*nw}}
 // ================= LA PINYA: preparar el castell, veure'l treballar i entendre per què cau =================
 const cg2On=()=>{try{return localStorage.getItem('gos.cg2')!=='0'}catch(e){return true}};
 const CERN={B:'Baix',C:'Contrafort',X:'Crossa',A:'Agulla',L:'Lateral',M:'Primeres mans',V:'Vent',T1:'Segon',T2:'Terç',T3:'Quart',T4:'Quint',K:'Canalla'};
@@ -21986,7 +21997,7 @@ const cgNm=z=>z.p?z.p.n.split(' ')[0]:'';
 function cg2Init(S){const P=CG.P,c=S.c;const w=c.P?1:c.w;if(w>1)S.Z.push({id:'vents',lv:-3,side:0,sh:'Vents, aguanteu el gir!',T:0,vis:0,rl:0,last:-9});ceNew(S,c,P.R,P.al,{m:S.m,pl:cgPlz(),fa:CG.fa});S.skm=[];for(const z of S.E.N)if(z.ro==='B'&&z.p)(S.skm[0]=S.skm[0]||[])[z.i]=z.p.sk;for(const z of S.E.T)if(!z.ag&&z.p)(S.skm[z.f]=S.skm[z.f]||[])[z.i]=z.p.sk;$('cgTip').textContent='';$('cgHud').textContent='';S.acc=0;S.lgn=0;S.kk=0;S.okk=0;S.ini=P.F.m}
 const cgCalm=S=>{const E=S.E;return !E||S.fill<=1||Math.abs(E.x)<.085&&Math.abs(E.vx)<.10&&Math.abs(E.a)<.22&&Math.abs(E.q)<.24};
 const cgSkOf=(S,i,j)=>S.skm&&S.skm[i]&&S.skm[i][j]||null;
-function cg2Step(S,dt){const E=S.E;S.el+=dt;S.cool=Math.max(0,S.cool-dt);S.hold=Math.max(0,(S.hold||0)-dt);S.acc=Math.min(.1,S.acc+dt);let why=null;while(S.acc>=1/60&&!why){S.acc-=1/60;if(S.fill>1||S.cl&&S.fill>=1)why=ceTick(S,1/60,cgTilt()?CGT.v:0);else E.t+=1/60}
+function cg2Step(S,dt){const E=S.E;S.el+=dt;S.cool=Math.max(0,S.cool-dt);S.hold=Math.max(0,(S.hold||0)-dt);S.acc=Math.min(.1,S.acc+dt);let why=null;while(S.acc>=1/60&&!why){S.acc-=1/60;if(S.fill>1||S.cl&&S.fill>=1)why=ceTick(S,1/60,cgTilt()?CGT.v:ceSelf(E));else E.t+=1/60}
  S.th=S.fill<=1?0:E.x;S.om=E.vx;const mx=id=>{let m=0;for(const z of ceGrp(E,id))if(z.on>.2)m=Math.max(m,z.Rt||0);return m};
  for(const z of S.Z){if(S.fill<=1&&z.id!=='pinyaE'&&z.id!=='pinyaD'){z.T=0;z.vis*=.9;continue}let R=cgLoad(S,z)||z.id==='vents'&&S.fill>1?mx(z.id):0;let T=clamp((R-.68)/.42,0,1);if(z.id==='vents')T=Math.max(T,Math.abs(E.a)/.46);if(z.id==='lv1'||E.w===1&&/^lv[12]/.test(z.id))T=Math.max(T,Math.abs(E.q)/.46);if(z.id==='pinyaE'||z.id==='pinyaD')T=Math.max(T,Math.abs(E.y)/.42*.95,E.x*(z.id==='pinyaE'?-1:1)/.4*.9);z.T=clamp(T,0,.99);z.vis+=(z.T-z.vis)*Math.min(1,dt*9)}
  cgIn(S,dt);while(S.lgn<E.lg.length){const q=E.lg[S.lgn++],z=E._all.find(n=>n.id===q.id);if(z&&q.k!=='cau'){$('cgTip').textContent=t(q.k==='cansa'?'cp.ev.cansa':'cp.ev.cedeix',{r:CERN[z.ro]||'Folre',n:cgNm(z)});S.tipT=S.el;if(q.k==='cedeix')buzz(30)}}if(S.tipT&&S.el-S.tipT>2.6){S.tipT=0;$('cgTip').textContent=''}
@@ -21995,14 +22006,14 @@ function cg2Step(S,dt){const E=S.E;S.el+=dt;S.cool=Math.max(0,S.cool-dt);S.hold=
  if(S.ph==='aleta'){S.ale+=dt;if(S.ale>1.1)S.ph='down'}for(const f of S.fx)f.a-=dt;S.fx=S.fx.filter(f=>f.a>0);if(S.sh)S.sh.a-=dt;
  const b=$('cgBtn');if(b){const w=!cgBusy(S)&&S.fill>1&&!S.res?cgCalm(S)?'cg-ok':'cg-mv':'';if(b.dataset.w!==w){b.dataset.w=w;b.classList.toggle('cg-ok',w==='cg-ok');b.classList.toggle('cg-mv',w==='cg-mv')}}}
 // la pinya en petit, en directe, mentre el castell puja
-function cg2Mini(g,W,H,S,tm){const E=S.E;if(!E||S.ph==='fall'&&S.fa>.3)return;const s=88,x0=W-s-8,y0=8,cx=x0+s/2,cy=y0+s/2;let m=1;for(const z of E.N)m=Math.max(m,Math.hypot(z.x,z.y));const K=s/2/(m+.42);g.save();g.fillStyle='rgba(38,22,12,.62)';g.beginPath();g.arc(cx,cy,s/2,0,TAU);g.fill();g.strokeStyle='rgba(255,238,205,.35)';g.lineWidth=1.5;g.stroke();g.translate(cx,cy);g.rotate(clamp(E.a,-.5,.5)*1.4);
+function cg2Mini(g,W,H,S,tm){const E=S.E;if(!E||S.ph==='aleta'||S.ph==='fall'&&S.fa>.3)return;const s=88,x0=W-s-8,y0=8,cx=x0+s/2,cy=y0+s/2;let m=1;for(const z of E.N)m=Math.max(m,Math.hypot(z.x,z.y));const K=s/2/(m+.42);g.save();g.fillStyle='rgba(38,22,12,.62)';g.beginPath();g.arc(cx,cy,s/2,0,TAU);g.fill();g.strokeStyle='rgba(255,238,205,.35)';g.lineWidth=1.5;g.stroke();g.translate(cx,cy);g.rotate(clamp(E.a,-.5,.5)*1.4);
  for(const z of E.N){const q=z.on>.5?cgHeat((z.Rt||0)):'#6a5a50',k=z.k>1?1+Math.min(1,(z.k-1)):1;if(z.k>1){g.fillStyle=q+'44';g.beginPath();g.arc(z.x*K*1.16,z.y*K*1.16,K*.2*k,0,TAU);g.fill()}g.fillStyle=q;g.beginPath();g.arc(z.x*K,z.y*K,z.ro==='B'?K*.17:K*.13,0,TAU);g.fill();if(z.bo>0){g.strokeStyle='#fff3c0';g.lineWidth=1.6;g.stroke()}}
  g.rotate(-clamp(E.a,-.5,.5)*1.4);const lx=clamp(E.x/.4,-1,1),ly=clamp(E.y/.42,-1,1);g.fillStyle='#fff';g.strokeStyle='#2a160a';g.lineWidth=2;g.beginPath();g.arc(lx*s*.4,ly*s*.4,4.5,0,TAU);g.fill();g.stroke();g.restore()}
 // ---- per què: es torna a fer el castell moltes vegades, canviant una sola cosa, i es mira què l'hauria salvat ----
 const CGVR=[['vents',E=>E.N.forEach(z=>{if(z.ro==='V'||z.ro==='L')z.q*=1.3})],['mans',E=>E.N.forEach(z=>{if(z.ro==='M'||z.ro==='A')z.q*=1.3})],['base',E=>E.N.forEach(z=>{if('BCX'.includes(z.ro))z.q*=1.28})],['tronc',E=>E.T.forEach(z=>{if(z.ro!=='K')z.q*=1.22})],['mides',E=>{E.mx0=E.my0=0}],['descans',E=>{for(const L of [E.N,E.T,E.F])for(const z of L)z.fa=0}]];
 function cg2Why(S,P,fa,cb){const c=S.c,E=S.E,o={m:S.m,pl:E.pl,fa,sk:.62,tilt:cgTilt()},n=7,V=[['base0',null],...CGVR.filter(([k])=>k==='mides'?Math.max(Math.abs(E.mx0),Math.abs(E.my0))>.018:k==='descans'?Object.values(fa||{}).some(v=>v>.18):1)],O=V.map(v=>({k:v[0],ok:0,h:0}));let i=0;const go=()=>{const t0=performance.now();while(performance.now()-t0<9){const v=Math.floor(i/n),s=i%n;if(v>=V.length){const b=O[0],L=O.slice(1).map(q=>({...q,g:(q.ok-b.ok)/n+(q.h-b.h)/n*.35})).sort((a,q)=>q.g-a.g);cb({b:b.ok/n,n,L});return}const r=ceSim(c,P.R,P.al,{...o,seed:101+s*17,mod:V[v][1]});if(r.res==='d'||r.res==='c')O[v].ok+=r.res==='d'?1:.7;O[v].h+=r.top/S.L.length;i++}setTimeout(go,4)};setTimeout(go,30)}
 function cg2End(S,D){$('cgTip').textContent='';const E=S.E,P=CG.P,res=S.res,fa0={...CG.fa},ev=CG.ctx.ev;
- for(const z of [...E.N,...E.T])if(z.p)CG.fa[z.p.id]=Math.min(.8,z.fa*(ev==='assaig'?.45:.72));for(const k in CG.fa)CG.fa[k]*=ev==='assaig'?.6:.8;
+ for(const k in CG.fa)CG.fa[k]*=ev==='assaig'?.5:.78;for(const z of [...E.N,...E.T])if(z.p)CG.fa[z.p.id]=Math.min(.8,z.fa*(ev==='assaig'?.4:1.1));   // qui descansa una ronda es refà; qui repeteix, ho nota
  if(!cstTst()){D.gx=D.gx||{};const as=ev==='assaig';for(const z of [...E.N,...E.T]){if(!z.p)continue;const q=z.p.id,g=D.gx[q]=D.gx[q]||{};g.x=g.x||{};g.x[z.ro]=Math.min(10,(g.x[z.ro]||0)+(as?1:.7));const w=CEQ[z.ro],a=['f','r','t'][w.indexOf(Math.max(w[0],w[1],w[2]))];g[a]=Math.min(14,(g[a]||0)+(as?.35:.2));if(g.x[z.ro]>=5&&!(z.p.d||[]).includes(z.ro)&&(z.p.d||[]).length+(g.d||[]).length<3){g.d=[...(g.d||[]),z.ro];(CG.nw=CG.nw||[]).push([z.p.n,CERN[z.ro]])}}
   D.nb=D.nb||{};D.nb[S.c.k]=[{r:res,t:E.t,w:S.why||'',m:S.ini,d:gDay()},...(D.nb[S.c.k]||[])].slice(0,6)}
  const T=[...E.N,...E.F,...E.T],fz=E.lg.filter(q=>q.k!=='cansa').slice(0,4).map(q=>{const z=T.find(n=>n.id===q.id);return z&&`<li><span>${esc(CERN[z.ro]||t('cp.fol'))}${cgSide(z)?' · '+esc(cgSide(z)):''}${z.p?' · '+esc(cgNm(z)):''}</span><b class="neg">${t((q.fa||0)>.5?'cp.why.fat':'cp.why.ovr')}</b></li>`}).filter(Boolean).join('');
