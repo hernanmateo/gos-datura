@@ -10758,7 +10758,9 @@ const I18N_ES=/*ES-INICIO*/{
  "td.b.ob2":"Hoy puedes hablar con: {n}",
  "td.oba":"Encargar la obra: {p}",
  "td.b.oba":"El pleno ya la ha aprobado",
- "sh.sellAt":"Se vende a {p} · la cosecha, {v}"}/*ES-FIN*/;
+ "sh.sellAt":"Se vende a {p} · la cosecha, {v}",
+ "td.b.ob3":"Ya sale. Si quieres convencer a más, toca aquí",
+ "ram.g.walk":"{n} han salido por el prado, de camino a la sala"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -16999,7 +17001,10 @@ function signTree(x,y,w){const k=(x|0)+','+(y|0),n=obs.length+':'+LI;if(SGN!==n)
 // el dibuix pelat, sense el desplaçament que s'hi posa a l'admin (ja ve aplicat)
 const signRaw=drawSign;
 function signTop(){const Q=SGQ;SGQ=null;if(!Q)return;for(const [m,a] of Q){const X=ctx.getTransform();ctx.setTransform(m);try{signRaw(...a)}finally{ctx.setTransform(X)}}}
-function drawSign(x,y,txt,tap,off,bd){if(BANQ&&BANQ.fw0||FNL)return;if(OBSQ){OBSQ.push([x,y,txt,tap,off,bd]);return}if(!LZON&&VLDR&&offP(x,y,280))return;if(LZON){if(LZSG&&txt&&signTree(x,y,String(txt).length*10+40))LZSG.push([LZBM.inverse().multiply(ctx.getTransform()),[x,y,txt,tap,off,bd]])}else if(SGQ&&txt&&SGQ.length<60&&signTree(x,y,String(txt).length*10+40))SGQ.push([ctx.getTransform(),[x,y,txt,tap,off,bd]]);const tw1=txW(txt),pd=tap?40:22;if(bd){const px0=clamp(1/cam.s*.9,1,2.1);signBadges(x+(tw1+pd)*px0/2,y,px0,bd)}
+// els cartells ajuden a orientar-se de lluny; quan t'hi acostes, s'esvaeixen i deixen veure el lloc (que es pot tocar igual)
+const SGZ0=.55,SGZ1=.68,sgA=()=>ADMSNAP||INT||VIS?1:clamp((SGZ1-cam.s)/(SGZ1-SGZ0),0,1);
+function drawSign(x,y,txt,tap,off,bd){if(BANQ&&BANQ.fw0||FNL)return;const al=tap?sgA():1;if(al<=.02){if(bd)signBadges(x,y,clamp(1/cam.s*.9,1,2.1),bd);return}if(al<1&&!drawSign.f){const g=ctx,a0=g.globalAlpha;drawSign.f=1;g.globalAlpha=a0*al;try{drawSign0(x,y,txt,tap,off,bd)}finally{g.globalAlpha=a0;drawSign.f=0}return}drawSign0(x,y,txt,tap,off,bd)}
+function drawSign0(x,y,txt,tap,off,bd){if(OBSQ){OBSQ.push([x,y,txt,tap,off,bd]);return}if(!LZON&&VLDR&&offP(x,y,280))return;if(LZON){if(LZSG&&txt&&signTree(x,y,String(txt).length*10+40))LZSG.push([LZBM.inverse().multiply(ctx.getTransform()),[x,y,txt,tap,off,bd]])}else if(SGQ&&txt&&SGQ.length<60&&signTree(x,y,String(txt).length*10+40))SGQ.push([ctx.getTransform(),[x,y,txt,tap,off,bd]]);const tw1=txW(txt),pd=tap?40:22;if(bd){const px0=clamp(1/cam.s*.9,1,2.1);signBadges(x+(tw1+pd)*px0/2,y,px0,bd)}
  let px=clamp(1/cam.s*.9,1,2.1);const mx=vw-32,w0=(tw1+pd)*px*cam.s;if(w0>mx)px*=mx/w0;const w=(tw1+pd)*px,h=28*px,m=6*px,D=Math.min(dpr,2),b=Math.pow(2,Math.ceil(Math.log2(px*cam.s*D)*3-.05)/3),c=sgSp(txt,tap?off?2:1:0,b,tw1,pd);ctx.drawImage(c,x-w/2-m,y-h/2-m,w+2*m,h+2*m);
  if(tap&&!off&&cam.s>.4){const pu=(T*.8)%1;ctx.strokeStyle=`rgba(239,187,92,${.6*(1-pu)})`;ctx.lineWidth=2*px;rr(x-w/2-pu*8*px,y-h/2-pu*8*px,w+pu*16*px,h+pu*16*px,h/2+pu*8*px);ctx.stroke()}}
 const TXWM=new Map(),SGS=new Map();let FOK=0;const fOk=()=>FOK||(FOK=!document.fonts||document.fonts.status==='loaded'?1:0);
@@ -19410,7 +19415,7 @@ const hNo=()=>`<button type="button" class="k-buy ev-skip" data-hno="1">${t('hom
 document.addEventListener('click',e=>{if(!e.target.closest('[data-hno]'))return;e.stopPropagation();hap('tick');EVGO=null;ACTR=performance.now()+260000;hideHint();if(CAMLOOK&&!DLG&&!BANQ&&!FNL&&!FASC){CAMLOOK=null;if(QM)QM.follow=true}},true);
 let EVGO=null;document.addEventListener('click',e=>{if(!e.target.closest('[data-evgo]')||!EVGO)return;hideHint();CAMLOOK=null;closeRadial();if(EVGO[2]==='esc'&&escGo()){buzz(8);return}closeInt();vGo(EVGO[0],EVGO[1],EVGO[2]?{ev:EVGO[2]}:undefined);buzz(8)});
 function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
- if(evOn('mercat')){mktDraw(t);const P=VZ.plaza;drawSign((P[0]+P[2])/2,P[1]+92,t2('mk.t'),1)}
+ if(evOn('mercat')){mktDraw(t);const P=VZ.plaza;drawSign((P[0]+P[2])/2,P[1]+158,t2('mk.t'),1)/* entre les parades i la font: no tapa res */}
  try{escDraw(t)}catch(e){if(frameErr++<5)console.error(e)}
  const s=evSheep();if(s){ctx.save();ctx.translate(s.x,s.y);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(2,4,12,7,0,0,TAU);ctx.fill();ctx.fillStyle='#f4efe4';ctx.beginPath();ctx.ellipse(0,0,11,7.5,0,0,TAU);ctx.fill();ctx.fillStyle='#3a2a22';ctx.beginPath();ctx.ellipse(11,0,4.2,3.4,0,0,TAU);ctx.fill();
   const b=(Math.sin(t*3)+1)/2;ctx.strokeStyle=`rgba(239,187,92,${.45+.4*b})`;ctx.lineWidth=2.5*Math.max(1,px*.8);ctx.beginPath();ctx.arc(0,0,22+b*5,0,TAU);ctx.stroke();ctx.restore()}
@@ -19456,7 +19461,7 @@ function vPlaceAt(w){const near=(p,r)=>Math.hypot(w.x-p.x,w.y-p.y)<r;
  if(FEAT.brossa&&twStR()>=3&&inRect(w,[PISZ[0]-120,PISZ[1]-40,PISZ[2]+60,PISZ[3]+60],0)){const A=pisLift().a;return ['pista',A.x-60,A.y+80]}
  if(FEAT.brossa&&inRect(w,[DUMP[0]-30,DUMP[1]-90,DUMP[2]+30,DUMP[3]+30],0))return ['deix',BRDOOR.x,BRDOOR.y+30];
  if(finOwn('gal')){const z=galZW(),q=galZ();if(inRect(w,[z[0]-20,z[1]-50,z[2]+20,z[3]+20],0)){const a=zDeg('gal')||0;if(!a)return ['gal',(q[0]+q[2])/2,q[1]-34];const F=FZ.coop,U=zUnrot(F,a),G2=galGrow(U,GAL&&GAL.lv||0,a),px=(G2[0]+G2[2])/2,py=G2[1]-34,cx=(F[0]+F[2])/2,cy=(F[1]+F[3])/2,r=a*Math.PI/180;return ['gal',cx+(px-cx)*Math.cos(r)-(py-cy)*Math.sin(r),cy+(px-cx)*Math.sin(r)+(py-cy)*Math.cos(r),1]}}
- if(evOn('mercat')&&!VIS&&(mktPos().some(q=>Math.abs(w.x-q.x)<50&&Math.abs(w.y-q.y)<44)||Math.abs(w.x-(VZ.plaza[0]+VZ.plaza[2])/2)<70&&Math.abs(w.y-VZ.plaza[1]-92)<20)){let b=null,bd=1e9;for(const q of mktPos()){const e=Math.hypot(w.x-q.x,w.y-q.y);if(e<bd){bd=e;b=q}}return ['mkt',b.x,b.y+(b.top?64:-64)]}
+ if(evOn('mercat')&&!VIS&&(mktPos().some(q=>Math.abs(w.x-q.x)<50&&Math.abs(w.y-q.y)<44)||Math.abs(w.x-(VZ.plaza[0]+VZ.plaza[2])/2)<70&&Math.abs(w.y-VZ.plaza[1]-158)<24)){let b=null,bd=1e9;for(const q of mktPos()){const e=Math.hypot(w.x-q.x,w.y-q.y);if(e<bd){bd=e;b=q}}return ['mkt',b.x,b.y+(b.top?64:-64)]}
  {const m=MASX();if(inRect(w,[m[0]-(upL('casa')>=4?112:0),m[1],m[2],m[3]],0))return ['casa',MASH.x,m[3]+40]}
  if(inRect(w,[TURZ[0]-20,TURZ[1]-50,TURZ[2]+20,TURZ[3]+70],0))return [ramOn()?'tur':'turR',TURDOOR.x,TURDOOR.y+30];
  if(ramOn()&&pastOn()&&inRect(w,[PASTZ[0]-10,PASTZ[1]-10,PASTZ[2]+10,PASTZ[3]+50],0))return ['ramat',(PASTZ[0]+PASTZ[2])/2,PASTZ[3]+30];
@@ -19584,7 +19589,7 @@ function farmWhy(k){if(k==='mk'){if(!RAM||![...new Set(RAM.c.map(c=>c.b))].some(
 function farmUpd(dt){if(!L||!L.prac||!(typeof ramOn==='function'&&ramOn()))return;if(!RAM)ramLoad();if(!RAM)return;const P=ramProd();
  if(!FST){const nb={},K0={};for(const s of sheep)if(s.b)nb[s.b]=(nb[s.b]||0)+1;for(const b in nb)K0[b]=woolKg(b);const GRm={},GRs={};if(grpBig()){const G=grpDay();for(const b in nb){const ad=ramAdOf(b);GRm[b]=Math.max(1,Math.min(nb[b],1e9),Math.round(ramEwes(b))-(G.mk[b]||0));GRs[b]=Math.max(nb[b],ad-(G.sh[b]||0))}}FST={nb,K0,GRm,GRs,W0:{...P.wl},U0:{...P.ud},se:gSeaOf(dayN()),mk:{st:null,c:0,q:0,sum:1},es:{st:null,c:0,q:0,sum:1},told:{}}}const F=FST;
  for(const k of ['mk','es']){const fk=k==='mk'?'mk':'sh';if(farmBusyK()===fk||festiu())continue;const R=FZ[fk],S=F[k],DUR=k==='mk'?.9:1.3,N=salaN(fk),cx=(R[0]+R[2])/2,sy=R[1]+(k==='mk'?62:46);
-  const can=s=>k==='mk'?!s.milked&&s.b&&rTr(s.b)[4]>0&&(P.ud[s.b]||0)>.005:!s.shorn&&s.b&&SHN(s.b)&&(F.W0[s.b]||0)>=.6&&F.se!=='hivern';
+  const can=s=>k==='mk'?!s.milked&&s.b&&rTr(s.b)[4]>0&&udTop(s.b)>udE(s.b)*.25:!s.shorn&&s.b&&SHN(s.b)&&(F.W0[s.b]||0)>=.6&&F.se!=='hivern';
   const inside=sheep.filter(s=>inRect(s,R,8));
   if(!F.told[k]&&inside.length){F.told[k]=1;showHint(`<p class="story-k">${t(k==='mk'?'farm.mkName':'farm.esName')}</p><p>${t(farmWhy(k))}</p>`,6)}
   // una plaça per a cada ovella que s'hi pot atendre alhora (la bancada o la taula)
@@ -19600,8 +19605,8 @@ function farmUpd(dt){if(!L||!L.prac||!(typeof ramOn==='function'&&ramOn()))retur
    if(k==='mk'&&Math.random()<dt*7)fPart(q.x+rnd(-6,6),q.y+12,'milk');if(k==='es'&&Math.random()<dt*10)fPart(s.x+rnd(-9,9),s.y+rnd(-7,7),'wool');
    if(q.t>=DUR){s.proc=0;q.cur=null;q.t=0;
     const dSt=PRAC&&PRAC.dr?DRSTR:1;   // amb drons, l'estrès les fa donar menys
-    if(k==='mk'){const b=s.b,l0=Math.min(P.ud[b]||0,(F.U0[b]||0)/(F.GRm[b]||F.nb[b]||1)),l=l0*dSt*salaY('mk'),v=l*milkP(b);if(grpBig()){const G=grpDay();G.mk[b]=(G.mk[b]||0)+1;grpSave()}P.ud[b]=Math.max(0,(P.ud[b]||0)-l0);P.milk+=l;P.milkV+=v;S.v=(S.v||0)+v;s.milked=1;S.c++;S.q+=l;fPop(s.x,s.y-26,'+'+fmtL(l)+' L');pClick(1500,.05)}
-    else{const b=s.b,nS=F.GRs[b]||F.nb[b]||1,kg=(F.K0[b]||0)/nS*dSt,v=kg*woolP(b);if(grpBig()){const G=grpDay();G.sh[b]=(G.sh[b]||0)+1;grpSave()}P.wool+=kg;P.woolV+=v;S.v=(S.v||0)+v;P.wl[b]=Math.max(0,(P.wl[b]||0)-(F.W0[b]||0)/nS);s.shorn=1;S.c++;S.q+=kg;fPop(s.x,s.y-26,'+'+fmtNum(Math.round(kg*10)/10)+' kg');pClick(2600,.04)}
+    if(k==='mk'){const b=s.b,l0=udTake(b),l=l0*dSt*salaY('mk'),v=l*milkP(b);if(grpBig()){const G=grpDay();G.mk[b]=(G.mk[b]||0)+1;G.md=(G.md||0)+1;grpSave()}s.lm=GCK.m;P.milk+=l;P.milkV+=v;S.v=(S.v||0)+v;s.milked=1;ramOut(1);S.c++;S.q+=l;fPop(s.x,s.y-26,'+'+fmtL(l)+' L');pClick(1500,.05)}
+    else{const b=s.b,nS=F.GRs[b]||F.nb[b]||1,kg=(F.K0[b]||0)/nS*dSt,v=kg*woolP(b);if(grpBig()){const G=grpDay();G.sh[b]=(G.sh[b]||0)+1;grpSave()}P.wool+=kg;P.woolV+=v;S.v=(S.v||0)+v;P.wl[b]=Math.max(0,(P.wl[b]||0)-(F.W0[b]||0)/nS);s.shorn=1;ramOut(1);S.c++;S.q+=kg;fPop(s.x,s.y-26,'+'+fmtNum(Math.round(kg*10)/10)+' kg');pClick(2600,.04)}
     hap('tick');ramSave()}}
   if(!work&&!S.sum&&S.c){S.sum=1;S.done={n:S.c,q:S.q,at:T};if(PRAC&&PRAC.dr&&!S.drT){S.drT=1;setTimeout(()=>toast(t('dh.less'),4.5),3200)}if(FEAT.town){const fee=Math.min(KEN.coins,Math.max(1,Math.round((S.v||0)*TWFEE)));S.v=0;if(fee>0){ecoTag('granja');addCoins(-fee);brSkip();twAdd('fee',fee,1);setTimeout(()=>toast(t('tw.feeFarm',{n:fee}),3.4),6500)}}showHint(`<p class="story-k">${t(k==='mk'?'farm.mkName':'farm.esName')}</p><p>${k==='mk'?t('farm.mkDone',{n:S.c,l:fmtL(S.q)}):t('farm.esDone',{n:S.c,kg:fmtNum(Math.round(S.q))})}</p>`,6);S.c=0;S.q=0}}}
 // després d'esquilar, fins a la tardor les ovelles van pelades (també les del corral)
@@ -27615,7 +27620,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bec]');if(
  else if((a==='bye'||a==='swap')&&q){const i=B.p.indexOf(q);B.p.splice(i,1);B.nx=(BCPOOL[k].indexOf(q.id)+1)%BCPOOL[k].length;if(a==='swap'){const p=bcNew(k);B.p.splice(i,0,p);toast(t('bec.okB',{n:npcName(p.id)}),3.6)}if(!B.p.length)B.on=0;buzz(20);bcBye(q,k)}
  histSave();const L0=$('cList'),sc=L0?L0.scrollTop:0;openEscola();if(L0)L0.scrollTop=sc});
 // la feina de cada matí. Torna [el que ha fet, el que val el que ha venut, el que ha gastat]
-function bcOve(B,W){const o=[],P=ramProd();let v=0,l=0,kg=0;for(const [b,L] of W.mk){P.ud[b]=0;l+=L;if(B.v===0){P.milk+=L;P.milkV+=L*milkP(b)}else v+=L*milkP(b)}
+function bcOve(B,W){const o=[],P=ramProd();ramOut(Math.round(W.nm||0));let v=0,l=0,kg=0;for(const [b,L] of W.mk){P.ud[b]=0;l+=L;if(B.v===0){P.milk+=L;P.milkV+=L*milkP(b)}else v+=L*milkP(b)}
  for(const b of W.sh){const k=woolKg(b);kg+=k;if(B.v===0){P.wool+=k;P.woolV+=k*woolP(b)}else v+=k*woolP(b);P.wl[b]=0}ramSave();
  if(l>0)o.push(t('bec.rMk',{n:fmtL(l)}));if(kg>0)o.push(t('bec.rSh',{n:fmtNum(Math.round(kg))}));return [o,v,0]}
 function bcHor(B){const o=[];let v=0,c=0,hv=0,pl=0,eg=0;if(finOwn('hort')){if(!HORT)hortLoad();const now=GT();HORT.beds.forEach((b,i)=>{bedAdv(b,now);if(b.k&&!b.dead&&b.p>=1){const n=Math.max(1,Math.round(VEGK[b.k].y*(b.f?1.5:1)*BCQ));if(B.v===0)HORT.reb[b.k]=(HORT.reb[b.k]||0)+n;else v+=n*sellP(b.k);hDex(b.k,n);HORT.n=(HORT.n||0)+1;hv+=n;HORT.beds[i]={w:b.w||0}}else if(b.dead)HORT.beds[i]={w:b.w||0}});
@@ -28345,7 +28350,7 @@ const tdRam=f=>({fn:()=>{const R=f==='sh'&&FZ.sh||FZ.mk,L0=[{x:(PEN.x0+PEN.x1)/2
 function todList(){const o=[],dn={},gd=gDay(),h=gHour(),se=gSeaOf(gd),wd=gWd(),tr=f=>{try{f()}catch(e){}},mid=R=>({x:(R[0]+R[2])/2,y:(R[1]+R[3])/2}),dl=k=>becOn()&&bcSt(k).on&&(k==='vin'||bcAct(k).length)?k:null,add=(k,ic,c,T,n,b,at,who)=>o.push({k,ic,c,T,n:n?Math.round(n):0,b,at,who});
  // per guanyar-se la vida
  tr(()=>{if(!ramOn())return;if(!RAM)ramLoad();if(!RAM)return;const P=ramProd(),R=ramReady(),W=dl('ove');if(R.mk.length||W&&bcWork('ove').mk.length||tdJob('mk').length){// les que queden, sense les que ja s'han munyit ni les que porta ara un gos
-   const G=grpDay(),q=R.mk.reduce((a,b)=>a+Math.max(0,Math.round(ramEwes(b))-(G.mk[b]||0)),0),now=tdJob('mk').reduce((a,J)=>a+Math.max(0,J.grp.length-J.n),0),n=q-now,did=Object.values(G.mk||{}).reduce((a,b)=>a+b,0),v=R.mk.reduce((a,b)=>a+(P.ud[b]||0)*milkP(b),0);
+   const G=grpDay(),q=R.mk.reduce((a,b)=>a+udReady(b),0),now=tdJob('mk').reduce((a,J)=>a+Math.max(0,J.grp.length-J.n),0),n=q-now,did=G.md||0,v=R.mk.reduce((a,b)=>a+udReadyL(b)*milkP(b),0);
    if(W||n>0&&R.mk.length)add('llet','llet','#5a8ab8',t('td.llet',{n:fmtNum(W?ramTot():n)}),q>0?v*n/q:v,!W&&(did||now)?t('td.left',{n:fmtNum(did)}):'',tdRam('mk'),W);else if(tdJob('mk').length){add('llet','llet','#5a8ab8',t('td.llet',{n:fmtNum(did+now)}),0,'',null,null);o[o.length-1].run=1}}const nT=R.sh.reduce((a,b)=>a+ramAdOf(b),0);if(nT>0&&se!=='hivern')add('tos','tos','#8a76b8',t('td.tos',{n:fmtNum(R.sh.reduce((a,b)=>a+ramAdOf(b),0))}),R.sh.reduce((a,b)=>a+woolKg(b)*woolP(b),0),'',tdRam('sh'),W)});
  tr(()=>{if(!finOwn('hort'))return;if(!HORT)hortLoad();hortTick();const B=HORT.beds,W=dl('hor'),rd=B.filter(b=>b.k&&!b.dead&&b.p>=1),dry=B.filter(b=>b.k&&!b.dead&&b.p<1&&!bedWet(b)),em=B.filter(b=>!b.k||b.dead),v=L=>L.reduce((a,b)=>a+(VEGK[b.k]?VEGK[b.k].y*(b.f?1.5:1)*sellP(b.k):0),0),at=mid(VZ.hort);
   if(rd.length)add('cull','hort','#5c9a4a',t('td.cull',{n:rd.length}),v(rd),'',at,W);if(dry.length)add('rega','hort','#4a94b0',t('td.rega',{n:dry.length}),0,t('td.b.rega',{n:fmtNum(Math.round(v(dry)))}),at,W);if(em.length){const S=VEG.filter(q=>inSeason(q)).sort((a,b)=>(b.y*b.pv-b.sp)/b.h-(a.y*a.pv-a.sp)/a.h)[0];add('sem','hort','#8a6a3a',t('td.sem',{n:em.length}),S?(S.y*S.pv-S.sp)*em.length:0,S?t('td.b.sem',{v:vegN(S.k)}):'',at,W)}});
@@ -28362,7 +28367,9 @@ function todList(){const o=[],dn={},gd=gDay(),h=gHour(),se=gSeaOf(gd),wd=gWd(),t
  tr(()=>{if(polClosed())return;const M=barMenu();if(M.w&&!(M.b&M.w))add('bar'+M.w,'bar','#b86a3a',t('td.bar'),-M.c,t('td.b.bar'),mid(BARZ()))});
  // la proposta activa (només n'hi pot haver una): amb qui es pot parlar avui, els vots que hi ha i els dies que queden
  tr(()=>{const C=obLoad().cur;if(!C||polClosed())return;const p=obName(C.k);if(C.ph==='aprov'){add('oba','po','#4a7a9a',t('td.oba',{p}),0,t('td.b.oba'),{x:mid(VZ.ajunt).x,y:VZ.ajunt[3]+40});return}if(C.ph!=='vots')return;const V=C.v||{},T=t('td.ob',{p}),yes=obYes(),dl=Math.max(0,(C.dv||gd)-gd),L0=VOTERS.map(id=>NPCS.find(n=>n.id===id)).filter(n=>{if(!n||n.only&&!n.only())return false;const v=V[n.id];return !(v===1||v===0||v&&v.d!=null&&gd<=v.d)});
-  if(!L0.length){dn.ob=['po','#4a7a9a',T,0,null];return}const q=QM||L0[0],N=L0.slice().sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y)),n=N[0];
+  if(!L0.length){dn.ob=['po','#4a7a9a',T,0,null,t('td.b.ob',{y:yes,m:OBNEED})];return}const q=QM||L0[0],N=L0.slice().sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y)),n=N[0];
+  // amb els vots que calen, ja està guanyat: es ratlla, però encara s'hi pot anar
+  if(yes>=OBNEED){dn.ob=['po','#4a7a9a',T,0,null,t('td.b.ob',{y:yes,m:OBNEED})+' · '+t('td.b.ob3'),{fn:()=>vGo(n.x,n.y,{npc:n})}];return}
   add('ob','po','#4a7a9a',T,0,t('td.b.ob',{y:yes,m:OBNEED})+' · '+t('ob.dl',{n:dl})+'. '+t('td.b.ob2',{n:N.slice(0,3).map(x=>npcName(x.id)).join(', ')+(N.length>3?'…':'')}),{fn:()=>vGo(n.x,n.y,{npc:n})})});
  tr(()=>{const f=filStep();if(f)add('po','po','po','#4a7a9a',t('td.po',{n:f==='recic'?t('fil.s.recic'):t('fil.s.escola')}),0,t(f==='recic'?'td.b.recic':'td.b.escola'),{x:mid(VZ.ajunt).x,y:VZ.ajunt[3]+40})});
  // per aprendre i passar-s'ho bé
@@ -28373,10 +28380,10 @@ function todList(){const o=[],dn={},gd=gDay(),h=gHour(),se=gSeaOf(gd),wd=gWd(),t
  tr(()=>{if(eqnOk('roc')&&h>=9&&h<21)add('roc','roc','#7a6a5a',t('td.roc'),0,t('td.b.roc'),mid(VZ.roc))});
  tr(()=>{for(const e of evNext().filter(e=>e.d===gd&&e.k!=='mk').slice(0,2)){const nm=evNm(e);if(nm)add('e'+e.k,'ev','#c79a2a',nm,0,t('td.at',{h:String(Math.floor(e.m/60)).padStart(2,'0')+'.'+String(e.m%60).padStart(2,'0')}),e.k==='cp'?null:{x:(VZ.plaza[0]+VZ.plaza[2])/2,y:VZ.plaza[3]-40})}});
  // el que ja has fet avui es queda a la llista, ratllat
- const D=HIST.td&&HIST.td.d===gd?HIST.td:{d:gd,s:{},x:{}};let ch=!HIST.td||HIST.td.d!==gd;const now=new Set(o.map(q=>q.k));for(const k in dn)if(!D.x[k]){D.s[k]=dn[k];D.x[k]=1;ch=true}
+ const D=HIST.td&&HIST.td.d===gd?HIST.td:{d:gd,s:{},x:{}};let ch=!HIST.td||HIST.td.d!==gd;const now=new Set(o.map(q=>q.k));for(const k in dn)if(!D.x[k]){D.s[k]=dn[k].slice(0,5);D.x[k]=1;ch=true}
  for(const q of o)if(!D.s[q.k]||D.s[q.k][4]!==q.who){D.s[q.k]=[q.ic,q.c,q.T,q.n,q.who];ch=true}for(const k in D.s)if(!now.has(k)&&!D.x[k]&&!/^(e|bar|cst|srd|hav|roc)/.test(k)){D.x[k]=1;ch=true}else if(now.has(k)&&D.x[k]){delete D.x[k];ch=true}
  if(HIST.mnD===gd)for(const w of [1,2,4,8])if((HIST.mnB||0)&w&&D.s['bar'+w]&&!D.x['bar'+w]){D.x['bar'+w]=1;ch=true}if(cstOn()&&cstLoad().as===gd&&D.s.cst&&!D.x.cst){D.x.cst=1;ch=true}if(HIST.prD===gd&&D.s.gos&&!D.x.gos){D.x.gos=1;ch=true}
- HIST.td=D;if(ch)histSave();return {o:o.filter(q=>!D.x[q.k]),x:Object.keys(D.x).map(k=>({k,ic:D.s[k][0],c:D.s[k][1],T:D.s[k][2],n:D.s[k][3],who:D.s[k][4]}))}}
+ HIST.td=D;if(ch)histSave();return {o:o.filter(q=>!D.x[q.k]),x:Object.keys(D.x).map(k=>({k,ic:D.s[k][0],c:D.s[k][1],T:D.s[k][2],n:D.s[k][3],who:D.s[k][4],b:dn[k]&&dn[k][5],at:dn[k]&&dn[k][6]}))}}
 const evNm=e=>{const m={fm:'fm',sj:'sj',th:'th',cp:'cp',ina:'ina',dc:'dc',cc:'cc',cd:'cd',hipcc:'hip',ram:'ram',eid:'eid',pq:'pq',cast:'cast',nadal:'nadal',prim:'prim',qn:'qn',sgj:'sgj',preg:'preg',nfe:'nfe',tob:'tob',aco:'aco',fw:'fw'}[e.k];return m?t('alm.n.'+m):''};
 function todHTML(){const L0=todList();TDG={};const ic=(q,x)=>`<i class="td-i" style="--c:${q.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x?'<path d="m5 13 4.500 4.500L19 7"/>':TDI[q.ic]}</svg></i>`,run=tdJob(),mine=L0.o.filter(q=>!q.who&&!q.run),dlg=L0.o.filter(q=>q.who),dn=L0.x.length+dlg.length,tot=dn+mine.length+L0.o.filter(q=>q.run).length,sum=mine.reduce((a,q)=>a+Math.max(0,q.n),0);
  const row=q=>{TDG[q.k]=q;return `<li><button type="button" class="td-r" data-td="${q.k}"${q.at?'':' disabled'}>${ic(q)}<span class="td-t"><b>${esc(q.T)}</b>${q.b?`<small>${esc(q.b)}</small>`:''}</span>${q.n?`<span class="td-n${q.n<0?' neg':''}">${q.n>0?'+':'−'}${fmtNum(Math.abs(q.n))} ${COIN}</span>`:''}</button></li>`},
@@ -28387,7 +28394,7 @@ function todHTML(){const L0=todList();TDG={};const ic=(q,x)=>`<i class="td-i" st
  for(const [k,A] of bl)if(A.length)h+=`<h4>${t(k)}</h4><ul>${A.map(row).join('')}</ul>`;
  // delegat: qui ho fa i què en queda
  if(dlg.length){const by={};for(const q of dlg)(by[q.who]=by[q.who]||[]).push(q);h+=`<h4>${t('td.gd')}</h4><ul>${Object.entries(by).map(([w,A])=>{const B=bcSt(w);return `<li><div class="td-r dl"><img src="${portraitOf(bcFace(w))}" alt=""><span class="td-t"><b>${A.map(q=>`<s>${esc(q.T)}</s>`).join('<br>')}</b><small>${esc(t('td.by',{n:bcNms(w)}))}${B.wd===gDay()&&B.rep?' · '+esc(B.rep):''}</small></span></div></li>`}).join('')}</ul>`}
- if(L0.x.length)h+=`<h4>${t('td.gx')}</h4><ul>${L0.x.map(q=>`<li><div class="td-r ok">${ic(q,1)}<span class="td-t"><b><s>${esc(q.T)}</s></b>${q.who?`<small>${esc(t('td.did',{n:bcNms(q.who)}))}</small>`:''}</span></div></li>`).join('')}</ul>`;
+ if(L0.x.length)h+=`<h4>${t('td.gx')}</h4><ul>${L0.x.map(q=>{if(q.at)TDG[q.k]=q;const g=q.at?'button':'div';return `<li><${g} class="td-r ok"${q.at?` type="button" data-td="${q.k}"`:''}>${ic(q,1)}<span class="td-t"><b><s>${esc(q.T)}</s></b>${q.who?`<small>${esc(t('td.did',{n:bcNms(q.who)}))}</small>`:q.b?`<small>${esc(q.b)}</small>`:''}</span></${g}></li>`}).join('')}</ul>`;
  return h+(tot===dn?`<p class="td-all">${t('td.all')}</p>`:'')+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(b){const q=TDG[b.dataset.td];if(!q||!q.at)return;initAudio();buzz(8);$('almanac').classList.remove('on');if(q.at.fn){q.at.fn();return}if(q.at.form){openForm();return}if(q.at.prac){HIST.prD=gDay();histSave();pracStart();return}if(QM){QM.follow=true;const pl=vPlaceAt(q.at);if(pl)vGo(pl[1],pl[2],pl[0]?{place:pl[0],raw:pl[3]}:null);else vGo(q.at.x,q.at.y)}return}
  if(e.target.closest('[data-tdvn]')){initAudio();openVeins()}});
@@ -29995,11 +30002,25 @@ function ramProd(){if(!RAM.prod)RAM.prod={wool:0,woolV:0,milk:0,milkV:0,ud:{},yr
 const SHN=b=>{const w=rTr(b)[3];return !w?0:b==='romanov'?3:(b==='islandesa'||b==='romney'||b==='corriedale')?2:1},YDAYS=GSEAL*4;
 const ramEwes=b=>RAM.c.filter(c=>c.b===b&&dayN()-c.d>=RYEAR).reduce((a,c)=>a+c.n,0)*.95;   // els mascles es venen de xais: gairebé totes les adultes són femelles
 // com fa que han pasturat: contentes i ben alimentades fan més llet i més llana
-const ramGD=()=>RAM&&RAM.pg!=null?dayN()-RAM.pg:99,ramGF=()=>{if(!RAM||RAM.pg==null)return 1;const g=ramGD();return g<=1?1.25:g<=3?1:g<=6?.8:.6};
+const ramGD=()=>RAM&&RAM.pg!=null?dayN()-RAM.pg:99,ramGF=()=>{if(!RAM)return 1;const g=ramGD(),b=RAM.pg==null?1:g<=1?1.25:g<=3?1:g<=6?.8:.6,f=ramOutF();return b+(1.25-b)*f};
+// anar a munyir o a esquilar també és pasturar: hi van pel prat i mengen pel camí. Compta per a les que surten (avui o ahir); si surt gairebé tot el ramat, com si haguessin pasturat totes
+function ramOutF(){const W=RAM&&RAM.wk;if(!W||dayN()-W.d>1||dayN()<W.d)return 0;return clamp(Math.max(W.d===dayN()?W.n:0,W.d===dayN()?(W.y||0):W.n)/Math.max(1,ramTot()),0,1)}
+function ramOut(n){if(!RAM||!(n>0))return;const d=dayN(),h=Math.floor(GCK.m/720);let W=RAM.wk;if(!W||W.d!==d)W=RAM.wk={d,h,c:0,n:0,y:W&&d-W.d===1?W.n:0};if(W.h!==h){W.h=h;W.c=0}W.c+=n;W.n=Math.max(W.n,W.c);if(W.n>=ramTot()*.9&&RAM.pg!==d)RAM.pg=d}
 // litres de veritat: una ripollesa (poc lletera) en fa ~1 L al dia; una latxa de les bones, uns 2,4
 const milkL=b=>rTr(b)[4]?.65+.35*rTr(b)[4]:0,milkDay=b=>ramEwes(b)*milkL(b)*(LAC[gSeaOf(dayN())]||0)*ramGF(),udCap=b=>ramEwes(b)*milkL(b)*.5;
+// cada ovella té la seva mamella: per cada raça, grups [quantes, litres que porta cadascuna]. Es muny sempre la que en porta més,
+// o sigui la que fa més temps que espera; les acabades de munyir van al final de la cua. P.ud[b] n'és sempre la suma
+const UDR=.6,udE=b=>milkL(b)*.5;
+function udSync(b){const P=RAM.prod,q=P.uq[b];P.ud[b]=P.us[b]=q.reduce((a,x)=>a+x[0]*x[1],0)}
+function udQ(b){const P=RAM.prod;P.uq=P.uq||{};P.us=P.us||{};const n=Math.max(0,Math.round(ramEwes(b))),tot=P.ud[b]||0,cp=udE(b);let q=P.uq[b];if(!Array.isArray(q))q=P.uq[b]=n?[[n,Math.min(cp,tot/n)]]:[];
+ else if(Math.abs(tot-(P.us[b]||0))>1e-4){const S0=q.reduce((a,x)=>a+x[0]*x[1],0),m=q.reduce((a,x)=>a+x[0],0)||1;for(const x of q)x[1]=tot<=1e-4?0:Math.min(cp,S0>1e-4?x[1]*tot/S0:tot/m)}
+ let c=q.reduce((a,x)=>a+x[0],0);if(c<n)q.push([n-c,0]);else if(c>n){q.sort((a,z)=>z[1]-a[1]);while(c>n&&q.length){const x=q[q.length-1],k=Math.min(x[0],c-n);x[0]-=k;c-=k;if(!x[0])q.pop()}}
+ // els grups que van gairebé iguals s'ajunten
+ q.sort((a,z)=>z[1]-a[1]);for(let i=q.length-1;i>0;i--)if(q[i-1][1]-q[i][1]<cp*(q.length>24?.06:.012)){const a=q[i-1],z=q[i],t0=a[0]+z[0];a[1]=(a[0]*a[1]+z[0]*z[1])/t0;a[0]=t0;q.splice(i,1)}udSync(b);return q}
+const udReady=b=>(LAC[gSeaOf(dayN())]||0)<.2?0:udQ(b).reduce((a,x)=>a+(x[1]>=udE(b)*UDR-1e-6?x[0]:0),0),udReadyL=b=>udQ(b).reduce((a,x)=>a+(x[1]>=udE(b)*UDR-1e-6?x[0]*x[1]:0),0),udTop=b=>{const q=udQ(b);return q.length?q[0][1]:0};
+function udTake(b){const q=udQ(b);if(!q.length||q[0][1]<=.01)return 0;const u=q[0][1],z=q[q.length-1];if(--q[0][0]<=0)q.shift();if(z&&q.length&&z[1]<.002)z[0]++;else q.push([1,0]);udSync(b);return u}
 function ramGrow(P){const now=GT()/864e5;if(!P.gt||P.gt>now+2)P.gt=now;const dd=Math.min(40,now-P.gt);if(dd<.004)return;P.gt=now;
- for(const b of new Set(RAM.c.map(c=>c.b))){const k=SHN(b);if(k)P.wl[b]=Math.min(1.25,(P.wl[b]||0)+dd*k/YDAYS*ramGF());if(rTr(b)[4])P.ud[b]=Math.min(udCap(b),(P.ud[b]||0)+dd*milkDay(b))}}
+ for(const b of new Set(RAM.c.map(c=>c.b))){const k=SHN(b);if(k)P.wl[b]=Math.min(1.25,(P.wl[b]||0)+dd*k/YDAYS*ramGF());if(rTr(b)[4]){const q=udQ(b),cp=udE(b),ad=dd*milkL(b)*(LAC[gSeaOf(dayN())]||0)*ramGF();for(const x of q)x[1]=Math.min(cp,x[1]+ad);udSync(b)}}}
 const ramYear=()=>Math.floor(dayN()/(GSEAL*4)),ramAdOf=b=>{const d=dayN();return RAM.c.filter(c=>c.b===b&&d-c.d>=RYEAR).reduce((a,c)=>a+c.n,0)};
 const woolKg=b=>{const P=ramProd(),k=SHN(b);return k?ramAdOf(b)*rTr(b)[3]*.8/k*Math.min(1.1,P.wl[b]||0):0};
 function shearInfo(){const P=ramProd(),se=gSeaOf(dayN());let n=0,kg=0,v=0,any=0;for(const b of [...new Set(RAM.c.map(c=>c.b))]){if(!SHN(b))continue;any+=ramAdOf(b);if((P.wl[b]||0)<.6)continue;const a=ramAdOf(b),q=woolKg(b);n+=a;kg+=q;v+=q*woolP(b)}
@@ -30010,7 +30031,7 @@ function prodHtml(b,coh,d){const P=ramProd(),T=rTr(b),n=coh.reduce((a,c)=>a+c.n,
  const k=SHN(b);if(k){const w=P.wl[b]||0;h+=`<span class="fm-l"><b>${t('farm.wool')}</b>${bar(w,'wl')}<small>${w>=1.05&&se==='estiu'?t('farm.hot'):w>=.6?t('farm.ready'):t('farm.grow',{n:Math.round(w*100)})} · ${t(k===1?'farm.shy1':'farm.shyN',{n:k})}</small></span>`}
  return h}
 // què està a punt ara: races amb la mamella prou plena per munyir i amb prou llana per esquilar
-function ramReady(){const o={mk:[],sh:[]};if(!RAM)return o;try{const P=ramProd(),se=gSeaOf(dayN());for(const b of RORDER){if(!ramOf(b))continue;const T=rTr(b);if(T[4]&&LAC[se]>=.2){const cap=udCap(b);if(cap&&(P.ud[b]||0)>=cap*.6)o.mk.push(b)}if(SHN(b)&&(P.wl[b]||0)>=.6)o.sh.push(b)}}catch(e){}return o}
+function ramReady(){const o={mk:[],sh:[]};if(!RAM)return o;try{const P=ramProd(),se=gSeaOf(dayN());for(const b of RORDER){if(!ramOf(b))continue;const T=rTr(b);if(T[4]&&udReady(b)>=Math.max(1,ramEwes(b)*.05))o.mk.push(b);if(SHN(b)&&(P.wl[b]||0)>=.6)o.sh.push(b)}}catch(e){}return o}
 function ramReadyHtml(){const R=ramReady(),se=gSeaOf(dayN()),nm=L0=>L0.map(b=>t('sb.'+b)).join(', ');
  return `<div class="k-box ra-ready"><p><b>${t('ram.rdMk')}</b> ${R.mk.length?esc(nm(R.mk)):esc(t(LAC[se]<.2?'ram.rdDry':'ram.rdNo'))}</p><p><b>${t('ram.rdSh')}</b> ${R.sh.length?esc(nm(R.sh)):esc(t('ram.rdNo'))}</p>${R.mk.length||R.sh.length?`<p class="k-dim">${t('ram.rdGo')}</p>`:''}</div>`}
 const udTot=()=>Object.values(ramProd().ud).reduce((a,x)=>a+x,0);
@@ -30057,7 +30078,7 @@ function ramRender(){coinsUI();$('raTabs').style.display=rTab==='farm'?'none':''
  const d=dayN(),tot=ramTot();
  if(rTab==='flock'){const lambs=RAM.c.filter(c=>d-c.d<RYEAR).reduce((a,c)=>a+c.n,0),old=RAM.c.filter(c=>d-c.d>RLIFE-60).reduce((a,c)=>a+c.n,0),ret=(RAM.ret||[]).reduce((a,r)=>a+r.n,0);
   h+=lambHTML();
-  {const g=ramGD(),f=ramGF();h+=`<div class="k-box ra-st"><p><b>${t(f>=1.25?'ram.g.happy':f>=1?'ram.g.ok':f>=.8?'ram.g.want':'ram.g.hungry')}</b> <span class="k-dim">${RAM.pg==null?t('ram.g.never'):g===0?t('ram.g.today'):t(g===1?'ram.g.ago1':'ram.g.ago',{n:g})} · ${t('ram.g.prod',{n:Math.round(f*100)})}</span></p><div class="ra-act"><p class="ra-dog">${ICO.dog||''}<b>${esc(t('ram.g.withDog',{d:(()=>{try{const g=(yardOn&&dogs[0])||(KEN.dogs||[])[0];return g&&g.name||t('ev.gat.dog')}catch(e){return t('ev.gat.dog')}})()}))}</b></p>${grpPick()}<button type="button" class="pe-btn ra-go" data-ra="fgo">${t('ram.g.out')}</button><div class="ra-two">${fgoB('mk')}${fgoB('sh')}</div></div></div>`}
+  {const g=ramGD(),f=ramGF();h+=`<div class="k-box ra-st"><p><b>${t(f>=1.25?'ram.g.happy':f>=1?'ram.g.ok':f>=.8?'ram.g.want':'ram.g.hungry')}</b> <span class="k-dim">${RAM.pg==null?t('ram.g.never'):g===0?t('ram.g.today'):t(g===1?'ram.g.ago1':'ram.g.ago',{n:g})} · ${t('ram.g.prod',{n:Math.round(f*100)})}${ramOutF()>0&&RAM.pg!==d?' · '+t('ram.g.walk',{n:fmtNum(Math.round(ramOutF()*ramTot()))}):''}</span></p><div class="ra-act"><p class="ra-dog">${ICO.dog||''}<b>${esc(t('ram.g.withDog',{d:(()=>{try{const g=(yardOn&&dogs[0])||(KEN.dogs||[])[0];return g&&g.name||t('ev.gat.dog')}catch(e){return t('ev.gat.dog')}})()}))}</b></p>${grpPick()}<button type="button" class="pe-btn ra-go" data-ra="fgo">${t('ram.g.out')}</button><div class="ra-two">${fgoB('mk')}${fgoB('sh')}</div></div></div>`}
   h+=`<p class="k-note ra-tired">${t('ram.tiredNote')}</p>`+adHTML();
   h+=ramReadyHtml()+`<div class="mp-stats"><div><b>${fmtNum(tot)}</b>${t('ram.total',{cap:fmtNum(ramCapN())})}</div><div><b>${fmtNum(lambs)}</b>${t('ram.lambs')}</div><div><b>${fmtNum(RAM.born||0)}</b>${t('ram.born')}</div><div><b>${fmtNum(RAM.died||0)}</b>${t('ram.died')}</div></div>`;
   {const l=plLv();h+=`<div class="k-card"><span class="k-info"><b>${t('ram.pl',{n:fmtNum(PLC[l])})}</b><span class="k-dim">${l<3?t('ram.plX',{n:fmtNum(PLC[l+1])}):t('farm.salaMax')}</span><i class="k-xp"><b style="width:${Math.min(100,Math.round(tot/PLC[l]*100))}%"></b></i></span>${l<3?`<button type="button" class="k-buy" data-ra="plt:1">${t('farm.salaUp',{n:fmtN(PLP[l]),coin:COIN})}</button>`:''}</div>`}
@@ -31331,7 +31352,7 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
   // porta de dues fulles amb arc de pedra, graons i banderes a banda i banda
   {const X2=x+w/2,b=y+h;ctx.fillStyle='rgba(14,12,4,.32)';ctx.fillRect(X2-34,b+7,74,7);for(let k=0;k<2;k++){ctx.fillStyle=thG(ctx,0,b-1+k*4.500,0,b+4+k*4.5,'#e6dcc4','#b0a286');ctx.fillRect(X2-29-k*5,b-1+k*4.500,58+k*10,4.700)}ctx.fillStyle='#ddd0b2';ctx.beginPath();ctx.roundRect(X2-25,b-39,50,38,[20,20,0,0]);ctx.fill();ctx.strokeStyle='rgba(80,60,30,.4)';ctx.lineWidth=1;for(let k=0;k<7;k++){const a=Math.PI+k*Math.PI/6;ctx.beginPath();ctx.moveTo(X2+Math.cos(a)*19,b-19+Math.sin(a)*14);ctx.lineTo(X2+Math.cos(a)*25,b-19+Math.sin(a)*20);ctx.stroke()}ctx.save();ctx.beginPath();ctx.roundRect(X2-19,b-33,38,32,[15,15,0,0]);ctx.clip();ixWood(ctx,X2-19,b-34,19,34,'#6b4022',3);ixWood(ctx,X2,b-34,19,34,'#6b4022',5);ctx.fillStyle='rgba(16,8,2,.6)';ctx.fillRect(X2-.8,b-34,1.6,34);ctx.restore();for(const q of [-4,4])ixDisc(ctx,X2+q,b-14,2,'#d8aa48');
   for(const q of [X2-52,X2+46]){ctx.strokeStyle='#4a3a2a';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(q,b-32);ctx.lineTo(q+3,b+2);ctx.stroke();const G=ctx.createLinearGradient(q,0,q+12,0);for(let k=0;k<5;k++){ctx.fillStyle=k%2?'#d0342a':'#f2c14e';ctx.fillRect(q+1+k*2.4,b-30,2.5,25-k*1.4)}G.addColorStop(0,'rgba(0,0,0,.1)');G.addColorStop(.5,'rgba(255,255,255,.2)');G.addColorStop(1,'rgba(0,0,0,.26)');ctx.fillStyle=G;ctx.fillRect(q+1,b-30,12,24)}}});
-  if(!fmPregOn())drawSign(x+w/2,y+h+40,t2('v.place.ajunt'),1)});
+  if(!fmPregOn())drawSign(x+w/2,evOn('mercat')?y+h*.52:y+h+40,t2('v.place.ajunt'),1)});
  // tiendas: piensos, juguetes y la veterinaria
  shopBld(VZ.shop,'#9e4a2c','#4f8a4a',shopSign('shop')||t2('v.place.feed'),'feed',t);shopBld(VZ.toys,'#b5532e','#d9a441',shopSign('toys')||t2('v.place.toys'),ferShop()?'ferr':'toys',t);shopBld(VZ.vet,'#999','#3f9a63',shopSign('vet')||t2('yard.vet'),'vet',t);drawCem(t);shopBld(VZ.roba,'#7a4a6a','#6a7ab8',t2('v.place.roba'),'roba',t);
  // campo de concurso del pueblo: valla blanca, banderines, círculo, pleta y cuatro torres de focos
@@ -31442,8 +31463,8 @@ function adEnd(J){if(J.app){const pd=J.app;pd.app=null;pd.sn=0;try{const po=KEN.
   const o=KEN.dogs.find(x=>x.id===J.id);whenFree(()=>showHint(`<p>${J.f==='gz'?t('grp.dDoneGz',{n:esc_(o?o.n:''),m:fmtNum(J.n)}):J.f==='mk'?t('grp.dDoneMk',{n:esc_(o?o.n:''),m:fmtNum(J.n),l:fmtL(J.l)}):t('grp.dDoneSh',{n:esc_(o?o.n:''),m:fmtNum(J.n),kg:fmtNum(Math.round(J.l))})}</p>`,6),400)}}
 // la feina de veritat, una ovella rere l'altra: el mateix compte que quan ho fas tu
 function adProc(J,s){const P=ramProd(),G=grpDay(),b=s.b;if(!b)return;const ad=Math.max(1,ramAdOf(b));
- if(J.f==='mk'){if(!(rTr(b)[4]>0))return;const rem=Math.max(1,Math.round(ramEwes(b))-(G.mk[b]||0)),l0=(P.ud[b]||0)/rem,l=l0*salaY('mk');if(l<=0)return;const v=l*milkP(b);P.ud[b]=Math.max(0,(P.ud[b]||0)-l0);P.milk+=l;P.milkV+=v;G.mk[b]=(G.mk[b]||0)+1;J.n++;J.l+=l;J.v+=v;fPop(s.x,s.y-24,'+'+fmtL(l)+' L')}
- else{if(!SHN(b)||(P.wl[b]||0)<.6&&!(G.w0&&G.w0[b]))return;G.w0=G.w0||{};G.k0=G.k0||{};if(G.w0[b]==null){G.w0[b]=P.wl[b]||0;G.k0[b]=woolKg(b)}const rem=Math.max(1,ad-(G.sh[b]||0)),kg=G.k0[b]/ad*salaY('sh'),v=kg*woolP(b);P.wool+=kg;P.woolV+=v;P.wl[b]=Math.max(0,(P.wl[b]||0)-G.w0[b]/ad);G.sh[b]=(G.sh[b]||0)+1;J.n++;J.l+=kg;J.v+=v;fPop(s.x,s.y-24,'+'+fmtNum(Math.round(kg*10)/10)+' kg')}
+ if(J.f==='mk'){if(!(rTr(b)[4]>0))return;const l=udTake(b)*salaY('mk');if(l<=0)return;s.lm=GCK.m;G.md=(G.md||0)+1;const v=l*milkP(b);P.milk+=l;P.milkV+=v;G.mk[b]=(G.mk[b]||0)+1;ramOut(1);J.n++;J.l+=l;J.v+=v;fPop(s.x,s.y-24,'+'+fmtL(l)+' L')}
+ else{if(!SHN(b)||(P.wl[b]||0)<.6&&!(G.w0&&G.w0[b]))return;G.w0=G.w0||{};G.k0=G.k0||{};if(G.w0[b]==null){G.w0[b]=P.wl[b]||0;G.k0[b]=woolKg(b)}const rem=Math.max(1,ad-(G.sh[b]||0)),kg=G.k0[b]/ad*salaY('sh'),v=kg*woolP(b);P.wool+=kg;P.woolV+=v;P.wl[b]=Math.max(0,(P.wl[b]||0)-G.w0[b]/ad);G.sh[b]=(G.sh[b]||0)+1;ramOut(1);J.n++;J.l+=kg;J.v+=v;fPop(s.x,s.y-24,'+'+fmtNum(Math.round(kg*10)/10)+' kg')}
  grpSave()}
 const adGate=()=>({x:(PASTZ[0]+PASTZ[2])/2,y:PASTZ[1]});
 // la porta de la pleta és oberta mentre el gos hi és i fins que l'última ovella del grup ha passat
@@ -31471,7 +31492,8 @@ function adStep(d,dt){const J=d.job;if(!J||!AD.includes(J)){d.job=null;return fa
 // el grup: surt per la porta de la pleta, va a la sala, s'hi està mentre treballen i torna
 function adTick(dt){if(!AD.length)return;for(const J of AD.slice()){const d=J.d;if(!d||!dogs.includes(d)){adEnd(J);continue}J.gate=Math.max(0,J.gate-dt);
  if(J.ph==='gath'){J.t+=dt;if(!J.grp.length){const g=adGate(),n=Math.min(grpLoad().n,ADG,grpLeft(J.f));if(n<=0){J.ph='home';continue}
-   const ok=s=>!s.fol&&s.yz===PASTZ&&(J.f==='gz'?true:J.f==='mk'?s.b&&rTr(s.b)[4]>0:s.b&&SHN(s.b));const c=sheep.filter(ok).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y)).slice(0,n);
+   const ok=s=>!s.fol&&s.yz===PASTZ&&(J.f==='gz'?true:J.f==='mk'?s.b&&rTr(s.b)[4]>0:s.b&&SHN(s.b));// per munyir, primer les que fa més que no es munyen; les d'abans-d'ara, al final de la cua. A igual espera, les que són més a prop de la porta
+   const c0=sheep.filter(ok).sort((a,b)=>(J.f==='mk'?(a.lm||0)-(b.lm||0):0)||Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y)),qt={},c=[];for(const s of c0){if(c.length>=n)break;if(J.f==='mk'){if(qt[s.b]==null)qt[s.b]=udReady(s.b);if(qt[s.b]<=0)continue;qt[s.b]--}c.push(s)}
    if(!c.length){J.ph='home';continue}J.grp=c;c.forEach(s=>{s.fol=J;s.tg=null});J.G={x:g.x,y:g.y+70,h:-Math.PI/2};adRank(J)}
   if(J.t>4.5){const g=adGate();J.gate=4;adRank(J);if(J.f==='gz'){const Z=VZ.prado,px=(Z[0]+Z[2])/2,py=Z[3]-(Z[3]-Z[1])*.32;let P=[];try{P=vPath(px,py,g.x,g.y-60)||[]}catch(e){}J.path=[{x:g.x,y:g.y+20},{x:g.x,y:g.y-46},...P.map(q=>({x:q.x,y:q.y})),{x:px,y:py}];J.way=J.path.slice()}
    else{const F=adFarm(J.f);J.path=[{x:g.x,y:g.y+20},{x:g.x,y:g.y-46},...adWay(g.x,g.y-46,F.gx,F.gy+60),{x:F.gx,y:F.gy+60},{x:F.gx,y:F.gy-10},{x:F.cx,y:F.cy}]}J.ph='out';J.t=0}}
@@ -31527,14 +31549,14 @@ let GRP=null,GRPF=null;const GRPN=[25,50,100,200];
 function grpLoad(){if(GRP)return GRP;try{GRP=JSON.parse(localStorage.getItem('gos.grup')||'null')}catch(e){}if(!GRP||typeof GRP!=='object')GRP={n:50,d:-1,mk:{},sh:{}};return GRP}
 function grpSave(){try{localStorage.setItem('gos.grup',JSON.stringify(GRP))}catch(e){}}
 const grpBig=()=>{try{return !!FEAT.grup&&typeof ramOn==='function'&&ramOn()&&!!RAM&&ramTot()>36}catch(e){return false}};
-function grpDay(){const G=grpLoad(),d=gDay();if(G.d!==d){G.d=d;G.mk={};G.sh={};grpSave()}
+function grpDay(){const G=grpLoad(),d=gDay();if(G.d!==d){G.d=d;G.mk={};G.sh={};G.md=0;grpSave()}
  // la mamella s'omple en mig dia: es munyen al matí i a la tarda
  const h=Math.floor(GCK.m/720);if(G.h!==h){G.h=h;G.mk={};grpSave()}return G}
 // les que encara falten avui (per munyir, per esquilar o, si només els treus a pasturar, cap límit)
 // botó «només les que toca»: diu quantes en sortiran, i si no n'hi ha cap, no es pot prémer
 const fgoB=f=>{let n=0;try{if(ramReady()[f].length)n=grpLeft(f)}catch(e){}const fe=festiu();if(fe)n=0;return `<button type="button" data-ra="fgo:${f}"${n?'':' disabled'}>${t(f==='mk'?'farm.goMk':'farm.goSh')}<small>${fe?t('farm.festS'):n?t('ram.g.n',{n:fmtNum(n)}):t('ram.g.none')}</small></button>`};
 function grpLeft(f){if(!f||!RAM)return 0;if(f==='gz')return RAM.pg===gDay()||!pastOn()?0:ramTot();const G=grpDay(),P=ramProd(),wint=gSeaOf(dayN())==='hivern';let n=0;
- for(const b of new Set(RAM.c.map(c=>c.b))){const ad=ramAdOf(b);if(f==='mk'){if(rTr(b)[4]>0&&(P.ud[b]||0)>.005)n+=Math.max(0,Math.round(ramEwes(b))-(G.mk[b]||0))}else if(!wint&&SHN(b)&&(P.wl[b]||0)>=.6)n+=Math.max(0,ad-(G.sh[b]||0))}return n}
+ for(const b of new Set(RAM.c.map(c=>c.b))){const ad=ramAdOf(b);if(f==='mk'){if(rTr(b)[4]>0)n+=udReady(b)}else if(!wint&&SHN(b)&&(P.wl[b]||0)>=.6)n+=Math.max(0,ad-(G.sh[b]||0))}return n}
 // si el filtre en deixa poques, s'omple el grup amb més ovelles de les mateixes races, fins al que falta
 function grpFill(keep,f){const want=Math.min(f?200:grpLoad().n,grpLeft(f));const src=keep.slice();let k=0;while(keep.length<want&&src.length&&k<400){k++;const o=src[k%src.length],s=newSheep();s.v=o.v;s.trt=0;s.black=o.black;keep.push(s)}}
 function grpPick(){if(!grpBig())return '';const G=grpLoad(),tot=ramTot();return `<p class="k-dim">${t('grp.pick',{n:fmtNum(tot)})}</p><div class="grp-n">${GRPN.filter((x,i)=>i===0||GRPN[i-1]<tot).map(x=>`<button type="button" data-ra="grpn:${x}" aria-pressed="${G.n===x}">${fmtNum(Math.min(x,tot))}</button>`).join('')}</div>`}
