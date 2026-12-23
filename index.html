@@ -470,6 +470,7 @@ body.upfx #home{opacity:0!important;pointer-events:none!important;transition:opa
 .k-card{display:flex;align-items:center;gap:12px;background:rgba(70,46,30,.55);border:1px solid rgba(245,235,217,.1);border-radius:18px;padding:10px 12px;cursor:pointer}
 .k-card.ret{opacity:.8}.k-card .k-pic{width:60px;height:60px}
 .k-card .k-name small{white-space:normal;line-height:1.35}
+.sl-v{display:block;color:#a9d47f;font-weight:600;margin-top:2px}
 .k-role{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:4px;vertical-align:1px}
 .k-role.c{background:rgba(143,214,255,.16);color:#9fd8ff}.k-role.p{background:rgba(255,190,110,.18);color:#ffc888}
 .k-det{display:flex;flex-direction:column;gap:10px}
@@ -10756,7 +10757,8 @@ const I18N_ES=/*ES-INICIO*/{
  "td.b.ob":"{y} de {m} votos",
  "td.b.ob2":"Hoy puedes hablar con: {n}",
  "td.oba":"Encargar la obra: {p}",
- "td.b.oba":"El pleno ya la ha aprobado"}/*ES-FIN*/;
+ "td.b.oba":"El pleno ya la ha aprobado",
+ "sh.sellAt":"Se vende a {p} · la cosecha, {v}"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -26194,6 +26196,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!
   if(a==='buy'){const K=COLK.find(q=>q.k===COLS.k);if(KEN.coins<K.p){needCoins(K.p);return}ecoTag('compra');addCoins(-K.p);(o.cls=o.cls||[]).push(COLS.k+':'+COLS.c);wear({k:COLS.k,c:COLS.c});afAdd(o,3);try{coinChing(2)}catch(e2){}hap('ok');toast(t('col.ok',{n:o.n}),2.6)}
   else if(a==='put'){wear({k:COLS.k,c:COLS.c});hap('ok')}else if(a==='off'){wear(null);hap('tick')}}
  if(/^[dck]$/.test(a))hap('tick');colScr()});
+// el que en trauràs: a quant es ven cada peça i tota la collita
+const sellSub=(p,n)=>`<span class="sl-v">${t('sh.sellAt',{p:fmtN(p),v:fmtN(p*n)})} ${COIN}</span>`;
 function shopRows(k){const out=[],ic=i=>`<span class="k-pic ho-ic fm-ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SHIC[i]}</svg></span>`,im=u=>`<img class="k-pic ho-ic" src="${u}" alt="">`,
   row=(pic,nm,sub,p,act,have)=>`<div class="k-card">${pic}<div class="k-name"><b>${nm}</b><small>${sub}</small></div>${have?`<span class="k-home">${have}</span>`:`<button type="button" class="k-buy" data-bs="${act}"${KEN.coins<p?' data-short="1"':''}>${fmtN(p)} ${COIN}</button>`}</div>`,
   sec=(h,r)=>{r=r.filter(Boolean);if(r.length)out.push(`<h3 class="k-sec">${h}</h3>`+r.join(''))},up=(id,i)=>{const u=UPS.find(x=>x.id===id),l=upL(id);return l>=UPMAX?row(ic(i),t('up.'+id+'.name'),t('up.full'),0,'',t('up.full')):row(ic(i),upLv(id,l),t('up.'+id+'.txt').replace(/ %/g,' %'),giftUp(id)?0:u.preu[l],'up:'+id)};
@@ -26202,8 +26206,8 @@ function shopRows(k){const out=[],ic=i=>`<span class="k-pic ho-ic fm-ic"><svg vi
  // la llenya per tones: cara, per a quan t'has quedat sense
  if(lleOn()){lleTick();const s=Math.floor(lleLoad().s);sec(t('lle.title'),[row(ic('lle'),t('lle.ton'),t('lle.tonX',{n:LLETN,s,m:LLECAP}),pk(LLETP),'lle',s+LLETN>LLECAP?t('sh.full'):'')])}
  if(!HORT)hortLoad();const HO=finOwn('hort')||HORT.beds.some(b=>b.k||b.t);
- if(HO){sec(t('sh.llav'),VEG.filter(inSeason).map(v=>row(im(vegImg(v.k,'pk')),vegN(v.k),t('hort.grow',{t:fmtLeft(v.h*36e5),n:v.y})+(HORT.inv[v.k]?' · '+hHave(HORT.inv[v.k]):''),v.sp,'ho:buy:'+v.k)).concat([row(ic('llav'),t('hort.femSack'),t('hort.femSackS')+' · '+t('hort.femHave',{n:HORT.fems||0}),FEMP(),'ho:femb',(HORT.fems||0)>=FEMX?t('sh.full'):'')]));
-  const fr=fruSlots().length-fruTrees().length;if(fr>0)sec(t('hort.fru.shop'),FRU.map(Q=>row(im(fruImg(Q.k)),t('fru.'+Q.k),t('hort.fru.info',{t:fmtLeft(Q.d*GDAYM*6e4),s:Q.se.map(z=>seaLow(z)).join(', '),n:Q.y,f:t('fru.f.'+Q.f)}),Q.p,'ho:fbuy:'+Q.k)))}
+ if(HO){sec(t('sh.llav'),VEG.filter(inSeason).map(v=>row(im(vegImg(v.k,'pk')),vegN(v.k),t('hort.grow',{t:fmtLeft(v.h*36e5),n:v.y})+sellSub(v.pv,v.y)+(HORT.inv[v.k]?' · '+hHave(HORT.inv[v.k]):''),v.sp,'ho:buy:'+v.k)).concat([row(ic('llav'),t('hort.femSack'),t('hort.femSackS')+' · '+t('hort.femHave',{n:HORT.fems||0}),FEMP(),'ho:femb',(HORT.fems||0)>=FEMX?t('sh.full'):'')]));
+  const fr=fruSlots().length-fruTrees().length;if(fr>0)sec(t('hort.fru.shop'),FRU.map(Q=>row(im(fruImg(Q.k)),t('fru.'+Q.k),t('hort.fru.info',{t:fmtLeft(Q.d*GDAYM*6e4),s:Q.se.map(z=>seaLow(z)).join(', '),n:Q.y,f:t('fru.f.'+Q.f)})+sellSub(Q.pv,Q.y),Q.p,'ho:fbuy:'+Q.k)))}
  if(HO){const bp=HBEDP[HORT.beds.length-HBED0];sec(t('sh.hort'),[row(ic('reg'),t('hort.rec'),t('hort.recX'),pk(HRECP),'ho:rec',HORT.rec?t('gear.own'):''),bp!=null?row(ic('hort'),t('hort.moreBed'),t('hort.moreBedS',{n:HORT.beds.length}),bp,'ho:bed'):''])}
  // plantes en test: es compren aquí i es planten al jardí de casa
  if(jarOn()){const pot=jarG().pot||{};sec(t('sh.orn'),JPL.filter(P=>jplOpen(P)&&(!P.s.length||P.s.includes(SEASON))).sort((a,b)=>a.p-b.p).map(P=>row(`<span class="k-pic ho-ic pot-ic" style="--c:${P.c}"><i></i></span>`,esc(t('pl.'+P.id)),(P.s.length?t('jd.bloomIn',{s:P.s.map(z=>t('season.'+z)).join(', ')}):t('jd.ever'))+(pot[P.id]?' · '+t('sh.potN',{n:pot[P.id]}):''),P.p,'pot:'+P.id)))}
