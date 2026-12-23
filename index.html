@@ -14651,7 +14651,7 @@ function drawAll(t){LZF++;LZN=0;LZTH=Math.max(1,LZM1*.8);LZM1=0;if(LZF%240===0)f
  if(motes.length){for(const m of motes){const a=.35+.35*Math.sin(t*1.3+m.ph);ctx.fillStyle=L.motes+a.toFixed(2)+')';ctx.beginPath();ctx.arc(m.x*RW,m.y*RH,m.r,0,TAU);ctx.fill()}}
  for(const f of leavesF){const x=f.x*RW,y=f.y*RH,a=T*2+f.ph;ctx.fillStyle=f.c;ctx.beginPath();ctx.ellipse(x,y,f.r,f.r*.45*Math.abs(Math.sin(a))+.6,a*.7,0,TAU);ctx.fill()}
  if(flakes.length&&!L.casa){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();for(const f of flakes){const x=f.x*RW,y=f.y*RH;ctx.moveTo(x+f.r,y);ctx.arc(x,y,f.r,0,TAU)}ctx.fill()}
- if(NFE&&NFE.world)GARROW=null;if(yardOn&&yardFull&&QM&&!(NFE&&NFE.world)){const G=vGoal(),P=penR();let p=null;if(G.npc){const n=NPCS.find(o=>o.id===G.npc);if(n)p=n}else if(G.at)p=G.at;else if(G.to==='meadow')p=MEADOW;else if(G.to==='exit')p=EXITW;else if(G.to==='camp')p={x:(VZ.camp[0]+VZ.camp[2])/2,y:(VZ.camp[1]+VZ.camp[3])/2};else if(G.to==='shop')p={x:(VZ.shop[0]+VZ.shop[2])/2,y:VZ.shop[3]+20};else if(G.to==='casa')p={x:MASH.x,y:MASX()[3]+40};else if(G.to==='pen'&&P)p={x:(P[0]+P[2])/2,y:(P[1]+P[3])/2};
+ if(NFE&&NFE.world)GARROW=null;if(yardOn&&yardFull&&QM&&!(NFE&&NFE.world)){const G=goalMark(),P=penR();let p=null;if(G.npc){const n=NPCS.find(o=>o.id===G.npc);if(n)p=n}else if(G.at)p=G.at;else if(G.to==='meadow')p=MEADOW;else if(G.to==='exit')p=EXITW;else if(G.to==='camp')p={x:(VZ.camp[0]+VZ.camp[2])/2,y:(VZ.camp[1]+VZ.camp[3])/2};else if(G.to==='shop')p={x:(VZ.shop[0]+VZ.shop[2])/2,y:VZ.shop[3]+20};else if(G.to==='casa')p={x:MASH.x,y:MASX()[3]+40};else if(G.to==='pen'&&P)p={x:(P[0]+P[2])/2,y:(P[1]+P[3])/2};
   if(TIO){const q=tioPos();tioTop(ctx,(q.x-X)*cam.s+RCX,(q.y-86-Y)*cam.s+RCY)}
   GARROW=null;if(p&&!DLG&&!TIO){const o=offMark((p.x-X)*cam.s+RCX,(p.y-Y)*cam.s+RCY,vw<620?70:110);if(o){{if(!(LZF-YBK[0]<60)){const bk=document.querySelector('.y-back');YBK=[LZF,bk?bk.getBoundingClientRect().bottom:0]}const yb=YBK[1];if(yb>0&&yb<200)o.cy=Math.max(o.cy,yb+34)}GARROW={cx:o.cx,cy:o.cy,p,G};const {cx,cy,a}=o,b=Math.sin(t*4)*3;ctx.save();ctx.translate(cx+Math.cos(a)*b,cy+Math.sin(a)*b);ctx.fillStyle='rgba(46,28,18,.7)';ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.fill();ctx.strokeStyle='#efbb5c';ctx.lineWidth=2;ctx.stroke();ctx.rotate(a);ctx.fillStyle='#efbb5c';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-9);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.restore()}}}
  if(phase==='play'){const TG=PRAC&&!PRAC.out&&VZ.prado?{x:(VZ.prado[0]+VZ.prado[2])/2,y:(VZ.prado[1]+VZ.prado[3])/2}:PENC,px=(TG.x-X)*cam.s+RCX,py=(TG.y-Y)*cam.s+RCY;
@@ -18696,7 +18696,7 @@ function goalFree(){const now=performance.now();if(now-GFC.t<2500)return GFC.v;c
  tr(()=>{let b=null;for(const id of CFID){const q=(HIST.cf||{})[id],n=NPCS.find(z=>z.id===id);if(!n||n.bye||n.only&&!n.only()||n.hide)continue;const a=q&&q.d>=0?d-q.d:3;if(a>=3&&(!b||a>b[1]))b=[id,a]}if(b)r.push({k:['g2.vis',{n:npcName(b[0])}],npc:b[0]})});
  tr(()=>{const n=HID.filter(h=>hidGot(h.k)).length;if(n<HID.length)r.push({k:['g2.hid',{n,m:HID.length}],to:null})});
  if(HIST.fin)r.push({k:'g2.map',to:'exit'});
- const k=r.length?d%r.length:0;GFC={t:now,v:o.concat(r.slice(k),r.slice(0,k))};return GFC.v}
+ const k=r.length?d%r.length:0;GFC={t:now,v:o.concat(r.slice(k),r.slice(0,k))};for(const q of GFC.v)q.tip=1;return GFC.v}
 function npcTalk(n){if(/^excb/.test(n.id)){cicTalk(n);return}if(n.id==='compra'){cmpTalk();return}const id=n.id,base=EVNPC[id];if(base){evTalk(n);return}if(cfTalk(n))return;
  if(FEAT.nit&&npcNight()&&nitOwl()===id){DLG=null;dialogLines([[id,nitLine()]],()=>{vTalk=null});return}
  {const bk=brTalk(id);if(bk){DLG=null;dialogLines([[id,bk]],()=>{vTalk=null});return}}
@@ -19403,13 +19403,15 @@ function sjHoles(hole,glow){if(!sjOn())return;const c=SJC();hole(c.x,c.y,380,.95
 // ---------- LA TRANSHUMÀNCIA PASSA PEL POBLE: un matí de tardor, un ramat gros amb esquelles creua el poble d'est a oest ----------
 const thDay=d=>{d=d==null?gDay():d;return gSeaOf(d)==='tardor'&&d%GSEAL===3};
 let THP=null;
-function thPath(){if(THP)return THP;const A=VPATHS[1].slice().reverse().concat([[-300,1010],[-520,1010]],VPATHS[0].slice().reverse()),seg=[];let L2=0;for(let i=0;i<A.length-1;i++){const l=Math.hypot(A[i+1][0]-A[i][0],A[i+1][1]-A[i][1]);seg.push([A[i],A[i+1],L2,l]);L2+=l}return THP={seg,len:L2}}
+// el camí de la transhumància: entra per llevant i surt per ponent pel mateix camí que faria una persona, sense travessar cap mur, tanca ni casa
+function thPath(){const k=gDay()+':'+(VSOL?VSOL.length:0);if(THP&&THP.k===k)return THP;vGrid();const V1=VPATHS[1]||[],V0=VPATHS[0]||[],a=V1[V1.length-1]||[2276,872],b=V0[0]||[-900,1010],P=adWay(a[0],a[1],b[0],b[1]);let A=P.length>3?[[a[0],a[1]],...P.map(q=>[q.x,q.y]),[b[0],b[1]]]:null;
+ if(A&&A[0][0]<A[A.length-1][0])A.reverse();if(!A)A=V1.slice().reverse().concat(V0.slice().reverse());const seg=[];let L2=0;for(let i=0;i<A.length-1;i++){const l=Math.hypot(A[i+1][0]-A[i][0],A[i+1][1]-A[i][1]);if(l<.5)continue;seg.push([A[i],A[i+1],L2,l]);L2+=l}return THP={seg,len:L2,k}}
 function thAt(s){const P=thPath();s=clamp(s,0,P.len);for(const [a,b,s0,l] of P.seg)if(s<=s0+l){const u=(s-s0)/l;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])]}const z=P.seg[P.seg.length-1];return [z[1][0],z[1][1],0]}
 const thHead=()=>{const h=gHour();if(!FEAT.transh||VIS||!(L&&L.casa)||!thDay()||h<9||h>13.5)return null;return (h-9)/3*thPath().len};
 function drawTH(t){const s0=thHead();if(s0==null)return;const N=90;
- for(let i=0;i<N;i++){const s=s0-40-i*7;if(s<0||s>thPath().len)continue;const [x,y,a]=thAt(s),off=Math.sin(i*2.3)*16+Math.sin(t*1.5+i)*3,nx=-Math.sin(a),ny=Math.cos(a),px=x+nx*off,py=y+ny*off,bob=Math.sin(t*6+i)*1.2;
-  ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(2,3,10,6.5,0,0,TAU);ctx.fill();ctx.fillStyle=i%11===0?'#3a2f28':'#f1ece0';ctx.beginPath();ctx.ellipse(bob*.3,0,9.5,6.5,0,0,TAU);ctx.fill();ctx.fillStyle='#2e241e';ctx.beginPath();ctx.ellipse(10,0,3.8,3,0,0,TAU);ctx.fill();
-  if(i%6===0){ctx.fillStyle='#d9a441';ctx.beginPath();ctx.arc(7,0,1.8,0,TAU);ctx.fill()}ctx.restore()}
+ const VS=['ripollesa','xisqueta','merino'].filter(b=>SB[b]).map(b=>brSpr(b));
+ for(let i=0;i<N;i++){const s=s0-40-i*7;if(s<0||s>thPath().len)continue;const [x,y,a]=thAt(s),nx=-Math.sin(a),ny=Math.cos(a);let o=Math.sin(i*2.3)*22+Math.sin(t*.8+i)*4;for(let q=0;q<4&&vBlk(x+nx*o,y+ny*o);q++)o*=.5;const px=x+nx*o,py=y+ny*o;if(offP(px,py,40))continue;const V=VS[i%VS.length];
+  shOne(V[i%V.length],px,py,a+Math.sin(t*1.100+i*2)*.12,i%9===0?.72:1,Math.abs(Math.sin(t*5+i))*1.200);if(i%6===0){ctx.fillStyle='#d9a441';ctx.beginPath();ctx.arc(px+Math.cos(a)*8,py+Math.sin(a)*8,2,0,TAU);ctx.fill()}}
  // pastors davant i darrere, i un parell de gossos als costats
  const PS=[{skin:'#d49c76',cloth:'#556b2f',hairS:'beret',hatC:'#2a2a2e',hair:'#4a3a2a',beard:'#5a4a3a'},{skin:'#efc4a2',cloth:'#7a2f4f',hairS:'cap',hatC:'#d9a441',hair:'#3a2215'}];
  for(const [k,s] of [[0,s0],[1,s0-40-N*7-20]]){if(s<0)continue;const [x,y,a]=thAt(s);drawPerson(x,y,a,PS[k],1+Math.sin(t*6)*.5,true)}
@@ -19443,6 +19445,8 @@ function drawEvents(t){if(!yardFull)return;const px=1/cam.s;
   if(!evOn('gat'))return;const b=Math.sin(t*4)*3,y=g.y-52+b;ctx.fillStyle='#efbb5c';ctx.beginPath();ctx.arc(g.x,y,11*Math.max(1,px*.9),0,TAU);ctx.fill();ctx.fillStyle='#3a2619';ctx.font=`800 ${15*Math.max(1,px*.9)}px Outfit,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',g.x,y+1);ctx.textBaseline='alphabetic'}}
 
 // el objetivo de ahora y adónde lleva
+// el que es marca al mapa (cercle i fletxa): només el que toca fer de debò. Els suggeriments lliures es llegeixen a la «i», però no es marquen
+const goalMark=()=>{const G=vGoal();return G.tip?{k:G.k}:G};
 function vGoal(){if(HIST.s===1&&HIST.met){HIST.s=2;histSave()}   // el concurs amateur ja no hi és: conèixer en Max porta directament a ensenyar-lo
  const s=HIST.s;if(HIST.gift===1&&upL('cama')>=UPMAX){HIST.gift=2;histSave()}if(HIST.gift===1)return {k:'h.g.gift',to:'shop'};if(s===0&&!HIST.esc)return {k:'h.g.escape',to:'pen'};if(s===0)return {k:'h.g.storm',to:'meadow'};if(s===1&&!HIST.met&&!mxBuilt())return {k:'h.g.sleep',to:'casa'};if(s===1&&!HIST.met)return {k:'h.g.max',npc:'max'};if(s===1)return {k:'h.g.amateur',to:'camp'};
  if(s===2&&!HIST.vera&&!HIST.teach)return {k:'h.g.teach',to:'pen'};if(s===2&&!HIST.vera)return {k:'h.g.vera',npc:'vera'};if(s===2&&!HIST.pre)return {k:'h.g.assembly',npc:'montse'};if(s===2)return {k:'h.g.pre',to:'camp'};if(s===3)return {k:'h.g.leave',to:'exit'};if(s===4)return {k:'h.g.road',to:'exit'};try{if(actPend())return {k:'act.goal',to:null};{const mg=molGoal();if(mg)return {k:mg,to:null}}if(polOn()&&polLoad().jmq===1)return {k:'jm.goal',npc:'ferran'};const f=filStep();if(f)return {k:'fil.g.'+f,at:{x:(VZ.ajunt[0]+VZ.ajunt[2])/2,y:VZ.ajunt[3]+60}}}catch(e){}{const g=goalFree()[0];if(g)return g}return {k:'h.g.free',to:null}}
@@ -31463,7 +31467,7 @@ function drawPuebloStatic(t){const P=VZ.plaza,A=VZ.ajunt,Cp=VZ.camp,M=VZ.max,on=
  // el 4x4 blanco de la Vera, aparcado en la plaza
  if(VARR)car4x4(VARR.x,VARR.y,VARR.a);else if(veraCarOn()){const VR=veraCarR();car4x4(VR[0]+61,VR[1]+34,Math.PI)}
  vLampFix();VLAMPS.forEach(([x,y,k,a],i)=>{if(offP(x,y,k==='e'?260:120))return;const q=on&&lampLv(i,t)>.5;if(k==='e')mastA(x,y,(a||0)*Math.PI/180,q,.8);else lampPost(x,y,q,t)})}
-function drawPuebloPeople(t,noQuim){const px=1/cam.s,G=vGoal();
+function drawPuebloPeople(t,noQuim){const px=1/cam.s,G=goalMark();
  const LBL=[],qx=QM?QM.x:0,qy=QM?QM.y:0;
  fascDraw(t); for(const n of NPCS){if(offP(n.x,n.y,90)||n.only&&!n.only()||n._eh||FASC&&(n.id==='ferran'||n.id==='octavi'))continue;if(n.sc){ctx.save();ctx.translate(n.x,n.y);ctx.scale(n.sc,n.sc);ctx.translate(-n.x,-n.y)}if(n.bye){ctx.save();ctx.globalAlpha=n.bye.a??1;byeBag(n)}{const bg=bigot(n.id),fm=bg&&POL_FEM.has(n.id);drawPerson(n.x,n.y,n.h,n._av||(fm?melA(n.id):avOf(n.id)),n.g,false,fm?0:bg)}if(FEAT.sgj)T1(()=>sgjCarry(n));if(n.bag||n.chat)T1(()=>erDraw(n));if(n.bye)ctx.restore();if(n.sc)ctx.restore();
   // els noms: només quan t'hi apropes o hi ha prou zoom, i mai l'un sobre l'altre
@@ -31589,6 +31593,8 @@ function adTick(dt){if(!AD.length)return;for(const J of AD.slice()){const d=J.d;
  if(J.G&&J.grp.length)adFlock(J,dt)}}
 // ---- com camina el ramat: segueix el rastre de les de davant, en filera ampla que s'estreny a les portes. Cada ovella té el seu ritme; alguna s'atura a mossegar l'herba, es queda enrere i després troteja per atrapar les altres
 // el camí natural d'una porta a l'altra: mai a través de tanques, cases ni corrals
+// hi ha un mur, una casa o una tanca en aquest punt?
+const vBlk=(x,y)=>{if(!VGRID)return false;const c=vCell(x,y);return VGRID[c[0]+c[1]*VC]===1};
 function adWay(x0,y0,x1,y1){try{const P=(vPathA(x1,y1,x0,y0)||[]).filter(q=>Math.hypot(q.x-x1,q.y-y1)>34&&Math.hypot(q.x-x0,q.y-y0)>14),o=[];for(const q of P){const e=o[o.length-1];if(!e||Math.hypot(q.x-e.x,q.y-e.y)>16)o.push({x:q.x,y:q.y})}return o}catch(e){return []}}
 // les tanques són de debò: qui hi topa no les travessa, les ressegueix cap a la porta
 let ADF={t:-1,s:[]};function adFences(){if(ADF.t===TLS.f)return ADF.s;const o=[];if(pastOn()){const R=PASTZ,gx=(R[0]+R[2])/2,y=R[1];o.push([R[0],y,R[0],R[3]],[R[2],y,R[2],R[3]],[R[0],R[3],R[2],R[3]],[R[0],y,gx-44,y,gx,y],[gx+44,y,R[2],y,gx,y])}for(const f of farmFences()){const k=['mk','sh'].find(k=>f[0]>=FZ[k][0]-2&&f[2]<=FZ[k][2]+2),R=FZ[k];o.push([...f.slice(0,4),(R[0]+R[2])/2,R[3]])}for(const k of ['mk','sh'])if(FZ[k]&&farmFences().length){const R=FZ[k];o.push([R[0],R[1],R[2],R[1]])}ADF={t:TLS.f,s:o};return o}
@@ -31599,7 +31605,7 @@ function adRank(J){const G=J.G;J.tr=[[G.x,G.y]];J.trL=[0];J.grp.sort((a,b)=>Math
 function adTrail(J,lag){const L0=J.tr,D=J.trL,q=D[D.length-1]-lag;if(q<=0)return null;let a=0,b=D.length-1;while(b-a>1){const m=(a+b)>>1;if(D[m]<=q)a=m;else b=m}const k=(q-D[a])/Math.max(.01,D[b]-D[a]);return [L0[a][0]+(L0[b][0]-L0[a][0])*k,L0[a][1]+(L0[b][1]-L0[a][1])*k,Math.atan2(L0[b][1]-L0[a][1],L0[b][0]-L0[a][0])]}
 function adFlock(J,dt){const G=J.G,N=J.grp,mv=J.ph==='out'||J.ph==='back',g=adGate(),FR=adK(J)?adFarm(J.f):null,d=J.d;if(mv){const e=J.tr[J.tr.length-1],q=Math.hypot(G.x-e[0],G.y-e[1]);if(q>5){J.tr.push([G.x,G.y]);J.trL.push(J.trL[J.trL.length-1]+q)}}
  let late=0,far=null;for(let i=0;i<N.length;i++){const s=N[i];let tx,ty,free=false;
-  if(mv){const p=adTrail(J,s.lg);if(p){const ng=J.xg?J.xg.reduce((m,q)=>Math.min(m,Math.hypot(p[0]-q.x,p[1]-q.y)),1e9):Math.min(Math.hypot(p[0]-g.x,p[1]-g.y),FR?Math.hypot(p[0]-FR.gx,p[1]-FR.gy):1e9),w=ng<100?.35:1,o=(s.lt+Math.sin(T*.35+s.lp)*12)*w;tx=p[0]-Math.sin(p[2])*o;ty=p[1]+Math.cos(p[2])*o;if(!far||s.lg>far)far=s.lg}else{tx=s.x;ty=s.y;free=true}}
+  if(mv){const p=adTrail(J,s.lg);if(p){const ng=J.xg?J.xg.reduce((m,q)=>Math.min(m,Math.hypot(p[0]-q.x,p[1]-q.y)),1e9):Math.min(Math.hypot(p[0]-g.x,p[1]-g.y),FR?Math.hypot(p[0]-FR.gx,p[1]-FR.gy):1e9),w=ng<100?.35:1,o0=(s.lt+Math.sin(T*.35+s.lp)*12)*w;let o=o0;/* si l'ample del ramat topa amb un mur, s'estreny per passar pel camí */if(ng>110)for(let q=0;q<4&&vBlk(p[0]-Math.sin(p[2])*o,p[1]+Math.cos(p[2])*o);q++)o*=.45;tx=p[0]-Math.sin(p[2])*o;ty=p[1]+Math.cos(p[2])*o;if(!far||s.lg>far)far=s.lg}else{tx=s.x;ty=s.y;free=true}}
   else if(J.ph==='gath'||J.ph==='gzg'){const r=Math.sqrt(i+.5)*11.5,a=i*2.4+s.lp*.12;tx=G.x+Math.cos(a)*r;ty=G.y+(J.ph==='gath'?18:0)+Math.sin(a)*r*.8}
   else{tx=s.rx;ty=s.ry;if(J.ph==='work'){const R=FZ[adK(J)];if(s.y>R[3]-6){tx=FR.gx+clamp(s.x-FR.gx,-26,26);ty=s.y>R[3]+20&&Math.abs(s.x-FR.gx)>34?R[3]+34:R[3]-30}}else if(Math.hypot(tx-s.x,ty-s.y)<8&&Math.random()<dt*.12){s.rx=clamp(s.x+rnd(-50,50),G.x-300,G.x+300);s.ry=clamp(s.y+rnd(-40,40),G.y-240,G.y+240)}}
   const dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy);if(mv&&!free&&dd>110)late++;
