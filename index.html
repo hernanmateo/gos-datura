@@ -18142,9 +18142,12 @@ const vPathA=(...a)=>{const z=ZWSKIP;ZWSKIP=true;try{return vPath(...a)}finally{
 function vStep(q,dt){const ox=q.x,oy=q.y,l=q.v*dt,z=VTHIN;VTHIN=1;try{let x=ox+Math.cos(q.h)*l,y=oy+Math.sin(q.h)*l;
   if(vHard(x,y)&&!vHard(ox,oy)){let ok=false;const sd=q.sd||1;for(const a of [.4,.8,1.2,1.6,2]){for(const s of [sd,-sd]){const u=ox+Math.cos(q.h+a*s)*l,v=oy+Math.sin(q.h+a*s)*l;if(!vHard(u,v)){x=u;y=v;q.sd=s;ok=true;break}}if(ok)break}if(!ok){x=ox;y=oy;q.v*=.5}}
   q.x=x;q.y=y;for(const p of vSolids()){if(!p.c||p.c[2]>=12)continue;const dx=q.x-p.c[0],dy=q.y-p.c[1],R=p.c[2]+9,d=Math.hypot(dx,dy);if(d>=R)continue;const c=Math.sin(q.h)*dx-Math.cos(q.h)*dy,a=Math.atan2(dy,dx)+(l>0?(c>=0?1:-1)*l/R*.8:0),u=p.c[0]+Math.cos(a)*R,v=p.c[1]+Math.sin(a)*R;if(!vHard(u,v)){q.x=u;q.y=v}}}finally{VTHIN=z}}
+// a un lloc amb porta s'hi entra de cara: primer es planta al davant i després va recte a la porta, no pas enganxat a la façana
+function vFront(goal){try{if(QM.path.length<1)return;const k=goal.place,d=drList().find(q=>q.k===k);if(!d)return;const E=plPt(k,0,26),e=QM.path[QM.path.length-1];if(Math.hypot(e.x-E.x,e.y-E.y)>70)return;
+  for(const o of [84,66,52]){const F=plPt(k,0,o);if(vHard(F.x,F.y)||vHard(E.x,E.y))continue;let P;ZWSKIP=true;try{P=vPath(F.x,F.y)}finally{ZWSKIP=false}if(!P.length)continue;const l=P[P.length-1];if(Math.hypot(l.x-F.x,l.y-F.y)>14)continue;P.push(E);QM.path=P;goal.face=d.a-Math.PI/2;return}}catch(e){console.error('vFront',e)}}
 function vGo(x,y,goal){
  // la porta de cada lloc gira amb el seu propi lloc (i no amb el del costat)
- if(goal&&goal.place&&!goal.raw&&ROTON&&Array.isArray(VZ[goal.place])&&goal.place!=='gal'){const a=zDeg(goal.place);if(a){const q=zXf(VZ[goal.place],a,x,y);x=q[0];y=q[1]}goal.raw=1}if(NFE&&NFE.world)return;if(FNL&&BANQ)return;ZWSKIP=!(goal&&goal.place)||!!goal.raw;try{QM.path=vPath(x,y)}finally{ZWSKIP=false}QM.goal=goal||null;QM.follow=true;if(!QM.path.length&&goal)vArrive()}
+ if(goal&&goal.place&&!goal.raw&&ROTON&&Array.isArray(VZ[goal.place])&&goal.place!=='gal'){const a=zDeg(goal.place);if(a){const q=zXf(VZ[goal.place],a,x,y);x=q[0];y=q[1]}goal.raw=1}if(NFE&&NFE.world)return;if(FNL&&BANQ)return;ZWSKIP=!(goal&&goal.place)||!!goal.raw;try{QM.path=vPath(x,y)}finally{ZWSKIP=false}if(goal&&goal.place)vFront(goal);QM.goal=goal||null;QM.follow=true;if(!QM.path.length&&goal)vArrive()}
 // andar: sigue un punto un poco por delante y gira poco a poco (curvas, no esquinas); frena en las curvas cerradas y al llegar
 function vUpd(dt){vGridTick();if(!QM)return;const q=QM;
  if(q.path.length){while(q.path.length>1&&Math.hypot(q.path[0].x-q.x,q.path[0].y-q.y)<30)q.path.shift();
@@ -18551,7 +18554,7 @@ const shopOpenK=k=>{if(shopShut(k))return false;if(!shopOpen())return false;try{
 // dies assenyalats (Nadal, Castanyada, festa de primavera, Sant Joan i els dos dies de festa major): botigues, consultori i sales del poble, tancats
 const festiu=d=>{try{return !!(festaDay(d)||fyNadal(d)||fyCast(d)||fyPrim(d)||sjDay(d))}catch(e){return false}};
 const SHOPK=['shop','vet','roba','toys','pup'],shopOpen=()=>{if(typeof polClosed==='function'&&polClosed())return false;if(festiu())return false;if(!FEAT.nit)return true;const x=gHour();return x>=8&&x<20};
-function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;
+function vArrive(){const g=QM.goal;QM.goal=null;if(!g)return;if(g.face!=null)QM.h=g.face;
  if(g.npc){vTalkTo(g.npc);return}
  if(g.house!=null){bldAsk('h'+g.house);return}
  if(g.ev){evArrive(g.ev);return}
@@ -19491,12 +19494,16 @@ function whyTap(w,r){if(!yardFull||VIS)return false;const inZ=Z=>w.x>Z[0]-r&&w.x
  try{if(hvOk()&&hvAmfi()&&!havOutK()&&hvInAmfi(w)){nope(t(festaPres()?'why.glorF':'why.amfi'));return true}}catch(e){}
  try{if(FEAT.srd&&srdGlor()&&(!srdAssaig()||festaPres())){const G=obLot('glorieta');if(G&&inZ(G)){nope(t(festaPres()?'why.glorF':'why.glor'));return true}}}catch(e){}
  return false}
+// els rètols que s'han mogut des de l'admin: on són de debò, per poder-los tocar
+const SGHIT=new Map();
+function sgHit(k,x,y,txt,o){try{let q;if(LZON){if(!LZBM)return;q=LZBM.inverse().multiply(ctx.getTransform()).transformPoint({x,y})}else{if(ctx.canvas!==cv)return;const p=ctx.getTransform().transformPoint({x,y}),r=cv.width/RW;q={x:cam.x+cam.ox+(p.x/r-RCX)/cam.s,y:cam.y+cam.oy+(p.y/r-RCY)/cam.s}}SGHIT.set(k,{x:q.x,y:q.y,w:txt.length*5.2+26,ox:o[0],oy:o[1]})}catch(e){}}
+function sgTap(w){const z=clamp(1/cam.s*.9,1,2.1);let b=null,bd=1e9;for(const [k,q] of SGHIT){const dx=Math.abs(w.x-q.x),dy=Math.abs(w.y-q.y);if(dx>q.w*z||dy>22*z)continue;const d=dx+dy*2;if(d<bd){const p=vPlaceAt({x:q.x-q.ox,y:q.y-q.oy});if(p&&p[0]){bd=d;b=p}}}return b}
 function vTap(cx,cy){if(ASM)return true;const w=toWorld(cx,cy),r=40/Math.max(.4,cam.s)+18;if(turTap(w))return true;if(evTap(w,r))return true;if(obTap(w,r))return true;
  for(const n of NPCS){if(n.only&&!n.only()||n._eh)continue;if(Math.hypot(n.x-w.x,n.y-w.y)<r){vGo(n.x,n.y,{npc:n});buzz(8);return true}}
  if(hidTap(w,r))return true;
  if(whyTap(w,r))return true;
  {const ci=VIS?-1:casaHit(w);if(ci>=0&&HIST.met){const q=hLoc(ci,0,24);vGo(q.x,q.y,{house:ci});buzz(8);return true}}
- const p=vPlaceAt(w);if(p){vGo(p[1],p[2],p[0]?{place:p[0],raw:p[3]}:null);buzz(8);return true}
+ const p=sgTap(w)||vPlaceAt(w);if(p){vGo(p[1],p[2],p[0]?{place:p[0],raw:p[3]}:null);buzz(8);return true}
  vGo(w.x,w.y);return true}
 // ---------- la granja: a l'est del corral, el cobert amb la sala de munyir i l'esquilador; el galliner, a tocar del camí d'en Max ----------
 // Les ovelles s'hi porten pel prat comunal, amb els gossos: les que entren a un corral es munyen o s'esquilen una a una.
@@ -29878,7 +29885,7 @@ function hortRender(){hortTick();coinsUI();const L0=$('hoList');$('hoTabs').clas
 const hUnfed=()=>HORT.beds.filter(b=>!b.f&&!b.dead&&(b.k?b.p<1:b.t));
 function hortAct(a){const [k,x]=a.split(':');const now=GT();initAudio();
  // amb les botigues obertes, les llavors es compren a en Pep i la collita és al rebost de casa
- if(k==='tab'&&HIST.fin&&(x==='shop'||x==='reb')){closeHort();if(x==='reb'){REBC=0;openReb()}else{const q=plPt('shop',0,40);if(q)vGo(q.x,q.y,{place:'shop'})}return}
+ if(k==='tab'&&HIST.fin&&(x==='shop'||x==='reb')){closeHort();if(x==='reb'){REBC=0;openReb()}else{const q=plPt('shop',0,40);if(q)vGo(q.x,q.y,{place:'shop',raw:1})}return}
  if(k==='tab'){hTab=x;hPick=null;hortRender();$('hoList').scrollTop=0;return}
  if(k==='water1'){const b=HORT.beds[+x];if(!b||!b.k||b.dead)return;bedAdv(b,now);b.w=now+HWAT;b.wd=1;hortSave();buzz(12);hap('ok');toast(t('hort.watered1',{v:vegN(b.k)}),2);hortRender();return}
  if(k==='water'){let n=0;for(const b of HORT.beds){bedAdv(b,now);if(b.k&&b.p<1&&!bedWet(b))n++;b.w=now+HWAT;if(b.k)b.wd=1}hortSave();buzz(20);toast(t(n?'hort.watered':'hort.wetAll'),2.4);hortRender();return}
@@ -30921,7 +30928,7 @@ let LOOK=null,ESCT=null,CAMS=0;
  // cada etiqueta es reconeix pel seu text (la clau de traducció, igual en tots els idiomes); si el text canvia (amb números), per la zona
  let REVD=null,REVL=null;const LK=txt=>{if(REVL!==DICT){REVL=DICT;REVD=new Map();for(const q in DICT)if(!REVD.has(DICT[q]))REVD.set(DICT[q],q);for(const q in I18N_ES)if(!REVD.has(I18N_ES[q]))REVD.set(I18N_ES[q],q)}const q=REVD.get(txt);return q?'t:'+q:null};
  const LB=f=>function(x,y,...a){if(NFE&&NFE.world&&!NFE.walk)return;if(OBSQ)return f.call(this,x,y,...a);let k=null;try{if(L&&L.casa){k=LK(String(a[0]||''));if(!k)k=LZ(x,y)}}catch(e){}const o=k&&LBLOFF[k];if(o){const r=ROTA.reduce((s,q)=>s+q,0),c=Math.cos(-r),sn=Math.sin(-r);x+=o[0]*c-o[1]*sn;y+=o[0]*sn+o[1]*c}
-  if(ADMSNAP){try{const m=ctx.getTransform(),p=m.transformPoint({x,y});SIGLOG.push([Math.round(XA+p.x/cam.s),Math.round(YA+p.y/cam.s),String(a[0]||''),k])}catch(e){}return}return f.call(this,x,y,...a)};
+  if(o&&a[1]&&!ADMSNAP)sgHit(k,x,y,String(a[0]||''),o);if(ADMSNAP){try{const m=ctx.getTransform(),p=m.transformPoint({x,y});SIGLOG.push([Math.round(XA+p.x/cam.s),Math.round(YA+p.y/cam.s),String(a[0]||''),k])}catch(e){}return}return f.call(this,x,y,...a)};
  drawSign=LB(drawSign);drawSignLock=LB(drawSignLock);
  vSolids=(f=>{let lastIn=null,lastSig='',out=null;return function(){if(!ROTON)return f();const act=[];for(const k in ZROT){const R=zArr(k);if(R)act.push([R,R.slice(),ZROT[k]])}
   const sig=JSON.stringify(act.map(q=>[q[1],q[2]]));for(const [R,o,a] of act)R.splice(0,4,...zUnrot(o,a));
