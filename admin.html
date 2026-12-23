@@ -885,7 +885,7 @@ async function pbInit(){if(PB.on)return;PB.on=1;const fw=await gameFw();
  PB.deco={del:((PB.ov.deco||{}).del||[]).map(x=>x.slice()),add:((PB.ov.deco||{}).add||[]).map(x=>x.slice())};PB.mode=0;PB.tool='sel';
  PB.paths=PB.paths.map((P,i)=>(PB.ov.paths&&PB.ov.paths[i]||P).map(p=>p.slice()));if(PB.ov.paths)for(const i in PB.ov.paths)if(+i>=PB.paths.length)PB.paths[+i]=PB.ov.paths[i].map(p=>p.slice());for(let i=0;i<PB.paths.length;i++)if(!PB.paths[i])PB.paths[i]=[];if(PB.ov.river)PB.river=PB.ov.river.map(p=>p.slice());PB.lake=d.lake;PB.mol=d.mol;if(PB.lake&&PB.ov.lake)Object.assign(PB.lake,PB.ov.lake);if(PB.mol&&PB.ov.mol)Object.assign(PB.mol,PB.ov.mol);
  // l'amfiteatre (l'escalinata de les havaneres): abans el joc el col·locava sol; ara va on el posis. Si encara té el solar vell, el posem on sortia
- try{const P=PB.vz['x:PARCL'],C=PB.vz['x:CASALL'];if(P&&C&&JSON.stringify(P)==='[842,-916,1062,-736]'){const R=JSON.parse(fw.eval('JSON.stringify(amfiLot())'));if(R&&R.length===4){PB.vz['x:PARCL']=R.slice();setTimeout(()=>toast('L\'amfiteatre ja es pot moure: és el requadre «Amfiteatre de les havaneres». Posa\'l on vulguis i desa'),1200)}}}catch(e){}
+ (async()=>{for(let n=0;n<60;n++){const P=PB.vz['x:PARCL'];if(!P||JSON.stringify(P)!=='[842,-916,1062,-736]')return;try{const R=JSON.parse(fw.eval('JSON.stringify(amfiLot())'));if(R&&R.length===4&&JSON.stringify(R)!=='[842,-916,1062,-736]'){PB.vz['x:PARCL']=R.slice();pbDraw();toast('L\'amfiteatre (escalinata de les havaneres) ja es pot moure: és al costat del casal. Posa\'l on vulguis i desa');return}}catch(e){}await new Promise(r=>setTimeout(r,500))}})();
  pbGhostFix();
  pbFit();pbWho();pbDraw();pbPhoto()}
 // la foto del poble de veritat, dibuixada pel joc, de fons
