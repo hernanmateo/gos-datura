@@ -3028,7 +3028,7 @@ const I18N_ES=/*ES-INICIO*/{
  "ob.in.glorieta":"¡Ya tenemos quiosco! La banda ensayará los domingos y, en las fiestas, bailaremos todos aquí.",
  "ob.mon.txt":"Al pie del pastor de piedra están grabados los nombres de los perros que han trabajado en el pueblo: {list}.",
  "ob.news.obra":"Hoy los albañiles trabajan en {p}.",
- "ob.news.vots":"En el pueblo se habla de {p}: {n} de {m} votos.",
+ "ob.news.vots":"Propuesta en marcha: {p}, {n} de {m} votos.",
  "nv.news.sold":"{n} ({w}) ha comprado un solar del pueblo para hacerse una casa.",
  "nv.news.obra":"La casa de {n} se está levantando: en unos días vivirá allí.",
  "nv.arrived":"{n} ya vive en el pueblo. ¡Pasa a saludar!",
@@ -10772,7 +10772,35 @@ const I18N_ES=/*ES-INICIO*/{
  "hort.fru.dd":"{n} d",
  "bld.n.erm":"La cabaña de Aniol",
  "pas.t0":"Rebaño de fuera, por el camino real",
- "pas.t1":"Rebaño de fuera, por el noreste"}/*ES-FIN*/;
+ "pas.t1":"Rebaño de fuera, por el noreste",
+ "th.d.dolors":"Cuando era pequeña, la escuela cerraba el día que pasaba el rebaño. Ahora no cierra, pero les pongo los deberes en la ventana.",
+ "th.d.jaume":"Mi padre iba. Tres semanas a pie, y volvía más delgado y más callado. Nunca dijo que fuera duro.",
+ "th.d.ramon":"Hoy, cafés gratis para los pastores. A las ovejas les he dicho que ya veremos.",
+ "th.d.pep":"He quitado los tiestos de la puerta. El año pasado se me comieron los geranios y me dejaron una propina que aún estoy barriendo.",
+ "th.d.rosa":"Escucha los cencerros. Cada uno suena distinto, y el pastor sabe cuál falta sin mirar.",
+ "th.d.nuri":"Las cañadas son de todos, y así consta. Si no pasa nadie, alguien pone una valla. Por eso me gusta que pasen.",
+ "th.d.montse":"He pedido que hoy nadie aparque en medio. Las únicas que me han hecho caso son las ovejas.",
+ "th.d.max":"He contado trescientas cuarenta con el dron. El pastor, a ojo, me ha dicho trescientas cuarenta y una. Al dron le faltaba una.",
+ "th.d.vera":"Limpian el bosque, llevan semillas en la lana y no gastan gasóleo. Y nosotros lo llamamos «antiguo».",
+ "th.d.mohamed":"En el pueblo de mi padre también bajaban los rebaños en otoño. Este sonido es el mismo en todas partes.",
+ "th.d.aniol":"Yo no bajo nunca por gente. Por esto sí.",
+ "th.d.conxita":"He puesto la silla en primera fila a las ocho. Hace cincuenta años que tengo el mismo sitio.",
+ "th.d.kid":"He contado hasta cien y me he dormido. ¡Es verdad, eso!",
+ "th.g.0":"Hoy pasa la trashumancia. A las nueve ya se oyen los cencerros.",
+ "th.g.1":"Mira qué bonito. Un año más.",
+ "th.g.2":"Ya han pasado. Qué silencio queda, ¿verdad?",
+ "th.b.0":"¡Ya vienen!",
+ "th.b.1":"¿Cuántas habrá?",
+ "th.b.2":"¡Escucha qué cencerros!",
+ "th.b.3":"¡Buen camino!",
+ "th.b.4":"El burro ha mirado hacia aquí.",
+ "th.b.5":"¡Cuidado con los geranios!",
+ "th.b.6":"¡Qué olor a lana!",
+ "th.s.0":"El pastor que va delante afloja el paso. Mira a Quim, mira el bastón y se levanta un poco la boina.",
+ "th.s.1":"Buenos días. ¿Cómo está el puerto?",
+ "th.s.2":"Hay un poco de nieve en la umbría, dice. Y que en la fuente de la curva aún mana agua buena.",
+ "th.s.3":"La conozco. Dormí allí al lado.",
+ "th.s.4":"No hace falta decir más. Se dan la mano, y el rebaño les pasa por ambos lados, como el agua."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -10843,6 +10871,11 @@ function setDrone(on){DRONE=on;localStorage.setItem('gos.drone',on?'1':'0');resi
 // iOS: al salir de la app la vista se mide con otro tamaño (la miniatura del multitarea) y al volver no siempre avisa:
 // se vuelve a medir al volver, y cada segundo se comprueba que el lienzo tiene el tamaño de la pantalla
 const reMeasure=()=>{for(const ms of [0,120,450,1100])setTimeout(resize,ms)};
+// si el mòbil ha buidat la imatge del terra o la dels arbres (poca memòria), es torna a pintar sola
+let CVK=null;const cvAlpha=(c,x,y)=>{if(!CVK){CVK=document.createElement('canvas');CVK.width=CVK.height=1;CVK=CVK.getContext('2d',{willReadFrequently:true})}CVK.clearRect(0,0,1,1);const q=c.width/WW;CVK.drawImage(c,(x-XA)*q-2,(y-YA)*q-2,4,4,0,0,1,1);return CVK.getImageData(0,0,1,1).data[3]};
+function cvCheck(){if(!L||document.hidden||!obs||!obs.length)return false;const T=obs.filter(o=>o.kind==='tree'&&o.x>XA+20&&o.x<XA+WW-20&&o.y>YA+20&&o.y<YA+HH-20&&!(L.casa&&mtHideX(o.x,o.y))),n=Math.min(6,T.length);let k=0;for(let i=0;i<n;i++){const o=T[Math.floor(i*T.length/n)];if(cvAlpha(canopy,o.x,o.y)<8)k++}
+ const bg=cvAlpha(ground,XA+WW/2,YA+HH/2)<8,bt=n>2&&k===n;if(!bg&&!bt)return false;console.warn('imatge buidada',bg,bt);const lv=SPLIVE;SPLIVE=0;try{gaPurge();if(bg)drawGround();drawCanopy();drawCanopy(cg,deco)}finally{SPLIVE=lv}TLV++;return true}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{cvCheck()}catch(e){}},500)});setInterval(()=>{try{if(!(typeof jocOn==='function'&&jocOn()))cvCheck()}catch(e){}},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)reMeasure()});addEventListener('pageshow',reMeasure);addEventListener('focus',reMeasure);
 setInterval(()=>{if(document.hidden)return;const r=cv.getBoundingClientRect(),w=DRONE?innerWidth:Math.round(r.width)||innerWidth,h=DRONE?innerHeight:Math.round(r.height)||innerHeight;if(w!==vw||h!==vh)resize()},1000);
 addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));resize();
@@ -11845,7 +11878,7 @@ const TKP={round:{kind:'round',c:['#1f4a1a','#4a8a30','rgba(170,210,90,.45)']},p
 let TKC={l:null};function tkT(k){if(TKC.l!==L||TKC.se!==L.season)TKC={l:L,se:L.season};if(TKC[k])return TKC[k];const B=L.trees||{},P=TKP[k]||TKP.round,deci=P.kind==='round'&&!P.ever;return TKC[k]={...B,kind:P.kind,c:B.season==='tardor'&&deci&&B.c&&!P.fr?B.c:P.c,bloom:P.bloom&&L.season!=='tardor'&&L.season!=='hivern'?1:0,fr:P.fr||null,big:P.big||0,fruit:P.fr?(P.fr.fl&&L.season==='primavera'?'flor':(P.fr.os||['estiu','tardor']).includes(L.season)?'fruit':0):0,mix:null,bare:deci&&B.bare}}
 function drawCanopy(g=cg,list=obs,clear=list===obs){
  if(clear){TLV++;g.clearRect(XA,YA,WW,HH)}else if(g===cg)TLV++;const T0=L.trees;let c=T0.c;
- for(const o of list){if(o.kind!=='tree')continue;if(treePut(g,o))continue;if(!o.tk&&o.av===undefined)o.av=avetPick(o);const r=o.cr,T=o.tk?tkT(o.tk):o.av?tkT('avet'):T0;c=T.c;if(T.mix)c=T.mix[Math.floor(Math.abs(o.rot)*997)%T.mix.length];
+ for(const o of list){if(o.kind!=='tree')continue;try{if(treePut(g,o))continue}catch(e){if(frameErr++<5)console.error('arbre',e);continue}if(!o.tk&&o.av===undefined)o.av=avetPick(o);const r=o.cr,T=o.tk?tkT(o.tk):o.av?tkT('avet'):T0;c=T.c;if(T.mix)c=T.mix[Math.floor(Math.abs(o.rot)*997)%T.mix.length];
   if(T.bare){// invierno: ramas desnudas vistas desde arriba, con nieve
    g.strokeStyle='#5a4636';g.lineCap='round';for(let k=0;k<7;k++){const a=o.rot+k*TAU/7+rnd(-.2,.2),L2=r*rnd(.75,1.05);g.lineWidth=r*.09;g.beginPath();g.moveTo(o.x,o.y);const mx=o.x+Math.cos(a)*L2*.55,my=o.y+Math.sin(a)*L2*.55;g.lineTo(mx,my);g.lineTo(o.x+Math.cos(a)*L2,o.y+Math.sin(a)*L2);g.stroke();
     g.lineWidth=r*.04;for(const sd of [-1,1]){g.beginPath();g.moveTo(mx,my);g.lineTo(mx+Math.cos(a+sd*.6)*L2*.4,my+Math.sin(a+sd*.6)*L2*.4);g.stroke()}}
@@ -14780,7 +14813,7 @@ function applyLevel(i,ent){if(L&&L.casa&&!(ent&&ent.data&&ent.data.casa))vilFree
  if(L.casa)for(const z of [VZ.vinya,VZ.abe,VZ.erm,VZ.roc,enOn()?lzEx(enR(),30):null,lleOn()?lleZ():null])if(z)for(let i=obs.length-1;i>=0;i--){const o=obs[i],m=(o.cr||20)*.55;if((o.kind==='tree'||o.kind==='rock')&&o.x>z[0]-m&&o.x<z[2]+m&&o.y>z[1]-m&&o.y<z[3]+m)obs.splice(i,1)}
  // cap arbre damunt del consultori (el taparia)
  if(L.casa)try{const ZS=[];if(FEAT.metge)ZS.push(CONZ);if(FEAT.cst)ZS.push(cstGardens()[2]);ZS.push(LOTH[1],LOTH[2],LOTC[1]);if(FEAT.hav){const Z=obLot('amfi');ZS.push(amA()?[Z[0]-10,Z[1]-10,Z[2]+10,Z[3]+10]:[Z[0]+6,Z[1]+4,Z[2]-6,Z[3]+24])}if(ramOn()){pastFit();ZS.push(PASTZ)}for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.kind==='tree'&&ZS.some(Z=>o.x>Z[0]-o.cr*.5&&o.x<Z[2]+o.cr*.5&&o.y>Z[1]-o.cr*.5&&o.y<Z[3]+o.cr*.5))obs.splice(i,1)}}catch(e){}
- TRV={n:-1,l:null,o:null};/* si un dibuix falla, el lloc es carrega igualment */for(const f of [()=>drawGround(),()=>drawCanopy(),()=>drawCanopy(cg,deco)])try{f()}catch(e){console.error('dibuix',e)}
+ TRV={n:-1,l:null,o:null};/* si un dibuix falla, el lloc es carrega igualment */SPLIVE=0;for(const f of [()=>drawGround(),()=>drawCanopy(),()=>drawCanopy(cg,deco)])try{f()}catch(e){console.error('dibuix',e)}
  try{levelHUD()}catch(e){console.error('hud',e)}
  if(AC){windLvl.gain.setTargetAtTime(L.wind/.22,AC.currentTime,1.5);mChord=0;mNext=AC.currentTime+.5}
  reset();initFx();
@@ -18724,6 +18757,7 @@ function goalFree(){const now=performance.now();if(now-GFC.t<2500)return GFC.v;c
  const k=r.length?d%r.length:0;GFC={t:now,v:o.concat(r.slice(k),r.slice(0,k))};for(const q of GFC.v)q.tip=1;return GFC.v}
 function npcTalk(n){if(/^excb/.test(n.id)){cicTalk(n);return}if(n.id==='compra'){cmpTalk();return}const id=n.id,base=EVNPC[id];if(base){evTalk(n);return}if(cfTalk(n))return;
  if(FEAT.nit&&npcNight()&&nitOwl()===id){DLG=null;dialogLines([[id,nitLine()]],()=>{vTalk=null});return}
+ {const th=thLine(id);if(th){DLG=null;dialogLines([[id,th]],()=>{vTalk=null});return}}
  {const bk=brTalk(id);if(bk){DLG=null;dialogLines([[id,bk]],()=>{vTalk=null});return}}
  const cv=Math.random()<.4&&npcConv(id);DLG=null;if(cv){(VIST.cv=VIST.cv||[]).push(cv.k);vistSave();dialogLines(cv.ls,()=>{vTalk=null},'pueblo');return}
  const k=npcLine(id)||('v.'+id+'.0');dialogLines([[id,k]],()=>{vTalk=null})}
@@ -19451,9 +19485,16 @@ function drawTH(t){const s0=thHead();if(s0==null){if(THX.length)THX=[];return}co
  for(const [k,s,l] of [[0,s0,0],[1,s0-TL*.36,34],[2,s0-TL*.7,-34],[3,s0-TL-24,0]]){if(s<0||s>L0)continue;const [x,y,a]=thAt(s);let o=l;for(let q=0;q<4&&vBlk(x-Math.sin(a)*o,y+Math.cos(a)*o);q++)o*=.5;X.push({x,y});drawPerson(x-Math.sin(a)*o,y+Math.cos(a)*o,a,PS[k],t*4.200+k,true)}
  // cinc gossos que van amunt i avall pels costats
  for(let k=0;k<5;k++){const s=s0-90-k*TL*.2+Math.sin(t*.35+k*1.700)*70;if(s<0||s>L0)continue;const [x,y,a]=thAt(s),d=pasDog(k);let o=(k%2?1:-1)*(44+Math.sin(t*.6+k)*6);for(let q=0;q<4&&vBlk(x-Math.sin(a)*o,y+Math.cos(a)*o);q++)o*=.6;d.x=x-Math.sin(a)*o;d.y=y+Math.cos(a)*o;if(offP(d.x,d.y,50))continue;const bk=Math.cos(t*.35+k*1.700)<-.6;d.h=a+(bk?Math.PI:0);d.cur=90;d.gait=t*8+k;d.pose=null;d.lie=0;try{drawDog0(d,t)}catch(e){}}
- THX=X;
+ THX=X;try{thBub()}catch(e){}
  // esquelles: un riu de drings, més fort com més a prop
  if(QM&&Math.random()<.16){let b=1e9;for(const q of X)b=Math.min(b,Math.hypot(q.x-QM.x,q.y-QM.y));if(b<1100)try{pClick(rnd(1500,2700),.034*(1-b/1100))}catch(e){}}}
+// el que se'n diu: cada veí té la seva, el dia que passa (abans de tornar a les frases de sempre)
+let THSD={d:-1,s:{}};function thLine(id){if(!FEAT.transh||VIS||!thDay()||polClosed())return null;const h=gHour();if(h<7||h>21)return null;if(THSD.d!==gDay())THSD={d:gDay(),s:{}};if(THSD.s[id])return null;const k='th.d.'+id,g=/^(kid|mhk|jmk)/.test(id)?'th.d.kid':'th.g.'+(h<9?0:h<13.5?1:2),q=hasT(k)?k:hasT(g)?g:null;if(q)THSD.s[id]=1;return q}
+// mentre passa: comentaris curts de qui és a prop
+let THB=null;function thBub(){const s0=thHead();if(s0==null||DLG||vTalk||INT||!QM){THB=null;return}const now=performance.now();if(THB){if(now>THB.e||THB.n._eh){THB=null;thBub.t=now+4500+Math.random()*5000}else turBubble(THB.n.x,THB.n.y-20,THB.s);return}if(now<(thBub.t||0))return;thBub.t=now+1500;const L0=NPCS.filter(n=>!/^(quim|agent|seg)/.test(n.id)&&(!n.only||n.only())&&!n._eh&&!n.hide&&!offP(n.x,n.y,-30)&&THX.some(q=>Math.abs(q.x-n.x)<260&&Math.abs(q.y-n.y)<260));if(!L0.length)return;const n=pick(L0);THB={n,s:t('th.b.'+Math.floor(Math.random()*7)),e:now+4200}}
+// si en Quim s'hi acosta, el pastor que obre el pas i ell es reconeixen: un cop l'any
+function thMeet(){const s0=thHead(),y=Math.floor(gDay()/(GSEAL*4));if(s0==null||HIST.thS===y||!HIST.fin||DLG||vTalk||INT||uiBusy()||!QM)return;const [x,z]=thAt(s0);if(Math.hypot(QM.x-x,QM.y-z)>130)return;HIST.thS=y;histSave();QM.path=[];QM.h=Math.atan2(z-QM.y,x-QM.x);DLG=null;dialogLines([['narr','th.s.0'],['quim','th.s.1'],['narr','th.s.2'],['quim','th.s.3'],['narr','th.s.4']],()=>{vTalk=null},'pueblo')}
+setInterval(()=>{try{if(yardFull&&yardOn)thMeet()}catch(e){}},900);
 function bigNews(){const o=[];try{if(srdOk()){const S=srdSt();if(S.sdNw!=null)o.push(t('srd.news',{n:srdNm(S.sdNw)}))}}catch(e){}if(FEAT.santjoan&&!VIS&&sjDay())o.push(t('sj.news'));if(FEAT.transh&&!VIS&&thDay())o.push(t('th.news'));return o}
 
 // avís quan arribes al poble (una vegada al dia)
@@ -20244,7 +20285,7 @@ function treePut(g,o){const T=treeKind(o);if(!T)return false;if(L.casa&&mtHideX(
 // de prop, els arbres es tornen a posar nítids damunt de la capa del mapa (que va a mitja resolució per estalviar memòria)
 // un alè de vent: la copa dels arbres que tens a prop es torna a posar a sobre, una mica girada. Només una imatge per arbre, i com a molt vint-i-sis
 function treesWind(t){if(LITE||cam.s<.62||TLNOW||!TRV.l||TRV.o!==obs)return;const hw=vw/2/cam.s,hh=vh/2/cam.s,k=clamp((cam.s-.62)/.2,0,1);let n=0;for(const o of TRV.l){if(Math.abs(o.x-cam.x)>hw+o.cr||Math.abs(o.y-cam.y)>hh+o.cr)continue;if(++n>26)break;const g=.45+.55*Math.sin(t*.23+o.x*.004+o.y*.002),p=o.x*.021+o.y*.017,a=(Math.sin(t*1.15+p)*.6+Math.sin(t*2.3+p*1.7)*.25)*g*k,z=clamp(o.cr/40,.5,1.5);ctx.save();ctx.translate(o.x+a*1.300*z,o.y+a*.5*z);ctx.rotate(a*.013);ctx.scale(1+a*.004,1-a*.003);ctx.translate(-o.x,-o.y);treePut(ctx,o,0);ctx.restore()}}
-var TRV={n:-1,l:null};function drawTreesHi(){if(cam.s<.6||LITE)return;if(TRV.o!==obs||TRV.n!==obs.length){TRV={o:obs,n:obs.length,l:obs.filter(o=>o.kind==='tree')}}const hw=vw/2/cam.s,hh=vh/2/cam.s,a=clamp((cam.s-.6)/.15,0,1);if(a<1)ctx.globalAlpha=a;for(const o of TRV.l){if(Math.abs(o.x-cam.x)>hw+o.cr*1.3||Math.abs(o.y-cam.y)>hh+o.cr*1.3)continue;treePut(ctx,o)}ctx.globalAlpha=1}
+var TRV={n:-1,l:null};function drawTreesHi(){if(cam.s<.6||LITE)return;if(TRV.o!==obs||TRV.n!==obs.length){TRV={o:obs,n:obs.length,l:obs.filter(o=>o.kind==='tree')}}const hw=vw/2/cam.s,hh=vh/2/cam.s,a=clamp((cam.s-.6)/.15,0,1);if(a<1)ctx.globalAlpha=a;for(const o of TRV.l){if(Math.abs(o.x-cam.x)>hw+o.cr*1.3||Math.abs(o.y-cam.y)>hh+o.cr*1.3)continue;try{treePut(ctx,o)}catch(e){if(frameErr++<5)console.error('arbre',e)}}ctx.globalAlpha=1}
 // un arbre de fulla: la capçada feta de manats de fulles, més clars on toca el sol
 const GAL_={verd:['#2c5526','#41762f','#5c963d','#83b953'],oliva:['#48562f','#64743c','#84924e','#a8b26a'],plat:['#3f6a2c','#588a3a','#79aa4b','#a4c866'],tardor:['#7a3a16','#a8581e','#cf8a2c','#e8b95a'],flor:['#5c7a3a','#d99ab4','#f0c2d2','#fff0f4'],arbust:['#2f5a2a','#44783a','#5f9648','#86b862']};
 function gaTree(g,x,y,R,v,kd,sh){if(sh!==0)gaShade(g,x,y,R,.42,.22);kd=GAL_[kd]?kd:'verd';gaPut(g,gaSp('ar'+kd+(v%4),(g,r)=>{const C=GAL_[kd],bl=(x,y,q,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,q,0,TAU);g.fill()};for(let i=0;i<16;i++){const a=i*TAU/16+r()*.3;bl(Math.cos(a)*52,Math.sin(a)*52,20+r()*8,C[0])}bl(0,0,58,C[0]);
@@ -21530,14 +21571,16 @@ function bolWet(d){let w=0;for(let i=0;i<6;i++)if(bolRain(d-i))w=Math.max(w,1-i*
 function bolToday(){const d=gDay();if(BOLDAY===d&&BOLT)return BOLT;BOLDAY=d;const r=srnd(d*101+7),se=gSeaOf(d),w=bolWet(d),Z=VZ.bosc,B=bolLoad(),got=B.got[d]||[];
  const base={tardor:40,primavera:17,estiu:11,hivern:8}[se],n=Math.round(base*(.25+w*.95)*(1-.55*(typeof molGrow==='function'?molGrow():0))),pool=BOLS.filter(b=>b.s.includes(se)),tw=pool.reduce((a,b)=>a+BOLW[b.r],0),out=[];
  for(let i=0;i<n;i++){const x=Z[0]+60+r()*(Z[2]-Z[0]-120),y=Z[1]+60+r()*(Z[3]-Z[1]-120),id=d+'-'+i,kd=boscK(x),wf=c=>BOLW[c.r]*(kd<.45?(c.r<=2?1.7:.15):c.r>=3?1.6+kd:1),tw2=pool.reduce((a,c)=>a+wf(c),0);let q=r()*tw2,b=pool[0];for(const c of pool){q-=wf(c);if(q<=0){b=c;break}}
-  if(got.includes(id)||inLake(x,y,30)||!boscFree(x,y,0))continue;out.push({id,k:b.k,x,y,rev:0,s:.8+r()*.5,g:Math.round((b.r>=3?60:20)+r()*(b.k==='cep'?380:b.k==='tofona'?90:120))})}
+  if(got.includes(id)||inLake(x,y,30)||!boscFree(x,y,0)||FEAT.moli&&molUp()&&Math.hypot(x-MOLP.x,y-MOLP.y)<110)continue;out.push({id,k:b.k,x,y,rev:0,s:.8+r()*.5,g:Math.round((b.r>=3?60:20)+r()*(b.k==='cep'?380:b.k==='tofona'?90:120))})}
  if(B.got){for(const k of Object.keys(B.got))if(+k<d-2)delete B.got[k]}
  return BOLT=out}
 // els arbres del bosc: pins, roures i faigs, ben atapeïts, amb clarianes
-let BOSCTR=null;function boscTrees(){if(BOSCTR)return BOSCTR;const r=srnd(9031),Z=VZ.bosc,o=[];
+// on anirà el molí hi ha bosc com a tot arreu, fins que comencen les obres
+let BOSCTR=null,BOSCMU=false;function boscTrees(){const mu=!!(FEAT.moli&&molUp());if(BOSCTR&&BOSCMU===mu)return BOSCTR;BOSCMU=mu;const r=srnd(9031),r2=srnd(5077),Z=VZ.bosc,o=[];
  for(let y=Z[1]+30;y<Z[3]-10;y+=64)for(let x=Z[0]+30;x<Z[2]-10;x+=66){const px=x+(r()-.5)*44,py=y+(r()-.5)*40,kd=boscK(px);
   if(r()>.28+.72*kd||!boscFree(px,py,26))continue;
-  if(inLake(px,py,70)||Math.hypot(px-1080,py-2500)<90||Math.hypot(px-MOLP.x,py-MOLP.y)<135||Math.hypot(px-BOSCSIGN.x,py-BOSCSIGN.y)<80)continue;
+  if(inLake(px,py,70)||Math.hypot(px-1080,py-2500)<90||Math.hypot(px-BOSCSIGN.x,py-BOSCSIGN.y)<80)continue;
+  if(Math.hypot(px-MOLP.x,py-MOLP.y)<135){if(!mu){const a=r2(),k=a<.25?'pi':a<.45?'avet':a<.8?'roure':'faig';o.push({x:px,y:py,k,R:(k==='pi'||k==='avet'?30:38)+r2()*14,s:r2()})}continue}
   const sp=r(),k=sp<.25?'pi':sp<.45?'avet':sp<.8?'roure':'faig';o.push({x:px,y:py,k,R:(k==='pi'||k==='avet'?30:38)+r()*14,s:r()})}
  o.sort((a,b)=>a.y-b.y);return BOSCTR=o}
 // només els arbres que es veuen (el bosc és gran)
@@ -21564,7 +21607,7 @@ function drawBosc(tm){if(!FEAT.bolets)return;const Z=VZ.bosc,se=L.season||'',r=s
  const lit=se==='tardor'?['#b0602a','#c8902a','#8a4a20','#a87a3a']:se==='hivern'?['#e8eef2','#d8e0e6']:['#4a6a2a','#5a5030','#3e5a22'];
  for(let i=0;i<260;i++){ctx.fillStyle=lit[i%lit.length];ctx.globalAlpha=.45;ctx.beginPath();ctx.ellipse(Z[0]+40+r()*(Z[2]-Z[0]-80),Z[1]+40+r()*(Z[3]-Z[1]-80),3+r()*4,2+r()*2,r()*3,0,TAU);ctx.fill()}ctx.globalAlpha=1;
  });
- const omb=()=>{for(const o of boscTrees()){if(!boscVis(o))continue;if(se==='hivern'&&(o.k==='roure'||o.k==='faig')){ctx.globalAlpha=.2;gaNu(ctx,o.x+11,o.y+4,o.R*1.120,Math.floor(o.s*97),1);ctx.globalAlpha=1;continue}ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(o.x+10,o.y+8,o.R*.9,o.R*.6,0,0,TAU);ctx.fill();ctx.fillStyle='#4a3424';ctx.beginPath();ctx.arc(o.x,o.y,5,0,TAU);ctx.fill()}};if(lzOn()){if(boscSeen())lzArt('bosO','v',.5,omb)}else omb();
+ const omb=()=>{for(const o of boscTrees()){if(!boscVis(o))continue;if(se==='hivern'&&(o.k==='roure'||o.k==='faig')){ctx.globalAlpha=.2;gaNu(ctx,o.x+11,o.y+4,o.R*1.120,Math.floor(o.s*97),1);ctx.globalAlpha=1;continue}ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(o.x+10,o.y+8,o.R*.9,o.R*.6,0,0,TAU);ctx.fill();ctx.fillStyle='#4a3424';ctx.beginPath();ctx.arc(o.x,o.y,5,0,TAU);ctx.fill()}};if(lzOn()){if(boscSeen())lzArt('bosO'+(BOSCMU?1:0),'v',.5,omb)}else omb();
  for(const m of bolToday())if(m.vis&&!m.rev){const pu=(T*1.4)%1;ctx.strokeStyle=`rgba(255,236,170,${.8*(1-pu)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(m.x,m.y,14+pu*22,0,TAU);ctx.stroke();bolPaint(ctx,BOLK[m.k],m.x,m.y,m.s)}}
 // les capçades, per sobre d'en Quim: a prop seu es fan transparents perquè el vegis
 let BOSQ=null,BOSD=null;const boscSeen=()=>{const Z=VZ.bosc,hw=vw/2/cam.s+90,hh=vh/2/cam.s+90,x=cam.x+cam.ox,y=cam.y+cam.oy;return Z[0]<x+hw&&Z[2]>x-hw&&Z[1]<y+hh&&Z[3]>y-hh};
