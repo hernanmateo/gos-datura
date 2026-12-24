@@ -17179,7 +17179,7 @@ function hlTick(){if(!hAuto())return;const h=sunH();let i=0;while(i<HKEYS.length
 const SUNSE={estiu:[6.5,22],primavera:[7.2,20.6],tardor:[7.9,19.2],hivern:[8.3,17.9]};
 function sunH(){const h=gHour(),[S,E]=SUNSE[SEASON]||[7,20.1];return h<S?h*7/S:h<E?7+(h-S)*(13.1/(E-S)):20.1+(h-E)*(3.9/(24-E))}
 // foscor de nit (0..1), també gradual
-function nightK(){if(ORDPV)return ORDPV.k==='lum'?1:0;if(FASC)return 1;if(!hAuto())return DAYT==='noche'?1:DAYT==='tarde'?.5:0;const h=sunH();return h<5.6?1:h<7.4?1-(h-5.6)/1.8:h<18.4?0:h<21.6?(h-18.4)/3.2:1}
+function nightK(){if(BFM)return 0;/* al bosc s'hi treballa de dia */if(ORDPV)return ORDPV.k==='lum'?1:0;if(FASC)return 1;if(!hAuto())return DAYT==='noche'?1:DAYT==='tarde'?.5:0;const h=sunH();return h<5.6?1:h<7.4?1-(h-5.6)/1.8:h<18.4?0:h<21.6?(h-18.4)/3.2:1}
 function pickHora(){if(L&&L.trv)return L.trv.hora||'dia';if(L&&(L.casa||L.file==='(concurso)'))return DAYT;const tx=((L.name||'')+' '+(L.desc||'')).toLowerCase();
  if(/amanec|alba|aurora|madrug|mañana|rocío|primera luz/.test(tx))return 'alba';
  if(/anochec|noche|luna|estrell|crepús|ocaso/.test(tx))return 'tarde';
@@ -38088,7 +38088,7 @@ function bfEnter(M){if(!YARD){yardData().then(()=>bfEnter(M)).catch(()=>{});retu
  if(yardFull){yardFull=false;yardSel=null;$('yardUI').classList.remove('on')}$('home').classList.remove('on');document.body.classList.remove('homing');yardOn=false;bootHome=true;try{closeMenu()}catch(e){}
  if(!BFBK)BFBK={N,MODE,q:QM?{x:QM.x,y:QM.y}:null};BFM=M;M.t=0;if(M.k==='desb')N=BFOVN[BFOVN.length-1];document.body.classList.add('bfm');document.body.dataset.bfm=M.k;bfRun();
  const E=Object.assign({},YARD.data,{file:'(bosc)',bfm:true,name:t('bf.t'),goal:'',desc:'',start:{x:M.sx,y:M.sy},walls:bfWalls(),noShep:M.k!=='desb'});applyLevel(LI,{data:E})}
-function bfStop(){if(!BFM)return;try{TQ.length=0;toastOff()}catch(e){}const M=BFM;BFM=null;CAMO=null;document.body.classList.remove('bfm');delete document.body.dataset.bfm;const e=$('bfHud');if(e)e.classList.remove('on');if(BFBK){N=BFBK.N;MODE=BFBK.MODE;BFBK=null}BFP.length=0;BFBUT.length=0}
+function bfStop(){if(!BFM)return;if(BFM.ash){cvFree(BFM.ash);BFM.ash=null}try{TQ.length=0;toastOff()}catch(e){}const M=BFM;BFM=null;CAMO=null;document.body.classList.remove('bfm');delete document.body.dataset.bfm;const e=$('bfHud');if(e)e.classList.remove('on');if(BFBK){N=BFBK.N;MODE=BFBK.MODE;BFBK=null}BFP.length=0;BFBUT.length=0}
 // surt del bosc i torna al poble; el que hagis fet es queda fet
 function bfBack(then){const M=BFM,q=M&&M.back||{x:BOSCSIGN.x-10,y:BOSCSIGN.y+46};try{if(M&&!AMI){GCK.m+=Math.round(clamp(M.t/2.2,20,240));gSave()}}catch(e){}bfStop();if(AMI){BF=null;BFR=null;goHome();return}bfSave();HPLAY=false;$('end').classList.remove('on');goHome();const go=n=>{if(yardOn){enterHouse();if(QM){QM.x=q.x;QM.y=q.y;QM.path=[];QM.goal=null;QM.follow=true}if(then)setTimeout(then,700)}else if(n<60)setTimeout(()=>go(n+1),100)};go(0)}
 function bfHud(){let e=$('bfHud');if(!e){e=document.createElement('div');e.id='bfHud';e.className='bf-hud';e.innerHTML=`<div class="bf-top"><div class="bf-bar"><b id="bfPc"></b><i><u id="bfFill"></u></i><small id="bfSub"></small></div><div class="bf-bt"><button type="button" id="bfHelp" aria-label="?">?</button><button type="button" id="bfExit"></button></div></div><canvas id="bfMap" width="111" height="58"></canvas><div id="bfAct" class="bf-act"></div><div id="bfOv" class="bf-ov" hidden></div>`;document.body.appendChild(e);
@@ -38621,7 +38621,7 @@ function bfRec(o){o=o||{};const R=bfRun(),M=R.M;let sx=0,sy=0,n=0;for(let q=0;q<
  bfTrees();let T=boscTrees().filter(t=>fake?Math.hypot(t.x-sx,t.y-sy)<300:t.bf===1).map(t=>({t,d:Math.hypot(t.x-sx,t.y-sy)})).sort((a,b)=>a.d-b.d).slice(0,12).map(o=>o.t);if(T.length<5){T=boscTrees().map(t=>({t,d:Math.hypot(t.x-sx,t.y-sy)})).sort((a,b)=>a.d-b.d).slice(0,10).map(o=>o.t);fake=1}
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const t of T){x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);y0=Math.min(y0,t.y);y1=Math.max(y1,t.y)}
  bfEnter({k:'rec',sx:(x0+x1)/2,sy:(y0+y1)/2,tst:!!o.tst,fake,T,box:[x0,y0,x1,y1],cam:{x:(x0+x1)/2,y:(y0+y1)/2-20,w:(x1-x0)+260,h:((y1-y0)+300)*1.2}})}
-function bfRecSetup(){const M=BFM,r=srnd(M.T.length*31+7);sheep.length=0;N=0;M.dp=[(M.box[0]+M.box[2])/2-24,M.box[3]+56];dogs.forEach((d,i)=>{d.x=(M.box[0]+M.box[2])/2-24+i*24;d.y=M.box[3]+56;d.vx=d.vy=0;d.path.length=0;d.order='quieto';d.stay=true});if(SH){SH.x=(M.box[0]+M.box[2])/2+60;SH.y=M.box[3]+56;SH.path=[]}flockStats();CAMO=M.cam;cam.x=M.cam.x;cam.y=M.cam.y;cam.s=Math.min(RW/M.cam.w,RH/M.cam.h);cam.vx=cam.vy=cam.vs=0;
+function bfRecSetup(){const M=BFM,r=srnd(M.T.length*31+7);sheep.length=0;N=0;/* aquí només hi treballa en Quim (M.q): ni gossos ni pastor plantats a la vora */M.dp=null;dogs.length=0;SH=null;flockStats();CAMO=M.cam;cam.x=M.cam.x;cam.y=M.cam.y;cam.s=Math.min(RW/M.cam.w,RH/M.cam.h);cam.vx=cam.vy=cam.vs=0;
  $('bfHud').dataset.k='rec';const nk=Math.max(2,Math.round(M.T.length/4));const idx=M.T.map((_,i)=>i).sort(()=>r()-.5);
  M.S=M.T.map((t,i)=>({t,x:t.x,y:t.y-10,st:0,k:idx.indexOf(i)<nk?1:0,a:0}));M.need=M.S.filter(s=>!s.k).length;M.step=1;M.P=[];M.Fx=[];M.Sd=[];M.fx=[];M.q={x:(M.box[0]+M.box[2])/2,y:M.box[3]+30,tx:(M.box[0]+M.box[2])/2,ty:M.box[3]+30,g:0};M.birds=M.S.filter(s=>s.k).map(s=>({s,a:r()*TAU}));
  bfRecHud();const B=bfLoad();if(!B.seen.rec){B.seen.rec=1;setTimeout(()=>{if(BFM===M)bfHelp()},400)}}
@@ -38642,12 +38642,17 @@ function bfRecEnd(){const M=BFM;if(!M)return;hideHint();const done=M.step===4,re
  bfBack(()=>{if(done&&real)whenFree(()=>{try{dialogLines([[bfWho(['aniol','jaume']),'bf.rec.grc']],()=>{})}catch(e){}},600)})}
 function bfRecMid(tm){const M=BFM,g=ctx;if(!M.S)return;
  // terra de prova (si no hi ha res cremat): cendra suau
- if(M.fake){g.fillStyle='rgba(22,18,15,.5)';for(const s of M.S){g.beginPath();g.ellipse(s.x,s.y+10,58,48,0,0,TAU);g.fill()}}
+ if(M.fake){const b=M.box,X=b[0]-130,Y=b[1]-120,w=Math.ceil(b[2]-b[0]+260),h=Math.ceil(b[3]-b[1]+260);
+  if(!M.ash){const c=M.ash=gaCv(w,h),q=c.getContext('2d'),r=srnd(515);
+   for(const s of M.S)for(let i=0;i<5;i++){const x=s.x-X+(r()-.5)*70,y=s.y-Y+10+(r()-.5)*56,R=46+r()*34,G=q.createRadialGradient(x,y,0,x,y,R);G.addColorStop(0,'rgba(74,64,55,.62)');G.addColorStop(.6,'rgba(74,64,55,.34)');G.addColorStop(1,'rgba(74,64,55,0)');q.fillStyle=G;q.fillRect(x-R,y-R,R*2,R*2)}
+   // el gra: cendra clara, carbó i algun bri verd que ja torna
+   q.globalCompositeOperation='source-atop';for(let i=0;i<w*h/70;i++){const x=r()*w,y=r()*h,z=r();q.fillStyle=z<.45?'rgba(30,24,20,.5)':z<.88?'rgba(176,166,152,.38)':'rgba(214,206,192,.45)';q.beginPath();q.ellipse(x,y,.8+r()*2.6,.6+r()*1.3,r()*3,0,TAU);q.fill()}q.globalCompositeOperation='source-over'}
+  g.drawImage(M.ash,X,Y)}
  for(const p of M.P){g.save();g.translate(p.x,p.y);g.rotate(p.st===2?.12*Math.sin(p.tx):p.a);g.strokeStyle='#241c15';g.lineWidth=3;g.lineCap='round';for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(-15,i*3.4);g.lineTo(15,i*3.4+(i?1.5:-1));g.stroke()}g.strokeStyle='#4a3a2a';g.lineWidth=1.2;g.beginPath();g.moveTo(-9,-6);g.lineTo(-5,6);g.moveTo(7,-6);g.lineTo(10,6);g.stroke();g.restore()}
  for(const s of M.Sd){if(!s.st){continue}const k=s.a,e=1-Math.pow(1-k,3);g.fillStyle='#5a4630';g.beginPath();g.ellipse(s.x,s.y+3,9,5,0,0,TAU);g.fill();g.strokeStyle='#4a7a34';g.lineWidth=2;g.beginPath();g.moveTo(s.x,s.y+2);g.lineTo(s.x,s.y-9*e);g.stroke();g.fillStyle='#74b852';for(const sg of [-1,1]){g.beginPath();g.ellipse(s.x+sg*5*e,s.y-8*e,5.5*e,2.8*e,sg*-.5,0,TAU);g.fill()}}
  try{const q=M.q;drawPerson(q.x,q.y,q.h||0,avOf('quim'),Math.hypot(q.tx-q.x,q.ty-q.y)>3?q.g:0)}catch(e){}}
 function bfRecTop(tm,dt){const M=BFM,g=ctx;if(!M||M.k!=='rec'||!M.S)return;const z=clamp(.5/cam.s,1,2.6);
- for(const s of M.S){const o={x:s.x,y:s.y+10,R:s.t.R,s:s.t.s,k:s.t.k,bf:1,bfc:0};if(s.st){const e=s.a;g.save();g.translate(s.x,s.y);g.globalAlpha=1-e;g.rotate(e*.9);g.translate(-s.x,-s.y);bfTree(g,o,'');g.restore();g.globalAlpha=1;g.fillStyle='#2a2018';g.beginPath();g.arc(s.x,s.y+8,6,0,TAU);g.fill();g.fillStyle='#8a6a48';g.beginPath();g.arc(s.x,s.y+8,4,0,TAU);g.fill()}else bfTree(g,o,'')}
+ for(const s of M.S){const o={x:s.x,y:s.y+10,R:s.t.R,s:s.t.s,k:s.t.k,bf:1,bfc:0};if(s.st){const e=s.a;g.save();g.translate(s.x,s.y);g.rotate(e*1.1);{const q=1-.85*Math.max(0,e-.45)/.55;g.scale(q,q)}g.translate(-s.x,-s.y);if(e<.99)bfTree(g,o,'');g.restore();g.globalAlpha=1;g.fillStyle='#2a2018';g.beginPath();g.arc(s.x,s.y+8,6,0,TAU);g.fill();g.fillStyle='#8a6a48';g.beginPath();g.arc(s.x,s.y+8,4,0,TAU);g.fill()}else bfTree(g,o,'')}
  for(const b of M.birds){const x=b.s.x+Math.cos(b.a)*26,y=b.s.y+Math.sin(b.a)*18-8,w=Math.sin(tm*14+b.a)*4;g.strokeStyle='#3a3430';g.lineWidth=1.8;g.lineCap='round';g.beginPath();g.moveTo(x-6,y-w);g.quadraticCurveTo(x-2,y-3,x,y);g.quadraticCurveTo(x+2,y-3,x+6,y-w);g.stroke()}
  const pin=(x,y,c,f)=>{g.save();g.translate(x,y);g.scale(z,z);g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.arc(1,2,11,0,TAU);g.fill();g.fillStyle=c;g.strokeStyle='#fff6e4';g.lineWidth=2;g.beginPath();g.arc(0,0,10,0,TAU);g.fill();g.stroke();g.strokeStyle='#fff6e4';g.fillStyle='#fff6e4';g.lineWidth=2.2;g.lineCap='round';f();g.restore()},pu=1+.1*Math.sin(tm*6);
  if(M.step===1)for(const s of M.S){if(s.st)continue;if(s.k)pin(s.x,s.y-34,'#4a8a9a',()=>{g.beginPath();g.moveTo(-5,1);g.quadraticCurveTo(-2,-4,0,0);g.quadraticCurveTo(2,-4,5,1);g.stroke()});else pin(s.x,s.y-34*pu,'#b8743a',()=>{g.beginPath();g.moveTo(-4,4);g.lineTo(4,-4);g.moveTo(1,-5);g.lineTo(5,-1);g.stroke()})}
@@ -38660,12 +38665,13 @@ function bfMaskSpr(){if(BFMSK)return BFMSK;const c=gaCv(256,256),g=c.getContext(
 // on cal obrir: el ramat, cada gos, en Quim, i el punt on has enviat un gos
 function bfHoles(dt){const want=new Map(),Z=VZ.bosc,inn=(x,y)=>x>Z[0]-80&&x<Z[2]+80&&y>Z[1]-80&&y<Z[3]+80,add=(id,x,y,r)=>{if(inn(x,y))want.set(id,[x,y,r])};
  try{if(BFM&&BFM.k==='desb'){if(F.n)add('f',F.cx,F.cy-14,clamp(F.r+150,190,420));dogs.forEach((d,i)=>{add('d'+i,d.x,d.y-14,125);const p=d.path&&d.path.length?d.path[d.path.length-1]:null;if(p)add('t'+i,p.x,p.y-14,95)});if(SH)add('s',SH.x,SH.y-14,115)}
+  else if(BFM&&BFM.k==='rec'&&BFM.S){const b=BFM.box;add('r',(b[0]+b[2])/2,(b[1]+b[3])/2,Math.hypot(b[2]-b[0],b[3]-b[1])*.62+190);BFM.S.forEach((s,i)=>add('r'+i,s.x,s.y-14,135));add('q',BFM.q.x,BFM.q.y-14,130)}
   else if(!BFM&&yardOn&&yardFull&&QM){add('q',QM.x,QM.y-14,150)}}catch(e){}
  for(const [id,w] of want){let h=BFHO.get(id);if(!h){h={x:w[0],y:w[1],r:w[2],a:0};BFHO.set(id,h)}const k=Math.min(1,dt*5);h.x+=(w[0]-h.x)*k;h.y+=(w[1]-h.y)*k;h.r+=(w[2]-h.r)*Math.min(1,dt*2);h.a=Math.min(1,h.a+dt*2.2)}
  for(const [id,h] of BFHO)if(!want.has(id)){h.a-=dt*1.3;if(h.a<=0)BFHO.delete(id)}
  return BFHO}
 function bfCanopy(tm){if(!FEAT.bolets||!L||!L.casa)return;const dt=Math.min(.05,Math.max(0,tm-(bfCanopy.t||tm)));bfCanopy.t=tm;const hs=bfHoles(dt);
- if(!hs.size||LZR||(BFM&&BFM.k!=='desb')){drawBoscTop(tm);return}
+ if(!hs.size||LZR||(BFM&&BFM.k!=='desb'&&BFM.k!=='rec')){drawBoscTop(tm);return}
  const W=cv.width,H=cv.height;if(!BFOC||BFOC.width!==W||BFOC.height!==H){if(BFOC)cvFree(BFOC);BFOC=gaCv(W,H)}
  const g=BFOC.getContext('2d'),m=ctx.getTransform(),c0=ctx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);g.setTransform(m);
  ctx=g;BFCN=1;try{drawBoscTop(tm)}catch(e){if(frameErr++<5)console.error(e)}finally{ctx=c0;BFCN=0}
