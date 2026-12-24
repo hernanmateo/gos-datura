@@ -12871,7 +12871,8 @@ const I18N_ES=/*ES-INICIO*/{
  "mj.h.bon":"Árboles que no crecen porque alguien tiene mucha paciencia.",
  "mj.h.poda":"Cuando no hay nada en la planta, es cuando hay que cortar.",
  "mj.h.ver":"Cada otoño, espalda doblada y manos pegajosas.",
- "mj.h.tp":"El único trabajo del campo que se hace descalzo."}/*ES-FIN*/;
+ "mj.h.tp":"El único trabajo del campo que se hace descalzo.",
+ "mk.x.cosmosx":"De México. Huele a chocolate, de verdad."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -35899,7 +35900,7 @@ const manAv=id=>AV[id]||FESTAV[npcHash(id)%FESTAV.length];
 const MANOC=()=>({...AV.octavi,cloth:'#b39b72',vest:null,hairS:'cap',hatC:'#3a332c',shady:0});
 const manAt=s=>{const p=MAN.R.p,i=clamp(s/8,0,p.length-1.001),k=i|0,u=i-k,a=p[k],b=p[Math.min(p.length-1,k+1)],q=p[Math.max(0,k-4)],z=p[Math.min(p.length-1,k+5)];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(z[1]-q[1],z[0]-q[0])]};
 // el recorregut: sempre pels camins de debò i fins a la porta de l'Ajuntament
-function manRoute(k){const E=plPt('ajunt',0,104),D=k==='tax'?{x:FERDOOR.x,y:FERDOOR.y+30}:plPt('casa',0,60)||{x:QM.x,y:QM.y},P=vPathA(E.x,E.y,D.x,D.y).map(q=>[q.x,q.y]);P.unshift([D.x,D.y]);
+function manRoute(k){const E=plPt('ajunt',0,104),D=k==='tax'?(q=>({x:q.x,y:q.y+40}))(ferFront()):plPt('casa',0,60)||{x:QM.x,y:QM.y},P=vPathA(E.x,E.y,D.x,D.y).map(q=>[q.x,q.y]);P.unshift([D.x,D.y]);
  const o=[];let r=0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(r<l){const u=r/l;o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);r+=8}r-=l}
  const n=Math.round((k==='tax'?1000:1250)/8);return {p:o.slice(Math.max(0,o.length-n))}}
 const manTx=(k,j)=>MAN.k==='tax'?'mt.'+k+(j==null?'':'.'+j):'mc.'+k+(j==null?'':'.'+j);
@@ -36022,11 +36023,11 @@ const presOn=()=>{try{const P=polLoad();return polOn()&&P.may==='ferran'&&P.lv>=
 const cenIds=()=>VOTERS.filter(id=>id!=='montse'&&id!=='ferran'&&polHere(id)&&vpHere(id)),cenN=()=>{const C=cenS();return C?cenIds().filter(id=>C.y[id]===1).length:0};
 function cenStart(){const P=polLoad();if(P.cens&&P.cens.st<3)return;P.cens={st:1,d:gDay(),y:{}};polSave();$('concScr').classList.remove('on');OBSCR=false;const go=()=>{DLG=null;dialogLines([['montse','mc.s.0'],['montse','mc.s.1'],['quim','pk'],['montse','mc.s.3'],['montse','mc.s.4']],()=>{vTalk=null;vGoalUI();whenFree(cenHint,500)},'pueblo')};go()}
 const cenPan=()=>`<button type="button" class="k-buy" data-mcpan="1">${t('mc.pbB')}</button>`;
-function cenHint(){const C=cenS();if(!C)return;showHint(`<p class="story-k">${t('mc.t')}</p><p>${t('mc.how')}</p><p><b>${t('mc.p',{n:cenN(),m:cenIds().length})}</b></p><div class="ev-hb ml-b">${C.ban?'':cenPan()}<button type="button" class="hint-ok">${t('home.no')}</button></div>`,'stay',true)}
+function cenHint(){const C=cenS();if(!C)return;showHint(`<p class="story-k">${t('mc.t')}</p><p>${t('mc.how')}</p>${cenIds().length?`<p><b>${t('mc.p',{n:cenN(),m:cenIds().length})}</b></p>`:''}<div class="ev-hb ml-b">${C.ban?'':cenPan()}<button type="button" class="hint-ok">${t('home.no')}</button></div>`,'stay',true)}
 // l'Ajuntament del President: tancat. Ni propostes ni comptes; només la porta, la nota i una idea
 function presHTML(){const C=cenS(),ids=cenIds();let h=`<div class="k-box mn-dr"><h3>${t('mc.no.t')}</h3><p>${t('mc.no.0')}</p><p class="mn-nt">${t('mc.no.1')}</p></div>`;
  if(!C)return h+`<button type="button" class="h-play c-again" data-mc="go"><b>${t('mc.go')}</b></button>`;
- h+=`<h3 class="k-sec">${t('mc.t')}</h3><div class="k-box"><p>${t('mc.how')}</p><p><b>${t('mc.p',{n:cenN(),m:ids.length})}</b></p><div class="ob-votes">${ids.map(id=>{const v=C.y[id],s=v===1?'si':v?'dubte':'';return `<span class="ob-v ob-${s||'res'}"><img src="${portraitOf(id)}" alt=""><b>${npcName(id)}</b><small>${t('ob.st.'+(s||'res'))}</small>${cfBar(id,1)}</span>`}).join('')}</div><p class="k-dim">${t(C.ban?'mc.pb':'mc.pb0')}</p>${C.ban?`<img class="mn-im" src="${C.ban.img}" alt="">`:cenPan()}</div>`;return h}
+ h+=`<h3 class="k-sec">${t('mc.t')}</h3><div class="k-box"><p>${t('mc.how')}</p>${ids.length?`<p><b>${t('mc.p',{n:cenN(),m:ids.length})}</b></p>`:''}<div class="ob-votes">${ids.map(id=>{const v=C.y[id],s=v===1?'si':v?'dubte':'';return `<span class="ob-v ob-${s||'res'}"><img src="${portraitOf(id)}" alt=""><b>${npcName(id)}</b><small>${t('ob.st.'+(s||'res'))}</small>${cfBar(id,1)}</span>`}).join('')}</div><p class="k-dim">${t(C.ban?'mc.pb':'mc.pb0')}</p>${C.ban?`<img class="mn-im" src="${C.ban.img}" alt="">`:cenPan()}</div>`;return h}
 document.addEventListener('click',e=>{if(e.target.closest('[data-mc]')){hap('good');cenStart();return}if(e.target.closest('[data-mcpan]')){hap('tick');hideHint();$('concScr').classList.remove('on');OBSCR=false;if(INT&&INT.k==='casa'){panCen();return}if(INT)closeInt();const q=plPt('casa',0,26);if(!q||!QM){panCen();return}QM.follow=true;vGo(q.x,q.y,{ev:'pan:cen'});return}const b=e.target.closest('[data-mca]');if(b)cenPick(+b.dataset.mca)});
 function panCen(){DLG=null;dialogLines([['narr','mc.pan.0'],['quim','pk']],()=>{vTalk=null;openPanTxt('cen',t('mc.b.txt.'+gDay()%3),t('mc.pan.t'))},'pueblo')}
 function cenBan(sheet,s){const C=cenS();const c=document.createElement('canvas');c.width=300;c.height=132;c.getContext('2d').drawImage(sheet,0,0,300,132);let img='';try{img=c.toDataURL('image/jpeg',.82)}catch(e){}if(C){C.ban={s,img};polSave()}}
@@ -36038,7 +36039,7 @@ function cenAsk(id){vTalk=NPCS.find(o=>o.id===id)||null;const B=[0,1,2,3].sort((
 function cenPick(i){const A=CENA,C=cenS();CENA=null;hideHint();if(!A||!C){vTalk=null;return}const [ok,k]=A.O[i],id=A.id,tr=(cfVal(id)??5)/10,big=bigot(id)?.18:0,p=clamp((ok?.5:.02)+(tr-.5)*MANV.pes*14-big,ok?.2:0,ok?.98:.35),y=Math.random()<p;C.y[id]=y?1:{d:gDay(),r:Math.random()<(ok?.85:.45)+(tr-.5)*.4?1:0};polSave();hap(y?'good':'tick');DLG=null;dialogLines([['narr',k],['quim','pk'],[id,y?cenK('y',id):'mc.w.'+Math.floor(Math.random()*3)]],()=>{vTalk=null;toast(t('mc.p',{n:cenN(),m:cenIds().length}),3);cenDone()},'pueblo')}
 function cenDone(){const C=cenS();if(!C||C.st!==1||!C.ban||cenN()<cenIds().length)return;whenFree(()=>{const C2=cenS();if(!C2||C2.st!==1)return;C2.st=2;C2.day=gDay()+1;polSave();DLG=null;dialogLines([['montse','mc.r.0'],['quim','pk']],()=>{vTalk=null;vGoalUI()},'pueblo')},900)}
 // ---- quan toca cada cosa ----
-const maniPend=()=>{if(MAN||VIS||VISG)return null;const P=polLoad(),h=gHour();if(h<9.500||h>=19)return null;let k=null;if(P.mtax&&P.mtax.st===0)k='tax';const C=cenS();if(C&&C.st===2&&gDay()>=C.day)k='cen';if(!k)return null;if(!maniPend.c||maniPend.c.k!==k||maniPend.c.d!==gDay()){const p=manRoute(k).p,q=p[Math.min(p.length-1,16)];maniPend.c={k,d:gDay(),x:q[0],y:q[1]}}const c=maniPend.c;return {nm:t(k==='tax'?'mt.t':'mc.t'),who:npcName(k==='tax'?'ferran':'montse'),x:c.x,y:c.y,ev:'mani',k}};
+const maniPend=()=>{if(MAN||VIS||VISG)return null;try{if(fmPregOn()||festaOn())return null}catch(e){}const P=polLoad(),h=gHour();if(h<9.500||h>=19)return null;let k=null;if(P.mtax&&P.mtax.st===0)k='tax';const C=cenS();if(C&&C.st===2&&gDay()>=C.day)k='cen';if(!k)return null;if(!maniPend.c||maniPend.c.k!==k||maniPend.c.d!==gDay()){const p=manRoute(k).p,q=p[Math.min(p.length-1,16)];maniPend.c={k,d:gDay(),x:q[0],y:q[1]}}const c=maniPend.c;return {nm:t(k==='tax'?'mt.t':'mc.t'),who:npcName(k==='tax'?'ferran':'montse'),x:c.x,y:c.y,ev:'mani',k}};
 function maniArrive(){const a=maniPend();if(a)manStart(a.k)}
 function maniTick(){if(MAN||VIS||VISG||!polOn()||polStory()||!QM||!yardFull)return;const P=polLoad(),d=gDay(),h=gHour();
  // la d'en Josep Maria: amb diners teus, enquestes a favor i encara cap victòria
