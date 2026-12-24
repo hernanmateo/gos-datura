@@ -768,7 +768,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 .o-join .k-ren{display:flex;gap:8px;align-items:center}.o-join .k-ren input{margin:0;text-transform:uppercase;letter-spacing:.12em;flex:1}
 .o-join .k-ren button{background:#efbb5c;color:#3a2619;border-radius:12px;padding:11px 16px;font-weight:700;white-space:nowrap}
 .o-chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600}.o-chk input{width:20px;height:20px;accent-color:#efbb5c}
-.o-code{font-size:20px;letter-spacing:.14em;color:#efbb5c}.o-head h3{margin:4px 0 2px}
+.vis-me{text-align:center}.vis-me h3{margin:2px 0 8px;font-size:17px}.vis-cd{display:block;width:100%;margin:0 0 10px!important;padding:14px 8px 14px 18px;border-radius:16px;border:2px dashed rgba(239,187,92,.6);background:rgba(239,187,92,.1);color:#efbb5c;font:800 34px/1.1 Outfit,system-ui,sans-serif;letter-spacing:.2em;-webkit-user-select:text;user-select:text}.vis-cd:active{background:rgba(239,187,92,.24)}.vis-me .s-row{gap:12px;margin-top:12px}.vis-me .s-row button{flex:1}.vis-ix{margin:12px 4px 4px}.o-code{font-size:20px;letter-spacing:.14em;color:#efbb5c}.o-head h3{margin:4px 0 2px}
 .o-tab td{padding:6px 4px;vertical-align:top;text-align:left}.o-tab td:first-child{width:22px;font-weight:700;color:#efbb5c}.o-tab td:nth-child(3),.o-tab td:nth-child(4){text-align:right;white-space:nowrap}
 .o-tab tr.o-mine td{background:rgba(239,187,92,.14)}
 .o-wait{text-align:center}.o-wait .loader{width:54px;height:54px}
@@ -14046,7 +14046,12 @@ const I18N_ES=/*ES-INICIO*/{
  "bz.n8":"Hoy el fuego viene por dos lados.",
  "bz.n9":"Jaume trae el tractor: por donde pasa, el fuego no pasa.",
  "bz.n11":"El avión grande ya viene lleno, y solo pasa una vez.",
- "bz.n12":"Ya están todos. Respira y dibuja."}/*ES-FIN*/;
+ "bz.n12":"Ya están todos. Respira y dibuja.",
+ "vis.mine2":"Tu código",
+ "vis.mineX":"Pásalo a quien quieras. Con este código podrán añadirte y visitar tu pueblo.",
+ "vis.codeBtn":"Copiar el código",
+ "vis.shareB2":"Compartir",
+ "vis.codeOk":"Código {c} copiado."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -22896,13 +22901,20 @@ async function visByCode(c){const r=await fsReq('POST',':runQuery',{structuredQu
 async function visBook(uid){const r=await fsReq('POST','/pobles/'+uid+':runQuery',{structuredQuery:{from:[{collectionId:'llibre'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:20}});return (r||[]).filter(x=>x.document).map(x=>Object.assign(fsO(x.document.fields),{uid:x.document.name.split('/').pop()}))}
 const visRow=(p,me,fr)=>`<div class="k-card ob-c"><span class="k-info"><b>${esc(p.v)}</b><span class="k-dim">${t('vis.who',{n:esc(p.n)})}</span></span>${p.uid===me?`<span class="k-dim">${t('vis.yours')}</span>`:`<span class="vis-bt">${fr&&FEAT.xat?`<button type="button" class="k-buy xat-b" data-xa="open" data-u="${p.uid}" data-n="${esc(p.n)}" data-v="${esc(p.v)}">${t('xat.btn')}</button>`:''}<button type="button" class="k-buy" data-vs="go" data-u="${p.uid}">${t('vis.go')}</button></span>`}</div>`;
 let VISL={};
+// el teu codi, gros i a dalt de tot. Surt del compte: fins que no n'hi ha, no se n'ensenya cap (un codi inventat no portaria enlloc)
+function visMeHTML(err){const u=onlUid();if(!u)return `<h3>${t('vis.mine2')}</h3>${err?`<p>${t('onl.err')}</p><div class="s-row"><button type="button" data-vs="retry">${t('onl.retry')}</button></div>`:onlWait()}`;
+ return `<h3>${t('vis.mine2')}</h3><button type="button" class="vis-cd" data-vs="code" aria-label="${t('vis.codeBtn')}">${friendCode(u)}</button><p class="k-dim">${t('vis.mineX')}</p><div class="s-row"><button type="button" data-vs="code">${t('vis.codeBtn')}</button><button type="button" class="dv-go" data-vs="share">${t('vis.shareB2')}</button></div>`}
+async function visMe(){let bad=0;if(!onlUid()){try{await fbToken()}catch(e){bad=1}const e=$('vMe');if(e)e.innerHTML=visMeHTML(bad)}if(!bad&&!VISOK)try{await visPublish(true)}catch(e){}}
+async function visClip(x){try{await navigator.clipboard.writeText(x);return true}catch(e){}try{const a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;left:-999px;top:0;font-size:16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,x.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+function visCode(){const u=onlUid();if(!u)return;const c=friendCode(u);hap('tick');visClip(c).then(ok=>toast(ok?t('vis.codeOk',{c}):c,3))}
 async function openVisites(){if(!profGet()){ONL.after=()=>openVisites();onlProfile();return}xatClose();visPublish();const me=onlUid(),A=amics();
- onlShow(`<div class="k-box"><p>${t('vis.intro')}</p></div><div class="k-box"><p>${t('vis.myCode',{c:`<b class="o-code">${friendCode(me)}</b>`})}</p><p class="k-dim">${t('vis.shareX')}</p><div class="s-row"><button type="button" data-vs="copy">${t('vis.copyBtn')}</button><button type="button" class="dv-go" data-vs="share">${t('vis.shareBtn')}</button></div></div>
+ onlShow(`<div class="k-box vis-me" id="vMe">${visMeHTML()}</div>
   <div class="k-box o-join"><label for="vCode">${t('vis.addFriend')}</label><span class="k-ren"><input id="vCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button type="button" data-vs="add">${t('vis.add')}</button></span></div>
+  <p class="k-dim vis-ix">${t('vis.intro')}</p>
   ${FEAT.xat?`<h3 class="k-sec">${t('xat.inbox')}</h3><div id="vXat">${onlWait()}</div>`:''}
   <h3 class="k-sec">${t('vis.friends')}</h3><div id="vFr">${A.length?onlWait():`<p class="k-dim">${t('vis.noFriends')}</p>`}</div>
   <h3 class="k-sec">${t('vis.book')}</h3><div id="vBook">${onlWait()}</div>
-  <h3 class="k-sec">${t('vis.recent')}</h3><div id="vList">${onlWait()}</div>`);$('concScr').classList.remove('aj');$('cTitle').textContent=t('vis.title');
+  <h3 class="k-sec">${t('vis.recent')}</h3><div id="vList">${onlWait()}</div>`);$('concScr').classList.remove('aj');$('cTitle').textContent=t('vis.title');visMe();
  try{const L2=await visList();for(const p of L2)VISL[p.uid]=p;const el=$('vList');if(el)el.innerHTML=L2.length?L2.filter(p=>!isBloq(p.uid)).map(p=>visRow(p,me)).join(''):`<p class="k-dim">${t('vis.none')}</p>`;
   const fr=$('vFr');if(fr&&A.length){const out=[];for(const a of A){let p=VISL[a.uid];if(!p){try{const r=await fsReq('GET','/pobles/'+a.uid);if(r){p=Object.assign(fsO(r.fields),{uid:a.uid});VISL[a.uid]=p}}catch(e){}}if(p&&!isBloq(p.uid))out.push(visRow(p,me,1))}fr.innerHTML=out.join('')||`<p class="k-dim">${t('vis.noFriends')}</p>`}}catch(e){const el=$('vList');if(el)el.innerHTML=`<p class="k-dim">${t('onl.err')}</p>`}
  if(FEAT.xat)try{const C=await xatInbox(),el=$('vXat');if(el)el.innerHTML=C.length?C.map(c=>`<button type="button" class="k-card vis-f xat-c" data-xa="open" data-u="${c.uid}" data-n="${esc(c.n)}" data-v="${esc(c.v)}"><span><b>${esc(c.n)}</b> <span class="k-dim">${esc(c.v)}</span><small>${esc(xatFilter(c.x||''))}</small></span>${xatNew(c)?`<i class="xat-new">${t('xat.new')}</i>`:''}</button>`).join(''):`<p class="k-dim">${t('xat.none')}</p>`}catch(e){const el=$('vXat');if(el)el.innerHTML=''}
@@ -22921,7 +22933,7 @@ async function visSay(f){const G=VISG||VIS;if(!G)return;const P=profGet()||(VISG
 const visUrl=c=>onlUrl(c).replace('?partida=','?amic=');let VISOK=0;
 async function visReady(){if(VISOK)return true;await visPublish(true);if(!VISOK)toast(t('onl.err'),4);return !!VISOK}
 async function visShare(){if(!profGet()){onlProfile();return}if(!await visReady())return;const c=friendCode(onlUid()),url=visUrl(c),txt=t('vis.shareTxt',{c});try{if(navigator.share){await navigator.share({title:'Atura',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}visCopy()}
-async function visCopy(){if(!await visReady())return;const c=friendCode(onlUid()),x=t('vis.shareTxt',{c})+' '+visUrl(c);try{await navigator.clipboard.writeText(x);toast(t('onl.copied'),3)}catch(e){toast(visUrl(c),8)}}
+async function visCopy(){if(!await visReady())return;const c=friendCode(onlUid()),x=t('vis.shareTxt',{c})+' '+visUrl(c);toast(await visClip(x)?t('onl.copied'):visUrl(c),4)}
 // arribes per un enllaç: de qui és el poble i dos botons
 async function visLink(c){onlShow(onlWait());$('cTitle').textContent=t('vis.title');try{const p=await visByCode(c);if(!p){$('cList').innerHTML=`<div class="k-box"><p>${t('vis.noCode',{c})}</p></div>`;return}VISL[p.uid]=p;const mine=p.uid===onlUid(),fr=amics().some(a=>a.uid===p.uid);$('cList').innerHTML=`<div class="k-box vis-in"><h3>${esc(p.v)}</h3><p>${t('vis.who',{n:esc(p.n)})}</p><p class="k-dim">${t(mine?'vis.mine':'vis.inX')}</p></div>${mine?'':`<button type="button" class="h-play c-again" data-vs="go" data-u="${p.uid}"><b>${t('vis.go')}</b></button>${fr?'':`<button type="button" class="h-sec c-again" data-vs="addu" data-c="${c}"><b>${t('vis.addF')}</b></button>`}`}`}catch(e){$('cList').innerHTML=`<div class="k-box"><p>${t('onl.err')}</p></div>`}}
 /*VISG<*/
@@ -22981,7 +22993,7 @@ function visgDevGo(k){$('setScr').classList.remove('on');if(k==='me'){const P=pr
 let VISP=null;function visSign(){if(VISP&&VISP.n===VPATHS.length&&VISP.l===L)return VISP.p;VISP={n:VPATHS.length,l:L,p:null};const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2;for(const e of outExits().sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy))){let b=null;for(let r=170;r<=430&&!b;r+=20)for(let k=0;k<24&&!b;k++){const a=k*TAU/24,x=e[0]+Math.cos(a)*r,y=e[1]+Math.sin(a)*r;if(x<BX0+70||x>BX1-70||y<BY0+70||y>BY1-70)continue;let near=0,bad=0;for(let q=0;q<12;q++){const c=Math.cos(q*TAU/12),z=Math.sin(q*TAU/12);if(vRoad(x+c*52,y+z*52))near=1;if(vRoad(x+c*24,y+z*24)||vHard(x+c*30,y+z*30)||inHouse(x+c*30,y+z*30,8))bad=1}if(near&&!bad)b={x,y}}if(b){VISP.p=b;break}}return VISP.p}
 function visDraw(){if(!L||!L.casa||ADMSNAP||VIS||(HIST.s||0)<2)return;const p=visSign();if(!p||offP(p.x,p.y,90))return;artDraw('vissg',1,p.x-40,p.y-40,84,84,g=>{g.fillStyle='rgba(14,10,4,.3)';g.beginPath();g.ellipse(p.x+7,p.y+9,16,7,.3,0,TAU);g.fill();ixWood(g,p.x-3,p.y-22,6,32,'#7a5230',3);for(const [dy,d,c] of [[-22,1,'#a8743e'],[-10,-1,'#b5853f'],[2,1,'#96683a']]){g.save();g.translate(p.x,p.y+dy);g.scale(d,1);g.fillStyle='rgba(14,10,4,.35)';g.beginPath();g.moveTo(-14,2);g.lineTo(18,2);g.lineTo(26,8);g.lineTo(18,13);g.lineTo(-14,13);g.fill();g.beginPath();g.moveTo(-16,-1);g.lineTo(16,-1);g.lineTo(24,4.500);g.lineTo(16,10);g.lineTo(-16,10);g.closePath();g.save();g.clip();ixWood(g,-16,-1,41,11,c,dy);g.restore();g.strokeStyle='rgba(50,28,10,.6)';g.lineWidth=1;g.stroke();g.fillStyle='rgba(50,28,10,.75)';for(let k=0;k<3;k++)g.fillRect(-10+k*8,3.500,5.5,2);g.restore()}});drawSign(p.x,p.y+32,t('vis.home1'),1)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vs]');if(!b)return;const a=b.dataset.vs;initAudio();
- if(a==='home')openVisites();else if(a==='go')visGo(b.dataset.u);else if(a==='end'){if(VISG)visgEnd();else if(VIS&&VIS.hm)goHome();else visEnd()}else if(a==='copy')visCopy();else if(a==='addu')visAdd(b.dataset.c);else if(a==='msg')visMsg();else if(a==='say')visSay(b.dataset.f);else if(a==='add')visAdd(($('vCode')||{}).value);else if(a==='share')visShare()});
+ if(a==='home')openVisites();else if(a==='go')visGo(b.dataset.u);else if(a==='end'){if(VISG)visgEnd();else if(VIS&&VIS.hm)goHome();else visEnd()}else if(a==='copy')visCopy();else if(a==='code')visCode();else if(a==='retry'){const e=$('vMe');if(e)e.innerHTML=visMeHTML();visMe()}else if(a==='addu')visAdd(b.dataset.c);else if(a==='msg')visMsg();else if(a==='say')visSay(b.dataset.f);else if(a==='add')visAdd(($('vCode')||{}).value);else if(a==='share')visShare()});
 
 // ================= BOTONS D'EN QUIM (opcional: FEAT.qbar) =================
 // sempre a la vista mentre es juga, a baix a la dreta: cridar les ovelles, cridar els gossos i dir-los prou.
