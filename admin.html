@@ -115,6 +115,7 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 #toast.on{opacity:1}
 @media (max-width:900px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}#left{max-height:22vh;border:0}#right{max-height:34vh;border:0}header h1{display:none}}
 .lvr{border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:6px 8px;margin:0 0 6px}.lvr b{display:block;font-size:13px;margin:0 0 5px}.lvc{display:flex;flex-wrap:wrap;gap:4px}.lvc button{padding:4px 9px;min-width:34px;font-size:12px;border-radius:7px}.lvc button[aria-pressed=true]{background:#efbb5c;color:#1a1208;border-color:#efbb5c;font-weight:700}.lvr.sel{border-color:#efbb5c}
+#pAj{overflow:auto;height:calc(100vh - 56px)}#ajL{display:grid;gap:10px;padding:0 16px 40px;max-width:1000px}.aj-r{display:grid;grid-template-columns:minmax(220px,1fr) minmax(140px,280px) 110px 90px;gap:14px;align-items:center;padding:10px 14px;border:1px solid rgba(128,110,90,.3);border-radius:12px}.aj-r small{display:block;opacity:.65;margin-top:2px}.aj-r.ch{border-color:#d9952a;box-shadow:inset 3px 0 0 #d9952a}.aj-r [data-ar]{visibility:hidden}.aj-r.ch [data-ar]{visibility:visible}.aj-r input[type=number]{width:100%}@media(max-width:720px){.aj-r{grid-template-columns:1fr 100px}.aj-r input[type=range]{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
@@ -129,6 +130,7 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
   <button type="button" data-tab="an" aria-pressed="false">Animals</button>
   <button type="button" data-tab="mj" aria-pressed="false">Minijocs</button>
   <button type="button" data-tab="gr" aria-pressed="false">Gràfics</button>
+  <button type="button" data-tab="aj" aria-pressed="false">Ajustos</button>
  </nav>
  <span class="sp"></span>
  <span id="status"></span>
@@ -275,6 +277,9 @@ Cmd/Ctrl + i −: zoom · Cmd/Ctrl+0: tot el mapa" aria-label="Mà"><svg width="
  <p class="note gr-help">Cada element es dibuixa amb el joc mateix. Toca el <b>codi</b> per copiar-lo i digues-me què vols: «millora NIV-ARBRE-PI», «fes més realista POB-CEM»… Toca la foto per veure-la gran.</p>
  <div id="grL" class="gr-l"></div></div>
 <div id="grBig" hidden><div><img id="grBigI" alt=""><p id="grBigT"></p></div></div>
+<div id="pAj" hidden><div class="gr-top"><input id="ajQ" placeholder="Busca un ajust…"><span id="ajSt" class="note"></span><span style="flex:1"></span><button type="button" id="ajAll">Torna-ho tot com era</button><button type="button" id="ajPlay">Prova-ho al joc</button><button type="button" class="pri" id="ajSave">Desa</button></div>
+ <p class="note gr-help">Les xifres de tot el que es va afegint: preus, dies, freqüències i dificultat. Mou la barra o escriu el número. «Prova-ho al joc» l'obre en aquest navegador amb els teus canvis. «Desa» escriu <b>ajustos.json</b> a la carpeta <b>niveles</b>.</p>
+ <div id="ajG" class="gr-g" style="padding:0 16px 10px"></div><div id="ajL"></div></div>
 <div class="wrapH" id="pAn" hidden>
  <aside id="aL"><input id="aQ" placeholder="Busca una raça…"><div id="aList"></div></aside>
  <main id="aM"><div id="aHead"></div><div id="aForm"></div>
@@ -1372,11 +1377,26 @@ $('pInt').addEventListener('change',e=>{const D=e.target.dataset||{},v=e.target.
 addEventListener('keydown',e=>{if($('pInt').hidden||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||''))return;const k=e.key;if((e.metaKey||e.ctrlKey)&&k.toLowerCase()==='z'){e.preventDefault();e.stopImmediatePropagation();$('iUndo').click();return}if(INE.sel<0)return;if(k==='r'||k==='R')inDo('rot');else if(k==='Delete'||k==='Backspace'){e.preventDefault();inDo('del')}else if(/^Arrow/.test(k)){e.preventDefault();const n=e.shiftKey?20:5;inEdit(L=>{const it=L.items[INE.sel];it.x+=k==='ArrowLeft'?-n:k==='ArrowRight'?n:0;it.y+=k==='ArrowUp'?-n:k==='ArrowDown'?n:0})}});
 addEventListener('resize',()=>{if(!$('pInt').hidden&&INE.on)inDraw()});
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;try{localStorage.setItem('gos.admtab',b.dataset.tab)}catch(er){}for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));
- $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';if(b.dataset.tab==='poble')requestAnimationFrame(()=>{if(PB.on){pbSize();pbDraw()}else pbInit()});$('pInt').hidden=b.dataset.tab!=='int';if(b.dataset.tab==='int')requestAnimationFrame(inInit);$('pHist').hidden=b.dataset.tab!=='hist';$('pAn').hidden=b.dataset.tab!=='an';$('pStory').hidden=b.dataset.tab!=='story';$('pMj').hidden=b.dataset.tab!=='mj';$('pGr').hidden=b.dataset.tab!=='gr';if(b.dataset.tab==='gr')grInit();if(b.dataset.tab==='mj')mjInit();if(b.dataset.tab==='story')htInit();if(b.dataset.tab==='an')anInit();if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
+ $('pLv').hidden=b.dataset.tab!=='lv';$('pLv').style.display=b.dataset.tab==='lv'?'':'none';$('pPoble').hidden=b.dataset.tab!=='poble';if(b.dataset.tab==='poble')requestAnimationFrame(()=>{if(PB.on){pbSize();pbDraw()}else pbInit()});$('pInt').hidden=b.dataset.tab!=='int';if(b.dataset.tab==='int')requestAnimationFrame(inInit);$('pHist').hidden=b.dataset.tab!=='hist';$('pAn').hidden=b.dataset.tab!=='an';$('pStory').hidden=b.dataset.tab!=='story';$('pMj').hidden=b.dataset.tab!=='mj';$('pGr').hidden=b.dataset.tab!=='gr';$('pAj').hidden=b.dataset.tab!=='aj';if(b.dataset.tab==='aj')ajInit();if(b.dataset.tab==='gr')grInit();if(b.dataset.tab==='mj')mjInit();if(b.dataset.tab==='story')htInit();if(b.dataset.tab==='an')anInit();if(b.dataset.tab==='hist')hsInit();if(b.dataset.tab==='lv')resize()};
 
 setTool('sel');btns();
 requestAnimationFrame(()=>{resize();boot().then(()=>{fit()})});
 
+// ---------- Ajustos: les xifres del que és nou (la llista la dona el joc mateix) ----------
+const AJX={on:0,L:[],ov:{},g:''};
+async function ajInit(){if(AJX.on)return;AJX.on=1;$('ajSt').textContent='Llegint el joc…';try{const w=await gameFw();AJX.L=JSON.parse(w.eval('ajAdm()'))}catch(e){AJX.on=0;$('ajSt').textContent='No he pogut llegir els ajustos del joc: '+e.message;return}
+ const A=admGet();if(A.aj)AJX.ov=A.aj;else try{const r=await fetch(BASE+'ajustos.json',{cache:'no-store'});if(r.ok)AJX.ov=await r.json()}catch(e){}
+ $('ajQ').oninput=ajDraw;$('ajG').onclick=e=>{const b=e.target.closest('[data-ag]');if(!b)return;AJX.g=b.dataset.ag;ajDraw()};
+ $('ajL').addEventListener('input',e=>{const i=e.target.closest('[data-ai]');if(!i||i.value==='')return;ajSet(i.dataset.ai,+i.value,i)});
+ $('ajL').addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(b){delete AJX.ov[b.dataset.ar];ajKeep();ajDraw()}});
+ $('ajAll').onclick=async()=>{if(!Object.keys(AJX.ov).length){toast('Ja és tot com de sortida');return}if(await askOk('Tornar-ho tot com era?','Es treuran els '+Object.keys(AJX.ov).length+' canvis dels ajustos.','Treu-los')){AJX.ov={};ajKeep();ajDraw()}};
+ $('ajPlay').onclick=()=>{const o=admGet();o.on=true;o.aj=AJX.ov;admSet(o);window.open('index.html?poble=1','_blank')};
+ $('ajSave').onclick=async()=>{const txt=JSON.stringify(AJX.ov,null,1)+'\n';try{const dir=await getDir();if(dir){await writeF(dir,'ajustos.json',txt);toast('Desat a niveles/ajustos.json');return}}catch(e){}download('ajustos.json',txt);toast('Descarregat ajustos.json: posa\'l a la carpeta niveles o envia-me\'l')};ajDraw()}
+function ajKeep(){const o=admGet();o.aj=AJX.ov;admSet(o)}
+function ajSet(id,v,src){const q=AJX.L.find(x=>x.id===id);if(!q||!isFinite(v))return;v=Math.max(q.mn,Math.min(q.mx,v));if(Math.abs(v-q.d)<1e-9)delete AJX.ov[id];else AJX.ov[id]=v;ajKeep();const R=src.closest('.aj-r');for(const i of R.querySelectorAll('[data-ai]'))if(i!==src)i.value=v;R.classList.toggle('ch',id in AJX.ov);ajStat()}
+function ajStat(){const n=Object.keys(AJX.ov).length;$('ajSt').textContent=AJX.L.length+' ajustos'+(n?' · '+n+' canviats':'')}
+function ajDraw(){const G=[...new Set(AJX.L.map(q=>q.g))],q0=$('ajQ').value.trim().toLowerCase();if(!AJX.g)AJX.g=G[0];$('ajG').innerHTML=G.map(g=>`<button type="button" data-ag="${esc(g)}" aria-pressed="${!q0&&g===AJX.g}">${esc(g)}</button>`).join('');
+ const L=AJX.L.filter(q=>q0?(q.l+' '+q.g).toLowerCase().includes(q0):q.g===AJX.g);$('ajL').innerHTML=L.map(q=>{const v=q.id in AJX.ov?AJX.ov[q.id]:q.d;return `<div class="aj-r${q.id in AJX.ov?' ch':''}"><div><b>${esc(q.l)}</b><small>${q0?esc(q.g)+' · ':''}${esc(q.x||'')}${q.x?' · ':''}de sortida: ${q.d}</small></div><input type="range" data-ai="${esc(q.id)}" min="${q.mn}" max="${q.mx}" step="${q.st}" value="${v}" aria-label="${esc(q.l)}"><input type="number" data-ai="${esc(q.id)}" min="${q.mn}" max="${q.mx}" step="${q.st}" value="${v}" aria-label="${esc(q.l)}"><button type="button" data-ar="${esc(q.id)}">Com era</button></div>`}).join('')||'<p class="note" style="padding:0 16px">No hi ha cap ajust amb aquest nom.</p>';ajStat()}
 // ---------- Animals: races de gossos i d'ovelles, amb les seves variants (es desen a animals.json) ----------
 const AN={on:0,base:null,ov:{gos:{},ovella:{}},cur:null,kind:'gos',t:0};
 const EARN=[[0,'Caigudes'],[1,'Doblegades'],[2,'Dretes']],TRN=[['pa','Taca a l\'ull'],['bl','Lista blanca al front'],['sp','Pigues'],['te','Orella trencada'],['ey','Un ull blau'],['eh','Orelles diferents de les de la raça']];
