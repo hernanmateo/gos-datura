@@ -36517,7 +36517,8 @@ function World(){
    if(sdT(b.p[0],b.p[2])>m){const f=sdN(b.p[0],b.p[2]),e=sdT(b.p[0],b.p[2])-m;b.p[0]-=f[0]*e;b.p[2]-=f[1]*e}b.q=s.q;b.v=s.v;b.w=s.w;b.on=1;b.sl=0;b.st=0;W.spawn&&W.spawn(b)}
   W.step();if(W.q.length)return false;const A=B.filter(b=>b.on===1);
   if(W.t<9&&!A.every(b=>b.sl>.12))return false;
-  let bad=0;for(const b of A){const[,m]=faceUp(b.q);if(m<.985||b.p[1]>.62){bad=1;const r=W.rng,c=Math.hypot(b.p[0],b.p[2])||1;b.v=[-b.p[0]/c*(3+r()*5)+(r()-.5)*4,13+r()*7,-b.p[2]/c*(3+r()*5)+(r()-.5)*4];b.w=[(r()-.5)*36,(r()-.5)*36,(r()-.5)*36];b.sl=0}}
+  // un dau recolzat (a la vora o damunt d'un altre) no salta: rellisca i s'acaba de tombar cap a la cara que ja té més amunt
+  let bad=0;for(const b of A){const[,m]=faceUp(b.q);if(m<.985||b.p[1]>.62){bad=1;const r=W.rng,e=1+Math.min(W.nud,8)*.3;let n=b.Y,y=-1;for(const u of [b.X,b.Y,b.Z])if(Math.abs(u[1])>y){y=Math.abs(u[1]);n=u}const s=n[1]<0?-1:1;let hx=0,hz=0;if(sdT(b.p[0],b.p[2])>-1.15){const f=sdN(b.p[0],b.p[2]);hx-=f[0];hz-=f[1]}for(const o of A)if(o!==b){const dx=b.p[0]-o.p[0],dz=b.p[2]-o.p[2],d=Math.hypot(dx,dz);if(d<1.5){hx+=dx/(d+.05)*.8;hz+=dz/(d+.05)*.8}}const l=Math.hypot(hx,hz);if(l<.05){const a=r()*6.283;hx=Math.cos(a);hz=Math.sin(a)}else{hx/=l;hz/=l}const h=(b.p[1]>.62?5+r()*1.6:2.6+r())*e;b.v=[hx*h,(b.p[1]>.62?.5:1.4+r()*.6)*Math.min(e,1.9),hz*h];b.w=[(-n[2]*s*4+(r()-.5)*1.4)*e,(r()-.5)*2,(n[0]*s*4+(r()-.5)*1.4)*e];b.sl=0}}
   if(bad){W.nud++;W.t=0;return false}return true};
  return W}
 // ---------- les jugades: [tipus, valors…]  0 res 1 parella 2 doble 3 trio 4 escala 5 full 6 pòquer 7 repòquer
