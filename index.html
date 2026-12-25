@@ -46549,7 +46549,7 @@ function somCss(){if(document.getElementById('somCss'))return;const s=document.c
 // Unitats: metres i segons. Cada toc és un peu que cau a terra. El cos té un compàs ideal (T) que s'escurça quan agafes velocitat i s'allarga quan et canses:
 // si toques al compàs, empenys; si vas massa de pressa per a les cames, rasques i t'entrebanques; si vas tard, perds embranzida. Els dos alhora: el gest especial (salt, pit a la cinta)
 const ATHP={v0:7.55,ac:5.9,c0:1.88,c1:.253,dg:.8,ve:.6,eu:.15,fd:.1,ftm:.11,ftw:.06,blk:2.3,fr:.1,nul:1,ftr:.035,tol:.84,ajT:.76,ajV:.93,sc:.05,sw:.36,
- cd:1,ch:1,gent:1,hv:.93,hd:.44,hh:1,hb:.78,ljx:28,ljg:9.8,ljk:.0068,ljl:.5,rvD:1};
+ cd:1,ch:1,gent:1,pr0:.9,pr1:.75,pr2:.55,pr3:.3,prk:1,hv:.93,hd:.44,hh:1,hb:.78,ljx:28,ljg:9.8,ljk:.0068,ljl:.5,rvD:1};
 const ATHH=1/240;
 // les proves: el que ve després (1.500 m, perxa, martell, javelina, relleus) s'hi afegeix amb una altra entrada i el seu «step»
 const ATHEV={
@@ -46568,9 +46568,12 @@ function athNew(k,o){o=o||{};const E=ATHEV[k],r=srnd(((o.seed||1)*7919+13)>>>0);
  return G}
 const athE=(G,k,v,c)=>{if(G.ev.length<40)G.ev.push([k,v,c])};
 // el compàs que demana el cos ara mateix
-function athT(G){const R=G.R,P=ATHP;let T=1/(P.c0+P.c1*Math.max(0,R.v));T*=1+P.ftm*R.fat+P.ftw*R.fat*Math.sin(R.wp+R.n*.55);return G.aj?T/P.ajT:T}
+function athT(G){const R=G.R,P=ATHP;let T=1/(P.c0+P.c1*Math.max(0,R.v,R.vr||0));T*=1+P.ftm*R.fat+P.ftw*R.fat*Math.sin(R.wp+R.n*.55);return G.aj?T/P.ajT:T}
 // com de bo és un toc: 1 al punt, i cau cap als costats. Massa aviat no arriba mai a ser bo: per això picar com un boig perd
-function athQ(G,rho){const R=G.R,w=(1-.22*R.fat)*ATHP.tol*(G.aj?1.75:1),d=rho-.94,x=Math.abs(d)/((d<0?.32:.4)*w),z=.14;if(x<=z)return 1;const u=Math.min(1,(x-z)/(1-z)),f=d<0?.42:.4;return 1-(1-f)*u*u*(3-2*u)}
+// quant perdona (G.pr, 0..1, segons la categoria; els bots de prova i els rivals van sense). Si perds el compàs, el cos en guarda el record (R.vr):
+// el ritme que duies continua sent el bo una estona, i tornar-hi és seguir picant igual
+const athTol=G=>(1-.22*G.R.fat)*ATHP.tol*(G.aj?1.75:1)*(1+.4*(G.pr||0));
+function athQ(G,rho){const R=G.R,pr=G.pr||0,w=athTol(G),d=rho-.94,x=Math.abs(d)/((d<0?.32:.4)*w),z=.14;if(x<=z)return 1;const u=Math.min(1,(x-z)/(1-z)),f=(d<0?.42:.4)+.3*pr*Math.max(0,Math.min(1,(rho-.58)/.16));return 1-(1-f)*u*u*(3-2*u)}
 function athFalse(G){athE(G,'fals');G.ph='fals'}
 // un peu a terra (f: 0 esquerre, 1 dret)
 function athTap(G,f){const R=G.R,P=ATHP;
@@ -46579,13 +46582,13 @@ function athTap(G,f){const R=G.R,P=ATHP;
  if(R.fl>0){R.up+=.16;athE(G,'up');return}
  if(R.lk>0){R.st=Math.min(.9,R.st+.05);return}
  if(R.last<0){if(!G.J){G.rt=G.t;if(G.t<P.fr&&P.nul&&!G.aj&&!(typeof ATG==='object'&&ATG&&!ATG.o.champ&&ATG.nf>0)){athFalse(G);return}}R.v=Math.max(R.v,G.J?1.2:P.blk);R.last=f;R.ls=G.t;R.dr=1;R.n=1;R.nq=1;R.q=1;R.rho=1;R.T=athT(G);athE(G,'go',G.rt);athE(G,'step',1);return}
- const same=f===R.last;if(same&&!G.aj){R.st+=P.sw;R.dr*=.55;R.flow*=.6;R.q=0;athE(G,'same');athEnt(G);return}
+ const same=f===R.last;if(same&&!G.aj){const pr=G.pr||0;R.st+=P.sw*(1-.55*pr);R.dr*=.55+.3*pr;R.flow*=.6+.25*pr;R.q=0;athE(G,'same');athEnt(G);return}
  const T=athT(G),rho=(G.t-R.ls)/T;let q=athQ(G,rho);R.rho=rho;
  if(rho<.62)R.st+=P.sc*(.62-rho)/.62*(G.aj?.25:1)*(R.v>1.5?1:.5);else R.st=Math.max(0,R.st-.16*q);
- if(q>.9)R.flow+=(1-R.flow)*.103;else if(q>.7)R.flow*=.985;else R.flow*=.8;
+ if(q>.9)R.flow+=(1-R.flow)*.103;else if(q>.7)R.flow*=.985;else R.flow*=.8+.14*(G.pr||0);
  R.last=same?1-R.last:f;R.ls=G.t;R.dr=q;R.q=q;R.n++;R.nq+=q;if(q>.9)R.gd++;R.T=athT(G);athE(G,'step',q);if(R.st>=1)athEnt(G)}
-function athEnt(G){const R=G.R;if(R.st<1)return;const now=G.t;R.st=.35;R.flow=0;if(R.v>4.2&&R.ltr!=null&&now-R.ltr<2.4){R.ltr=null;athFall(G,'tr')}else{R.ltr=now;R.lk=.42;R.v*=.74;R.dr=.2;athE(G,'trip')}}
-function athFall(G,why){const R=G.R;R.fw=why;R.fl=1;R.ft=0;R.up=0;R.fv=R.v;R.v*=.62;R.dr=0;R.st=0;R.flow=0;R.lk=0;athE(G,'fall',why)}
+function athEnt(G){const R=G.R;if(R.st<1)return;const now=G.t;R.st=.35;R.flow=0;if(R.v>4.2&&R.ltr!=null&&now-R.ltr<2.4){R.ltr=null;athFall(G,'tr')}else{R.ltr=now;{const pr=G.pr||0;R.lk=.42-.18*pr;R.v*=.74+.14*pr}R.dr=.2;athE(G,'trip')}}
+function athFall(G,why){const R=G.R;R.fw=why;R.fl=1;R.ft=0;R.up=0;R.fv=R.v;R.v*=.62;R.vr=0;R.dr=0;R.st=0;R.flow=0;R.lk=0;athE(G,'fall',why)}
 // els dos alhora
 function athBoth(G){const R=G.R,E=G.E;if(G.ph!=='run'||G.fin||R.fl>0||R.lk>0)return;
  if(G.J){athPlant(G);return}
@@ -46625,7 +46628,7 @@ function athStep(G,dt){const R=G.R,P=ATHP,E=G.E,rdt=dt;dt*=G.slow;G.T+=rdt;
   if(s>=1){R.air=0;R.y=0;R.ls=G.t;R.last=1-R.last;R.dr=.9;R.T=athT(G);athE(G,'cau',R.ak)}}
  else{R.lk=Math.max(0,R.lk-dt);const u=(G.t-R.ls)/Math.max(.05,R.T),ac=u<1.1?1:Math.max(0,1-(u-1.1)*3),pu=R.dr*ac;let V=P.v0*(E.hur?P.hv:1)*(1+.1*R.flow+P.ftr*G.tr)*(1-P.fd*R.fat*(1-.15*G.tr))*(1+.004*G.w)*(G.aj?P.ajV:1);
   // massa aviat: empenys menys i la punta és més baixa, però no et frena. Tard: el peu cau endavant i fa de fre
-  const er=R.rho<.94,Ve=er?V*(P.ve+(1-P.ve)*R.dr):V,dg=er&&u<1.1?0:P.dg*(1-pu)*(u>1.6?1.6:1);const a=(R.v<Ve?pu*P.ac*(1-R.v/Ve):-(R.v-Ve)*1.1)-R.v*dg;R.v=Math.max(0,R.v+a*dt);
+  const er=R.rho<.94,Ve=er?V*(P.ve+(1-P.ve)*R.dr):V,dg=er&&u<1.1?0:P.dg*(1-.55*(G.pr||0))*(1-pu)*(u>1.6?1.6:1);const a=(R.v<Ve?pu*P.ac*(1-R.v/Ve):-(R.v-Ve)*1.1)-R.v*dg;R.v=Math.max(0,R.v+a*dt);if(G.pr)R.vr=Math.max(R.v,(R.vr||0)-(1.7-1.1*G.pr)*dt);
   const rel=R.v/P.v0;R.en-=dt*P.eu*rel*rel*rel*(1.25-.4*R.flow-.12*G.tr);if(R.en<=0)R.fat=Math.min(1,R.fat+dt/3.4);
   if(R.dip>=0){const d=G.t-R.dip;R.chest=d<.13?.4*d/.13:d<.3?.4:Math.max(0,.4-(d-.3)*1.6);if(d>.34){R.v*=1-1.5*dt}}
   R.x+=R.v*dt;if(R.v>R.vm)R.vm=R.v;
@@ -47216,7 +47219,7 @@ function athLoadScene(A,then){const v=$('athVe');v.className='on';v.firstChild.t
 const athStv=()=>{try{return athSt()}catch(e){return 1}};
 // comença (o torna a començar) una cursa
 function athGo(){const A=ATG,E=ATHEV[A.ev],o=A.o,U=athUi(),S=athSto();A.run=(A.run||0)+1;const seed=o.seed!=null?o.seed+(E.kind==='jump'?A.try*101:0):((Date.now()/1000|0)*31+A.run*77)%1e6|0;A.seed=seed;A.aj=o.aj!=null?o.aj:U.aj?1:0;
- A.G=athNew(A.ev,{seed,aj:A.aj,tr:S.tr});A.bf=A.bot?athBot(A.G,A.bot,seed):null;A.ts=1;A.dt=0;A.fin=0;A.c=0;A.cs=A.cs||null;A.q.length=0;A.br=null;A.fg=null;A.lt=null;A.tp='';A.gs=[];A.flash=0;A.order=[];A.brk=0;A.exc=0;A.mk.length=0;A.puf=0;A.hint=0;for(const f of A.fx)f.t=9;
+ A.G=athNew(A.ev,{seed,aj:A.aj,tr:S.tr});A.G.pr=Math.max(0,Math.min(1,ATHP['pr'+Math.min(3,o.cat|0)]*ATHP.prk));A.bf=A.bot?athBot(A.G,A.bot,seed):null;A.ts=1;A.dt=0;A.fin=0;A.c=0;A.cs=A.cs||null;A.q.length=0;A.br=null;A.fg=null;A.lt=null;A.tp='';A.gs=[];A.flash=0;A.order=[];A.brk=0;A.exc=0;A.mk.length=0;A.puf=0;A.hint=0;for(const f of A.fx)f.t=9;
  if(!A.LQ)A.LQ=athLook('quim','atletisme');
  // en tornar-hi, els rivals són els mateixos: la revenja és amb ells
  if(E.kind==='run'){const n=E.lanes-1;A.R=athRivals(A.ev,A.cat,n,seed,o.rivals||A.ids);A.ids=A.ids||A.R.map(q=>q.id);A.R.forEach((R,i)=>{const L=A.lk&&A.lk[R.id];if(L)Object.assign(R,L);else{Object.assign(R,athRvLook(R,i));(A.lk=A.lk||{})[R.id]={S:R.S,L:R.L}}R.x=0;R.v=0;R.fin=0});{const rf=S.b[A.ev]||ATHMED[A.ev][1],q=A.R.slice().sort((a,b)=>Math.abs(a.m-rf)-Math.abs(b.m-rf));q.forEach((R,i)=>{R.z=athLaneZ(ATHLN[i]);R.f=Math.max(.25,Math.min(1.3,.58+(R.m-rf)/rf*2.4));R.k=.048+.012*((R.wp*7)%1)});A.R=q}if(E.mid){A.tch=0;A.gt=0;A.tb=0;athMidNew(A.G,A.R.slice(),A.cat);if(!A.LH)A.LH=athLook(athLlebre(A),'atletisme',{K:{c1:'#f4efe2',c2:'#d9a441',sho:'#d9a441'},num:'0'})}if(E.rel){A.c0k=0;athRelSet(A,A.G)}}else{A.R=[];if(!A.VR){A.VR=athRivals(A.ev,A.cat,5,o.seed!=null?o.seed:seed,o.rivals);A.VR.forEach((R,i)=>Object.assign(R,athRvLook(R,i)));A.WB=Math.max(...A.VR.map(R=>R.m))}A.cv=null;A.cx=0;A.wt=0;A.fu=0}
@@ -47407,7 +47410,7 @@ function athRing(g,x,y,r,u,n,al){const k=u<=1?1+1.15*(1-Math.max(-.1,u)):Math.ma
 function athPeu(g,i,x,y,s,c){g.save();g.translate(x,y);g.scale((i?1:-1)*s,s);g.rotate(.12);g.fillStyle=c;g.fill(athSole);g.restore()}
 // ---- la barra: de la tortuga (a poc a poc) a la llebre (de pressa), en passes per segon. La zona d'or és el compàs que demana el cos ara, i va cap a la llebre a mesura que agafes velocitat; l'agulla és el teu
 const ATHB0=2.05,ATHB1=4.95;
-function athBarStep(A,dt){const G=A.G,R=G.R,B=A.br||(A.br={z:2.9,n:ATHB0,w0:.3,w1:.3,q:0,i:0,pi:0,ln:0,lt:0,k:0,to:0,ho:0}),T=Math.max(.06,athT(G)),w=(1-.22*R.fat)*ATHP.tol*(A.aj?1.75:1);let z=1/(T*.94),n=B.n;
+function athBarStep(A,dt){const G=A.G,R=G.R,B=A.br||(A.br={z:2.9,n:ATHB0,w0:.3,w1:.3,q:0,i:0,pi:0,ln:0,lt:0,k:0,to:0,ho:0}),T=Math.max(.06,athT(G)),w=athTol(G);let z=1/(T*.94),n=B.n;
  if(A.le&&!A.le.k){const u=Math.min(1,A.le.n/9);z=2.75+1.15*u;n=A.le.n<1?ATHB0:z*(1+.03*Math.sin(A.le.n*2.1))}
  else if(G.ph!=='run'||R.last<0){n=ATHB0;z=2.85;B.ln=0}
  else{if(R.n!==B.ln){if(B.ln>0&&!R.air){const d=G.t-B.lt;if(d>.03&&d<1.2){B.pi=B.i||d;B.i=d}}B.ln=R.n;B.lt=G.t}const el=G.t-B.lt,d=B.i?.66*B.i+.34*B.pi:0;n=d?1/Math.max(d,R.air||R.lk>0||R.fl>0?0:el>d*1.12?el:0):2.75}
@@ -47424,7 +47427,7 @@ function athHare(g,x,y,s){const f=()=>s?g.stroke():g.fill();g.beginPath();g.elli
 function athTort(g,x,y,s){const f=()=>s?g.stroke():g.fill();g.beginPath();g.arc(x,y+4,8,Math.PI,TAU);g.closePath();f();g.beginPath();g.ellipse(x+10.500,y+1,3.100,2.500,-.3,0,TAU);f();g.beginPath();g.roundRect(x-6.500,y+3.500,3.600,4.200,1.300);f();g.beginPath();g.roundRect(x+2.800,y+3.500,3.600,4.200,1.300);f()}
 // un dit que ensenya: baixa, toca i s'aixeca. p: 0 enlaire, 1 a sobre
 function athDit(g,x,y,p,al){g.save();g.translate(x+10,y+16+(1-p)*30);g.rotate(-.30);const s=1-.06*p;g.scale(s,s);g.globalAlpha=al;g.lineJoin='round';const f=()=>{g.beginPath();g.roundRect(-9,-14,18,62,9);g.roundRect(7,20,16,34,8);g.roundRect(20,25,14,30,7);g.roundRect(-9,30,44,44,16);g.roundRect(-24,34,30,17,8.5)};g.strokeStyle='rgba(34,20,12,.55)';g.lineWidth=6;f();g.stroke();g.fillStyle='#fffaf0';f();g.fill();g.restore();g.globalAlpha=1}
-function athMans(g,A,tm){if(A.G.E.th==='mar'){athDialG(g,A,tm);return}const G=A.G,R=G.R,J=G.J,Z=A.zn,P=A.pd,le=A.le,run=G.ph==='run'&&!A.fin,air=J&&J.ph!=='run',T=R.last<0?.5:Math.max(.06,athT(G)),win=.14*ATHP.tol*(A.aj?1.75:1)*(1-.22*R.fat)*.36/.94+.045;
+function athMans(g,A,tm){if(A.G.E.th==='mar'){athDialG(g,A,tm);return}const G=A.G,R=G.R,J=G.J,Z=A.zn,P=A.pd,le=A.le,run=G.ph==='run'&&!A.fin,air=J&&J.ph!=='run',T=R.last<0?.5:Math.max(.06,athT(G)),win=.14*athTol(G)*.36/.94+.045;
  let nx=-1,u=0;if(le){nx=le.k?-1:le.n%2;u=le.u}else if(run&&!R.air&&!(R.fl>0)&&!(R.lk>0)&&!air){if(R.last<0){nx=0;u=1}else{nx=1-R.last;u=(G.t-R.ls)/(T*.94)}}
  const mg=le&&le.k?ATHSX:athMig(A),busy=mg&&!J&&mg.k==='salt'&&mg.u>.55?1:0;
  // ---- els dos peus: rodons i petits; al que toca, un cercle prim que es tanca
@@ -48024,7 +48027,7 @@ if(!athCmpg())setTimeout(()=>{if(!athCmpg())setTimeout(athCmpg,2500)},0);else se
 UNL.ath={c:()=>athSt()>=1,h:'ath',l:['remei','quim','remei','quim','remei']};
 // ---------- admin i Mode proves ----------
 function athAJ(){const g='Jocs del Pirineu: córrer i saltar',e='Jocs del Pirineu: estadi',m='Jocs del Pirineu: marques',o=[];
- for(const [k,l,a,b,s,x] of [['v0','Velocitat màxima d’en Quim',5,11,.05,'m/s; 7,55 = 13,7 s amb un compàs perfecte'],['ac','Força a cada passa',2,12,.1],['c0','Compàs a la sortida',1.5,4,.05,'passes per segon, quiet'],['c1','Compàs: quant s’accelera amb la velocitat',.2,.8,.01],['tol','Marge del compàs',.4,2,.02,'més gran, més fàcil'],['ve','Penalització de picar massa de pressa',.3,1,.02,'1 = cap'],['sc','Entrebancs per picar massa de pressa',0,.3,.01],['fd','Cansament: velocitat que perd al final',0,.3,.01],['ajT','Ajuda: compàs més lent',.5,1,.02],['ajV','Ajuda: velocitat màxima',.7,1.1,.01],['ftr','Entrenament: el que millora com a molt',0,.12,.005],['hd','Tanques: durada del salt',.3,.7,.01],['ljk','Llargada: velocitat que perd per grau',.002,.015,.0002],['ljl','Llargada: el que donen les cames',0,1.2,.02,'metres'],['mcs','1.500: ritme que aguanta tot sol',3.6,5.4,.02,'m/s'],['mw0','1.500: reserva de forces',40,200,2,'metres'],['mdr','1.500: el que estalvia anar arrecerat',0,.15,.002],['mkv','1.500: velocitat de l’atac',1,3.5,.05,'m/s de més'],['mh0','1.500: ritme de la llebre, poble',3.8,5.4,.02,'m/s'],['mh1','1.500: ritme de la llebre, comarcal',3.8,5.4,.02,'m/s'],['mh2','1.500: ritme de la llebre, nacional',3.8,5.6,.02,'m/s'],['mh3','1.500: ritme de la llebre, internacional',3.8,5.8,.02,'m/s'],['rgw','Relleus: marge per passar el testimoni',.1,.8,.02,'metres'],['rdr','Relleus: distància a què cau a terra',1.2,2.4,.05,'metres'],['rpk','Relleus: el que es triga a recollir-lo',.8,4,.1,'segons'],['jvT','Javelina: durada de les tres passes',.7,1.4,.02,'segons'],['jvq','Javelina: marge per deixar anar',.06,.35,.01,'més gran, més fàcil'],['jvw','Javelina: el que dona el braç',4,12,.1],['mrK','Martell: força del dit',2,6,.1],['mrs0','Martell: marge davant de la bola',.25,1,.02,'més gran, més fàcil'],['mri','Martell: irregularitat que perdona',.1,.6,.01],['mrr','Martell: el que estira qui no mira la bola',0,.8,.02],['mrm','Martell: obertura de l’arc d’or',.3,1.1,.02,'radiants a banda i banda'],['mrv','Martell: distància',1.4,2.6,.02],['fr','Sortida nul·la per sota de',0,.2,.01,'segons'],['nul','Sortides nul·les (0 no, 1 sí)',0,1,1],['cd','Càmera: distància',.6,1.6,.05,'1 = la de sempre'],['ch','Càmera: alçada',.5,1.8,.05],['gent','Públic: quanta gent hi ve',0,1.4,.1]].filter(([k])=>(ATHEV.m1500.on||!/^(mcs|mw0|mdr|mkv|mh\d)$/.test(k))&&(ATHEV.rel.on||!/^r(gw|dr|pk)$/.test(k))))o.push(['ath.'+k,g,l,()=>[ATHP,k],a,b,s,x||'']);
+ for(const [k,l,a,b,s,x] of [['v0','Velocitat màxima d’en Quim',5,11,.05,'m/s; 7,55 = 13,7 s amb un compàs perfecte'],['ac','Força a cada passa',2,12,.1],['c0','Compàs a la sortida',1.5,4,.05,'passes per segon, quiet'],['c1','Compàs: quant s’accelera amb la velocitat',.2,.8,.01],['tol','Marge del compàs',.4,2,.02,'més gran, més fàcil'],['prk','Quant perdona si perds el ritme (tot)',0,1.1,.05,'0 = gens, com abans'],['pr0','Perdona: Poble',0,1,.05],['pr1','Perdona: Comarcal',0,1,.05],['pr2','Perdona: Nacional',0,1,.05],['pr3','Perdona: Món',0,1,.05],['ve','Penalització de picar massa de pressa',.3,1,.02,'1 = cap'],['sc','Entrebancs per picar massa de pressa',0,.3,.01],['fd','Cansament: velocitat que perd al final',0,.3,.01],['ajT','Ajuda: compàs més lent',.5,1,.02],['ajV','Ajuda: velocitat màxima',.7,1.1,.01],['ftr','Entrenament: el que millora com a molt',0,.12,.005],['hd','Tanques: durada del salt',.3,.7,.01],['ljk','Llargada: velocitat que perd per grau',.002,.015,.0002],['ljl','Llargada: el que donen les cames',0,1.2,.02,'metres'],['mcs','1.500: ritme que aguanta tot sol',3.6,5.4,.02,'m/s'],['mw0','1.500: reserva de forces',40,200,2,'metres'],['mdr','1.500: el que estalvia anar arrecerat',0,.15,.002],['mkv','1.500: velocitat de l’atac',1,3.5,.05,'m/s de més'],['mh0','1.500: ritme de la llebre, poble',3.8,5.4,.02,'m/s'],['mh1','1.500: ritme de la llebre, comarcal',3.8,5.4,.02,'m/s'],['mh2','1.500: ritme de la llebre, nacional',3.8,5.6,.02,'m/s'],['mh3','1.500: ritme de la llebre, internacional',3.8,5.8,.02,'m/s'],['rgw','Relleus: marge per passar el testimoni',.1,.8,.02,'metres'],['rdr','Relleus: distància a què cau a terra',1.2,2.4,.05,'metres'],['rpk','Relleus: el que es triga a recollir-lo',.8,4,.1,'segons'],['jvT','Javelina: durada de les tres passes',.7,1.4,.02,'segons'],['jvq','Javelina: marge per deixar anar',.06,.35,.01,'més gran, més fàcil'],['jvw','Javelina: el que dona el braç',4,12,.1],['mrK','Martell: força del dit',2,6,.1],['mrs0','Martell: marge davant de la bola',.25,1,.02,'més gran, més fàcil'],['mri','Martell: irregularitat que perdona',.1,.6,.01],['mrr','Martell: el que estira qui no mira la bola',0,.8,.02],['mrm','Martell: obertura de l’arc d’or',.3,1.1,.02,'radiants a banda i banda'],['mrv','Martell: distància',1.4,2.6,.02],['fr','Sortida nul·la per sota de',0,.2,.01,'segons'],['nul','Sortides nul·les (0 no, 1 sí)',0,1,1],['cd','Càmera: distància',.6,1.6,.05,'1 = la de sempre'],['ch','Càmera: alçada',.5,1.8,.05],['gent','Públic: quanta gent hi ve',0,1.4,.1]].filter(([k])=>(ATHEV.m1500.on||!/^(mcs|mw0|mdr|mkv|mh\d)$/.test(k))&&(ATHEV.rel.on||!/^r(gw|dr|pk)$/.test(k))))o.push(['ath.'+k,g,l,()=>[ATHP,k],a,b,s,x||'']);
  for(const i of [1,2,3]){o.push(['ath.preu'+i,e,'Fase '+i+': preu',()=>[EQN['at'+i],'c'],100,20000,100,'monedes de l’Ajuntament'],['ath.dies'+i,e,'Fase '+i+': dies d’obra',()=>[EQN['at'+i],'d'],1,40,1],['ath.mant'+i,e,'Fase '+i+': manteniment al dia',()=>[EQN['at'+i],'mt'],0,30,1])}
  for(const ev in ATHMED)if(ATHEV[ev]&&ATHEV[ev].on)['or','plata','bronze'].forEach((n,i)=>o.push(['ath.md.'+ev+i,m,({m100:'100 m',h110:'110 m tanques',llar:'Llargada',jav:'Javelina',mar:'Martell',m1500:'1.500 m',rel:'Relleus'})[ev]+': '+n,()=>[ATHMED[ev],i],1,ev==='m1500'?600:120,.05,athMaxi(ev)?'metres':'segons']));
  ['poble','comarcal','nacional','internacional'].forEach((n,c)=>['el més fluix','el més fort'].forEach((l,i)=>o.push(['ath.sk'+c+i,m,'Rivals ('+n+'): '+l,()=>[ATHSK[c],i],0,1,.01,'0 a 1'])));return o}
