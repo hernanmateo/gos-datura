@@ -46914,7 +46914,7 @@ function athAtlas(){const c=gaCv(1024,1024),g=c.getContext('2d');g.fillStyle='#f
  const B=[['JOCS DEL PIRINEU','#3c566f','#f6ecd2'],['PINSOS L\'OVELLA COIXA','#d9bd7a','#4a2c16'],['LA PASSA CURTA','#e9e0ca','#2c3648'],['COLLA DEL GENOLL','#8f4436','#fbf0d8'],['FORMATGE DE DIJOUS','#5c7a56','#fbf4dc'],['AMUNT, QUE FA BAIXADA','#a2563e','#fbf0d8'],['LLANA SENSE PRESSA','#ddcfa8','#3c5a34'],['L\'ERMITÀ CORRE SOL','#5f7682','#f6ecd2']];
  B.forEach(([s,a,b],i)=>{const x=i%4*256,y=128+(i>>2)*64;g.fillStyle=a;g.fillRect(x,y,256,64);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x,y,256,3);fit(s,x,y,256,64,b,34)});
  for(let i=0;i<8;i++){const x=i*128;g.fillStyle='#000';g.fillRect(x,256,128,128);fit(String(i+1),x,256,128,128,'#fff',124)}
- g.fillStyle='#f3ead4';g.fillRect(0,384,512,128);g.fillStyle='#a8392c';g.fillRect(0,384,512,10);g.fillRect(0,502,512,10);fit('ARRIBADA',0,384,512,128,'#8a2c20',84);for(let i=0;i<5;i++){const x=i%4*256,y=512+(i>>2)*128;g.fillStyle='#000';g.fillRect(x,y,256,128);fit(String(i*10+10),x,y,256,128,'#fff',126)}return c}
+ g.fillStyle='#f3ead4';g.fillRect(0,384,512,128);g.fillStyle='#a8392c';g.fillRect(0,384,512,10);g.fillRect(0,502,512,10);fit('ARRIBADA',0,384,512,128,'#8a2c20',84);for(let i=0;i<9;i++){const x=i%4*256,y=512+(i>>2)*128;g.fillStyle='#000';g.fillRect(x,y,256,128);fit(String(i*10+10),x,y,256,128,'#fff',126)}return c}
 // l: nivell (1 terra i corda, 2 pista bona, 3 grada i focus) · env: llum i estació
 function athWorld(l,env,o){o=o||{};const M=rcMesh(),r=srnd(4021),D=ATHD,se=env.se,sn=env.sn,H=rcHex,ST=o.st||D.st,W={M,lights:[],foc:l>2,gent:[],ofi:[],arb:[],omb:[],sc:[-6,0,-6],sr:[92,60]},w1=[1,1,1];r();
  const nz=(x,z)=>rcNz(x,z);let G=(x,z)=>{const d=Math.hypot(Math.max(0,Math.abs(x+8)-84),Math.max(0,Math.abs(z+4)-44)),k=Math.min(1,d/60);return k*k*(3-2*k)*((nz(x*.018+3,z*.018)-.42)*22+Math.max(0,d-60)*.10+(nz(x*.06,z*.06)-.5)*3)+(d>0?0:0)};
@@ -46945,6 +46945,11 @@ function athWorld(l,env,o){o=o||{};const M=rcMesh(),r=srnd(4021),D=ATHD,se=env.s
  // ---- tacs de sortida
  if(o.oval)athOvW({M,W,H,per,r,wh,D0:o.oval});
  if(!o.jump&&!o.oval)for(let i=1;i<=6;i++){const z=athLaneZ(i);if(ATB&&ATB.tacs){for(const t of ATB.tacs.peus){const a=-(90-t.p)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);M.m=[ca,-sa,0,0,sa,ca,0,0,0,0,1,0,ST+t.z,t.y,z-t.x,1];M.box(-.045,0,-.058,.045,.205,.116,H('#b8432f'),13);M.m=null;M.cy([ST+t.z-.16,.03,z-t.x],[ST+t.z-.06,.10,z-t.x],.014,.014,5,[.55,.56,.58],5)}M.box(ST-1.15,0,z-.03,.85,.03,.06,[.5,.51,.53],5)}else{for(const [x,q,h,c] of [[-.66,-.10,.17,'#b8432f'],[-1.10,.10,.19,'#b8432f']]){const a=.86,ca=Math.cos(a),sa=Math.sin(a);M.m=[ca,-sa,0,0,sa,ca,0,0,0,0,1,0,ST+x+.02,.02,z+q,1];M.box(-.035,.0,-.062,.035,h+.05,.124,H(c),13);M.box(-.005,.02,-.054,.008,h+.01,.108,[.20,.20,.22],11);M.m=null;M.cy([ST+x+.10,.04,z+q],[ST+x+.02,h*.62,z+q],.014,.014,5,[.55,.56,.58],5)}M.box(ST-1.24,.02,z-.03,1.0,.03,.06,[.5,.51,.53],5)}}
+ // ---- tot el que passa a prop quan corres: marques de colors als carrers, cartells de metres, fanions i gent asseguda arran de pista
+ if(!o.jump&&!o.oval&&!o.podi){const cm=[[.93,.92,.88],[.94,.78,.30],[.42,.62,.78]];for(let k=1;k<Math.floor((D.fi-ST)/2.5);k++){const x=ST+k*2.5,c=cm[k%4===0?1:k%4===2?2:0];if((k*2.5)%10===0)continue;for(let i=1;i<=6;i++){const z=athLaneZ(i),w=k%2?.07:.13;for(const s of [-1,1])flat(x-.028,z+s*(D.L*.5-.09)-w/2,x+.028,z+s*(D.L*.5-.09)+w/2,.027,c,13)}}
+  for(let d=10;d<=90;d+=10){const x=ST+d,z=zi+1.25;if(x>D.fi-4)continue;const i=d/10-1,u=i%4*.25,v=.5+(i>>2)*.125;M.box(x-.03,.0,z-.50,.06,.56,1.0,[.13,.14,.17],13);M.f([[x-.035,.06,z-.46],[x-.035,.06,z+.46],[x-.035,.52,z+.46],[x-.035,.52,z-.46]],[1,1,1],34,[[u,v+.125],[u+.25,v+.125],[u+.25,v],[u,v]])}
+  for(let x=ST+5;x<D.fi-3;x+=10){const z=zi+1.35,c=[H('#b8412f'),H('#e0b04a'),H('#3f6a8a')][((x-ST)/10|0)%3];M.cy([x,-.05,z],[x,.95,z],.014,.011,5,[.88,.88,.84],5);for(const k of [0,1]){const q=[[x,.60,z],[x+.02,.66,z+.40],[x+.02,.80,z+.40],[x,.92,z]];M.f(k?[q[1],q[0],q[3],q[2]]:q,c,17)}}
+  for(let x=ST+2;x<D.fi-4;x+=3.1){if(r()<.35)continue;per(x,.02,zi+2.0+r()*.5,0,r()<.72?1:0,.98)}}
  // ---- gent del públic: siluetes senceres però senzilles, mai a prop de la càmera
  const N=o.crowd==null?1:o.crowd,wd=H('#9a7448'),wd2=H('#6e4e30'),st=[.62,.64,.66],zS=zo-3.35;
  // ---- la tanca i les pancartes de davant del públic
@@ -47216,7 +47221,7 @@ function athGo(){const A=ATG,E=ATHEV[A.ev],o=A.o,U=athUi(),S=athSto();A.run=(A.r
  // en tornar-hi, els rivals són els mateixos: la revenja és amb ells
  if(E.kind==='run'){const n=E.lanes-1;A.R=athRivals(A.ev,A.cat,n,seed,o.rivals||A.ids);A.ids=A.ids||A.R.map(q=>q.id);A.R.forEach((R,i)=>{const L=A.lk&&A.lk[R.id];if(L)Object.assign(R,L);else{Object.assign(R,athRvLook(R,i));(A.lk=A.lk||{})[R.id]={S:R.S,L:R.L}}R.x=0;R.v=0;R.fin=0});{const rf=S.b[A.ev]||ATHMED[A.ev][1],q=A.R.slice().sort((a,b)=>Math.abs(a.m-rf)-Math.abs(b.m-rf));q.forEach((R,i)=>{R.z=athLaneZ(ATHLN[i]);R.f=Math.max(.25,Math.min(1.3,.58+(R.m-rf)/rf*2.4));R.k=.048+.012*((R.wp*7)%1)});A.R=q}if(E.mid){A.tch=0;A.gt=0;A.tb=0;athMidNew(A.G,A.R.slice(),A.cat);if(!A.LH)A.LH=athLook(athLlebre(A),'atletisme',{K:{c1:'#f4efe2',c2:'#d9a441',sho:'#d9a441'},num:'0'})}if(E.rel){A.c0k=0;athRelSet(A,A.G)}}else{A.R=[];if(!A.VR){A.VR=athRivals(A.ev,A.cat,5,o.seed!=null?o.seed:seed,o.rivals);A.VR.forEach((R,i)=>Object.assign(R,athRvLook(R,i)));A.WB=Math.max(...A.VR.map(R=>R.m))}A.cv=null;A.cx=0;A.wt=0;A.fu=0}
  // el fantasma: la teva millor cursa
- const gh=!A.o.champ&&S.gh[A.ev];A.gh=E.kind==='run'&&gh&&gh.length>20?{d:gh,x:0,v:0}:null;A.cam.on=0;A.cam.tr=0;A.card=null;$('athCard').hidden=true;$('athCard').classList.remove('res');athTip('');if(A.E)athMen(A)}
+ const gh=!A.o.champ&&S.gh[A.ev];A.gh=E.kind==='run'&&gh&&gh.length>20?{d:gh,x:0,v:0}:null;A.cam.on=0;A.cam.va=null;A.cam.tr=0;A.card=null;$('athCard').hidden=true;$('athCard').classList.remove('res');athTip('');if(A.E)athMen(A)}
 function athClose(ok){const A=ATG;if(!A)return;cancelAnimationFrame(A.raf);athSndStop(A);athWooshStop(A);A.off=1;ATG=null;if(A.E){A.E.end();A.E=null}$('athVe').className='';$('athPod').hidden=true;if(A.pod){const h=$('athHu');$('athScr').classList.remove('on');document.body.classList.remove('athOn');$('athCv').width=$('athCv').height=h.width=h.height=2;try{A.pod.done()}catch(e){console.error(e)}return}$('athScr').classList.remove('on');document.body.classList.remove('athOn');for(const k of ['athCv','athHu'])$(k).width=$(k).height=2;$('athCard').hidden=true;try{if(A.o.onEnd&&!A.sent&&(ok||!A.o.qt)){A.sent=1;A.o.onEnd(ok?A.val:null,A.extra||null)}}catch(e){console.error(e)}try{if(A.o.menu)openAth()}catch(e){}}
 function athTip(k,v,s){const A=ATG,e=$('athTip');if(!k){A.tp='';A.tpt=0;e.classList.remove('on');return}if(A.tp===k)return;A.tp=k;e.textContent=t(k,v);e.classList.add('on');A.tpt=s||2.4}
 function athLoop(now){const A=ATG;if(!A)return;A.raf=requestAnimationFrame(athLoop);let dt=A.last?Math.min(.1,(now-A.last)/1000):.016;A.last=now;
@@ -47239,7 +47244,7 @@ function athEvt(k,v,c){const A=ATG,G=A.G,R=G.R;if(G.E.th&&athEvtL(A,G,k,v))retur
  else if(k==='gun'){athSnd('tret');fxHx('athgun');A.smk=1;A.shk=athRM()?0:.2;A.flash=athRM()?0:.08}
  else if(k==='fals'){athSnd('tret');athSnd('xiu');fxHx('mal');A.fin=1;A.ph2=0;A.fals=1;athTip('ath.fals',null,3);setTimeout(()=>{if(ATG===A&&A.fals&&!A.off){A.fals=0;if(A.o.champ){A.nf=(A.nf||0)+1;if(A.nf>1){A.val=null;athCardEnd(null);return}}else A.nf=1;/* entrenant, la segona sortida ja no pot ser nul·la: qui pica amb nervis no hi queda encallat */athGo()}},2100)}
  else if(k==='step'){const q=v;R.sd=(R.sd||0)+1;if(q>.9){athSnd('pas',1);athSnd('bo',R.flow);fxHx('athp1')}else if(q>.6){athSnd('pas',.8);fxHx('athp2')}else{athSnd('ras');fxHx('athras')}
-  athTick(R.rho,q);athFb(A,R.last,R.n<2?1:q,R.rho<.94);if(q>.9)A.push=Math.min(1,(A.push||0)*.4+.8);const f=R.last?-.1:.1;for(let i=0;i<(q>.9?2:q>.6?2:4);i++)athFx(R.x-.1,.04,f,-R.v*.12-Math.random()*.8,.5+Math.random()*1.1,(Math.random()-.5)*.5,q>.9?0:1);
+  athTick(R.rho,q);athFb(A,R.last,R.n<2?1:q,R.rho<.94);if(q>.9)A.push=Math.min(1,(A.push||0)*.4+.8);if(q<=.6)for(let i=0;i<3;i++)athFx(R.x-.1,.04,R.last?-.1:.1,-R.v*.12-Math.random()*.8,.5+Math.random()*1.1,(Math.random()-.5)*.5,1);
   if(R.n%4===0&&(R.fat>.15||A.se==='hivern'))athSnd('ale',.4+R.fat);
   if(!A.o.champ&&!A.bot&&R.v>2.5&&R.n>8){if(R.rho<.62){A.er=(A.er||0)+1;if(A.er>7){A.er=0;athTip('ath.tip.fast')}}else if(R.rho>1.4){A.la=(A.la||0)+1;if(A.la>5){A.la=0;athTip('ath.tip.slow')}}else{A.er=Math.max(0,(A.er||0)-1);A.la=Math.max(0,(A.la||0)-1)}}}
  else if(k==='go'){if(!G.J){A.rtS=1.4}}
@@ -47298,7 +47303,8 @@ function athMen(A){const G=A.G;A.QM=athMn(A,'quim',A.LQ,1);for(const R of A.R){R
 // ---------- postures ----------
 const athSp=v=>Math.max(0,Math.min(1,v/7.6));
 // corrent, frenant, caminant i quiet: el mateix per a tothom. d: metres fets en aquest fotograma
-function athMove(q,v,d,dt,x,fat,w){const o=q.o,n5=athV5();o.vell=q.ve;o.pit=o.ent=o.ult=o.drv=0;o.maluc=0;if(v>(n5?.25:1.9)){athVel(q,v);o.fat=fat;o.brk=q.brk&&v>1.2?Math.min(1,(v-1.2)/2.5):0;o.ln=n5||!q.brk?0:-9*Math.min(1,o.sp*2);if(n5&&v<1.7){o.maluc=athSm(1.7,1.0,v);o.bufa=.8}athCyc(q,'cursa',d);ATB.go(q.f,'cursa',q.c,o,dt,w||(n5?26:22));q.st=0;return 1}
+const athSo=(o,k,v,dt,r)=>{o[k]=(o[k]||0)+(v-(o[k]||0))*Math.min(1,dt*(r||6))};
+function athMove(q,v,d,dt,x,fat,w){const o=q.o,n5=athV5();o.vell=q.ve;o.ent=o.ult=0;athSo(o,'pit',0,dt,5);athSo(o,'drv',0,dt,5);o.maluc=0;if(v>(n5?.25:1.9)){athVel(q,v);athSo(o,'fat',fat,dt,3);athSo(o,'brk',q.brk&&v>1.2?Math.min(1,(v-1.2)/2.5):0,dt,4.5);o.ln=n5||!q.brk?0:-9*Math.min(1,o.sp*2);if(n5&&v<1.7){o.maluc=athSm(1.7,1.0,v);o.bufa=.8}athCyc(q,'cursa',d);ATB.go(q.f,'cursa',q.c,o,dt,w||(n5?26:22));q.st=0;return 1}
  if(!n5&&v>.22){o.am=Math.min(1.1,.35+v*.5);athCyc(q,'camina',d);ATB.go(q.f,'camina',q.c,o,dt,9);q.st=0;return 1}o.brk=0;q.st+=dt;return 0}
 function athEnd3(q,pl,dt,T){const o=q.o;o.T=T;o.mira=0;let n,p=0;if(pl===0){n='festa';o.bot=.09;o.vell=q.ve*.5}else if(pl<3){n=q.st%7<3.2?'saluda':'aplaudeix'}else{const v5=ATB.poses.respira;n=q.st<2.6+q.o.k*.3?'cansat':pl===5&&q.st<6?'ath.mans':v5?'respira':'dret';o.bufa=.7}ATB.go(q.f,n,p,o,dt,6)}
 function athRivPose(A,R,dt){const G=A.G,q=R.man,o=q.o,E=G.E;if(!q)return;o.T=A.T;let y=0;const D=ATHD;
@@ -47306,8 +47312,8 @@ function athRivPose(A,R,dt){const G=A.G,q=R.man,o=q.o,E=G.E;if(!q)return;o.T=A.T
  else if(R.fin){q.brk=1;if(!athMove(q,R.v,R.v*dt,dt,R.x,.6))athEnd3(q,A.order.findIndex(z=>z.id===R.id),dt,A.T)}
  else if(!E.ov&&ATB.tacs&&R.x<ATB.tacs.x*q.f.s){o.brk=o.ent=o.pit=0;ATB.go(q.f,'marques',1+R.x/(ATB.tacs.x*q.f.s),o,dt,40);q.c=ATB.tacs.c;athPut(q,A.X0,0,R.z,0);return}
  else{athVel(q,R.v);o.brk=o.ent=o.pit=0;o.drv=Math.max(0,1-R.x/(15+R.sk*5));o.fat=Math.max(0,(R.x/(E.D||100)-.70)*2)*(1-R.sk*.55);o.vell=q.ve;if(!athV5()){o.ln=(R.S.ln||5)-6;o.br=R.S.ar||1}
-  if(R.jh!=null){const u=Math.min(1,Math.max(0,R.jh));o.h=ATHTH/q.f.s;o.cama=1;q.jp=1;ATB.go(q.f,'tanca',u,o,dt,26)}else{if(q.jp){q.jp=0;q.c=0}athCyc(q,'cursa',R.v*dt);if(E.D-R.x<1.3){o.pit=.8;ATB.go(q.f,athV5()?'cursa':'ath.cinta',q.c,o,dt,24)}else ATB.go(q.f,'cursa',q.c,o,dt,R.x<2.5?12:42)}}
- athPut(q,A.X0+R.x-(R.fin||E.ov||!ATB.tacs?0:ATB.tacs.r*q.f.s*Math.max(0,1-(R.x-ATB.tacs.x*q.f.s)/5)),y,R.z,0)}
+  if(R.jh!=null){const u=Math.min(1,Math.max(0,R.jh));o.h=ATHTH/q.f.s;o.cama=1;q.jp=1;ATB.go(q.f,'tanca',u,o,dt,26)}else{if(q.jp){q.jp=0;q.c=0}athCyc(q,'cursa',R.v*dt);if(E.D-R.x<1.3){athSo(o,'pit',.8,dt,12);ATB.go(q.f,athV5()?'cursa':'ath.cinta',q.c,o,dt,24)}else ATB.go(q.f,'cursa',q.c,o,dt,R.x<2.5?12:42)}}
+ athPut(q,A.X0+R.x-(R.fin||E.ov||!ATB.tacs?0:ATB.tacs.r*q.f.s*Math.max(0,1-(R.x-ATB.tacs.x*q.f.s)/5)),y,R.z,0);if(R.jh==null)athStrike(A,q,q.c,R.v,0)}
 function athQPose(A,dt){const G=A.G,R=G.R,q=A.QM;if(!q)return;if(G.J&&(G.J.ph!=='run'||A.cut)){athJPose(A,dt);return}const o=q.o,E=G.E,D=ATHD;o.jav=E.th==='jav'?1:0;o.T=A.T;const X=A.X0+R.x;let y=0,rot=0,dir=0;
  if(G.ph==='marks'){ATB.go(q.f,'marques',0,o,dt,5);q.brk=0}
  else if(G.ph==='fals'||A.fals){ATB.go(q.f,'ath.mans',0,o,dt,5)}
@@ -47318,19 +47324,24 @@ function athQPose(A,dt){const G=A.G,R=G.R,q=A.QM;if(!q)return;if(G.J&&(G.J.ph!==
  else if(R.fl>0){// la tombarella: dues voltes curtes, i amunt
   A.fr=(A.fr||0)+dt;const u=Math.min(1,A.fr/.78),e=1-(1-u)*(1-u);if(u<1){rot=e*Math.PI*2;y=.44+.20*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-u*.4);ATB.go(q.f,'ath.bola',0,o,dt,A.fr<.12?24:30);athPut(q,X+.1,y,A.QZ,0,rot);return}
   athVel(q,2);o.drv=.9;o.fat=o.brk=0;ATB.go(q.f,'cursa',q.c+.1,o,dt,9)}
- else if(A.fin&&E.kind==='run'){q.brk=A.ph2>.35?1:0;const pl=athPos(A);if(R.chest>0&&A.ph2<.45){athVel(q,R.v);o.fat=R.fat;o.drv=o.brk=o.ent=0;o.pit=Math.min(1,R.chest*2.6);athCyc(q,'cursa',R.v*dt);ATB.go(q.f,athV5()?'cursa':'ath.cinta',q.c,o,dt,26)}else if(!athMove(q,R.v,R.v*dt,dt,R.x,.5+R.fat*.5)){athEnd3(q,pl,dt,A.T)}dir=-46*Math.min(1,Math.max(0,q.st)/1.1)}
+ else if(A.fin&&E.kind==='run'){q.brk=A.ph2>.35?1:0;const pl=athPos(A);if(R.chest>0&&A.ph2<.45){athVel(q,R.v);athSo(o,'fat',R.fat,dt,4);athSo(o,'drv',0,dt,5);o.brk=o.ent=0;athSo(o,'pit',Math.min(1,R.chest*2.6),dt,14);athCyc(q,'cursa',R.v*dt);ATB.go(q.f,athV5()?'cursa':'ath.cinta',q.c,o,dt,26)}else if(!athMove(q,R.v,R.v*dt,dt,R.x,.5+R.fat*.5)){athEnd3(q,pl,dt,A.T)}dir=-46*Math.min(1,Math.max(0,q.st)/1.1)}
  else{// la fase surt del toc: quan toques, el peu és a terra
   // el peu de terra no rellisca mai: la fase avança amb els metres, i és la llargada de la passa la que s'ajusta per caure amb el teu toc
   const tg=(R.last===1?0:.5)+.5*Math.min(1.08,(G.t-R.ls)/Math.max(.08,R.T));
   // l'empenta: els peus són als tacs mentre el cos se'n va; després, la cursa comença una mica enrere i atrapa el lloc en cinc metres
   const TX=!G.J&&!E.ov&&ATB.tacs,tx=TX?TX.x*q.f.s:0,tr=TX?TX.r*q.f.s:0;if(TX&&R.x<tx){o.brk=o.ent=o.pit=0;ATB.go(q.f,'marques',1+R.x/tx,o,dt,40);athPut(q,A.X0,0,A.QZ,0);q.lg=tr;R.cph=TX.c;q.LT=Math.max(.1,R.T);return}const lg0=q.lg||0;q.lg=TX?tr*Math.max(0,1-(R.x-tx)/5):0;q.lgd=lg0-q.lg;
-  const xs=G.J?R.x+(E.rx||ATHP.ljx):R.x,n5=athV5();o.drv=Math.max(0,1-xs*(G.J?1.6:1)/(n5?20:17));o.fat=R.fat;o.vell=q.ve;o.ln=0;o.br=1;o.brk=0;o.pit=0;o.ent=0;o.ult=G.J&&n5&&!E.th?athSm(-3.4,-.6,R.x):0;{const T=Math.max(.1,R.T);if(R.cph==null){R.cph=tg;q.LT=T}let er=tg-R.cph;er-=Math.round(er);const Tt=T*(1-Math.max(-.30,Math.min(.30,er*1.5)));/* amb el peu a terra, la passa no canvia; s'ajusta a l'aire */if(((R.cph%.5)+.5)%.5>.25||R.n<3)q.LT+=(Tt-q.LT)*Math.min(1,dt*22);athVel(q,R.v,q.LT);q.c=R.cph;athCyc(q,'cursa',R.v*dt+q.lgd);R.cph=q.c}
+  const xs=G.J?R.x+(E.rx||ATHP.ljx):R.x,n5=athV5();o.drv=Math.max(0,1-xs*(G.J?1.6:1)/(n5?20:17));o.fat=R.fat;o.vell=q.ve;o.ln=0;o.br=1;athSo(o,'brk',0,dt,8);if(R.dip<0)athSo(o,'pit',0,dt,8);o.ent=0;o.ult=G.J&&n5&&!E.th?athSm(-3.4,-.6,R.x):0;{/* la passa no s'atura mai ni espera el toc: avança amb els metres, al compàs que demana la velocitat; un toc tard o aviat només el doblega una mica */
+   const Tb=Math.max(.1,athT(G)*.94);if(R.cph==null){R.cph=tg;q.LT=Tb}let er=tg-R.cph;er-=Math.round(er);if(R.n<3)er=0;const Tt=Tb*(1-Math.max(-.13,Math.min(.13,er*.7))),fl=((R.cph%.5)+.5)%.5>.25;q.LT+=(Tt-q.LT)*Math.min(1,dt*(fl?11:3.5));athVel(q,R.v,q.LT);q.c=R.cph;athCyc(q,'cursa',R.v*dt+q.lgd);R.cph=q.c}
   if(A.ww>0||R.lk>0){o.k=Math.min(1,Math.max(A.ww,.15)*2.2);if(n5){o.ent=o.k;ATB.go(q.f,'cursa',q.c,o,dt,30)}else ATB.go(q.f,'ath.pals',q.c,o,dt,20)}
   else if(R.air){// dalt de tot just quan passa la tanca, si s'ha enlairat bé
    const s=Math.max(.38,Math.min(.78,R.as||.6)),u=Math.min(1,R.at/R.ad);o.cama=R.last===1?0:1;o.h=ATHTH/q.f.s;R.cph=null;ATB.go(q.f,'tanca',u<s?.47*u/s:.47+.53*(u-s)/(1-s),o,dt,34)}
-  else if(R.dip>=0){o.pit=Math.min(1,.3+R.chest*2.6);ATB.go(q.f,n5?'cursa':'ath.cinta',q.c,o,dt,34)}
+  else if(R.dip>=0){athSo(o,'pit',Math.min(1,.3+R.chest*2.6),dt,15);ATB.go(q.f,n5?'cursa':'ath.cinta',q.c,o,dt,34)}
   else ATB.go(q.f,'cursa',q.c,o,dt,xs<2.5?13:46)}
- if(R.fl<=0){A.fr=0;q.dx=0}athPut(q,X-(A.fin?0:q.lg||0),y,A.QZ,dir)}
+ if(R.fl<=0){A.fr=0;q.dx=0}athPut(q,X-(A.fin?0:q.lg||0),y,A.QZ,dir);if(R.fl<=0&&!R.air)athStrike(A,q,q.c,R.v,1)}
+// ---------- la passa: cada cop que un peu toca a terra, una mica de pols just allà ----------
+function athStrike(A,q,c,v,near){const n=Math.floor(c*2);if(q.sn==null||Math.abs(n-q.sn)>1){q.sn=n;return 0}if(n===q.sn)return 0;q.sn=n;if(v<1.5)return 0;const V=ATB.punt(q.f,'peu',n&1?0:1,A.pv2||(A.pv2=[0,0,0])),k=Math.min(1,v/7.5),m=near?(A.lv<2?6:4):1;for(let i=0;i<m;i++)athFx(V[0]-A.X0-.05,.03,A.QZ-V[2]+(Math.random()-.5)*.10,-v*.10-Math.random()*.7,(.30+Math.random()*.75)*(.5+.5*k),(Math.random()-.5)*.6,4,(near?.55:.35)+Math.random()*.4);return 1}
+// el que la càmera sent: a l'empenta es queda una mica enrere i, quan ja vas llançat, el camp s'obre
+function athCamA(A,dt,C){const R=A.G.R,v=A.G.ph==='run'?R.v:0;if(C.va==null){C.va=v;C.ac=0;C.lgx=0;C.wd=0}const a=dt>0?(v-C.va)/dt:0;C.va=v;C.ac+=(Math.max(-9,Math.min(9,a))-C.ac)*Math.min(1,dt*5);const rm=athRM()?0:1;C.lgx+=(rm*Math.max(-.30,Math.min(.62,C.ac*.10))-C.lgx)*Math.min(1,dt*3.2);C.wd+=(rm*(A.G.J&&A.G.J.ph!=='run'?0:.075*athSm(3.5,7.6,v))-C.wd)*Math.min(1,dt*2)}
 // ---------- la càmera ----------
 const athSm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 function athCamUpd(A,dt){const G=A.G,R=G.R,E=G.E,C=A.cam,rm=athRM(),D=ATHD,k=Math.min(1,R.v/7.2),X=A.X0+R.x;let az=.10,d=6.0,h=2.9,lx=1.6,ly=.55,f=.80,pz=A.QZ-.05,px=X,ks=2.4;const hu=E.hur?1:0;
@@ -47338,9 +47349,9 @@ function athCamUpd(A,dt){const G=A.G,R=G.R,E=G.E,C=A.cam,rm=athRM(),D=ATHD,k=Mat
  if(E.ov);else if(G.ph==='marks'||A.le){if(A.le)A.nc=1;const u=rm||A.nc?1:athSm(0,1.7,G.T);d=6.4+6*(1-u);h=3.0+3.2*(1-u);lx=1.6+1.6*(1-u);if(!C.on||G.T<.03&&!A.nc)Object.assign(C,{on:1,az,d,h,lx,ly,f,px,pz,tr:0});ks=6}
  else if(!A.fin){const e=k*k*(3-2*k);d=6.4+.2*e+.35*hu;h=3.0+.55*hu;lx=1.6+.9*hu*e;ly=.55-.05*hu;d-=.14*(A.push||0)*(rm?0:1)}
  else{const u=rm?athSm(.9,1.0,A.ph2):athSm(.95,3.5,A.ph2);az=.10+2.42*u;d=6.4-1.2*u;h=3.0-1.35*u;lx=1.6-1.45*u;ly=.55+.28*u;ks=2.2;if(A.cd){ly-=A.H<740?1.55:1.35;d+=1.4}}
- if(E.rel)athCamR(A,dt,C);else if(E.ov)athCamV(A,dt,C);else if(G.J)(E.th?athCamL:athCamJ)(A,dt,C,rm);else{const e=(k,v,q)=>{C[k]+=(v-C[k])*Math.min(1,dt*q)};e('az',az,ks);e('d',d,ks);e('h',h,ks);e('lx',lx,ks);e('ly',ly,ks);e('f',f,ks);e('pz',pz,ks);C.px=px}
+ athCamA(A,dt,C);if(E.rel)athCamR(A,dt,C);else if(E.ov)athCamV(A,dt,C);else if(G.J)(E.th?athCamL:athCamJ)(A,dt,C,rm);else{const e=(k,v,q)=>{C[k]+=(v-C[k])*Math.min(1,dt*q)};e('az',az,ks);e('d',d,ks);e('h',h,ks);e('lx',lx,ks);e('ly',ly,ks);e('f',f,ks);e('pz',pz,ks);C.px=px}
  const c=Math.cos(C.az),s=Math.sin(C.az),K=A.E.cam,sw=rm?0:.012+.02*k,T=A.T,jx=A.shk>0?Math.sin(T*71)*A.shk*.10:0,jy=A.shk>0?Math.cos(T*83)*A.shk*.08:0;
- const cd=C.d*ATHP.cd;K.e[0]=C.px-c*cd+Math.sin(T*1.3)*sw;K.e[1]=C.h*ATHP.ch+Math.sin(T*1.7+1)*sw+jy;K.e[2]=C.pz+s*cd+jx;K.c[0]=C.px+c*C.lx;K.c[1]=C.ly;K.c[2]=C.pz-s*C.lx;if(A.lw>0){const P=A.ip;K.c[0]+=(P[0]-K.c[0])*A.lw;K.c[1]+=(P[1]-.1-K.c[1])*A.lw;K.c[2]+=(P[2]-K.c[2])*A.lw}K.f=C.f*(A.W/A.H>.62?.92:1);K.t=0}
+ const cd=C.d*ATHP.cd+(C.lgx||0);K.e[0]=C.px-c*cd+Math.sin(T*1.3)*sw;K.e[1]=C.h*ATHP.ch+Math.sin(T*1.7+1)*sw+jy;K.e[2]=C.pz+s*cd+jx;K.c[0]=C.px+c*C.lx;K.c[1]=C.ly;K.c[2]=C.pz-s*C.lx;if(A.lw>0){const P=A.ip;K.c[0]+=(P[0]-K.c[0])*A.lw;K.c[1]+=(P[1]-.1-K.c[1])*A.lw;K.c[2]+=(P[2]-K.c[2])*A.lw}K.f=(C.f+(C.wd||0))*(A.W/A.H>.62?.92:1);K.t=0}
 // ---------- el fotograma ----------
 const ATHFG=[];
 function athRibbon(A,E,tm){const D=ATHD,z0=-(D.R+D.w)-1,z1=-D.R+1,c=[.97,.95,.88],y=1.17,h=.055;if(A.G.E.ov&&!A.brk&&A.G.E.D-A.G.R.x>90)return;
@@ -47354,7 +47365,7 @@ function athDraw(tm){const A=ATG,E=A&&A.E;if(!E||A.gone||E.gl.isContextLost())re
   // la teva millor marca, com una ratlla d'or que corre pel teu carrer
   if(A.gh&&G.ph==='run'&&!A.fin&&Math.abs(A.gh.x-R.x)>.12&&A.gh.x<G.E.D){const x=A.X0+A.gh.x,z=A.QZ,w=D.L*.5-.05;E.quad([x-.05,.034,z+w],[x+.05,.034,z+w],[x+.05,.034,z-w],[x-.05,.034,z-w],[.98,.83,.42],6)}
   {const Q=G.E.rel?A.vis||[]:[A.QM,...A.R.map(q=>q.man),G.E.mid?A.HR:null],V=A.pv||(A.pv=[0,0,0]);for(const q of Q){if(!q)continue;const M=q.f.M;if(!see(M[12],M[14]))continue;E.dec(M[12],M[14],.46,.30);for(const u of [0,1]){ATB.punt(q.f,'peu',u,V);const y=V[1];if(y<.16)E.dec(V[0]+.03,V[2],.19,.52*(1-y/.16))}}}
-  for(const f of A.fx)if(f.t<f.l){const u=f.t/f.l,di=A.lv<2;if(f.c===2){E.puff(A.X0+f.x,f.y,A.QZ-f.z,(.022+.085*u)*(f.s+.4),.86,.74,.52,(1-u*u)*.9);continue}if(f.c===3){E.puff(A.X0+f.x,f.y,A.QZ-f.z,(.02+.05*u)*(f.s+.4),.40,.33,.20,(1-u*u)*.9);continue}E.puff(A.X0+f.x,f.y,A.QZ-f.z,(.03+.12*u)*(f.s+.4),di?.72:.80,di?.56:.60,di?.38:.50,(1-u)*(f.c===1?.50:.42))}
+  for(const f of A.fx)if(f.t<f.l){const u=f.t/f.l,di=A.lv<2;if(f.c===2){E.puff(A.X0+f.x,f.y,A.QZ-f.z,(.022+.085*u)*(f.s+.4),.86,.74,.52,(1-u*u)*.9);continue}if(f.c===4){const di=A.lv<2;E.puff(A.X0+f.x,f.y,A.QZ-f.z,(.028+.15*u)*(f.s+.4),di?.80:.95,di?.66:.82,di?.48:.73,(1-u)*(di?.55:.46));continue}if(f.c===3){E.puff(A.X0+f.x,f.y,A.QZ-f.z,(.02+.05*u)*(f.s+.4),.40,.33,.20,(1-u*u)*.9);continue}E.puff(A.X0+f.x,f.y,A.QZ-f.z,(.03+.12*u)*(f.s+.4),di?.72:.80,di?.56:.60,di?.38:.50,(1-u)*(f.c===1?.50:.42))}
   if(A.smk>0&&A.SM&&!G.J){const u=A.smk-1,h=ATB.punt(A.SM.f,'ma',1);for(let i=0;i<7;i++)E.puff(h[0]+Math.sin(i*2.1)*.12+u*.25,h[1]+.25+i*.05+u*.35,h[2]+Math.cos(i*1.7)*.1,.09+u*.16+i*.012,.96,.95,.92,Math.max(0,.55-u*.28))}
   if(A.se==='hivern'&&!G.E.ov&&(G.ph!=='run'||R.v<9)){const u=(tm*.8)%1;E.puff(A.X0+R.x+.35+u*.2+(G.ph==='marks'||G.ph==='set'?-.1:0),(G.ph==='marks'||G.ph==='set'?.85:1.55)+u*.12,A.QZ,.05+u*.12,.95,.97,1,.25*(1-u))}}
  else athPodFx(A,E,tm);
