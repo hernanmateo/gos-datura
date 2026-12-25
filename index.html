@@ -41188,7 +41188,8 @@ function keep(d,on){const G=g;if(on){if(d.m!=='tray')return;d.home=[d.p.slice(),
  d.m='tray';play('d',.26);return slide(d,p,q,{d:.34,h:.7}).then(x=>{play('f',.24);return x})}
 // la mà final: tots cinc a la fusta, ordenats, i els que fan jugada amb la vora daurada
 async function lay(){const G=g,h=handOf(G.D.map(d=>d.v)),L=[...G.D],cnt=v=>G.D.filter(d=>d.v===v).length,use=h.k===0?[]:h.k===4||h.k===5||h.k===7?L:L.filter(d=>cnt(d.v)>1);
- const ord=[...h.v];if(h.k===4)ord.reverse();const ps=ord.map(v=>{const i=L.findIndex(d=>d.v===v);return L.splice(i,1)[0]});await Promise.all(ps.map((d,i)=>{const mv=d.m!=='slot'||d.sl!==i;d.sl=i;d.m='slot';G.W.B[d.i].on=0;return mv?slide(d,[SLX(i),SLY,RKZ],faceQ[d.v],{d:.4,h:.8,dl:i*.05}).then(()=>play('s',.24)):0}));
+ const ord=[...h.v];if(h.k===4)ord.reverse();// els guardats no es mouen mai: la resta omple els forats, per ordre
+ const ps=[];for(const v of ord){const i=L.findIndex(d=>d.v===v&&d.m!=='slot');if(i>=0)ps.push(L.splice(i,1)[0])}await Promise.all(ps.map((d,n)=>{const i=slotFree();d.sl=i;d.m='slot';G.W.B[d.i].on=0;return slide(d,[SLX(i),SLY,RKZ],faceQ[d.v],{d:.4,h:.8,dl:n*.05}).then(()=>play('s',.24))}));
  for(const d of G.D){d.glt=use.includes(d)?1:0;d.dt=h.k&&!use.includes(d)?.6:0}kick();return h}
 // ---------- el torn
 async function match(){const G=g,R=G.run={};G.P.forEach(p=>{p.w=0;p.h=null;p.out=0});G.extra=0;G.done=false;G.$('dauS').hidden=true;G.st=G.st==null?(G.r()*G.P.length|0):(G.st+1)%G.P.length;G.rd=1;G.after=null;
@@ -41204,7 +41205,7 @@ async function round(R){const G=g,N=G.P.length;G.P.forEach(p=>p.h=null);G.lim=3;
  G.fast=1;const top=Math.max(...ord.map(k=>G.P[k].h.s)),W=ord.filter(k=>G.P[k].h.s===top);G.ph='res';G.tied=W.length>1;let w=-1;if(W.length===1){w=W[0];G.P[w].w++;G.cur=w;G.shown=G.P[w].h.v;
    if(w===0){chime(0,4,7,12);hapS('ok');hint('rwin',{h:hName(G.P[0].h)})}else{play('m',.24,.75);say(w,'win',1)||hint('rlose',{n:nameOf(G.P[w].id),h:hName(G.P[w].h)})}
    // el que ha guanyat torna a la fusta
-   chips();info();const q=G.D.slice().sort((a,b)=>a.sl-b.sl),v=(h=>h.k===4?[...h.v].reverse():h.v)(G.P[w].h),cnt=x=>v.filter(y=>y===x).length;if(!q.every((d,i)=>d.v===v[i])){q.forEach((d,i)=>{d.v=v[i];slide(d,[SLX(i),SLY,RKZ],faceQ[v[i]],{d:.5,h:.6,dl:i*.04});const u=G.P[w].h.k===4||G.P[w].h.k===5||G.P[w].h.k===7||G.P[w].h.k>0&&cnt(v[i])>1;d.glt=u?1:0;d.dt=G.P[w].h.k&&!u?.6:0})}}
+   chips();info();const q=G.D.slice().sort((a,b)=>a.sl-b.sl),v=(h=>h.k===4?[...h.v].reverse():h.v)(G.P[w].h),cnt=x=>v.filter(y=>y===x).length;if(q.map(d=>d.v).sort().join()!==[...v].sort().join()){q.forEach((d,i)=>{d.v=v[i];slide(d,[SLX(i),SLY,RKZ],faceQ[v[i]],{d:.5,h:.6,dl:i*.04});const u=G.P[w].h.k===4||G.P[w].h.k===5||G.P[w].h.k===7||G.P[w].h.k>0&&cnt(v[i])>1;d.glt=u?1:0;d.dt=G.P[w].h.k&&!u?.6:0})}}
  else{hint('tie');G.cur=W[0];chips();info()}
  await new Promise(f=>{btns([[T(w<0?'again':'next'),f,'big']])});if(!alive(G,R))return never;return w}
 function finish(){const G=g,m=Math.max(...G.P.map(p=>p.w)),W=G.P.filter(p=>p.w===m),me=W.includes(G.P[0]);G.ph='end';G.done=true;me?G.w++:G.l++;chips();info();hint();if(me){chime(0,4,7,12,16);hapS('ok')}G.after=()=>endS();endS()}
