@@ -14052,7 +14052,11 @@ const I18N_ES=/*ES-INICIO*/{
  "vis.codeBtn":"Copiar el código",
  "vis.shareB2":"Compartir",
  "vis.codeOk":"Código {c} copiado.",
- "dev.allA":"Vía Aniol"}/*ES-FIN*/;
+ "dev.allA":"Vía Aniol",
+ "dau.mv":"Agitar el móvil para tirar",
+ "dau.hmov":"Agita el móvil y para en seco para tirar",
+ "dau.hmov2":"Agita para volver a tirar el resto",
+ "dau.r.6":"Puedes tirar con el botón, arrastrando el cubilete o agitando el móvil. Si lo agitas, los dados salen cuando paras en seco."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -40655,6 +40659,7 @@ function anDevGo(k){$('setScr').classList.remove('on');if(k==='b'){const j=JSON.
  polSave();histSave();try{anNpcSync();vGridDirty();setRender()}catch(e){}if(!(L&&L.casa&&yardFull)){try{goHome()}catch(e){}setTimeout(()=>enterHouse(),900)}
  setTimeout(()=>{try{const q=llarQuim();if(QM&&(q.k!=='casa'||k==='b')){QM.path=[];QM.x=q.x;QM.y=q.y;QM.follow=true}polTick()}catch(e){}},1900)}
 /*>AN*/
+const DAUV={on:1,sen:1,pau:.26};   // a l'admin: «Pòquer de daus: sacsejar el mòbil»
 /*AJ<*/
 // ================= AJUSTOS (admin): les xifres del que es va afegint, per tocar-les sense programar =================
 // Cada línia: id, grup, nom, [objecte, clau], mínim, màxim, pas i què vol dir. Es desen a niveles/ajustos.json; aquí només hi ha els valors de sortida.
@@ -40663,6 +40668,7 @@ function ajList(){const o=[],A=(id,g,l,f,mn,mx,st,x)=>o.push({id,g,l,f,mn,mx,st,
  for(const k in ORDT){A('ord.'+k+'.c','Ordenances',nm(k)+': preu',()=>[ORDT[k],'c'],0,6000,10,'×10 monedes de la caixa');if(ORDT[k].d)A('ord.'+k+'.d','Ordenances',nm(k)+': dies d’obra',()=>[ORDT[k],'d'],1,60,1)}
  A('cv.on','Cases del poble','Cases variades',()=>[CVV,'on'],0,1,1,'0 = les de sempre; 1 = variades. Qui juga ho pot canviar a Ajustos');A('cv.k','Cases del poble','Quantes en varien',()=>[CVV,'k'],0,1,.05,'0 = cap, 1 = totes');A('cv.llum','Cases del poble','Força de la llum de finestres i lluernes, de nit',()=>[CVV,'llum'],0,1.5,.05);A('cv.fum','Cases del poble','Forns de pa que també fumegen',()=>[CVV,'fum'],0,1,.05,'part de les cases que en tenen');
  for(const [k,l,a,b,st,x] of [['sol','La verema: segons fins que es pon el sol',30,240,5],['solp','La poda: segons fins que es pon el sol',30,240,5],['dif','Dificultat',.5,1.6,.1,'verds i podrits a la verema; gemmes més juntes a la poda']])A('vj.'+k,'La vinya: verema i poda',l,()=>[VJV,k],a,b,st,x);
+ for(const [k,l,a,b,st,x] of [['on','Es pot sacsejar el mòbil',0,1,1,'0 = no; 1 = sí. Qui juga ho pot apagar en començar la partida'],['sen','Sensibilitat',.4,2.5,.1,'més alt = cal sacsejar menys fort'],['pau','Quiet abans que surtin els daus',.12,.8,.02,'segons']])A('dauv.'+k,'Pòquer de daus: sacsejar el mòbil',l,()=>[DAUV,k],a,b,st,x);
  V('conDia','Ordenances','Consultori a la tarda: cost de cada dia',0,60,1,'×10 monedes');
  for(const k in ORDMD){const [a,b]=k.split(':');A('ordm.'+k,'Ordenances: com cau al veïnat',nm(a)+' · '+t('ord.v.'+a+'.'+b),()=>[ORDMD,k],-10,10,1,'punts d’ànim, de −10 a 10')}
  for(const [k,l,a,b,st,x] of [['vel','Velocitat de la marxa',20,90,1],['dies','La d’en Josep Maria: dies abans de les eleccions, com a molt',1,20,1],['don','La d’en Josep Maria: diners teus que cal haver-hi posat',0,3000,50],['puja','La d’en Josep Maria: quant li puja l’enquesta',0,.2,.01,'.03 = 3 punts'],['avis','La moció: dies de règim abans que la Montse ho proposi',0,20,1],['pes','La moció: quant hi pesa la confiança',0,.15,.01],['files','Distància entre files',14,36,1],['gent','Gent com a màxim',10,60,1]])A('man.'+k,'Manifestacions',l,()=>[MANV,k],a,b,st,x);for(const [k,l,a,b,st,x] of [['multa','Diners per multa',0,30,1,'×10 monedes de la caixa'],['dia','Multes al dia amb un radar',0,20,1],['cam','Part de les multes que són del camió de la brossa',0,1,.02],['mant','Manteniment al dia per radar',0,10,.5],['humor1','Un radar: quant empipa',0,30,1],['humor2','Tots els radars: quant empipen',0,40,1]])A('rad.'+k,'Radars',l,()=>[RADV,k],a,b,st,x);RADP.forEach((q,i)=>{A('rad.x'+i,'Radars','Radar '+(i+1)+': lloc, x',()=>[q,0],-3000,4000,5);A('rad.y'+i,'Radars','Radar '+(i+1)+': lloc, y',()=>[q,1],-3000,4000,5)});
@@ -41073,7 +41079,7 @@ const T=(k,p)=>{let s;try{s=typeof t==='function'?t('dau.'+k,p):0}catch(e){}retu
  mini=(v,z)=>v.map(f=>`<img src="${z<24?letURL(f):miniURL(f)}" alt="" width="${z}" height="${z}">`).join('');
 let g=null;const SEEN={};
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
-function dauClose(){if(!g)return;const G=g;g=null;cancelAnimationFrame(G.raf);removeEventListener('resize',G.rs);document.removeEventListener('visibilitychange',G.vs);G.E&&G.E.kill();const e=document.getElementById('dauScr');if(e){e.classList.remove('on');e.innerHTML=''}
+function dauClose(){if(!g)return;const G=g;g=null;mvOff(G);cancelAnimationFrame(G.raf);removeEventListener('resize',G.rs);document.removeEventListener('visibilitychange',G.vs);G.E&&G.E.kill();const e=document.getElementById('dauScr');if(e){e.classList.remove('on');e.innerHTML=''}
  const r={w:G.w,l:G.l,done:!!G.done,rounds:G.P.map(p=>p.w)};try{G.o.onClose&&G.o.onClose(r)}catch(e){console.error(e)}return r}
 function dauOpen(o={}){if(g)dauClose();let el=document.getElementById('dauScr');if(!el){el=document.createElement('div');el.id='dauScr';el.className='ov';document.body.appendChild(el)}
  const opp=(o.opp&&o.opp.length?o.opp:['ramon']).slice(0,3).map(x=>typeof x==='string'?{id:x}:x),sd=o.seed==null?(Math.random()*4294967295)>>>0:o.seed>>>0;
@@ -41092,6 +41098,26 @@ function dauOpen(o={}){if(g)dauClose();let el=document.getElementById('dauScr');
  chips();info();layout();kick();intro();return G.sd}
 // ---------- encaix de l'escena entre la capçalera i el peu
 function layout(){const G=g;if(!G)return;const W=G.el.clientWidth||innerWidth,H=G.el.clientHeight||innerHeight,a=G.$('dauPl').getBoundingClientRect(),b=G.el.querySelector('.dau-bot').getBoundingClientRect(),r=G.el.getBoundingClientRect();G.sz=[W,H];G.el.style.setProperty('--dau-h',a.bottom-r.top+10+'px');G.el.style.setProperty('--dau-b',r.bottom-b.top+'px');G.box=[6,a.bottom-r.top+54,W-6,b.top-r.top-6];if(G.E)G.E.fit(W,H,G.box);else{G.cv.width=W*2;G.cv.height=H*2}G.dirty=1}
+// ---------- sacsejar el mòbil: el got segueix la mà i, quan la mà s'atura en sec, surten els daus
+const mvHas=()=>{try{return!!DAUV.on&&typeof DeviceMotionEvent!=='undefined'&&('ontouchstart'in window||navigator.maxTouchPoints>0)}catch(e){return false}},mvOn=()=>{try{return mvHas()&&localStorage.getItem('gos.dauMv')!=='0'}catch(e){return false}},
+ mvNew=()=>({on:0,t:0,q:0,pk:0,lx:0,p:0,a:[0,0,0],g:null,ts:0}),
+ // el permís de l'iPhone s'ha de demanar dins d'un toc
+ mvAsk=()=>{const G=g;if(!G||G.mvL||!mvOn())return;const go=()=>{if(g!==G||G.mvL)return;G.mv=mvNew();G.mvL=mot;addEventListener('devicemotion',mot)};try{const D=DeviceMotionEvent;if(D.requestPermission)D.requestPermission().then(p=>{if(p==='granted')go()}).catch(()=>{});else go()}catch(e){}},
+ mvOff=G=>{if(G&&G.mvL){removeEventListener('devicemotion',G.mvL);G.mvL=null;G.mvOk=0}};
+function mot(e){const G=g;if(!G||!G.mv)return;const M=G.mv,n=performance.now(),dt=clamp((n-M.ts)/1000,.001,.05);M.ts=n;let a=e.acceleration;
+ if(!a||a.x==null){const w=e.accelerationIncludingGravity;if(!w||w.x==null)return;const v=[w.x,w.y,w.z];if(!M.g)M.g=v;M.g=M.g.map((x,i)=>mix(x,v[i],1-Math.exp(-dt*3)));a={x:v[0]-M.g[0],y:v[1]-M.g[1],z:v[2]-M.g[2]}}
+ if(!G.mvOk){G.mvOk=1;if(G.ph==='cup'&&!SEEN.mv)hint('hmov')}
+ if(!G.me||G.pt||document.hidden||!G.$('dauS').hidden){if(M.on||M.p)G.mv=Object.assign(mvNew(),{ts:n,g:M.g});return}
+ const o=((screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation)||0)*Math.PI/180,c=Math.cos(o),s=Math.sin(o),K=DAUV.sen,x=(a.x*c+a.y*s)*K,y=(a.y*c-a.x*s)*K,z=a.z*K,m=Math.hypot(x,y,z),f=1-Math.exp(-dt*32);M.a=[mix(M.a[0],x,f),mix(M.a[1],y,f),mix(M.a[2],z,f)];
+ if(G.ph==='pick'){// amb els daus al tapet cal un sacseig clar, no un copet
+  M.p=clamp(M.p+(m>10?dt:-dt*.45),0,1);if(M.p>.14&&!G.busy&&G.D.some(d=>d.m==='tray')){Object.assign(M,{on:1,t:.2,q:n,pk:m,p:0});tac(.8);gather(null)}return}
+ if(G.ph!=='cup'&&G.ph!=='gath'){M.on=0;M.t=M.p=0;return}
+ if(!M.on){if(G.ph!=='cup'||m<6)return;Object.assign(M,{on:1,t:0,q:n,pk:0});hint();tac(.5)}
+ M.pk=Math.max(M.pk*Math.exp(-dt*2.2),m);if(m>3.2){M.q=n;M.t+=dt;if(m>=M.pk*.8)M.lx=Math.abs(x)/(m||1)}
+ if(G.ph!=='cup')return;
+ G.cup.to=[clamp(M.a[0]*.13,-1.9,1.9),1.7+clamp(M.a[2]*.07,-.5,1),clamp(.7-M.a[1]*.12,-1.3,2.4)];kick();
+ const w=(n-M.q)/1000;if(M.t<.32){if(w>.6){M.on=0;M.t=0;G.cup.to=[0,0,.9];setTimeout(()=>{if(g===G&&G.ph==='cup'&&!G.mv.on)G.cup.to=null},400);ready()}return}
+ if(w>=DAUV.pau){const r=G.r,A=-Math.PI/2+(r()-.5)*(.5+M.lx),sp=clamp(9+(M.pk-6)*.55,9,26);M.on=0;M.t=0;SEEN.mv=1;tac(1);hapS('med');fire([Math.cos(A),Math.sin(A)],sp)}}
 // ---------- el rellotge: només corre mentre alguna cosa es mou
 function kick(){const G=g;if(G&&!G.raf)G.raf=requestAnimationFrame(loop)}
 function loop(ts){const G=g;if(!G)return;G.raf=0;let dt=G.last?(ts-G.last)/1000:1/60;const raw=dt;G.last=ts;dt=Math.min(dt,.05)*G.fast;const act=tick(dt);
@@ -41138,9 +41164,9 @@ function btns(L){const G=g;if(!G)return;const e=G.$('dauB');e.innerHTML='';for(c
 function say(i,ev,ch=1){const G=g,p=G.P[i];if(!p.tp||Math.random()>ch)return;const own='v.'+p.id+'.'+ev,k=has(own)&&Math.random()<.62?own:'t.'+p.tp+'.'+ev;if(p.lk===k&&Math.random()<.7)return;p.lk=k;hint(T(k),null,i);return true}
 // ---------- pantalles: inici, normes i final
 function sheet(h){const s=g.$('dauS');s.hidden=false;s.innerHTML=h;return s}
-function intro(){const G=g;G.ph='ini';chips();info();hint();btns([[T('start'),()=>match(),'big']]);const e=G.$('dauI');e.hidden=false;const dr=()=>{e.innerHTML=`<div class="dau-n"><small>${esc(T('howmany'))}</small><div role="group">${[3,5,7].map(n=>`<button data-n="${n}" aria-pressed="${G.n===n}">${esc(T('best',{n}))}</button>`).join('')}</div></div>`;e.querySelectorAll('button').forEach(b=>b.onclick=()=>{G.n=+b.dataset.n;hapS('tick');chips();dr()})};dr();layout()}
+function intro(){const G=g;G.ph='ini';chips();info();hint();btns([[T('start'),()=>{mvAsk();match()},'big']]);const e=G.$('dauI');e.hidden=false;const dr=()=>{e.innerHTML=`<div class="dau-n"><small>${esc(T('howmany'))}</small><div role="group">${[3,5,7].map(n=>`<button data-n="${n}" aria-pressed="${G.n===n}">${esc(T('best',{n}))}</button>`).join('')}</div>${mvHas()?`<div class="dau-mv"><button id="dauMv" aria-pressed="${mvOn()}">${esc(T('mv'))}</button></div>`:''}</div>`;const mb=e.querySelector('#dauMv');if(mb)mb.onclick=()=>{const v=!mvOn();try{localStorage.setItem('gos.dauMv',v?'1':'0')}catch(_){}hapS('tick');if(v)mvAsk();else mvOff(G);dr()};e.querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{G.n=+b.dataset.n;hapS('tick');chips();dr()})};dr();layout()}
 function rules(){const G=g,X=[[7,[4,4,4,4,4]],[6,[5,5,5,5,1]],[5,[3,3,3,0,0]],[4,[0,1,2,3,4]],[3,[2,2,2,5,1]],[2,[4,4,1,1,3]],[1,[5,5,3,2,0]]];
- const s=sheet(`<div class="dau-card" role="dialog" aria-modal="true" aria-label="${esc(T('rules'))}"><h3>${esc(T('rules'))}</h3><div class="dau-scr"><ul>${[1,2,3,4,5].map(i=>`<li>${esc(T('r.'+i))}</li>`).join('')}</ul><h4>${esc(T('order'))}</h4>${X.map(([k,v])=>`<div class="dau-rw"><span class="dau-mn">${mini(v,30)}</span><b>${esc(T('k.'+k))}</b></div>`).join('')}<p>${esc(T('r.tie'))}</p><h4>${esc(T('faces'))}</h4><div class="dau-fc">${[5,4,3,2,1,0].map(f=>`<span>${mini([f],38)}<small>${esc(T('f.'+f))}</small></span>`).join('')}</div></div><button class="big" id="dauOk">${esc(T('ok'))}</button></div>`);s.querySelector('#dauOk').onclick=()=>{hapS('tick');s.hidden=true;s.innerHTML='';G.after&&G.after()};s.querySelector('#dauOk').focus({preventScroll:true})}
+ const s=sheet(`<div class="dau-card" role="dialog" aria-modal="true" aria-label="${esc(T('rules'))}"><h3>${esc(T('rules'))}</h3><div class="dau-scr"><ul>${(mvHas()?[1,2,6,3,4,5]:[1,2,3,4,5]).map(i=>`<li>${esc(T('r.'+i))}</li>`).join('')}</ul><h4>${esc(T('order'))}</h4>${X.map(([k,v])=>`<div class="dau-rw"><span class="dau-mn">${mini(v,30)}</span><b>${esc(T('k.'+k))}</b></div>`).join('')}<p>${esc(T('r.tie'))}</p><h4>${esc(T('faces'))}</h4><div class="dau-fc">${[5,4,3,2,1,0].map(f=>`<span>${mini([f],38)}<small>${esc(T('f.'+f))}</small></span>`).join('')}</div></div><button class="big" id="dauOk">${esc(T('ok'))}</button></div>`);s.querySelector('#dauOk').onclick=()=>{hapS('tick');s.hidden=true;s.innerHTML='';G.after&&G.after()};s.querySelector('#dauOk').focus({preventScroll:true})}
 // ---------- moviments
 function toCup(ds){// recull daus cap al got
  const G=g;return Promise.all(ds.map((d,n)=>{d.glt=0;d.dt=0;G.W.B[d.i].on=0;d.m='tw';return slide(d,()=>{const c=G.cup;return[c.p[0]+(n%2?.4:-.4),c.p[1]+CUPH-.1,c.p[2]]},null,{d:.34,h:1.7,dl:n*.05}).then(()=>{if(g!==G)return never;d.m='cup';d.lp=[(n%2?.35:-.35)+Math.random()*.1,2.05,(n%3-1)*.3];d.lv=[0,-5,0];d.lq=d.q.slice();d.lw=null})}))}
@@ -41196,10 +41222,10 @@ async function npcTurn(R){const G=g,p=G.P[G.cur];G.ph='npc';btns([[T('faster'),(
   await cupIn([0,0,-.6]);if(!alive(G,R))return never;await toCup(G.D.filter(d=>d.m==='tray'));if(!alive(G,R))return never;await wait(.12);if(!alive(G,R))return never}}
 // ---------- el jugador: got amb el dit, daus amb un toc
 function myTurn(R){const G=g;return new Promise(ok=>{G.fin=ok;G.R=R;ready()})}
-function ready(){const G=g;G.ph='cup';info();if(!SEEN.cup)hint('hcup');else hint(G.lim-G.th===1?'hlast':'hthrow');btns([[T('throw'),()=>{const[d,s]=autoT();fire(d,s,[0,1.6,1.2])},'big']])}
+function ready(){const G=g;G.ph='cup';info();if(G.mv&&G.mv.on)hint();else if(G.mvOk&&!SEEN.mv)hint('hmov');else if(!SEEN.cup)hint('hcup');else hint(G.lim-G.th===1?'hlast':'hthrow');btns([[T('throw'),()=>{const[d,s]=autoT();fire(d,s,[0,1.6,1.2])},'big']])}
 async function fire(d,s,a){const G=g,R=G.run;if(G.ph!=='cup'&&G.ph!=='drag')return;SEEN.cup=1;hint();btns([]);G.cup.to=null;G.pt=null;await hurl(d,s,a);if(!alive(G,R))return;read();
  const h=handOf(G.shown);info();if(h.k>=5)hapS('ok');if(G.th>=G.lim){G.ph='wait';await wait(.5);if(!alive(G,R))return;G.fin();return}G.ph='pick';pick()}
-function pick(){const G=g;info();const n=G.D.filter(d=>d.m==='tray').length,b=best(),win=b>=0&&handOf(G.shown).s>G.P[b].h.s,k5=handOf(G.shown).k;if(!SEEN.keep)hint('hkeep');else if(G.first&&G.th<3)hint(G.th===1?'hstop1':'hstop',{n:G.th});else hint(win?'hwin':n===5?'hall':'hrest');
+function pick(){const G=g;info();const n=G.D.filter(d=>d.m==='tray').length,b=best(),win=b>=0&&handOf(G.shown).s>G.P[b].h.s,k5=handOf(G.shown).k;if(!SEEN.keep)hint('hkeep');else if(G.mvOk&&!SEEN.mv2&&n){SEEN.mv2=1;hint('hmov2')}else if(G.first&&G.th<3)hint(G.th===1?'hstop1':'hstop',{n:G.th});else hint(win?'hwin':n===5?'hall':'hrest');
  const st=[T('stand'),()=>{if(G.ph!=='pick'||G.busy)return;G.ph='wait';btns([]);G.fin()}],re=[n===1?T('re1'):n===5?T('reall'):T('re',{n}),()=>{const[d,s]=autoT();gather(()=>{fire(d,s,[0,1.6,1.2])})}];
  btns(!n?[[...st,'big']]:win&&G.lastP?[[...re,'gh'],[...st,'big']]:[[...st,'gh'],[...re,'big']])}
 async function gather(then,at){const G=g,R=G.run,L=G.D.filter(d=>d.m==='tray');if(G.ph!=='pick'||G.busy||!L.length)return;SEEN.keep=1;G.ph='gath';btns([]);hint();await Promise.all([cupIn(at||[0,0,1.2]),toCup(L)]);if(!alive(G,R))return;G.ph='cup';if(then)then();else if(G.pend){const v=G.pend;G.pend=null;fire(...v)}else if(G.pt){startDrag()}else ready()}
@@ -42037,7 +42063,7 @@ function rcHudUp(){const R=RC,T=R.T,o=R.o,me=R.me,g=$('rcMap').getContext('2d');
 .dau-lf{flex:none;text-align:right}.dau-lf span{display:flex;gap:6px;justify-content:flex-end;margin-bottom:5px}.dau-lf u{width:15px;height:18px;border-radius:2px 2px 5px 5px;border:1.5px solid rgba(245,235,217,.45);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}.dau-lf u.y{background:#efbb5c;border-color:#efbb5c}
 .dau-bt{display:flex;gap:12px;min-height:56px}#dauScr .dau-bt button{flex:1 1 0;min-width:0;min-height:56px;border-radius:28px;font-size:16px;padding:8px 12px}
 #dauScr button.big{background:linear-gradient(180deg,#f6cc74,#e5a843);border-color:#f8dc9a;color:#2a1a10;font-weight:700;font-size:18px;box-shadow:0 5px 16px rgba(0,0,0,.4)}#dauScr .dau-bt button.big:not(:only-child){flex:1.35 1 0;font-size:17px}
-.dau-n{width:100%}.dau-n small{display:block;font-size:14px;color:#dcc9a8;text-align:center;margin-bottom:8px}.dau-n>div{display:flex;gap:10px}#dauScr .dau-n button{flex:1 1 0;min-width:0;padding:8px 4px;font-size:15px}#dauScr .dau-n button[aria-pressed=true]{background:#f5ebd9;color:#2a1a10;border-color:#f5ebd9;box-shadow:0 0 0 2px #efbb5c}
+.dau-n{width:100%}.dau-n small{display:block;font-size:14px;color:#dcc9a8;text-align:center;margin-bottom:8px}.dau-n>div{display:flex;gap:10px}.dau-n>.dau-mv{margin-top:14px}#dauScr .dau-n button{flex:1 1 0;min-width:0;padding:8px 4px;font-size:15px}#dauScr .dau-n button[aria-pressed=true]{background:#f5ebd9;color:#2a1a10;border-color:#f5ebd9;box-shadow:0 0 0 2px #efbb5c}
 .dau-sh{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(20,11,6,.66);animation:dauF .2s}@keyframes dauF{from{opacity:0}}
 .dau-card{width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;gap:14px;padding:20px 18px 18px;border-radius:26px;background:#3a2619;border:1px solid rgba(239,187,92,.35);box-shadow:0 20px 60px rgba(0,0,0,.55)}.dau-card h3{margin:0;font:700 23px/1.15 Outfit,system-ui,sans-serif;text-align:center}.dau-card h4{margin:18px 0 8px;font:700 16px/1.2 Outfit,system-ui,sans-serif;color:#efbb5c}
 .dau-scr{overflow-y:auto;overflow-x:hidden;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}.dau-scr ul{margin:0;padding:0 0 0 18px}.dau-scr li{margin:0 0 9px}.dau-scr p{margin:10px 0 0;color:#e9d9bb}
