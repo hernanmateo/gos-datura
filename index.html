@@ -29822,7 +29822,7 @@ return {prep,now,open,warm:()=>{if(V&&!V.up)up()},place,frame,shadow,body,paste,
 const HJ=(()=>{const H3=HJ3;
 // ---- física (metres i segons; y cap avall, com el llenç) ----
 // Tot el que es pot tocar des de l'admin. Els trams per recorregut són [1, 2, 3, 4].
-const HJV={vC:4.4,vN:6,vX:8,girA:6.8,sal:1.47,help1:.12,help2:.1,help3:.07,help4:.022,line1:1,line2:.7,line3:.42,line4:.22,see1:26,see2:23,see3:20,see4:17,dub1:1.25,dub2:1.02,dub3:.9,dub4:.8,ta:1.16,zoom:1,soroll:1,vib:1,ghost:1,riv:1,franja:1,pas:1};
+const HJV={vC:4.4,vN:6,vX:8,girA:6.8,sal:1.47,help1:.12,help2:.1,help3:.07,help4:.022,line1:1,line2:.7,line3:.42,line4:.22,see1:26,see2:23,see3:20,see4:17,dub1:1.25,dub2:1.02,dub3:.9,dub4:.8,ta:1.16,zoom:1,soroll:1,vib:1,ghost:1,riv:1,franja:1,pas:1,lliu:1};
 const cl=(v,a,b)=>v<a?a:v>b?b:v,TU=Math.PI*2,ad=(a,b)=>{let d=(b-a)%TU;return d>Math.PI?d-TU:d<-Math.PI?d+TU:d};
 const AW=80,AH=54,E_=0,S_=Math.PI/2,W_=Math.PI,N_=-Math.PI/2;
 // v vertical · o oxer · w mur · t barra triple · r ria. [x, y, direcció, tipus, nom, alçada, amplada (fondària), mida (d'ala a ala)]
@@ -29870,10 +29870,14 @@ const hjTF=S=>S.t>S.TA?Math.ceil((S.t-S.TA)/4):0;
 // el genet aixeca el dit: és l'ajuda per saltar (només si hi ha l'obstacle a prop i al davant)
 function hjSig(S){if(S.mode==='air'){if(S.air.auto&&S.air.t<(S.lv>1?.2:.3)){S.air.auto=0;hjQ(S,Math.min(.3,S.air.t*.6+.04))}return}if(S.mode!=='run')return;const k=S.lock;if(!k)return;const W=hjWc(k.o,S.v,k);if(k.d>Math.max(3.4,W.b)+hjLs(S.v)*.95)return;const T=1/hjFr(S.v),since=S.ph*T;if(since<.12&&k.d<4.6&&S.nb>0){hjUp(S,since);return true}S.sig=S.T;return true}
 const hjFr=v=>1.55+.03*v;
+// saltar lliurement: qualsevol tanca, per davant o per darrere, encara que no sigui la que toca. No compta ni a favor ni en contra: serveix per moure's per la pista
+const hjMir=o=>o.mir||(o.mir={...o,a:o.a+Math.PI,ca:-o.ca,sa:-o.sa,W:null,bars:null,mir:null});
+function hjFree(S,o){if(S.K.les||S.end||!HJV.lliu)return null;let B=null;const c=o?hjLook(S,o):null;for(const q of S.K.all)for(const m of [q,hjMir(q)]){if(m===o)continue;const k=hjLook(S,m);if(k.d>.25&&k.d<12&&Math.abs(k.a)<.6&&Math.abs(k.hit)<q.w-.1&&(!B||k.d<B.d)){k.free=1;k.src=q;B=k}}
+ return B&&c&&c.d>0&&c.d<B.d&&Math.abs(c.a)<.8&&Math.abs(c.hit)<o.w+.3?null:B}
 // què té al davant: distància fins a la primera barra seguint el rumb, angle i desviació
 function hjLook(S,o){const dx=S.x-o.x,dy=S.y-o.y,al=dx*o.ca+dy*o.sa+o.s/2,lt=-dx*o.sa+dy*o.ca,a=ad(o.a,S.h),c=Math.cos(a);return {o,al,lt,a,d:c>.3?-al/c:99,hit:lt+(c>.3?-al*Math.tan(a):0)}}
 function hjQ(S,e){const A=S.air,o=A.o,be=S.bal,t=1-cl((Math.abs(e)-.075)/.33,0,1)*.13;A.e=e;const q=t*(1-.15*Math.pow(1-be,1.25))*(1+.1*(S.conf-.5))*(A.auto?S.lv?.69:.735:1);A.q=q;A.H=hjH(A.v)*q;A.L=hjL(A.v)*(.97+.03*q);A.m=hjMar(A.oo,A.D,A.L,A.H);A.bm=(o.k==='r'?[]:hjBars(A.oo)).map(([s,h],i)=>({s:A.D+s,m:hjZ(A.H,(A.D+s)/A.L)-h,i,dn:0}));return A}
-function hjUp(S,e,auto){const k=S.lock,o=k.o,c=Math.max(.5,Math.cos(k.a));S.mode='air';const oo=c<.995?{...o,s:o.s/c}:o;S.air={o,oo,D:Math.max(.1,k.d),v:S.v,t:0,s:0,x0:S.x,y0:S.y,h0:S.h,auto:auto?1:0,sp:0,wet:0,rub:0,dn:0};hjQ(S,auto?.42:e);const A=S.air;A.T=A.L/Math.max(4.2,S.v);S.sig=-9;S.nJ++;hjEv(S,'up',{e:A.e,m:A.m,auto:A.auto})}
+function hjUp(S,e,auto){const k=S.lock,o=k.o,c=Math.max(.5,Math.cos(k.a));S.mode='air';const oo=c<.995?{...o,s:o.s/c}:o;S.air={o:k.src||o,free:k.free||0,oo,D:Math.max(.1,k.d),v:S.v,t:0,s:0,x0:S.x,y0:S.y,h0:S.h,auto:auto?1:0,sp:0,wet:0,rub:0,dn:0};hjQ(S,auto?.42:e);const A=S.air;A.T=A.L/Math.max(4.2,S.v);S.sig=-9;S.nJ++;hjEv(S,'up',{e:A.e,m:A.m,auto:A.auto})}
 function hjRef(S,why){S.mode='ref';S.rt=0;S.fall=S.v>7.1&&why!=='out';S.why=why;S.rv=S.v;S.ref++;S.conf=Math.max(0,S.conf-.18);S.bal=.7;S.sig=-9;hjEv(S,'ref',{fall:S.fall,why});if(S.ref>=3)S.el=true}
 // un pas de temps. I: {st gir -1..1, pc aire -1..1, tch dit posat}
 function hjStep(S,dt,I){S.T+=dt;if(S.mode==='ready')return;if(S.on&&!S.end)S.t+=dt;const lv=S.lv,o=S.F[S.cur]||null;
@@ -29882,23 +29886,24 @@ function hjStep(S,dt,I){S.T+=dt;if(S.mode==='ready')return;if(S.on&&!S.end)S.t+=
  if(S.mode==='back'){S.rt+=dt;const B=S.bk,u=cl(S.rt/1.25,0,1),e=u*u*(3-2*u);S.x=B.x0+(B.x1-B.x0)*e;S.y=B.y0+(B.y1-B.y0)*e;S.h=B.h0+(ad(B.h0,B.h1)+(Math.abs(ad(B.h0,B.h1))<.6?B.d*TU:0))*e;S.v=3;if(u>=1){S.mode='run';S.h=B.h1;S.v=4;S.w=0;S.ph=0;S.nb=1;S.bal=1}return}
  if(S.mode==='air'){const A=S.air;A.t+=dt;const s0=A.s;A.s=A.L*Math.min(1,A.t/A.T);const turn=I.st*.42*dt;S.h+=turn;S.x+=Math.cos(S.h)*(A.s-s0);S.y+=Math.sin(S.h)*(A.s-s0);
   for(const b of A.bm)if(!b.dn&&A.s>=b.s){b.dn=1;if(b.m<-.03){A.dn++;hjEv(S,'rail',{o:A.o,i:b.i,m:b.m})}else if(b.m<.045){A.rub++;hjEv(S,'rub',{o:A.o,i:b.i})}}
-  if(A.t>=A.T){const f=A.o,wet=f.k==='r'&&A.L-A.D<f.s;if(wet)hjEv(S,'wet',{o:f});const bad=A.dn||wet,had=f.st==='x';f.st=bad?'x':Math.abs(A.e)<.11&&!A.rub&&Math.abs(A.D-hjWc(A.o,A.v).d)<.38?'p':'ok';if(bad&&!had){S.rail++;S.conf=Math.max(0,S.conf-.09)}else if(!bad){S.ok++;if(f.st==='p')S.perf++;S.conf=Math.min(1,S.conf+(f.st==='p'?.13:.07))}if(had&&!bad)f.st='x';S.mode='run';S.ph=0;S.nb=0;S.lt=.3;S.v=Math.max(4,A.v*(A.m<-.5?.8:.98));S.bal=Math.max(0,S.bal-(bad?.2:.05));S.lock=null;S.sig=-9;S.last={o:f,e:A.e,D:A.D,m:A.m,g:f.st,L:A.L,v:A.v};S.cur++;hjEv(S,'land',{g:bad?'x':f.st,o:f,last:S.cur>=S.F.length})}
+  if(A.t>=A.T){const f=A.o,wet=f.k==='r'&&A.L-A.D<f.s;if(wet)hjEv(S,'wet',{o:f});if(A.free){const bad=A.dn||wet;S.mode='run';S.ph=0;S.nb=0;S.lt=.3;S.v=Math.max(4,A.v*(A.m<-.5?.8:.98));S.bal=Math.max(0,S.bal-(bad?.2:.05));S.lock=null;S.sig=-9;S.cmt=0;hjEv(S,'landf',{o:f});S.faults=(S.rail+S.ref)*4;return}const bad=A.dn||wet,had=f.st==='x';f.st=bad?'x':Math.abs(A.e)<.11&&!A.rub&&Math.abs(A.D-hjWc(A.o,A.v).d)<.38?'p':'ok';if(bad&&!had){S.rail++;S.conf=Math.max(0,S.conf-.09)}else if(!bad){S.ok++;if(f.st==='p')S.perf++;S.conf=Math.min(1,S.conf+(f.st==='p'?.13:.07))}if(had&&!bad)f.st='x';S.mode='run';S.ph=0;S.nb=0;S.lt=.3;S.v=Math.max(4,A.v*(A.m<-.5?.8:.98));S.bal=Math.max(0,S.bal-(bad?.2:.05));S.lock=null;S.sig=-9;S.last={o:f,e:A.e,D:A.D,m:A.m,g:f.st,L:A.L,v:A.v};S.cur++;hjEv(S,'land',{g:bad?'x':f.st,o:f,last:S.cur>=S.F.length})}
   S.faults=(S.rail+S.ref)*4;return}
  // ---- en pista ----
  if(S.end){I={st:0,pc:-1,tch:true};S.et=(S.et||0)+dt}
  if(S.xo&&!S.end)S.cr=Math.max(-1.7,S.cr-dt*1.9);else if(S.cr<-1)S.cr=Math.min(-1,S.cr+dt*1.2);if(S.arr>0)S.arr-=dt;
  S.pc+=cl(cl((I.tch?I.pc:0)+(S.end?0:S.cr),-1.7,1)-S.pc,-dt*5,dt*5);const vt=S.end&&S.et>.9?0:S.pc>=0?HJV.vN+S.pc*(HJV.vX-HJV.vN):HJV.vN+S.pc*(HJV.vN-HJV.vC);S.v+=cl(vt-S.v,-(S.xo?4.6:3.6)*dt,(S.v<4?4.5:S.arr>0?3.8:2.3)*dt);
  // el gir: el que demanes, l'ajuda de la línia i no topar amb res
- let st=I.tch?I.st:0;S.lock=null;let L=null;if(o){L=hjLook(S,o);const al=-L.al;
-  if(al>.02&&al<30&&Math.abs(L.a)<1.15&&Math.abs(L.lt)<al*.9+o.w){S.lock=L;const g=HJV['line'+(lv+1)],aim=cl(al*.55,2.5,8),tx=-aim,want=Math.atan2(-L.lt,al-(-tx<al?al-aim:0)),de=want-L.a,own=Math.abs(st);if(g>0&&own<.75)st+=cl(de*2.4,-.75,.75)*g*(1-own*1.2)*cl((26-al)/8,0,1)*(Math.abs(L.a)<.7?1:.4)}
-  else if(al<=.02&&al>-1&&S.pal>.02&&Math.abs(L.lt)>=o.w&&Math.abs(L.lt)<o.w+1.7&&Math.abs(L.a)<.8&&S.on){S.pal=0;S.lock=null;hjRef(S,'out');return}S.pal=al;
+ let st=I.tch?I.st:0;S.lock=null;const FR=hjFree(S,o);let L=null;if(o){L=hjLook(S,o);const al=-L.al;
+  if(al>.02&&al<30&&Math.abs(L.a)<1.15&&Math.abs(L.lt)<al*.9+o.w){S.lock=L;const g=HJV['line'+(lv+1)],aim=cl(al*.55,2.5,8),tx=-aim,want=Math.atan2(-L.lt,al-(-tx<al?al-aim:0)),de=want-L.a,own=Math.abs(st);if(L.d<5.5&&Math.abs(L.hit)<o.w+.6)S.cmt=1;if(g>0&&own<.75&&!FR)st+=cl(de*2.4,-.75,.75)*g*(1-own*1.2)*cl((26-al)/8,0,1)*(Math.abs(L.a)<.7?1:.4)}
+  else if(al<=.02&&al>-1&&S.pal>.02&&Math.abs(L.lt)>=o.w&&Math.abs(L.lt)<o.w+1.7&&Math.abs(L.a)<.8&&S.on&&(S.cmt||!HJV.lliu)){S.cmt=0;S.pal=0;S.lock=null;hjRef(S,'out');return}S.pal=al;
   // si deixa passar el segon o el tercer element d'una combinació, s'ha de repetir sencera
   if(o.q>o.a0){S.los=S.lock?0:(S.los||0)+dt;if(S.los>1.1){S.los=0;hjRef(S,'out');return}}else S.los=0}
+ if(FR)S.lock=FR;if(!S.lock)S.cmt=0;
  const wm=Math.min(1.95,HJV.girA/Math.max(3.4,S.v));let av=0,sl=1;
  // la tanca de la pista
  {const m=1.2+S.v*.62,cx=Math.cos(S.h),cy=Math.sin(S.h);for(const [q,n,nx,ny] of [[S.x,cx,1,0],[AW-S.x,-cx,-1,0],[S.y,cy,0,1],[AH-S.y,-cy,0,-1]])if(q<m&&n<0){const f=cl((m-q)/(m-1),0,1)*-n,side=cx*ny-cy*nx;av+=(Math.abs(side)<.12?(st>=0?1:-1):Math.sign(side))*f*2.6;sl=Math.min(sl,1-f*.35)}}
  // els altres obstacles: el cavall els veu i els esquiva
- for(const q of S.K.all){if(q===o&&S.lock&&Math.abs(S.lock.hit)<q.w+.35)continue;const dx=S.x-q.x,dy=S.y-q.y;if(dx*dx+dy*dy>64)continue;const al=dx*q.ca+dy*q.sa,lt=-dx*q.sa+dy*q.ca,hw=q.w+.7,hd=q.s/2+.35,cx=cl(lt,-hw,hw),ca=cl(al,-hd,hd),ex=al-ca,ey=lt-cx,d=Math.hypot(ex,ey),nx=(ex*q.ca-ey*q.sa)/(d||1),ny=(ex*q.sa+ey*q.ca)/(d||1),n=Math.cos(S.h)*nx+Math.sin(S.h)*ny;
+ for(const q of S.K.all){if(q===o&&S.lock&&!S.lock.free&&Math.abs(S.lock.hit)<q.w+.35)continue;if(FR&&FR.src===q&&S.sig>0)continue;const dx=S.x-q.x,dy=S.y-q.y;if(dx*dx+dy*dy>64)continue;const al=dx*q.ca+dy*q.sa,lt=-dx*q.sa+dy*q.ca,hw=q.w+.7,hd=q.s/2+.35,cx=cl(lt,-hw,hw),ca=cl(al,-hd,hd),ex=al-ca,ey=lt-cx,d=Math.hypot(ex,ey),nx=(ex*q.ca-ey*q.sa)/(d||1),ny=(ex*q.sa+ey*q.ca)/(d||1),n=Math.cos(S.h)*nx+Math.sin(S.h)*ny;
   if(d<1){const p=1-d;S.x+=nx*p;S.y+=ny*p;if(!d){S.x-=Math.cos(S.h)*.1;S.y-=Math.sin(S.h)*.1}}
   const m=1+S.v*.42;if(d<m&&n<-.15){const f=(m-d)/(m-.9)*-n;// tomba cap al costat que té l'ala més a prop
    const tx=-q.sa,ty=q.ca,to=(lt+(Math.cos(S.h)*tx+Math.sin(S.h)*ty)*2.500)>=0?1:-1,sd=Math.cos(S.h)*(ty*to)-Math.sin(S.h)*(tx*to);av+=Math.sign(sd)*f*2;sl=Math.min(sl,1-f*.4)}}
@@ -29906,15 +29911,15 @@ function hjStep(S,dt,I){S.T+=dt;if(S.mode==='ready')return;if(S.on&&!S.end)S.t+=
  // l'equilibri: els girs tancats i ràpids en costen; recte o recollit, torna
  const lat=Math.abs(S.w)*S.v/HJV.girA,load=cl((lat-.7)/.3,0,1.3)*.62*Math.pow(S.v/6,1.7);S.lat=lat;S.bal=cl(S.bal+((lat<.55?.42:0)+(S.pc<-.25&&lat<.75?.34:0)-load)*dt,0,1);S.lean+=(cl(S.w*S.v/11,-.5,.5)-S.lean)*Math.min(1,dt*6);
  // la passa: el cavall també veu la distància i, segons la confiança, la retoca una mica
- const fr=hjFr(S.v),Ls=S.v/fr;let as=0;const k=S.lock;if(k&&k.d<20&&Math.abs(k.a)<.6){const W=hjWc(o,S.v,k),rem=k.d-W.d,s0=(1-S.ph)*Ls;let b=9;for(let i=0;i<7;i++){const q=rem/(s0+i*Ls)-1;if(Math.abs(q)<Math.abs(b))b=q}const A=HJV['help'+(lv+1)]*(.5+.5*S.bal)*(.7+.6*S.conf);as=cl(b,-A,A)}
+ const fr=hjFr(S.v),Ls=S.v/fr;let as=0;const k=S.lock;if(k&&k.d<20&&Math.abs(k.a)<.6){const W=hjWc(k.o,S.v,k),rem=k.d-W.d,s0=(1-S.ph)*Ls;let b=9;for(let i=0;i<7;i++){const q=rem/(s0+i*Ls)-1;if(Math.abs(q)<Math.abs(b))b=q}const A=HJV['help'+(lv+1)]*(.5+.5*S.bal)*(.7+.6*S.conf);as=cl(b,-A,A)}
  S.as+=(as-S.as)*Math.min(1,dt*8);const sp=S.v*(1+S.as)*dt;S.x+=Math.cos(S.h)*sp;S.y+=Math.sin(S.h)*sp;S.x=cl(S.x,1.1,AW-1.1);S.y=cl(S.y,1.1,AH-1.1);if(k){k.d-=sp/Math.max(.3,Math.cos(0));k.al+=sp}
  if(S.lt>0)S.lt-=dt;
  S.ph+=fr*dt;if(S.ph>=1){S.ph-=1;S.nb++;S.strd++;hjEv(S,'beat');
   // cada batuda, amb l'obstacle davant: saltar, esperar o plantar-se
-  if(k&&k.d<7){const Ln=Ls*(1+S.as),last=k.d-Ln<.42,on=Math.abs(k.hit)<o.w-.12&&Math.abs(k.a)<1,W=hjWc(o,S.v,k),sg=S.sig>0;let go=false;
-   if(sg)go=lv>1&&k.d<=Math.max(4.4,W.b+1.1)||last||k.d<=W.b+.35||k.d-Ln<Math.max(.55,W.a-.15);if(last)go=true;
+  if(k&&k.d<7){const Ln=Ls*(1+S.as),last=k.d-Ln<.42,on=Math.abs(k.hit)<k.o.w-.12&&Math.abs(k.a)<1,W=hjWc(k.o,S.v,k),sg=S.sig>0;let go=false;
+   if(sg)go=lv>1&&k.d<=Math.max(4.4,W.b+1.1)||last||k.d<=W.b+.35||k.d-Ln<Math.max(.55,W.a-.15);if(last)go=true;if(k.free){if(!sg)go=false;else if(!on){go=false;S.sig=-9}}
    if(go){const e=sg?S.T-S.sig:.42,db=Math.max(0,Math.abs(k.a)-.42)*1.7+Math.max(0,.5-S.bal)*.7+(.55-S.conf)*.6+Math.max(0,.95-k.d)*1.05+Math.max(0,k.d-4.3)*.55+Math.max(0,4.3-S.v)*.5+(sg?0:.2);S.db=db;
-    if(!on||last&&k.d<.32||last&&db>HJV['dub'+(lv+1)]){hjRef(S,on?'stop':'side');return}hjUp(S,cl(e,0,.42),!sg)}}}
+    if(!k.free&&(!on||last&&k.d<.32||last&&db>HJV['dub'+(lv+1)])){hjRef(S,on?'stop':'side');return}hjUp(S,cl(e,0,.42),!sg)}}}
  // la sortida i l'arribada
  const q=S.K.sl,q2=S.K.fin;if(!S.on){const s=(S.x-q[0])*Math.cos(q[2])+(S.y-q[1])*Math.sin(q[2]);if(s>0&&s<6){S.on=true;hjEv(S,'go')}}
  if(S.cur>=S.F.length&&!S.end){const s=(S.x-q2[0])*Math.cos(q2[2])+(S.y-q2[1])*Math.sin(q2[2]);if(s>0){S.end=true;hjEv(S,'fin')}}
@@ -30207,7 +30212,7 @@ const fmtS=s=>{try{return (+s).toLocaleString(LANG,{minimumFractionDigits:1,maxi
 function hjLoop(now){raf=0;if(!G||!HP)return;if(!$('hipScr').classList.contains('on')){hjStop();return}raf=requestAnimationFrame(hjLoop);let dt=Math.min(.05,(now-G.lt)/1000);G.lt=now;if(dt<0)dt=0;
  const stop=document.hidden||G.pau||!!document.querySelector('body>.g-rules');if(!stop)hjTick(dt);try{hjDraw()}catch(e){if(!window.hipErr){window.hipErr=1;console.error('hípica',e)}}}
 const FB=[[.0,'hoof',.13,.94],[.17,'hoof2',.1,1.06],[.42,'hoof',.17,1.12]];// batudes: dreta de darrere, parella en diagonal i la mà que mana
-function hjTick(dt){const S=G.S;G.tm+=dt;if(G.wait&&(X3.ok||G.tm>=3)&&S.mode==='ready'){G.wait=0;if(!X3.ok)X3.ok=-1;if(G.p)hjStart()}if(G.p)ptRead();hjKeys();hjPasD();
+function hjTick(dt){const S=G.S;for(const o of S.K.all)if(o.fr0!=null){o.frt+=dt;if(o.frt>3&&Math.hypot(S.x-o.x,S.y-o.y)>6){o.dn=o.fr0;o.fr0=null;for(let i=G.pls.length-1;i>=0;i--)if(G.pls[i].ob===o)G.pls.splice(i,1)}}G.tm+=dt;if(G.wait&&(X3.ok||G.tm>=3)&&S.mode==='ready'){G.wait=0;if(!X3.ok)X3.ok=-1;if(G.p)hjStart()}if(G.p)ptRead();hjKeys();hjPasD();
  // el temps s'encongeix un instant en els salts rodons i a la primera lliçó
  let tt=1;if(G.o.les&&G.les===2&&S.mode==='run'&&S.lock&&S.sig<0&&(G.lj||0)<2){const k=S.lock,L=hjLs(S.v),W=hjWc(k.o,S.v,k),nx=k.d-(1-S.ph)*L;if(nx<W.b+.3&&nx>.3&&k.d<7.5)tt=cl(.34+(k.d-nx)*.12,.3,.7)}else if(S.mode==='air'&&S.air.m>.1&&Math.abs(S.air.e)<.1&&!RMO)tt=.86;
  G.ts+=(tt-G.ts)*Math.min(1,dt*9);const d=dt*G.ts,n=Math.max(1,Math.ceil(d*120)),ph0=S.ph,md0=S.mode;
@@ -30236,18 +30241,19 @@ function hjEvt(e){const S=G.S;switch(e.k){
  case 'beat':break;
  case 'go':if(!G.o.les){h1('med')}break;
  case 'up':snd('up',.26,1,0,.1);hx('hjup');for(let i=0;i<8;i++)puff(S.x-Math.cos(S.h)*.8,S.y-Math.sin(S.h)*.8,.05,1.6,.7);hjTip('');break;
- case 'rail':{const o=e.o;if(!(o.dn>>e.i&1)){o.dn=(o.dn||0)|1<<e.i;if(o.k==='w'){const k=Math.floor(Math.random()*4)+1;o.dn|=1<<k|1<<(k-1)}drop(o,e.i,e.m);if(e.m<-.35&&(o.k==='v'||o.k==='o'&&e.i===0)){for(let k=1;k<3;k++)if(!(o.dn>>(8+k)&1)){o.dn|=1<<(8+k);drop(o,0,e.m,k)}}}snd('toc',.3,.95+Math.random()*.1,pan(o),.2);hx('hjtoc');snd('oh',.11,1,0,.35);G.joy=0;break}
+ case 'rail':{const o=e.o;if(S.air&&S.air.free&&o.fr0==null){o.fr0=o.dn||0;o.frt=0}if(!(o.dn>>e.i&1)){o.dn=(o.dn||0)|1<<e.i;if(o.k==='w'){const k=Math.floor(Math.random()*4)+1;o.dn|=1<<k|1<<(k-1)}drop(o,e.i,e.m);if(e.m<-.35&&(o.k==='v'||o.k==='o'&&e.i===0)){for(let k=1;k<3;k++)if(!(o.dn>>(8+k)&1)){o.dn|=1<<(8+k);drop(o,0,e.m,k)}}}snd('toc',.3,.95+Math.random()*.1,pan(o),.2);hx('hjtoc');snd('oh',.11,1,0,.35);G.joy=0;break}
  case 'rub':e.o.wob=1;snd('frec',.22,1,pan(e.o),.2);hx('hjfrec');break;
  case 'wet':for(let i=0;i<26;i++)puff(S.x+(Math.random()-.5),S.y+(Math.random()-.5),.05,2,.6,'w');snd('aigua',.24,1,0,.2);snd('oh',.09,1.05,0,.35);hx('hjtoc');break;
  case 'land':snd('land',.3,1,0,.12);hx('hjland');for(let i=0;i<12;i++)puff(S.x+Math.cos(S.h)*.6,S.y+Math.sin(S.h)*.6,.05,2,.8);
   if(e.g==='x'){const w=hjWhy(S.last);G.why.push([S.last.o.n,w]);if(!G.o.les)hjTip(t('hj.w.'+w),1.7)}else{if(e.g==='p'){note(659,0,.05,.7);note(988,.07,.045,.9);G.joy=Math.min(1,G.joy+.55);G.spk=1;for(let i=0;i<9;i++)puff(S.x+(Math.random()-.5)*2,S.y+(Math.random()-.5)*2,.8+Math.random(),1,1,'g')}else{G.joy=Math.min(1,G.joy+.28)}if(e.last||S.F.length>6&&G.joy>.8&&S.cur%4===0)try{clapSnd(e.last?2.4:1,e.last?.2:.09)}catch(x){}}
   if(G.o.les)hjLesJ(e.g);break;
+ case 'landf':snd('land',.3,1,0,.12);hx('hjland');for(let i=0;i<12;i++)puff(S.x+Math.cos(S.h)*.6,S.y+Math.sin(S.h)*.6,.05,2,.8);break;
  case 'ref':snd('relisca',.24,1,0,.1);snd('buf',.2,.9,0,.15);hx(e.fall?'hjcau':'hjref');snd('oh',.1,.96,0,.35);G.joy=0;for(let i=0;i<16;i++)puff(S.x+Math.cos(S.h)*.9,S.y+Math.sin(S.h)*.9,.05,2.2,.8);G.why.push([S.F[S.cur].n,e.why==='stop'?'ref':'side']);hjTip(T0(e.fall?'m.fall':e.why==='stop'?'m.ref':'m.side'),2);G.sit=e.fall?{x:S.x,y:S.y,h:S.h,t:0}:null;break;
  case 'fin':case 'elim':if(e.k==='fin'){const net=!(S.faults+hjTF(S));if(net){jingle('net');hx('hjnet');try{clapSnd(3.2,.34)}catch(x){}G.joy=1.4;hjTip(T0('m.net'),2.4)}else{note(784,0,.08,1.4);h1('med');try{clapSnd(1.8,.14)}catch(x){}G.joy=.7}}else{note(330,0,.08,1.2);note(262,.2,.08,1.4);hx('hjref')}break}}
 // per què ha caigut: el que més hi va pesar
 function hjWhy(L){const W=hjWc(L.o,L.v);if(L.o.k==='r')return L.v<7?'slow':L.D>W.b?'far':'near';if(L.D>W.b+.05)return L.e>.3?'soon':'far';if(L.D<W.a-.05)return 'near';if(L.v>7.2)return 'fast';if(L.v<4.8&&L.o.s)return 'slow';if(Math.abs(L.e)>.2)return L.e>.35?'late':'soon';return 'bal'}
-function drop(o,i,m,k){const al=o.k==='o'?(i?o.s/2:-o.s/2):o.k==='t'?(i-1)*o.s/2:0,z=o.k==='o'?(i?o.H:o.H-.05):o.k==='t'?[o.H*.56,o.H*.8,o.H][i]:o.H,zz=k?z*(k===1?.7:.42):z,s=Math.random()<.5?0:1,f=G.S;if(o.k==='w'){for(let q=0;q<2;q++)G.pls.push({x:o.x+o.ca*.3-o.sa*(q-.5)*.8,y:o.y+o.sa*.3+o.ca*(q-.5)*.8,z:[o.H-.1,o.H-.1],vz:[.6,.4],dl:[0,.05],a:o.a+q,va:1.5,vx:o.ca,vy:o.sa,hv:1.6+Math.random(),w:.28,t:0,c:['#efe8d6','#d7352a'],th:.13});return}
- const c=FCOL[(o.i*5+G.S.K.c*2)%FCOL.length];G.pls.push({x:o.x+o.ca*al,y:o.y+o.sa*al,z:[zz,zz],vz:[.5,.5],dl:s?[0,.16+Math.random()*.12]:[.16+Math.random()*.12,0],a:o.a,va:(Math.random()-.5)*.9,vx:Math.cos(f.h),vy:Math.sin(f.h),hv:.7+cl(-m,0,.6)*1.5,w:o.w,t:0,c,n:o.w<1.7?5:7})}
+function drop(o,i,m,k){const al=o.k==='o'?(i?o.s/2:-o.s/2):o.k==='t'?(i-1)*o.s/2:0,z=o.k==='o'?(i?o.H:o.H-.05):o.k==='t'?[o.H*.56,o.H*.8,o.H][i]:o.H,zz=k?z*(k===1?.7:.42):z,s=Math.random()<.5?0:1,f=G.S;if(o.k==='w'){for(let q=0;q<2;q++)G.pls.push({ob:o,x:o.x+o.ca*.3-o.sa*(q-.5)*.8,y:o.y+o.sa*.3+o.ca*(q-.5)*.8,z:[o.H-.1,o.H-.1],vz:[.6,.4],dl:[0,.05],a:o.a+q,va:1.5,vx:o.ca,vy:o.sa,hv:1.6+Math.random(),w:.28,t:0,c:['#efe8d6','#d7352a'],th:.13});return}
+ const c=FCOL[(o.i*5+G.S.K.c*2)%FCOL.length];G.pls.push({ob:o,x:o.x+o.ca*al,y:o.y+o.sa*al,z:[zz,zz],vz:[.5,.5],dl:s?[0,.16+Math.random()*.12]:[.16+Math.random()*.12,0],a:o.a,va:(Math.random()-.5)*.9,vx:Math.cos(f.h),vy:Math.sin(f.h),hv:.7+cl(-m,0,.6)*1.5,w:o.w,t:0,c,n:o.w<1.7?5:7})}
 // ---- pintar un fotograma ----
 const PO={},PG={};
 function pose(P,S){P.x=S.x;P.y=S.y;P.h=S.h;P.ph=S.ph;P.v=S.v;P.w=S.mode==='run'||S.mode==='back'?cl(S.v/4,0,1):0;P.pit=0;P.z=0;P.air=-1;P.brk=0;P.lean=S.lean||0;P.tm=G.tm;P.lead=G.lead;P.ear=G.ear;P.tw=G.tw;P.gat=G.gat;P.pc=S.pc;P.col=S.mode==='run'?cl(.45-S.pc*.5+(1-S.bal)*.35+G.gat*.3,0,1):.5;P.look=0;
@@ -30271,7 +30277,7 @@ function hjDraw(){const c=$('hipCv');if(!c||!G)return;if(c.width<4||Math.abs(c.c
  arrow(g,S,tm);// el dit: les regnes
  if(G.p&&!S.end){const p=G.p;g.strokeStyle='rgba(255,250,236,.32)';g.lineWidth=2;const R=cl(W*.155,52,74);g.beginPath();g.arc(p.x0,p.y0,R*.62,0,TU);g.stroke();g.fillStyle='rgba(255,250,236,.26)';g.beginPath();g.arc(p.x0+(p.x-p.x0)*.6,p.y0+(p.y-p.y0)*.6,17,0,TU);g.fill()}}
 // on trepitjarà: les marques de les properes batudes i la franja bona per enlairar-se
-function marks(g,S,tm){const k=S.lock;if(!k||S.end||S.mode!=='run'||G.o.les&&G.les<1)return;const o=k.o,see=G.o.les?30:HJV['see'+(S.lv+1)];if(k.d>see)return;const M=hjMarks(S,G.mk),W=hjWc(o,S.v,k),al=cl((see-k.d)/3,0,1)*cl(1.3-Math.abs(k.a)*1.6,0,1);if(al<=0)return;
+function marks(g,S,tm){const k=S.lock;if(!k||S.end||S.mode!=='run'||G.o.les&&G.les<1)return;const o=k.o,see=G.o.les?30:HJV['see'+(S.lv+1)];if(k.d>see)return;const M=hjMarks(S,G.mk),W=hjWc(o,S.v,k),al=cl(((k.free?10:see)-k.d)/3,0,1)*cl(1.3-Math.abs(k.a)*1.6,0,1);if(al<=0)return;
  const lx=-o.sa,ly=o.ca,MF=.7,F0=(d,u)=>{const a=-o.s/2-d+MF;return prj(o.x+o.ca*a+lx*u,o.y+o.sa*a+ly*u,0)};
  if(HJV.franja&&W.b>W.a){const n=9,A=Math.max(.2,W.a);for(let i=0;i<n;i++){const d0=A+(W.b-A)*i/n,d1=A+(W.b-A)*(i+1)/n,c=(d0+d1)/2,q=1-Math.abs(c-W.d)/Math.max(.3,W.b-A)*1.15;g.fillStyle=`rgba(255,200,80,${(al*(.03+.11*Math.max(0,q))).toFixed(3)})`;for(let e=0;e<4;e++){const w=o.w*(.95-e*.17);g.beginPath();F0(d0,-w);g.moveTo(PX,PY);F0(d0,w);g.lineTo(PX,PY);F0(d1,w);g.lineTo(PX,PY);F0(d1,-w);g.lineTo(PX,PY);g.fill()}}}
  // les petjades que vindran: la que toca saltar és més grossa i es pinta segons on cau
@@ -30355,7 +30361,7 @@ function hjMenu(){hjStop();const O=hjData(),y=Math.floor(gDay()/(GSEAL*4)),tor=h
 const fmtH=h=>{try{return h.toLocaleString(LANG,{minimumFractionDigits:2,maximumFractionDigits:2})}catch(e){return h.toFixed(2)}};
 const ONV='2';function hipChStart(code,ln){hipEl();initAudio();hjStop();const old=String(ln||'')!==ONV;HP={ph:'menu',code,c:pqHash(code)%HJC.length};$('hipTitle').textContent=t('hip.rep');$('hipScr').classList.add('on');$('hjCard').hidden=true;$('hjHud').textContent='';$('hipMenu').hidden=false;$('hipMenu').innerHTML=old?`<div class="k-box"><p>${t('hj.onl.old')}</p></div><button type="button" class="h-play hj-cc" data-hj="repEnd"><b>${t('onl.seeRank')}</b></button>`:`<div class="k-box"><h3>${t('hj.c.'+HP.c)}</h3><p>${t('hip.rep.how')}</p></div><button type="button" class="h-play hj-cc" data-hj="chgo"><b>${t('onl.race')}</b></button>`}
 // ---- els valors de l'admin ----
-const AJD=[['vN','Galop de treball (m/s)',4.8,7.5,.1],['vC','Galop recollit (m/s)',3.4,5.4,.1],['vX','Galop llarg (m/s)',6.8,9.5,.1],['girA','Quant gira el cavall',4,10,.1],['sal','Fins on arriba el salt (m)',1.3,1.8,.01,'més alt = més fàcil'],...[1,2,3,4].map(i=>['help'+i,'Recorregut '+i+': quant ajusta la passa el cavall tot sol',0,.25,.005,'més alt = més fàcil']),...[1,2,3,4].map(i=>['line'+i,'Recorregut '+i+': quant s’encara sol a l’obstacle',0,1.2,.05]),...[1,2,3,4].map(i=>['see'+i,'Recorregut '+i+': metres abans que es veuen les marques',8,30,1]),...[1,2,3,4].map(i=>['dub'+i,'Recorregut '+i+': paciència abans de plantar-se',.3,2,.05,'més alt = es planta menys']),['ta','Temps concedit (× del recorregut)',1,1.6,.01],['riv','Velocitat dels rivals',.8,1.25,.01],['franja','Franja daurada d’enlairament',0,1,1],['pas','Botons «Arri» i «Xo»',0,1,1],['ghost','Fantasma de la millor volta',0,1,1],['zoom','Zoom de la càmera',.7,1.4,.05],['soroll','Volum dels sons',0,2,.1],['vib','Vibració del galop',0,1,1]].map(q=>['hj.'+q[0],'Hípica',q[1],()=>[HJV,q[0]],q[2],q[3],q[4],q[5]||'']);
+const AJD=[['vN','Galop de treball (m/s)',4.8,7.5,.1],['vC','Galop recollit (m/s)',3.4,5.4,.1],['vX','Galop llarg (m/s)',6.8,9.5,.1],['girA','Quant gira el cavall',4,10,.1],['sal','Fins on arriba el salt (m)',1.3,1.8,.01,'més alt = més fàcil'],...[1,2,3,4].map(i=>['help'+i,'Recorregut '+i+': quant ajusta la passa el cavall tot sol',0,.25,.005,'més alt = més fàcil']),...[1,2,3,4].map(i=>['line'+i,'Recorregut '+i+': quant s’encara sol a l’obstacle',0,1.2,.05]),...[1,2,3,4].map(i=>['see'+i,'Recorregut '+i+': metres abans que es veuen les marques',8,30,1]),...[1,2,3,4].map(i=>['dub'+i,'Recorregut '+i+': paciència abans de plantar-se',.3,2,.05,'més alt = es planta menys']),['ta','Temps concedit (× del recorregut)',1,1.6,.01],['riv','Velocitat dels rivals',.8,1.25,.01],['franja','Franja daurada d’enlairament',0,1,1],['pas','Botons «Arri» i «Xo»',0,1,1],['lliu','Saltar qualsevol tanca',0,1,1,'0 = només la que toca'],['ghost','Fantasma de la millor volta',0,1,1],['zoom','Zoom de la càmera',.7,1.4,.05],['soroll','Volum dels sons',0,2,.1],['vib','Vibració del galop',0,1,1]].map(q=>['hj.'+q[0],'Hípica',q[1],()=>[HJV,q[0]],q[2],q[3],q[4],q[5]||'']);
 addEventListener('visibilitychange',()=>{if(G&&document.hidden&&G.p){G.p=null;G.I.tch=false;G.I.st=G.I.pc=0}});
 return {hipEl,hipClose,hipOpen,hipChStart,hipmStart:hjGo,menu:hjMenu,fin:hjEnd,par:hjPar,TF:hjTF,AJ:()=>AJD,HJC,on:()=>!!G}})();
 const {hipEl,hipClose,hipOpen,hipChStart,hipmStart}=HJ,HJ_AJ=()=>HJ.AJ(),HIPC=HJ.HJC,hipTF=HJ.TF;
