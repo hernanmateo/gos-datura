@@ -14765,7 +14765,7 @@ const I18N_ES=/*ES-INICIO*/{
  "ath.l.mid1":"Un solo dedo: más a la derecha, más ritmo. Déjalo quieto y el cuerpo ya sabe qué hacer.",
  "ath.l.mid2":"El oro es la espalda de quien va delante. Ahí no da el aire y se ahorran fuerzas.",
  "ath.l.mid3":"Cuando suene la campana queda una vuelta. El rayo es el ataque, y solo hay uno.",
- "ath.r.m1500":"Seis vueltas y pico. La liebre marca el paso hasta la campana y luego se retira, como quien cobra por horas. Ir a la espalda de alguien cuesta menos; atacar demasiado pronto se paga en la recta.",
+ "ath.r.m1500":"Seis vueltas y pico. La liebre marca el paso hasta la campana y luego se retira, como quien cobra por horas. Ir a la espalda de alguien cuesta menos; atacar demasiado pronto se paga en la recta. Mantén pulsado el ojo para ver quién viene detrás.",
  "ath.le.mid1":"Mueve el dedo hasta el oro: vas detrás de la liebre",
  "ath.le.mid2":"En el oro no te da el aire: ahorras fuerzas",
  "ath.le.mid3":"¡Última vuelta! El rayo es para atacar, y solo hay uno",
@@ -14803,7 +14803,8 @@ const I18N_ES=/*ES-INICIO*/{
  "ath.n.tremola":"Ha temblado, ha temblado… y se ha caído",
  "ath.n.sota":"Ha pasado por debajo. También tiene mérito",
  "ath.n.sobre":"Demasiado encima: la pértiga no se ha podido doblar",
- "ath.n.passa":"Se ha acabado el pasillo"}/*ES-FIN*/;
+ "ath.n.passa":"Se ha acabado el pasillo",
+ "ath.le.ull":"Mantén pulsado el ojo para mirar atrás"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -46592,7 +46593,7 @@ function somCss(){if(document.getElementById('somCss'))return;const s=document.c
 // Unitats: metres i segons. Cada toc és un peu que cau a terra. El cos té un compàs ideal (T) que s'escurça quan agafes velocitat i s'allarga quan et canses:
 // si toques al compàs, empenys; si vas massa de pressa per a les cames, rasques i t'entrebanques; si vas tard, perds embranzida. Els dos alhora: el gest especial (salt, pit a la cinta)
 const ATHP={v0:7.55,ac:5.9,c0:1.88,c1:.253,dg:.8,ve:.6,eu:.15,fd:.1,ftm:.11,ftw:.06,blk:2.3,fr:.1,nul:1,ftr:.035,tol:.84,ajT:.76,ajV:.93,sc:.05,sw:.36,
- cd:1,ch:1,gent:1,pr0:.9,pr1:.75,pr2:.55,pr3:.3,prk:1,hv:.93,hd:.44,hh:1,hb:.78,ljx:28,ljg:9.8,ljk:.0068,ljl:.5,rvD:1};
+ cd:1,ch:1,gent:1,pr0:.9,pr1:.75,pr2:.55,pr3:.3,prk:1,msk:0,hv:.93,hd:.44,hh:1,hb:.78,ljx:28,ljg:9.8,ljk:.0068,ljl:.5,rvD:1};
 const ATHH=1/240;
 // les proves: el que ve després (1.500 m, perxa, martell, javelina, relleus) s'hi afegeix amb una altra entrada i el seu «step»
 const ATHEV={
@@ -47259,7 +47260,7 @@ function athEl(){if($('athScr'))return;if(!$('athCss')){const s=document.createE
  const P=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const A=ATG;if(A&&A.pod){if(A.ok&&A.pod.T>.7){hap('tick');athClose()}return}if(!A||A.pau||A.bot||!A.ok)return;initAudio();if(A.G.E.rel&&!A.G.L.last&&A.G.ph==='run'){if(!A.fin){const [x,y]=P(e);try{cv.setPointerCapture(e.pointerId)}catch(q){}athRelDown(A,e.pointerId,x,y)}return}try{cv.setPointerCapture(e.pointerId)}catch(q){}const [x,y]=P(e);if(A.fin&&A.G.J&&A.ph2>(A.val==null?1.2:2.7)&&athMore(A)&&!A.cd){A.ph2=9;return}if(A.G.E.mid){if(!A.fin)athMidDown(A,e.pointerId,x,y);return}if(A.G.E.th==='mar'){if(A.fg!=null)return;const a=athDAng(A,x,y);A.fg=e.pointerId;A.q.push([Math.min(performance.now(),e.timeStamp||1e18),3,a==null?-Math.PI/2:a]);return}athIn(e.pointerId,athSide(A,x,y),Math.min(performance.now(),e.timeStamp||1e18))});
  cv.addEventListener('pointermove',e=>{const A=ATG;if(A&&A.sw&&!A.pau){const [x,y]=P(e);athRelMove(A,e.pointerId,x,y);return}if(!A||A.fg!==e.pointerId||A.pau||!A.G)return;if(A.G.E.mid){A.pt=athPadP(A,P(e)[0]);return}if(A.G.E.th!=='mar')return;const [x,y]=P(e),a=athDAng(A,x,y);if(a!=null)A.q.push([Math.min(performance.now(),e.timeStamp||1e18),4,a])});
- const up=e=>{const A=ATG;if(!A||A.pau||A.bot)return;if(A.sw&&A.sw.id===e.pointerId)A.sw=null;if(A.fg===e.pointerId){A.fg=null;if(A.G.E.mid)return;A.q.push([Math.min(performance.now(),e.timeStamp||1e18),5]);return}athOut(e.pointerId,Math.min(performance.now(),e.timeStamp||1e18))};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ const up=e=>{const A=ATG;if(!A||A.pau||A.bot)return;if(A.sw&&A.sw.id===e.pointerId)A.sw=null;if(A.lbp===e.pointerId){A.lbp=null;return}if(A.fg===e.pointerId){A.fg=null;if(A.G.E.mid)return;A.q.push([Math.min(performance.now(),e.timeStamp||1e18),5]);return}athOut(e.pointerId,Math.min(performance.now(),e.timeStamp||1e18))};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  const KY={ArrowLeft:0,a:0,A:0,f:0,ArrowRight:1,d:1,D:1,j:1,ArrowUp:2,' ':2,w:2};for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{const A=ATG;if(!A||A.pau||A.bot||KY[e.key]==null||e.target.closest&&e.target.closest('button'))return;e.preventDefault();e.stopPropagation();if(e.repeat)return;ty==='keydown'?athIn('k'+KY[e.key],KY[e.key],performance.now()):athOut('k'+KY[e.key],performance.now())},true);
  addEventListener('resize',()=>{if(ATG)athFit()});document.addEventListener('visibilitychange',()=>{if(ATG)ATG.last=0})}
 // quin botó has tocat: el del mig, si és obert i toca; si no, el peu d'aquella banda. A dalt de la pantalla, el gest que toqui ara
@@ -47289,7 +47290,7 @@ function athLoadScene(A,then){const v=$('athVe');v.className='on';v.firstChild.t
 const athStv=()=>{try{return athSt()}catch(e){return 1}};
 // comença (o torna a començar) una cursa
 function athGo(){const A=ATG,E=ATHEV[A.ev],o=A.o,U=athUi(),S=athSto();A.run=(A.run||0)+1;const seed=o.seed!=null?o.seed+(E.kind==='jump'?A.try*101:0):((Date.now()/1000|0)*31+A.run*77)%1e6|0;A.seed=seed;A.aj=o.aj!=null?o.aj:U.aj?1:0;
- A.G=athNew(A.ev,{seed,aj:A.aj,tr:S.tr});A.G.pr=Math.max(0,Math.min(1,ATHP['pr'+Math.min(3,o.cat|0)]*ATHP.prk));A.bf=A.bot?athBot(A.G,A.bot,seed):null;A.ts=1;A.dt=0;A.fin=0;A.c=0;A.cs=A.cs||null;A.q.length=0;A.br=null;A.fg=null;A.lt=null;A.tp='';A.gs=[];A.flash=0;A.order=[];A.brk=0;A.exc=0;A.mk.length=0;A.puf=0;A.hint=0;for(const f of A.fx)f.t=9;
+ A.G=athNew(A.ev,{seed,aj:A.aj,tr:S.tr});A.G.pr=Math.max(0,Math.min(1,ATHP['pr'+Math.min(3,o.cat|0)]*ATHP.prk));A.bf=A.bot?athBot(A.G,A.bot,seed):null;A.ts=1;A.dt=0;A.fin=0;A.c=0;A.cs=A.cs||null;A.q.length=0;A.br=null;A.fg=null;A.lbp=null;A.lb=0;A.tln=null;A.tlt=null;A.lt=null;A.tp='';A.gs=[];A.flash=0;A.order=[];A.brk=0;A.exc=0;A.mk.length=0;A.puf=0;A.hint=0;for(const f of A.fx)f.t=9;
  if(!A.LQ)A.LQ=athLook('quim','atletisme');
  // en tornar-hi, els rivals són els mateixos: la revenja és amb ells
  if(E.kind==='run'){const n=E.lanes-1;A.R=athRivals(A.ev,A.cat,n,seed,o.rivals||A.ids);A.ids=A.ids||A.R.map(q=>q.id);A.R.forEach((R,i)=>{const L=A.lk&&A.lk[R.id];if(L)Object.assign(R,L);else{Object.assign(R,athRvLook(R,i));(A.lk=A.lk||{})[R.id]={S:R.S,L:R.L}}R.x=0;R.v=0;R.fin=0});{const rf=S.b[A.ev]||ATHMED[A.ev][1],q=A.R.slice().sort((a,b)=>Math.abs(a.m-rf)-Math.abs(b.m-rf));q.forEach((R,i)=>{R.z=athLaneZ(ATHLN[i]);R.f=Math.max(.25,Math.min(1.3,.58+(R.m-rf)/rf*2.4));R.k=.048+.012*((R.wp*7)%1)});A.R=q}if(E.mid){A.tch=0;A.gt=0;A.tb=0;athMidNew(A.G,A.R.slice(),A.cat);if(!A.LH)A.LH=athLook(athLlebre(A),'atletisme',{K:{c1:'#f4efe2',c2:'#d9a441',sho:'#d9a441'},num:'0'})}if(E.rel){A.c0k=0;athRelSet(A,A.G)}}else{A.R=[];if(!A.VR){A.VR=athRivals(A.ev,A.cat,5,o.seed!=null?o.seed:seed,o.rivals);A.VR.forEach((R,i)=>Object.assign(R,athRvLook(R,i)));A.WB=Math.max(...A.VR.map(R=>R.m))}if(E.pv)athPxGo(A);A.cv=null;A.cx=0;A.wt=0;A.fu=0}
@@ -47865,12 +47866,12 @@ const athLlebre=A=>{const u=new Set(A.R.map(r=>r.id));for(const k of ['edu','ver
 function athMidMen(A){const G=A.G;A.HR=athMn(A,'_llebre',A.LH,2);A.HR.es=7;A.H0=G.P.find(q=>q.hare);A.tall=0;A.tv=0;A.pt=G.R.pc;A.tb=0;A.brt=0;A.wsm=null;const s=A.SM;if(s){const o=athOval(-G.E.D+4.5,8.2,ATHOO,ATHO.m0);s.x=o[0];s.z=o[1];s.dr=o[2]*57.3-150}}
 function athMidAll(A,h){const G=A.G,R=G.R;if(G.ph==='run'){if(A.pt!=null&&!A.bot)R.pc+=(A.pt-R.pc)*Math.min(1,h*9);if(G.fin){G.t+=h;athMidRiv(G,h)}A.tR=G.t;for(const q of A.R)if(!q.fin&&G.t>=q.m){q.fin=1;A.order.push({id:q.id,t:q.m,R:q});if(A.order.length===1)athTape()}
   // el tall: es fon, passen les voltes del mig, i tornes a la penúltima recta
-  if(!A.tall&&R.x>=110){A.tall=1;A.tvt=0}if(A.tall===1&&A.tvt>=.42){A.tall=2;athMidSkip(G,G.E.D-athLap(ATHO.m0)-85,1/60);A.cam.on=0;A.pt=null;R.pc=Math.max(0,Math.min(1,(R.v-ATHP.mlo)/(ATHP.mhi-ATHP.mlo)));if(R.L&&R.ds>.35)R.pc=(R.L.v-ATHP.mlo)/(ATHP.mhi-ATHP.mlo);R.po=R.pc;A.pt=R.pc}}}
+  if(ATHP.msk&&!A.tall&&R.x>=110){A.tall=1;A.tvt=0}if(A.tall===1&&A.tvt>=.42){A.tall=2;athMidSkip(G,G.E.D-athLap(ATHO.m0)-85,1/60);A.cam.on=0;A.pt=null;R.pc=Math.max(0,Math.min(1,(R.v-ATHP.mlo)/(ATHP.mhi-ATHP.mlo)));if(R.L&&R.ds>.35)R.pc=(R.L.v-ATHP.mlo)/(ATHP.mhi-ATHP.mlo);R.po=R.pc;A.pt=R.pc}}}
 function athMidPose(A,dt){const G=A.G,R=G.R,D=G.E.D,q=A.QM,mk=G.ph==='marks',st=ATB.poses['sortida.dreta'];
  const run=(q,v,fat,x,dr,kk)=>{const o=q.o;o.T=A.T;o.jav=0;o.canvi=(o.canvi||0)+((kk?1:0)-(o.canvi||0))*Math.min(1,dt*3);o.mig=1-o.canvi;o.darrere=dr||0;q.brk=x>D+3&&v<4?1:0;if(!athMove(q,v,v*dt,dt,x,fat))return 0;return 1};
  for(const r of [...A.R,A.H0]){const m=r.hare?A.HR:r.man;if(!m)continue;m.o.T=A.T;if(mk||G.t<.12+(r.rt||.2))ATB.go(m.f,st?'sortida.dreta':'dret',st?athSm(.8,2.0,G.T):0,m.o,dt,6);else if(!run(m,r.v,r.hare?.1:Math.max(0,(r.x/D-.75)*2.4),r.x,r.hare?0:.3,!r.hare&&G.t>r.t1+4&&!r.fin))r.hare?ATB.go(m.f,'aplaudeix',0,m.o,dt,5):athEnd3(m,A.order.findIndex(z=>z.id===r.id),dt,A.T);athPutO(m,r.x-D,ATHO.m0+r.y,r.v,dt,r.hare&&r.gone&&r.v<.4?-1.2:0,ATHO.m0);r.wx=m.wx;r.wz=m.wz}
  if(mk||G.t<.16)ATB.go(q.f,st?'sortida.dreta':'dret',st?athSm(.8,2.0,G.T):0,q.o,dt,6);
- else{q.o.ent=0;const f=R.tie?1:Math.max(.05,(1-R.W)*.8);if(!run(q,R.v,f,R.x,R.dr,R.kick&&!R.tie&&!A.fin)){const pl=athPos(A);if(ATB.poses.esgotat&&pl>0&&R.W<.3){q.o.T=A.T;q.o.bufa=1;ATB.go(q.f,'esgotat',Math.min(3,q.st*.9),q.o,dt,6)}else athEnd3(q,pl,dt,A.T)}else if(A.fin&&A.ph2<.35)q.o.pit=.8;if(R.tie&&!A.fin)A.ww=Math.max(A.ww,.02)}
+ else{q.o.ent=0;const f=R.tie?1:Math.max(.05,(1-R.W)*.8);if(!run(q,R.v,f,R.x,R.dr,R.kick&&!R.tie&&!A.fin)){const pl=athPos(A);if(ATB.poses.esgotat&&pl>0&&R.W<.3){q.o.T=A.T;q.o.bufa=1;ATB.go(q.f,'esgotat',Math.min(3,q.st*.9),q.o,dt,6)}else athEnd3(q,pl,dt,A.T)}else if(A.fin&&A.ph2<.35)q.o.pit=.8;q.o.gira=A.lb||0;if(R.tie&&!A.fin)A.ww=Math.max(A.ww,.02)}
  q.st0=(q.st0||0);athPutO(q,R.x-D,ATHO.m0+R.y,R.v,dt,A.fin?-.8*Math.min(1,Math.max(0,q.st)/1.1):0,ATHO.m0);if(G.ph==='run'&&R.v>1.5)athStrike(A,q,q.c,R.v,1);
  // passos i alè, al compàs del cos; el vent, segons si vas arrecerat
  if(G.ph==='run'&&R.v>1){const k=Math.floor(q.c*2);if(k!==A.kp){A.kp=k;athSnd('pas',.38+.35*(R.kick?1:0));if(R.kick&&!A.fin)fxHx('athp1');A.brt++;if(A.brt%4===0)athSnd('ale',.35+.9*(1-R.W));if(!A.fin&&R.W<.22&&A.brt%3===0&&!R.kick)fxHx('athp2');for(let i=0;i<2;i++)athFx(q.wx,.04,-q.wz,(Math.random()-.5)*.6,.5+Math.random()*.7,(Math.random()-.5)*.6,0)}}
@@ -47882,11 +47883,15 @@ function athCamV(A,dt,C){const G=A.G,R=G.R,E=G.E,rm=athRM(),q=A.QM,D=E.D;if(q.a=
  if(mk||A.le){const u=rm?1:athSm(0,1.9,G.T);d=6.4+5.5*(1-u);h=3.0+3.0*(1-u);lx=1.6+1.6*(1-u);if(!C.on)ks=1e3;C.on=1}
  else if(!A.fin){d=6.3+.2*k-.45*kk;h=3.0-.25*kk;lx=1.6+.3*kk}
  else{const u=rm?athSm(.9,1.0,A.ph2):athSm(.95,3.5,A.ph2);az=.10+2.42*u;d=6.4-1.0*u;h=3.0-1.35*u;lx=1.6-1.45*u;ly=.55+.28*u;if(A.cd){ly-=A.H<740?1.55:1.35;d+=1.4}}
+ const lk=A.lbp!=null&&!A.fin&&!mk&&!A.le&&A.tall!==1?1:0;A.lb=(A.lb||0)+(lk-(A.lb||0))*Math.min(1,dt*9);if(A.lb<.004)A.lb=0;
+ if(lk){az=2.86;d=5.4;h=2.35;lx=1.5;ly=.72;f=.80;ks=rm?1e3:7.5}else if(A.lb>.02)ks=rm?1e3:7.5;
  if(!C.on){ks=1e3;C.on=1}const e=(n,v,s)=>{C[n]+=(v-C[n])*Math.min(1,dt*s)};let a=q.a;if(C.ha==null||ks>99)C.ha=a;C.ha+=(a-C.ha)*Math.min(1,dt*3.2);C.a0=C.a0==null||ks>99?az:C.a0+(az-C.a0)*Math.min(1,dt*ks);C.az=C.a0+C.ha;e('d',d,ks);e('h',h,ks);e('lx',lx,ks);e('ly',ly,ks);e('f',f,ks);C.px=q.wx;C.pz=q.wz}
 // ---- el ritme: una pista ampla per al dit. L'or és l'esquena de qui tens al davant; la ratlla blanca, el que aguantes tot sol
 function athPadZ(A){const W=A.W,b=Math.min(42,W*.108),z=A.pz2||(A.pz2=[0,0,0,0,0,0,0]),y=A.H-A.sb-20-b;z[5]=b;z[3]=W-16-b;z[4]=y;z[0]=16;z[2]=W-2*b-16-16-20;z[1]=y-30;z[6]=60;return z}
 const athPadP=(A,x)=>{const z=athPadZ(A);return Math.max(0,Math.min(1,(x-z[0]-34)/(z[2]-68)))};
-function athMidDown(A,id,x,y){const z=athPadZ(A);if(Math.hypot(x-z[3],y-z[4])<z[5]+16){A.q.push([performance.now(),6,1]);return}A.fg=id;A.tch=1;A.pt=athPadP(A,x)}
+// mirar enrere: mentre aguantes l'ull, en Quim gira el cap i la càmera passa al davant, encarada als que vénen
+const athUllY=z=>z[4]-z[5]-14-31;
+function athMidDown(A,id,x,y){const z=athPadZ(A);if(A.lbp==null&&Math.hypot(x-z[3],y-athUllY(z))<39){A.lbp=id;athSto().ull=1;athSave();fxHx('toc');return}if(Math.hypot(x-z[3],y-z[4])<z[5]+16){A.q.push([performance.now(),6,1]);return}A.fg=id;A.tch=1;A.pt=athPadP(A,x)}
 const ATHBOLT=new Path2D('M2.500-13-8 2.500h6L-3.500 13 8-3H1.500z');
 function athMidG(g,A,tm){const G=A.G,R=G.R,P=ATHP,z=athPadZ(A),X=v=>z[0]+34+(z[2]-68)*Math.max(0,Math.min(1,(v-P.mlo)/(P.mhi-P.mlo))),kn=X(P.mlo+(P.mhi-P.mlo)*R.pc),L=R.L&&!R.L.gone&&!R.kick?R.L:null,la=L?athSm(16,12,R.gp):0,bn=R.br>.55&&!R.kick,c=R.tk?ATHC.or:bn||R.tie?ATHC.co:ATHC.cr,dim=R.kick?.4:1;g.save();g.globalAlpha=dim;
  // la barra de la tortuga i la llebre: aquí l'agulla la portes tu amb el dit
@@ -47898,13 +47903,19 @@ function athMidG(g,A,tm){const G=A.G,R=G.R,P=ATHP,z=athPadZ(A),X=v=>z[0]+34+(z[2
  const an=(f,x,k)=>{g.save();g.translate(x,y0-34);g.lineWidth=4;g.lineJoin='round';g.strokeStyle=`rgba(${ATHC.ta},.42)`;g.fillStyle=k?`rgba(${ATHC.co},.95)`:'rgba(255,250,240,.88)';f(g,0,0,1);f(g,0,0);g.restore()};an(athTort,x0+18,0);an(athHare,x0+w-20,bn);g.restore();
  // l'atac: l'anell és el que et queda
  {const [,,,x,y,r]=z,on=R.bell&&!R.kick&&!A.fin,q=on?.5+.5*Math.sin(tm*6):0;g.save();if(on){g.fillStyle=`rgba(${ATHC.or},${.16+.16*q})`;g.beginPath();g.arc(x,y,r+12+4*q,0,TAU);g.fill()}g.fillStyle=R.kick?`rgba(${R.tie?ATHC.co:ATHC.or},.95)`:on?`rgba(${ATHC.or},.95)`:`rgba(${ATHC.ta},.60)`;g.beginPath();g.arc(x,y,r-9,0,TAU);g.fill();g.lineWidth=8;g.strokeStyle=`rgba(${ATHC.ta},.60)`;g.beginPath();g.arc(x,y,r-1,0,TAU);g.stroke();g.lineCap='round';g.lineWidth=6;g.strokeStyle=R.W<.22?`rgba(${ATHC.co},1)`:`rgba(${ATHC.cr},.95)`;if(R.W>.01){g.beginPath();g.arc(x,y,r-1,-Math.PI/2,-Math.PI/2+TAU*R.W);g.stroke()}g.translate(x,y);const s=(r-9)/19;g.scale(s,s);g.fillStyle=on||R.kick?'#3a2010':'rgba(255,250,240,.45)';g.fill(ATHBOLT);g.restore()}
+ athUllG(g,A,tm);
  if(A.lj===20&&!A.tch){const u=(A.gt=(A.gt||0)+(A.dt0||.016))%2.6,x0=z[0]+z[2]*.80,x1=L?X(L.v):X(4.8),k=athSm(.5,1.7,u);athDit(g,x0+(x1-x0)*k-8,z[1]+24,athSm(0,.4,u)*(1-athSm(2.1,2.5,u)),Math.min(1,u*4)*(1-athSm(2.2,2.6,u)))}}
+function athUllG(g,A,tm){const G=A.G,R=G.R;if(A.fin||G.ph!=='run')return;const z=athPadZ(A),x=z[3],y=athUllY(z),on=A.lbp!=null;g.save();g.globalAlpha=Math.min(1,G.t*1.5);g.fillStyle=on?`rgba(${ATHC.or},.95)`:`rgba(${ATHC.ta},.60)`;g.beginPath();g.arc(x,y,29,0,TAU);g.fill();g.lineWidth=2.5;g.strokeStyle=`rgba(${ATHC.cr},${on?.95:.55})`;g.stroke();
+ g.strokeStyle=on?'#3a2010':'rgba(255,250,240,.92)';g.fillStyle=g.strokeStyle;g.lineWidth=2.8;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(x-14,y-2);g.quadraticCurveTo(x,y-15,x+14,y-2);g.quadraticCurveTo(x,y+11,x-14,y-2);g.stroke();g.beginPath();g.arc(x,y-2,4.4,0,TAU);g.fill();g.beginPath();g.moveTo(x-8,y+15);g.lineTo(x+8,y+15);g.moveTo(x-4,y+11.5);g.lineTo(x-8,y+15);g.lineTo(x-4,y+18.5);g.stroke();g.restore();
+ // qui ve i a quants metres
+ if(A.lb>.5){let b=null;for(const q of A.R)if(!q.fin&&q.x<=R.x+.02&&(!b||q.x>b.x))b=q;const s=b?b.n+'  ·  '+Math.max(1,Math.round(R.x-b.x))+' m':'0';g.save();g.globalAlpha=(A.lb-.5)*2;g.font='800 18px '+ATHFN;g.textAlign='center';g.textBaseline='middle';const w=g.measureText(b?s:'—').width+34,yy=z[1]-52;g.fillStyle=`rgba(${ATHC.ta},.74)`;athRR(g,A.W/2-w/2,yy-20,w,40,20);g.fill();g.fillStyle='#fff6e4';g.fillText(b?s:'—',A.W/2,yy+1);g.restore()}}
 // el rètol de voltes i el fos
-function athMidOver(g,A){if(!A.tall||A.tvt>1.55)return;const v=A.tvt,a=v<.42?v/.42:v<.95?1:Math.max(0,1-(v-.95)/.55);g.fillStyle=`rgba(38,24,15,${a})`;g.fillRect(0,0,A.W,A.H);if(a>.5){g.globalAlpha=(a-.5)*2;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffe2a0';g.font='800 84px '+ATHFN;g.fillText('2',A.W/2,A.H*.40);g.fillStyle='#fffaf0';g.font='700 22px '+ATHFN;g.fillText(t('ath.mid.volt'),A.W/2,A.H*.40+66);g.globalAlpha=1}}
+function athMidOver(g,A){const G=A.G,R=G.R;if(G.ph!=='run'||A.fin||A.lbp!=null)return;const L=athLap(ATHO.m0),n=Math.ceil((G.E.D-R.x)/L-.001);if(A.tln==null||R.x<30)A.tln=n;if(n<A.tln){A.tln=n;A.tlt=A.T;if(n>1&&!A.bot){athSnd('cinta1');fxHx('athp2')}}const v=A.T-(A.tlt==null?-9:A.tlt);if(v>2.6||n<2)return;const a=athSm(0,.25,v)*(1-athSm(2.1,2.6,v));
+ g.save();g.globalAlpha=a;g.textAlign='left';g.textBaseline='middle';const s=t('ath.mid.volt');g.font='700 16px '+ATHFN;const w1=g.measureText(s).width;g.font='800 30px '+ATHFN;const w2=g.measureText(String(n)).width,w=w1+w2+44,x=A.W/2-w/2,y=A.H*.25;g.fillStyle=`rgba(${ATHC.ta},.78)`;athRR(g,x,y-24,w,48,24);g.fill();g.fillStyle='#ffd67a';g.fillText(String(n),x+18,y+1.5);g.fillStyle='#fffaf0';g.font='700 16px '+ATHFN;g.fillText(s,x+26+w2,y+1);g.restore()}
 function athHudM(g,A,G,R,top,tm){const W=A.W;athPill(g,W-14-104,top,104,44,A.fin?athFmt(A.ev,A.val):(s=>(s/60|0)+':'+String(s%60).padStart(2,'0'))(G.ph==='run'?Math.floor(G.t):0),21);if(G.ph==='run'){let n=1;if(A.fin)n=athPos(A)+1;else for(const q of A.R)if(q.fin||q.x>R.x+.02)n++;const m=Math.max(0,Math.ceil((G.E.D-R.x)/10)*10);athPill(g,W-14-104,top+52,104,34,(m>=1000?String(m/1000|0)+(LANG==='en'?',':'.')+String(m%1000).padStart(3,'0'):m)+' m',15);athPill(g,W-14-104-64,top+52,56,34,n+'/6',15,n===1?'#ffd67a':0)}}
 function athBellDraw(A,dr){const E=A.E,M=ATHM1,t=A.tb?A.T-A.tb:9,a=t<3?Math.sin(t*15)*.7*Math.exp(-t*1.2):0,c=Math.cos(a),s=Math.sin(a);M.fill(0);M[0]=1;M[5]=c;M[6]=s;M[9]=-s;M[10]=c;M[15]=1;M[12]=ATHD.fi+1.5;M[13]=1.85;M[14]=-ATHD.R-ATHD.w-.60;dr(E.cm||(E.cm=athBellMesh(E)),M)}
 // l'àrbitre: dona la sortida i després toca la campana
-function athMidSM(A,dt){const s=A.SM,G=A.G,R=G.R;if(!s)return;if(A.tall>1&&!s.mv){s.mv=1;s.x=ATHD.fi+2.15;s.z=-ATHD.R-ATHD.w-.62;s.dr=-150}if(A.tall<2)s.mv=0;const up=G.ph==='marks'&&G.T>1.2||G.ph==='run'&&G.t<1?1:A.tb&&A.T-A.tb<1.6?.55+.25*Math.sin((A.T-A.tb)*15):0;s.on=1;s.up=(s.up||0)+(up-(s.up||0))*Math.min(1,dt*9);s.o.T=A.T;s.o.amunt=s.up;ATB.go(s.f,'ath.tret',0,s.o,dt,9);athPut(s,s.x,0,s.z,s.dr)}
+function athMidSM(A,dt){const s=A.SM,G=A.G,R=G.R;if(!s)return;if((A.tall>1||G.ph==='run'&&R.x>300)&&!s.mv){s.mv=1;s.x=ATHD.fi+2.15;s.z=-ATHD.R-ATHD.w-.62;s.dr=-150}if(A.tall<2&&R.x<300)s.mv=0;const up=G.ph==='marks'&&G.T>1.2||G.ph==='run'&&G.t<1?1:A.tb&&A.T-A.tb<1.6?.55+.25*Math.sin((A.T-A.tb)*15):0;s.on=1;s.up=(s.up||0)+(up-(s.up||0))*Math.min(1,dt*9);s.o.T=A.T;s.o.amunt=s.up;ATB.go(s.f,'ath.tret',0,s.o,dt,9);athPut(s,s.x,0,s.z,s.dr)}
 function athEvtM(A,G,k,v){const R=G.R;
  if(k==='campana'){A.tb=A.T;A.tbt=G.t;for(const d of [0,.42,.84,1.26])setTimeout(()=>{if(ATG===A)athSndO('campana')},d*1000);fxHx('athbell');A.exc=1;if(A.lj)athTip('ath.le.mid3',null,4);return 1}
  if(k==='atac'){fxHx('athatac');athSnd('salt',1.2);A.shk=athRM()?0:.12;A.exc=1;athTip('');A.push=1;return 1}
@@ -47913,7 +47924,7 @@ function athEvtM(A,G,k,v){const R=G.R;
 Object.assign(TCH,{athbell:[[0,'heavy'],[420,'med'],[840,'med'],[1260,'med']],athatac:[[0,'heavy'],[70,'heavy'],[150,'med']]});
 function athSndO(k){if(!AC||!soundOn)return;const S=Math.sin,E=Math.exp;if(k==='campana')athNz(1.5,(u,w)=>(S(u*TAU*1046)*.5+S(u*TAU*1568)*.32*E(-u*3)+S(u*TAU*2510)*.22*E(-u*7)+S(u*TAU*523)*.25)*E(-u*3.1),.075,.15,.45)}
 // les frases del primer cop, cadascuna al seu moment
-function athMidTips(A){const G=A.G,R=G.R;if(A.lj===20&&G.ph==='run'&&(R.tk&&G.t>4||G.t>8)){A.lj=21;athTip('ath.le.mid2',null,4)}const k=R.tk&&!R.kick?1:0;if(k!==A.tkp&&G.ph==='run'&&!A.fin){A.tkp=k;if(G.t>1)fxHx(k?'toc':'athp2')}}
+function athMidTips(A){const G=A.G,R=G.R;if(A.lj===20&&G.ph==='run'&&(R.tk&&G.t>4||G.t>8)){A.lj=21;athTip('ath.le.mid2',null,4)}if(!athSto().ull&&!A.bot&&G.ph==='run'&&!A.ulT&&!R.kick&&G.t>(A.lj===21?16:9)){A.ulT=1;athTip('ath.le.ull',null,4)}const k=R.tk&&!R.kick?1:0;if(k!==A.tkp&&G.ph==='run'&&!A.fin){A.tkp=k;if(G.t>1)fxHx(k?'toc':'athp2')}}
 // ================= RELLEUS: qui hi corre, el canvi de mans i la càmera =================
 const ATHLR=[4,2,5,1,6],ATHLQ=3,athLM=i=>(i-.5)*ATHO_L,ATHO_L=1.22,ATHPR=[0,0,0,0];
 // les mans de cadascú: qui fa mitja o talla formatge no deixa caure res
