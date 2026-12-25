@@ -14805,7 +14805,7 @@ const I18N_ES=/*ES-INICIO*/{
  "ath.n.sobre":"Demasiado encima: la pértiga no se ha podido doblar",
  "ath.n.passa":"Se ha acabado el pasillo",
  "ath.le.ull":"Mantén pulsado un ojo para mirar atrás, por la izquierda o por la derecha",
- "ski.as.x":"Conduces tú. La ayuda suaviza el manillar, hace que las ruedas agarren más y baja un poco la velocidad.",
+ "ski.as.x":"Con ayuda, la bici sigue el camino y afloja en las curvas. El dedo solo elige por dónde pasas: izquierda, centro o derecha.",
  "rk.look":"Mirar la vía",
  "rk.tip.lk":"Arrastra para mirar. Un toque y vuelves con Quim",
  "alm.n.jg":"Juegos del Pirineo",
@@ -14910,9 +14910,7 @@ const I18N_ES=/*ES-INICIO*/{
  "ev.esc.via.1":"He abierto una vía. Pasa quien quiere.",
  "ev.esc.via.2":"Una vía sin peaje. Pronto vendrán a cortar la cinta.",
  "ev.esc.via.3":"La pared no dijo nada. Es de las pocas.",
- "sq.e.via":"La vía nueva",
- "rct.bk1":"Dirección suave",
- "rct.bk0":"Dirección libre"}/*ES-FIN*/;
+ "sq.e.via":"La vía nueva"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -17376,15 +17374,17 @@ const PRUEBAS=true,GEMX=25;
 const OTA={base:'https://hernanmateo.github.io/gos-datura/ota/',chan:()=>localStorage.getItem('gos.ota')||(PRUEBAS?'pruebas':'produccion'),ver:'',pend:null,
  up:()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorUpdater,
  async start(){const U=OTA.up();if(!U)return;try{await U.notifyAppReady()}catch(e){}try{const c=await U.current();OTA.ver=c&&c.bundle&&c.bundle.version!=='builtin'?c.bundle.version:'app'}catch(e){}
-  setTimeout(OTA.check,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(OTA.last||0)>300e3)OTA.check();
+  try{const L=await U.list(),B=((L&&L.bundles)||[]).filter(b=>/^(success|pending)$/.test(b.status)&&/^\d/.test(b.version)&&(!/^\d/.test(OTA.ver)||otaCmp(b.version,OTA.ver)>0)).sort((a,b)=>otaCmp(b.version,a.version))[0];if(B&&OTA.ver!=='app'&&localStorage.getItem('gos.otaTry')!==B.version){localStorage.setItem('gos.otaTry',B.version);await U.set({id:B.id});return}}catch(e){}
+  setTimeout(OTA.check,2500);/* amb el joc obert, mira cada dos minuts si n'ha sortit una altra */setInterval(()=>{if(!document.hidden&&Date.now()-(OTA.last||0)>110e3)OTA.check()},15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(OTA.last||0)>20e3)OTA.check();
    // en sortir de l'app (fora d'una partida), la versió nova ja baixada s'instal·la: en tornar, ja hi és
-   if(document.hidden&&OTA.bid&&(homeOn()||yardOn||phase!=='play')){const U=OTA.up();if(U){const id=OTA.bid;OTA.bid=null;U.set({id}).catch(()=>{})}}})},
+   if(document.hidden&&OTA.bid&&(homeOn()||yardOn||phase!=='play')&&!(()=>{try{return !!AMI||!!BIL||!!POK||jocOn()}catch(e){return false}})()){const U=OTA.up();if(U){const id=OTA.bid;OTA.bid=null;U.set({id}).catch(()=>{})}}})},
  // torna: 'none' (ja la tens), 'ok' (a punt), 'fail' (no s'ha pogut baixar), 'busy' (ja s'està baixant), 'off' (sense connexió)
- async check(){const U=OTA.up();if(!U)return 'off';if(OTA.busy)return 'busy';if(OTA.bid)return 'ok';OTA.busy=true;OTA.last=Date.now();
-  try{let j;try{const r=await fetch(OTA.base+OTA.chan()+'.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch(e){return 'off'}
+ async check(){const U=OTA.up();if(!U)return 'off';if(OTA.busy)return 'busy';OTA.busy=true;OTA.last=Date.now();
+  try{let j;try{const r=await fetch(OTA.base+OTA.chan()+'.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch(e){return OTA.bid?'ok':'off'}
+   if(OTA.bid&&OTA.bv&&j.version&&otaCmp(j.version,OTA.bv)<=0)return 'ok';
    // només si és més nova: una còpia vella del servidor no et pot fer tornar enrere
    if(!j.version||j.version===OTA.ver||/^\d/.test(OTA.ver)&&otaCmp(j.version,OTA.ver)<=0)return 'none';OTA.nv=j.version;
-   const have=async()=>{try{const L=await U.list();return L&&L.bundles&&L.bundles.find(x=>x.version===j.version&&/^(success|pending)$/.test(x.status))}catch(e){return null}},done=id=>{OTA.pend=id;OTA.bid=id;try{localStorage.setItem('gos.otaNext',j.version)}catch(e){}OTA.arm()};
+   const have=async()=>{try{const L=await U.list();return L&&L.bundles&&L.bundles.find(x=>x.version===j.version&&/^(success|pending)$/.test(x.status))}catch(e){return null}},done=id=>{OTA.pend=id;OTA.bid=id;OTA.bv=j.version;try{localStorage.setItem('gos.otaNext',j.version)}catch(e){}OTA.arm()};
    const o=await have();if(o){done(o.id);return 'ok'}
    otaBar(1);let ls=null,id=null;try{ls=await U.addListener('download',e=>{if(e&&e.percent!=null)OTA.real=Math.max(OTA.real||0,+e.percent||0)})}catch(e){}
    // si falla, ho torna a provar sense que la barra desaparegui
