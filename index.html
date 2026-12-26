@@ -21261,6 +21261,13 @@ function nvBack(b,s,R,dir,s0,k0){requestAnimationFrame(()=>{
  if(R&&R===SRET&&R.seen&&!DLG&&!sretScr()&&!$('setScr').classList.contains('on')){sretBack();return}
  // la llista d'abans, a la mateixa alçada on la vas deixar
  const n=nvTop();if(!n)return;const k=nvKey(n),l=nvLst(n);if(k!==k0&&l){const y=NVT.get(k);if(y!=null&&Math.abs(l.scrollTop-y)>2)l.scrollTop=y;if(n===s0&&l.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)l.animate([{opacity:.25,transform:'translateX(-22px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.25,1)'})}})}
+// el botó d'enrere d'Android (el crida MainActivity). Torna 1 si ha fet un pas i 0 si no hi ha res obert: llavors l'app se'n va al fons, sense tancar-se
+window.aturaEnrere=()=>{try{const n=performance.now();if(n-(aturaEnrere.t||0)<280)return 1;aturaEnrere.t=n;
+ if(history.state&&history.state.somni){history.back();return 1}
+ const vis=q=>q.offsetWidth&&!q.disabled&&getComputedStyle(q).visibility!=='hidden'&&!q.closest('#home'),top=q=>{const r=q.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!e&&(q===e||q.contains(e))};
+ const L=[...document.querySelectorAll(BKS+',[data-x],[data-close],.k-x,[data-bz="exit"],[id$="Exit"]')].filter(vis),b=L.filter(top).pop()||(nvTop()&&L.filter(q=>nvTop().contains(q)).pop());
+ if(b){b.click();return 1}
+ return nvTop()||DLG?1:0}catch(e){console.error('enrere',e);return 1}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jg]');if(b&&JGL[+b.dataset.jg]){e.stopPropagation();hap('tick');amiPlay(JGL[+b.dataset.jg])}},true);
 function dvBldHTML(){const seg=(k,two)=>{const v=dvVal(k);return `<li${k in DVB?' class="ch"':''}><b>${dvName(k)}</b><div class="dvb-s" role="group">${[['no','dvb.no'],...(two?[]:[['obra','dvb.ob']]),['fet','dvb.ok']].map(([q,l])=>`<button type="button" data-q="${q}" data-dv="B:${k}:${q}" aria-pressed="${v===q}">${t(l)}</button>`).join('')}</div></li>`},
   stp=([k,,m])=>{const v=+dvVal(k);return `<li><b>${ADMUP.find(q=>q[0]===k)[1]}</b><div class="dvb-n"><button type="button" data-dv="B:${k}:${Math.max(0,v-1)}" aria-label="−"${v<=0?' disabled':''}>−</button><span>${v}<small> / ${m}</small></span><button type="button" data-dv="B:${k}:${Math.min(m,v+1)}" aria-label="+"${v>=m?' disabled':''}>+</button><button type="button" class="mx" data-dv="B:${k}:${m}"${v>=m?' disabled':''}>${t('dvb.max')}</button></div></li>`},n=Object.keys(DVB).length;
