@@ -51236,7 +51236,7 @@ function nevCss(){if(document.getElementById('nevCss'))return;const s=document.c
 // Un sol motor per a totes les proves. Aquí, la física: pura, sense dibuix ni so (els bots de prova i els rivals fan servir exactament això).
 // Unitats: metres i segons. Cada toc és un peu que cau a terra. El cos té un compàs ideal (T) que s'escurça quan agafes velocitat i s'allarga quan et canses:
 // si toques al compàs, empenys; si vas massa de pressa per a les cames, rasques i t'entrebanques; si vas tard, perds embranzida. Els dos alhora: el gest especial (salt, pit a la cinta)
-const ATHP={v0:7.55,ac:5.9,c0:1.88,c1:.253,dg:.8,ve:.6,eu:.15,fd:.1,ftm:.11,ftw:.06,blk:2.3,fr:.1,nul:1,ftr:.035,tol:.84,ajT:.76,ajV:.93,sc:.05,sw:.36,
+const ATHP={hu:1,hut:.6,huv:.015,v0:7.55,ac:5.9,c0:1.88,c1:.253,dg:.8,ve:.6,eu:.15,fd:.1,ftm:.11,ftw:.06,blk:2.3,fr:.1,nul:1,ftr:.035,tol:.84,ajT:.76,ajV:.93,sc:.05,sw:.36,
  cd:1,ch:1,gent:1,gsp:1,gsi:1,pr0:.9,pr1:.75,pr2:.55,pr3:.3,prk:1,msk:0,fl:1,tr:1,so:1,fw:.6,rcv:2.6,ff0:.64,ff1:.18,fv:.14,fg:.215,fh:.015,fe:.18,hv:.93,hd:.44,hh:1,hb:.78,ljx:28,ljg:9.8,ljk:.0068,ljl:.5,rvD:1};
 const ATHH=1/240;
 // les proves: el que ve després (1.500 m, perxa, martell, javelina, relleus) s'hi afegeix amb una altra entrada i el seu «step»
@@ -51256,11 +51256,11 @@ function athNew(k,o){o=o||{};const E=ATHEV[k],r=srnd(((o.seed||1)*7919+13)>>>0);
  return G}
 const athE=(G,k,v,c)=>{if(G.ev.length<40)G.ev.push([k,v,c])};
 // el compàs que demana el cos ara mateix
-function athT(G){const R=G.R,P=ATHP;let T=1/(P.c0+P.c1*Math.max(0,R.v,R.vr||0));T*=1+P.ftm*R.fat+P.ftw*R.fat*Math.sin(R.wp+R.n*.55);return G.aj?T/P.ajT:T}
+function athT(G){const R=G.R,P=ATHP;let T=1/(P.c0+P.c1*Math.max(0,R.v,R.vr||0));T*=1+P.ftm*R.fat+(G.pr&&P.hu?0:P.ftw)*R.fat*Math.sin(R.wp+R.n*.55);return G.aj?T/P.ajT:T}
 // com de bo és un toc: 1 al punt, i cau cap als costats. Massa aviat no arriba mai a ser bo: per això picar com un boig perd
 // quant perdona (G.pr, 0..1, segons la categoria; els bots de prova i els rivals van sense). Si perds el compàs, el cos en guarda el record (R.vr):
 // el ritme que duies continua sent el bo una estona, i tornar-hi és seguir picant igual
-const athTol=G=>(1-.22*G.R.fat)*ATHP.tol*(G.aj?1.75:1)*(1+.4*(G.pr||0));
+const athTol=G=>(1-.22*G.R.fat)*ATHP.tol*(G.aj?1.75:1)*(1+(.4+(ATHP.hu?ATHP.hut:0))*(G.pr||0));
 function athQ(G,rho){const R=G.R,pr=G.pr||0,w=athTol(G),d=rho-.94,x=Math.abs(d)/((d<0?.32:.4)*w),z=.14;if(x<=z)return 1;const u=Math.min(1,(x-z)/(1-z)),f=(d<0?.42:.4)+.3*pr*Math.max(0,Math.min(1,(rho-.58)/.16));return 1-(1-f)*u*u*(3-2*u)}
 // ---- fluir és el normal. R.P: el teu compàs (la mitjana del que vas picant) · R.er: com de lluny vas, de tu mateix i de l'ideal · R.gr: 1 corre, 2 va fi, 3 vola
 // el que s'espera del toc que ve és a mig camí entre el teu ritme i l'ideal: el joc s'enganxa a tu i t'hi va portant
@@ -51272,9 +51272,11 @@ const athTu=(G)=>{const R=G.R,T=Math.max(.05,R.T);return R.P&&ATHP.fl?Math.max(T
 // encallat: a terra, ensopegant, el mateix peu dos cops o massa estona sense picar
 function athGr(G){const R=G.R;if(G.ph!=='run'||R.last<0||G.fin)return 1;if(R.fl>0||R.lk>0||R.sk>0)return 0;if(!R.air&&G.t-R.ls>Math.max(.62,2.1*(R.P||.4)))return 0;return R.gr}
 function athFlu(G,iv,T){const R=G.R,P=ATHP,p0=R.P||iv,e=R.n<3?.12:Math.min(.6,Math.abs(iv-p0)/p0),d=Math.min(.6,Math.abs(iv/T-.94));R.P=R.n<3?iv:p0+(Math.max(p0*.6,Math.min(p0*1.7,iv))-p0)*.34;
- R.er+=(.5*e+.5*d-R.er)*(R.n<6?.34:P.fe);const h=P.fh,g=R.gr;R.gr=R.er<P.fv+(g>2?h:-h)?3:R.er<P.fg+(g>1?h:-h)?2:1;
+ R.er+=(.5*e+.5*d-R.er)*(R.n<6?.34:P.fe);const h=P.fh,g=R.gr,hu=G.pr&&P.hu?P.huv*G.pr:0;R.gr=R.er<P.fv+hu+(g>2?h:-h)?3:R.er<P.fg+hu+(g>1?h:-h)?2:1;
  // la regularitat empeny sola: qui va al seu ritme corre bé, encara que no sigui el ritme de volar
  const c=R.P/(.94*T),r=1-athLl(.12,.60,e),k=c>1?1-athLl(1.35,2.1,c):1-athLl(.22,.48,1-c);return !P.fl||iv>Math.max(.75,2.3*p0)?0:P.ff0*k+P.ff1*r*k}
+// el temps d'una passa, tal com el sent una persona: la mitjana de les dues últimes (esquerre i dret). Un polze sempre va una mica més tard que l'altre, i el tacte del mòbil hi afegeix uns mil·lisegons
+function athIv(G){const R=G.R,iv=G.t-R.ls;if(!G.pr||!ATHP.hu||R.l2==null||R.n<3)return iv;const m=(G.t-R.l2)/2;return Math.abs(iv-m)/m<.30?m:iv}
 function athFalse(G){athE(G,'fals');G.ph='fals'}
 // un peu a terra (f: 0 esquerre, 1 dret)
 function athTap(G,f){const R=G.R,P=ATHP;
@@ -51283,11 +51285,11 @@ function athTap(G,f){const R=G.R,P=ATHP;
  if(R.fl>0){R.up+=.16;athE(G,'up');return}
  if(R.lk>0){R.st=Math.min(.9,R.st+.05);return}
  if(R.last<0){if(!G.J){G.rt=G.t;if(G.t<P.fr&&P.nul&&!G.aj&&!(typeof ATG==='object'&&ATG&&!ATG.o.champ&&ATG.nf>0)){athFalse(G);return}}R.v=Math.max(R.v,G.J?1.2:P.blk);R.P=0;R.er=.25;R.gr=1;R.sk=0;R.last=f;R.ls=G.t;R.dr=1;R.n=1;R.nq=1;R.q=1;R.rho=1;R.T=athT(G);athE(G,'go',G.rt);athE(G,'step',1);return}
- const same=f===R.last&&!R.any;R.any=0;if(same&&!G.aj){const pr=G.pr||0;R.st+=P.sw*(1-.6*pr);R.dr*=.7+.2*pr;R.flow*=.7+.2*pr;R.q=0;R.sk=.4;athRc(G);athE(G,'same');athEnt(G);return}
- const T=athT(G),iv=G.t-R.ls,rho=iv/T;let q=Math.max(athQ(G,rho),athFlu(G,iv,T));R.rho=rho;R.sk=0;
+ const same=f===R.last&&!R.any;if(same||R.any)R.l2=null;R.any=0;if(same&&!G.aj){const pr=G.pr||0;R.st+=P.sw*(1-.6*pr);R.dr*=.7+.2*pr;R.flow*=.7+.2*pr;R.q=0;R.sk=.4;athRc(G);athE(G,'same');athEnt(G);return}
+ const T=athT(G),iv=athIv(G),rho=iv/T;let q=Math.max(athQ(G,rho),athFlu(G,iv,T));R.rho=rho;R.sk=0;
  if(rho<.62)R.st+=P.sc*(.62-rho)/.62*(G.aj?.25:1)*(R.v>1.5?1:.5);else R.st=Math.max(0,R.st-.16*q);
  if(q>.9)R.flow+=(1-R.flow)*.103;else if(q>.7)R.flow*=.985;else R.flow*=.8+.14*(G.pr||0);
- R.last=same?1-R.last:f;R.ls=G.t;R.dr=q;R.q=q;R.n++;R.nq+=q;if(q>.9)R.gd++;R.T=athT(G);athE(G,'step',q);if(R.st>=1)athEnt(G)}
+ R.last=same?1-R.last:f;R.l2=R.ls;R.ls=G.t;R.dr=q;R.q=q;R.n++;R.nq+=q;if(q>.9)R.gd++;R.T=athT(G);athE(G,'step',q);if(R.st>=1)athEnt(G)}
 // després d'una ensopegada, el cos recupera de pressa la velocitat que duia
 function athRc(G){const R=G.R;R.rv=Math.max(R.v,R.rc>0?R.rv:0);R.rc=1.6}
 function athEnt(G){const R=G.R;if(R.st<1)return;const now=G.t;athRc(G);R.st=.25;R.flow*=.4;if(R.v>4.2&&R.ltr!=null&&now-R.ltr<2.4&&(G.pr||0)<.6){R.ltr=null;athFall(G,'tr')}else{R.ltr=now;{const pr=G.pr||0;R.lk=.34-.14*pr;R.v*=.78+.13*pr}R.dr=.4;athE(G,'trip')}}
@@ -55175,13 +55177,13 @@ const STEP={res(){},
  corre(S,dt,I,t,dn,up){const vt=(I.h?lp(4.4,6.5,S.flow):3.3)*CF('Vel',1)*(S.sn>0?.55:1);S.sn=MAX(0,(S.sn||0)-dt);S.vs+=cl(vt-S.vs,-5*dt,6.5*dt);
   const on=t.k==='pont'?.70:.9,ut=I.h?I.x*on:S.u;S.vu+=(cl((ut-S.u)*9,-3.5,3.5)-S.vu)*MIN(1,dt/.05);S.u=cl(S.u+S.vu*dt,-.74,.74);S.s+=S.vs*dt;S.h=0;
   const p0=S.pas;S.pas+=S.vs/gamb(S.vs)*dt;const pe=Math.floor(S.pas*2)>Math.floor(p0*2);
-  S.sup=1;if(t.k==='pont'){const B=S.oB;B.at+=(S.s-B.at)*MIN(1,dt*14);const j=taulo(B,t,S.s,S.u);if(j===-1){S.noS+=S.vs*dt;S.sup=0;if(S.noS>.52+(S.vs>6?.06:0)){cau(S,'forat');return}}else{S.noS=0;if(j>=0&&B.b[j]===2&&B.bt[j]<0){B.bt[j]=0;S.cr++;S.sn=.30;S.vs*=.78;fluix(S,-.24);S.combo=0;B.vz+=1.2;B.vr+=(j&1?1:-1)*2.4;ev(S,'esquerda',j)}}
+  S.sup=1;if(t.k==='pont'){const B=S.oB;B.at+=(S.s-B.at)*MIN(1,dt*14);const j=taulo(B,t,S.s,S.u);if(j===-1){S.noS+=S.vs*dt;S.sup=0;if(S.noS>.62+(S.vs>6?.08:0)){cau(S,'forat');return}}else{S.noS=0;if(j>=0&&B.b[j]===2&&B.bt[j]<0){B.bt[j]=0;S.cr++;S.sn=.30;S.vs*=.78;fluix(S,-.24);S.combo=0;B.vz+=1.2;B.vr+=(j&1?1:-1)*2.4;ev(S,'esquerda',j)}}
    if(pe&&S.sup){B.vz+=.85;B.vr+=S.u*2.4;ev(S,'peu',j)}fluix(S,dt*.012)}else{S.noS=0;if(pe)ev(S,'peuP',0)}
   S.y0=terraY(S,t,S.s,S.u);
   // a l'última plataforma ja no se salta: s'hi arriba, i prou (abans, un salt passava de llarg el final i s'hi quedava per sempre)
   if(t.fi){S.rel=-9;if(S.s>=t.L*.62){S.s=MIN(S.s,t.L*.79);S.ph='fi';S.pt=0;S.vs=0;ev(S,'fi',0)}return}
   // aixecar el dit és saltar. Si l'has aixecat una mica abans d'hora o una mica tard, també val
-  if(up){S.rel=S.T}if(S.T-S.rel<.10&&(S.sup||S.noS<.44)&&S.T-S.lT>.06){const d=vora(S),L=.62*CF('Marge',1),q=d<-.42?0:d<L?cl(1.12-ABS(d-.10)/L,0,1):0;S.rel=-9;if(t.k==='plat'&&!(S.K.T[S.i+1]&&S.K.T[S.i+1].k!=='pont'&&d<1.7)){if(d>1.7){salta(S,0,'p');return}}salta(S,q,d<1.7?'v':'p');return}
+  if(up){S.rel=S.T}if(S.T-S.rel<.10&&(S.sup||S.noS<.60)&&S.T-S.lT>.06){/* el moment just compta el retard del dit i de la pantalla (45 ms), i el marge és de temps, no de metres: corrent més, no costa més */const d=vora(S)+S.vs*.045,L=MAX(.45,S.vs*.105)*CF('Marge',1),q=d<-.62?0:d<L*1.28?cl(1.28-ABS(d-.06)/L,0,1):0;S.rel=-9;if(t.k==='plat'&&!(S.K.T[S.i+1]&&S.K.T[S.i+1].k!=='pont'&&d<1.7)){if(d>1.7){salta(S,0,'p');return}}salta(S,q,d<1.7?'v':'p');return}
   if(S.s>=t.L){const n=S.K.T[S.i+1];if(!n){S.s=t.L;return}const o=S.s-t.L;if(t.k==='pont')fipont(S);
    if(n.k==='liana'){seg(S,S.i+1,o);S.ph='corre';volaDe(S,0);return}
    if(n.k==='tiro'){seg(S,S.i+1,MAX(o,.05));agafaT(S);return}
