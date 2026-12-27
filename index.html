@@ -15811,7 +15811,11 @@ const I18N_ES=/*ES-INICIO*/{
  "av3.an.lun":"Subiste con sol y has bajado con el sol en el valle. Lo que ha pasado por el medio queda entre nosotros y el arnés.",
  "av3.an.lbe":"Cuando has pasado por la cresta se ha parado todo el mundo a mirar. Bueno, los tres perros y yo, pero somos muy exigentes.",
  "av3.an.lnet":"Toda la vuelta y de una pieza. Ahora repite, que la segunda vez ya se puede mirar el paisaje.",
- "av3.rules3":"<p>Una sola regla: <b>el dedo aguanta y levantarlo es saltar.</b></p><p>Todas las pruebas seguidas: el bosque, el barranco y la cresta. Si caes, el arnés te devuelve a donde estabas.</p><p><b>Troncos.</b> Giran y te llevan hacia un lado. Lleva el dedo hacia el otro y salta cuando estés en la punta.</p><p><b>Cuerda floja.</b> Aguanta el dedo y camina. Si te inclinas hacia un lado, lleva el dedo hacia el otro, con suavidad. Un saltito te recoloca un poco, pero pierdes velocidad.</p><p>En los rellanos puedes levantar el dedo y mirar el paisaje.</p>"}/*ES-FIN*/;
+ "av3.rules3":"<p>Una sola regla: <b>el dedo aguanta y levantarlo es saltar.</b></p><p>Todas las pruebas seguidas: el bosque, el barranco y la cresta. Si caes, el arnés te devuelve a donde estabas.</p><p><b>Troncos.</b> Giran y te llevan hacia un lado. Lleva el dedo hacia el otro y salta cuando estés en la punta.</p><p><b>Cuerda floja.</b> Aguanta el dedo y camina. Si te inclinas hacia un lado, lleva el dedo hacia el otro, con suavidad. Un saltito te recoloca un poco, pero pierdes velocidad.</p><p>En los rellanos puedes levantar el dedo y mirar el paisaje.</p>",
+ "somv.t":"Una noche entera",
+ "somv.s":"Dormir y soñar",
+ "somv.m":"Dormir y tener una pesadilla",
+ "somv.era":"Solo era una pesadilla."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -19096,7 +19100,7 @@ function histHour(){try{if(!HIST||HIST.fin)return null;const s=HIST.s||0;
  if(s===3)return 6*60;return null}catch(e){return null}}
 const histLock=()=>histHour()!=null;
 function histDay(){const hm=histHour();if(hm==null)return;const d=Math.floor(GCK.m/GDAYM),m=d*GDAYM+hm;if(GCK.m!==m){GCK.m=m;GTK=0}}
-setInterval(()=>{if(histLock()){histDay();if(eveOn())eveTick();return}if(L&&!L.casa)return;if(document.hidden||(typeof paused!=='undefined'&&paused)||(typeof homeOn==='function'&&homeOn()))return;try{if(evHoldNow())return}catch(e){}for(let q=0;q<(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1);q++){GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
+setInterval(()=>{if(histLock()){histDay();if(eveOn())eveTick();return}if(L&&!L.casa)return;if(SOMNITS.on||document.hidden||(typeof paused!=='undefined'&&paused)||(typeof homeOn==='function'&&homeOn()))return;try{if(evHoldNow())return}catch(e){}for(let q=0;q<(typeof DEVSPD!=='undefined'&&PRUEBAS?DEVSPD:1);q++){GCK.m+=2;GTK=performance.now();if(GCK.m%60===0)gSave();
  if(GCK.m%GDAYM===0||GCK.m%(GDAYM/4)===0){const se=realSeason();if(se!==SEASON){SEASON=se;YARD=null}}}},1000);
 addEventListener('pagehide',gSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)gSave()});
 function realSeason(){const q=QSP.get('estacion');if(q)return q;const u=localStorage.getItem('gos.season');if(u&&u!=='auto')return u;return gSeaOf(gDay())}
@@ -45213,10 +45217,10 @@ function sleepNow(){if(SLEEPING||ASM||DLG||$('rcpScr')&&$('rcpScr').classList.co
  rcpEl();$('rcpTitle').textContent=t('rcp.title');$('rcpOk').textContent=t('rcp.ok');$('rcpList').innerHTML=`<p class="k-intro">${t(R.days>1?'rcp.introN':'rcp.intro',{n:R.days})}</p>`+R.h;coinsUI();$('rcpScr').classList.add('on');$('rcpList').scrollTop=0;
  $('rcpOk').onclick=()=>{$('rcpScr').classList.remove('on');rcpSave(R.B);rcpClear();sleepGo()}}
 setTimeout(()=>{try{if(!rcpLoad()&&KEN){rcpSave(rcpSnap());rcpClear()}}catch(e){}},5000);
-function sleepGo(){if(SLEEPING||ASM||DLG)return;SLEEPING=1;musDawn(0);const hh=gHour(),nap=hh>=7&&hh<18;nitGo(t(nap?'sleep.nap':'sleep.night'),()=>{for(const d of dogs)d.yt=0;const d=gDay();GCK.m=(hh>=7?d+1:d)*GDAYM+7*60;gSave();const se=realSeason(),seC=se!==SEASON;DAYT=realHour();if(L&&L.casa){HORA=pickHora();HL=HORAS[HORA]}
+function sleepGo(){if(SLEEPING||ASM||DLG)return;SLEEPING=1;musDawn(0);const hh=gHour(),nap=hh>=7&&hh<18,SQ=nap?null:SOMNITS.tria();nitGo(t(nap?'sleep.nap':'sleep.night'),()=>{for(const d of dogs)d.yt=0;const d=gDay();GCK.m=(hh>=7?d+1:d)*GDAYM+7*60;gSave();const se=realSeason(),seC=se!==SEASON;DAYT=realHour();if(L&&L.casa){HORA=pickHora();HL=HORAS[HORA]}
   if(seC){SEASON=se;YARD=null;if(yardOn)reYard(yardFull)}
   calUI();HIST.wkM=GCK.m;histSave();try{salSlept()}catch(e){}
-  },()=>dawnGo(dawnTx(),()=>{if(QM){const q=llarQuim();if(q.k!=='casa')QM.x=q.x;QM.y=q.y;QM.h=q.h;QM.path=q.k!=='casa'?[]:QM.path}},()=>{SLEEPING=0}))}
+  },()=>SOMNITS.nit(SQ,ml=>dawnGo(SOMNITS.text(ml),()=>{if(QM){const q=llarQuim();if(q.k!=='casa')QM.x=q.x;QM.y=q.y;QM.h=q.h;QM.path=q.k!=='casa'?[]:QM.path}},()=>{SLEEPING=0})))}
 function nightPass(after){const setH=setStoryH;
  storyCap(t('h.night.0'),6);setH('dorada');
  setTimeout(()=>setH('tarde'),2600);
@@ -57681,10 +57685,43 @@ if(typeof soJoc==='function')try{soJoc('fasScr',{m:5,fx:1})}catch(e){}
 // el botó i el gest d'enrere del telèfon, com als altres somnis
 if(typeof LLIHIS==='object')try{const o0=LLIHIS.obert,t0=LLIHIS.torna;LLIHIS.obert=()=>FAST.S?'fas':o0();const ob=FAST.obre;FAST.obre=o=>{const r=ob(o);if(r&&!(o&&o.man))LLIHIS.posa();return r}}catch(e){}
 /*FAS>*/
+/*SOMNITS<*/
+// ELS SOMNIS A LES NITS: en anar a dormir, algunes nits hi ha un somni entre la «bona nit» i el «bon dia».
+// Mai dues nits seguides, mai a la migdiada ni durant els dies guiats de la història. Els malsons, de tant en tant: més si estàs malalt o hi ha neguit.
+// Cada bossa es buida abans de repetir. Es desa a HIST.sn={n:nits des de l'últim, s:bossa de somnis, m:bossa de malsons, v:variant}.
+const SOMNITS=(()=>{
+const IDS=['somScr','nevScr','lliScr','malScr','fasScr','gomScr'],A=(k,d)=>somAj(k,d),prova=f=>{try{return !!f()}catch(e){return false}};
+const G={somni:['campanar','portes','bola','llit'],malson:['ovelles','tard','goma']};
+const OB={campanar:o=>somOpen({...o,d:'A'}),portes:o=>somOpen({...o,d:'B'}),bola:o=>nevOpen({...o,ctx:{malalt:'mal',mestres:'mes',aniol:'ani',cad:'gos',festa:'festa',neu:'neu'}[o.ctx]||'cap'}),llit:o=>lliOpen(o),ovelles:o=>malOpen(o),tard:o=>fasOpen(o),goma:o=>gomOpen(o)};
+let on=0,mut=0;
+// què ha passat al poble: el primer que toca
+function fet(r){if(prova(()=>salLv()>=2))return'malalt';if(prova(()=>{const M=polLoad().mes;return M&&(M.st===1||M.st===2)}))return'mestres';if(prova(()=>festaDay()))return'festa';
+ if(prova(()=>polOn()&&polElDay(gDay())-gDay()<=1))return'ele';if(prova(()=>nevGosN()&&stageOf(nevGosN())==='cachorro')&&r()<.6)return'cad';if(prova(()=>anGov())&&r()<.6)return'aniol';if(prova(()=>gSeaOf(gDay())==='hivern'))return'neu';return'cap'}
+// les probabilitats, soles, perquè es puguin simular
+function sort(q,n,r){if(n<1)return null;const p=q==='malalt'?A('somNitMal',.6):A('somNit',.35);if(p<=0)return null;if(r()>=p&&n<A('somNitMax',5))return null;
+ return r()<(q==='malalt'?A('somMalMal',.6):q==='mestres'||q==='ele'?A('somMalNeg',.3):A('somMal',.12))?'malson':'somni'}
+function treu(H,g,r){const k=g==='malson'?'m':'s';let b=(H[k]||[]).filter(x=>G[g].includes(x));if(!b.length){b=G[g].filter(x=>x!==H.u);if(!b.length)b=G[g].slice()}const i=Math.floor(r()*b.length),x=b.splice(i,1)[0];H[k]=b;H.u=x;return x}
+function tria(r){r=r||Math.random;if(mut||VIS||!HIST||prova(()=>histLock()))return null;const H=HIST.sn=HIST.sn||{n:1},q=fet(r),g=sort(q,H.n,r);if(!g){H.n++;return null}H.n=0;H.v=1-(H.v|0);return{g,k:treu(H,g,r),ctx:q,v:H.v}}
+const hiEs=()=>IDS.some(i=>{const e=document.getElementById(i);return e&&e.classList.contains('on')});
+function css(){if(document.getElementById('somvCss'))return;const s=document.createElement('style');s.id='somvCss';s.textContent=`@keyframes somvIn{from{opacity:0}to{opacity:1}}${IDS.map(i=>'body.somnit #'+i).join(',')}{animation:somvIn 1.2s ease both}
+#somvT{position:fixed;inset:0;z-index:61;background:#101838}`;document.head.appendChild(s)}
+// obre el somni i, quan s'acaba o et despertes, crida mati(malson). Passi el que passi, sempre es fa de dia
+function nit(q,mati){if(!q||on){mati(0);return}css();on=1;let fi=0,iv=0,buit=0;const tel=document.createElement('div');tel.id='somvT';document.body.appendChild(tel);document.body.classList.add('somnit');
+ const acaba=res=>{if(fi)return;fi=1;clearInterval(iv);if(res&&res.nogl)mut=1;try{mati(q.g==='malson'&&!(res&&res.nogl)?1:0)}catch(e){console.error('somni',e);SLEEPING=0;musDawn(1)}setTimeout(()=>{on=0;tel.remove();document.body.classList.remove('somnit')},900)};
+ try{OB[q.k]({ctx:q.ctx,v:q.v,test:q.test,onEnd:acaba})}catch(e){console.error('somni',e);acaba({nogl:1});return}
+ iv=setInterval(()=>{if(hiEs())buit=0;else if(++buit>4)acaba(null)},500)}
+// una nit de prova, sense que passi el dia
+function assaig(g){if(SLEEPING||on||DLG)return;SOMNITS.H0=SOMNITS.H0||{};SLEEPING=1;musDawn(0);const q={g,k:treu(SOMNITS.H0,g,Math.random),ctx:g==='malson'?'malalt':fet(Math.random),v:Math.random()<.5?1:0,test:1};
+ nitGo(t('sleep.night'),null,()=>nit(q,m=>dawnGo(text(m),null,()=>{SLEEPING=0})))}
+const text=m=>(m?t('somv.era')+'<br>':'')+dawnTx();
+return{tria,nit,text,assaig,fet,sort,treu,G,get on(){return on}}})();
+{const j0=somJg,a0=somAjL;somJg=function(){const r=j0();try{(r[0].s=r[0].s||[]).unshift([t('somv.t'),[[t('somv.s'),()=>SOMNITS.assaig('somni')],[t('somv.m'),()=>SOMNITS.assaig('malson')]]])}catch(e){}return r};
+ somAjL=function(V){const g='Somnis';V('somNit',g,'Nits amb somni',0,1,.05,'part de les nits; 0 = mai. Mai dues de seguides');V('somNitMal',g,'Nits amb somni, si estàs malalt',0,1,.05,'');V('somNitMax',g,'Nits sense somni, com a molt',2,30,1,'passades aquestes, en ve un segur');V('somMal',g,'Malsons: una nit normal',0,1,.02,'part dels somnis que són malson');V('somMalNeg',g,'Malsons: eleccions o protesta de l\'escola',0,1,.05,'');V('somMalMal',g,'Malsons: si estàs malalt',0,1,.05,'');a0(V)}}
+/*SOMNITS>*/
 /*AJ<*/
 // ================= AJUSTOS (admin): les xifres del que es va afegint, per tocar-les sense programar =================
 // Cada línia: id, grup, nom, [objecte, clau], mínim, màxim, pas i què vol dir. Es desen a niveles/ajustos.json; aquí només hi ha els valors de sortida.
-const AJV={gomTemps:84,gomVel:1,gomFam:1,gomDur:1.5,gomCost:1,gomGasta:.09,gomMur:.34,gomPas:1,gomRes:2,fasSens:1,fasRit:1,fasAta:1,fasPen:1,fasCor:1,fasSo:.8,fasRes:1.7,malSens:1,malVel:1,malDif:1,malClava:1.8,malBat:40,malVides:6,malTort:1,malSo:.9,malRes:1.5,av3On:1,av3Vel:1,av3Salt:1,av3Marge:1,av3Gronx:1,av3Aire:1,av3Fre:1,av3Rod:.95,av3FreR:13,av3Xve:1,av3Xvn:1,av3Xal:1,av3Gir:1,av3Equi:1,av3Tac:1,av3Temps:1,av3Est:0,av3AiM:.8,av3Vol:1,av3Vib:1,lliSens:1,lliTomb:58,lliCau:1,lliMus:.9,lliRes:1.55,nevPorta:.42,nevVora:.45,nevSo:.8,nevMus:1,somVores:1,somVel:2.5,somPista:7,somPista2:36,somMarea:95,somVaive:3.4,somSo:.8,somMus:1,saltVent:1,saltTemps:1,saltAjut:1,saltTacte:1,saltLat:30,saltFre:1,saltFreZ:1,saltFreB:2,saltNeuG:1,saltNeuR:1,bkLlR:88,bkLlZ:5,bkLlC:.5,bkLlM:.36,bkLlK:.35,bkLlV:.05,bkTh0:.14,bkTh1:.46,bkThR:.4,bkThE:.02,bkThS:.04,bkThB:.11,bkThK:.55,bkThL:.3,bkThV:.05,saltCau:1,saltFreC:1,saltObert:0,saltPub:1,avtLl0:10,avtLl1:14,avtLl2:18,avtLl3:24,avtDies:3,avtMx:4,avtSens:1,avtMant:2,avtMantD:14,avtDon:10,avtH0:9.5,avtH1:19.5,avtVent:.6,avtDur:1,avtOr0:23.2,avtOr1:32.5,avtOr2:37,avtOr3:54.2,vpMin:7,vpRnd:9,conDia:10,fanK:1,fanMin:24,fanMax:52,fanAsk:4,visDia:600,visConv:60,colSeg:4.6,duIni:.5,duPuja:.045,duBaixa:.03,frCost:700,frObra:3,frDias:1,frColl:2,frMa:4,frBsk:45,hvCost:1400,hvObra:6,hvMant:3,hvVeg:15,hvCost2:1200,hvObra2:4,hvCal:8,hvEst:.7,hvFora:1.2,igBot:2.7,igMerc:2.4,igFora:1.6,presOn:1,presBat:75,presMira:15,presViu:1,rkHx:1,rkPat:52,croFi:1,croFiV:1};
+const AJV={somNit:.35,somNitMal:.6,somNitMax:5,somMal:.12,somMalNeg:.3,somMalMal:.6,gomTemps:84,gomVel:1,gomFam:1,gomDur:1.5,gomCost:1,gomGasta:.09,gomMur:.34,gomPas:1,gomRes:2,fasSens:1,fasRit:1,fasAta:1,fasPen:1,fasCor:1,fasSo:.8,fasRes:1.7,malSens:1,malVel:1,malDif:1,malClava:1.8,malBat:40,malVides:6,malTort:1,malSo:.9,malRes:1.5,av3On:1,av3Vel:1,av3Salt:1,av3Marge:1,av3Gronx:1,av3Aire:1,av3Fre:1,av3Rod:.95,av3FreR:13,av3Xve:1,av3Xvn:1,av3Xal:1,av3Gir:1,av3Equi:1,av3Tac:1,av3Temps:1,av3Est:0,av3AiM:.8,av3Vol:1,av3Vib:1,lliSens:1,lliTomb:58,lliCau:1,lliMus:.9,lliRes:1.55,nevPorta:.42,nevVora:.45,nevSo:.8,nevMus:1,somVores:1,somVel:2.5,somPista:7,somPista2:36,somMarea:95,somVaive:3.4,somSo:.8,somMus:1,saltVent:1,saltTemps:1,saltAjut:1,saltTacte:1,saltLat:30,saltFre:1,saltFreZ:1,saltFreB:2,saltNeuG:1,saltNeuR:1,bkLlR:88,bkLlZ:5,bkLlC:.5,bkLlM:.36,bkLlK:.35,bkLlV:.05,bkTh0:.14,bkTh1:.46,bkThR:.4,bkThE:.02,bkThS:.04,bkThB:.11,bkThK:.55,bkThL:.3,bkThV:.05,saltCau:1,saltFreC:1,saltObert:0,saltPub:1,avtLl0:10,avtLl1:14,avtLl2:18,avtLl3:24,avtDies:3,avtMx:4,avtSens:1,avtMant:2,avtMantD:14,avtDon:10,avtH0:9.5,avtH1:19.5,avtVent:.6,avtDur:1,avtOr0:23.2,avtOr1:32.5,avtOr2:37,avtOr3:54.2,vpMin:7,vpRnd:9,conDia:10,fanK:1,fanMin:24,fanMax:52,fanAsk:4,visDia:600,visConv:60,colSeg:4.6,duIni:.5,duPuja:.045,duBaixa:.03,frCost:700,frObra:3,frDias:1,frColl:2,frMa:4,frBsk:45,hvCost:1400,hvObra:6,hvMant:3,hvVeg:15,hvCost2:1200,hvObra2:4,hvCal:8,hvEst:.7,hvFora:1.2,igBot:2.7,igMerc:2.4,igFora:1.6,presOn:1,presBat:75,presMira:15,presViu:1,rkHx:1,rkPat:52,croFi:1,croFiV:1};
 function ajList(){const o=[],A=(id,g,l,f,mn,mx,st,x)=>o.push({id,g,l,f,mn,mx,st,x:x||''}),V=(k,g,l,mn,mx,st,x)=>A(k,g,l,()=>[AJV,k],mn,mx,st,x),nm=k=>t('ord.k.'+k);
  for(const k in ORDT){A('ord.'+k+'.c','Ordenances',nm(k)+': preu',()=>[ORDT[k],'c'],0,6000,10,'×10 monedes de la caixa');if(ORDT[k].d)A('ord.'+k+'.d','Ordenances',nm(k)+': dies d’obra',()=>[ORDT[k],'d'],1,60,1)}
  soAdm(A);A('cv.on','Cases del poble','Cases variades',()=>[CVV,'on'],0,1,1,'0 = les de sempre; 1 = variades. Qui juga ho pot canviar a Ajustos');A('cv.k','Cases del poble','Quantes en varien',()=>[CVV,'k'],0,1,.05,'0 = cap, 1 = totes');A('cv.llum','Cases del poble','Força de la llum de finestres i lluernes, de nit',()=>[CVV,'llum'],0,1.5,.05);A('cv.fum','Cases del poble','Forns de pa que també fumegen',()=>[CVV,'fum'],0,1,.05,'part de les cases que en tenen');
