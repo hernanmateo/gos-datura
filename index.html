@@ -15949,7 +15949,13 @@ const I18N_ES=/*ES-INICIO*/{
  "pap.s4":"Ahora vuelas. Inclina el móvil a un lado y a otro: si te tumbas, hacia el lado contrario",
  "pap.s4d":"Ahora vuelas. Pon el dedo y deslízalo: si te tumbas, hacia el lado contrario",
  "pap.s5":"El anillo se ha cerrado: toca para aterrizar",
- "pap.s6":"Y ahora, frena: aguanta el botón"}/*ES-FIN*/;
+ "pap.s6":"Y ahora, frena: aguanta el botón",
+ "pap.cop1":"Apunta tocando el campo. Cuando te guste, mantén el botón",
+ "pap.cop2":"Esta fuerza es la buena: suelta",
+ "pap.cop2t":"Esta fuerza es la buena: toca el botón",
+ "pap.cop3":"La raya pasa por el centro: ¡toca ahora!",
+ "pap.putt1":"En el green, despacito. Apunta y toca el botón",
+ "pap.putt2":"La fuerza llega a la banderita: toca"}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -40975,7 +40981,7 @@ function glHit(){const S=GL,f=S.fly,me=S.who==null,b=S.b,l=S.last.lie;S.mode='fl
  if(!f.putt){glPuff(b.x,b.y,l==='sand'?2:0,l==='sand'?20:l==='rough'?14:9,l==='sand'?5:3.5,Math.cos(f.a)*.7,Math.sin(f.a)*.7);if(!reduce)S.shk=.16}}
 // de quina manera corre el temps: el vol una mica més de pressa que de debò; en rodar, cada cop més a poc a poc fins que s'atura
 function glRate(f){const rem=(f.n/60-f.s),ta=f.land/60;let r;if(!f.putt&&f.s<ta)r=ta/(.7+.36*ta);else{const q=f.putt?1.1+.26*rem:1.15+.42*rem;r=f.putt?f.tap?.42:q:Math.min(q,ta/(.7+.36*ta)+.6)}if(f.putt&&f.slo&&!GL.hur){const b=GL.b,d=Math.hypot(b.x-GL.H.gx,b.y);if(d<1.5)r*=.42+.58*glSS(.5,1.5,d)}return r/Math.max(.2,GLV.rit)*(GL.who!=null?GLV.riv:1)*(GL.hur?4:1)}
-function glUpd(dt){const S=GL;if(!S||!S.H)return;S.t+=dt;S.ck=(S.ck||0)+dt;if(S.shk>0)S.shk-=dt;if(S.cu!=null){S.cu+=dt;glCau(dt)}else S.cb=null;
+function glUpd(dt){const S=GL;if(!S||!S.H)return;if(papGolf(S))return;S.t+=dt;S.ck=(S.ck||0)+dt;if(S.shk>0)S.shk-=dt;if(S.cu!=null){S.cu+=dt;glCau(dt)}else S.cb=null;
  {/* comença a acostar-se quan la bola ja és a tocar del forat (també si l'ha de vorejar) */const f=S.fly,a=S.ph==='play'&&S.who==null&&(S.cu!=null?S.pk!=null?S.pk<2.05:S.cu<2.4:f&&f.putt&&S.mode==='fly'&&(GLP.k==='in'||GLP.ev.some(e=>e.k==='lip'))&&glHy(S.b.x-S.H.gx,S.b.y)<2.1);S.zk=S.zk||0;S.zk+=((a?1:0)-S.zk)*(1-Math.exp(-dt*(a?S.cu!=null&&S.pk==null&&S.cu<1?1.2:f&&f.tap?6.5:4.2:5)));if(!a&&S.zk<.004)S.zk=0}if(S.pk!=null)S.pk+=dt;{const q=S.ph==='play'&&S.cl&&S.cl[0]==='pt'?0:1;S.fla=S.fla==null?q:S.fla+clamp(q-S.fla,-dt*2.6,dt*2.6)}if(S.rip){S.rip.t+=dt;if(S.rip.t>1.3)S.rip=null}if(S.sink!=null&&S.sink<1)S.sink=Math.min(1,S.sink+dt*3.2);
  if(S.ph==='play'){const putt=S.cl&&S.cl[0]==='pt';
   if(S.mode==='aim'&&S.who==null){if(S.at!=null){const e=S.at-S.aim;S.aim+=e*Math.min(1,dt*9);if(Math.abs(e)<.0008){S.aim=S.at;S.at=null}}else if(S.av){S.aim+=S.av*dt;S.av*=Math.exp(-dt*7);if(Math.abs(S.av)<.004)S.av=0}if(S.aim0!==S.aim&&!GLTW.on){const e=glAng(S.aim0,S.aim);S.aim0=Math.abs(e)<.0004?S.aim:S.aim0+e*Math.min(1,dt*6.5);glCamAim()}}
@@ -40995,11 +41001,11 @@ const GLAG=.18,glAgW=()=>GLAG*(1-.35*Math.min(1,glOff(GL.imp||GLZ))),glAgX=t=>-M
 function glAgu(){const S=GL,x=glAgX(S.t2);$('glAg').style.left=50+x*47+'%';if(S.agx!=null&&S.agx*x<0)hap('tick');S.agx=x}
 function glDalt(){const S=GL;S.dlt=1;S.t2=0;S.agx=null;S.hd=0;hap('med');glSnd('pil',.35,0,.7);const w=glAgW();$('glAz').style.left=50-w*47+'%';$('glAz').style.width=w*94+'%';$('glPw').classList.add('ag');glAgu();glUI()}
 // deixar anar el botó: si l'has mantingut, el pal es queda on és. Un toc curt també val: puja sol i el tornes a tocar per aturar-lo
-function glUp(){const S=GL;if(!S||S.ph!=='play'||!S.hd)return;S.hd=0;if(S.mode==='pow'&&!S.dlt&&S.t>.34)glDalt()}
+function glUp(){const S=GL;if(!S||S.ph!=='play'||!S.hd)return;S.hd=0;if(papGlN(S))return;if(S.mode==='pow'&&!S.dlt&&S.t>.34)glDalt()}
 function glPica(){const S=GL,x=glAgX(S.t2-.045),w=glAgW(),o=Math.max(0,Math.abs(x)-w);let g=1;/* cap a quin costat de la pantalla gira l'angle */const q=e=>glPj(S.b.x+Math.cos(S.aim+e)*40,S.b.y+Math.sin(S.aim+e)*40,0)?GLO.x:null,a=q(.05),b=q(-.05);if(a!=null&&b!=null&&a<b)g=-1;S.agE={a:g*Math.sign(x)*Math.pow(o,1.2)*.15*GLV.agd,f:1-.12*o*GLV.agd,m:o<=0?'gl.ag.ok':x>0?'gl.ag.r':'gl.ag.l'};glShoot();glCamShot();glUI()}
 // un toc mentre vola: va de pressa; un toc quan ja s'ha aturat: endavant de seguida
 function glPress(){const S=GL;if(!S||S.ph!=='play')return;if(S.mode==='fly'){if(S.ck-S.hk>.25)S.hur=1;return}if(S.mode==='rest'||S.mode==='fig'){hap('tick');glNext();return}if(S.who!=null){if(S.mode==='wait'){S.wt=0;GLTW.t=Math.max(GLTW.t,GLTW.d*.6)}return}
- if(S.tap&&S.mode==='wait'){S.wt=0;return}
+ if(S.tap&&S.mode==='wait'){S.wt=0;return}if(papGlN(S))return;
  if(S.mode==='aim'){glBigClose();glTvOff(.5);S.mode='pow';S.t=0;S.pw=0;S.dlt=0;S.agE=null;S.hd=GLV.dos&&S.cl[0]!=='pt'?1:0;$('glPw').classList.remove('ag');hap('tick');glBarIni();glUI()}else if(S.mode==='pow'&&S.dlt){if(S.t2>.2)glPica()}else if(S.mode==='pow'&&S.t>.12){if(GLV.dos&&S.cl[0]!=='pt')glDalt();else{glShoot();glCamShot();glUI()}}}
 function glSkipAll(){const S=GL;let n=0;while(GL===S&&S.who!=null&&S.ph==='play'&&n++<90){if(S.mode==='wait')glAiShot();glSim1()}}
 function glStart(){const c=glCur();if(c.rv&&c.rv.length&&c.sc.length>c.h){glRivals(0);return}glTee(null,'#fff')}
@@ -51029,7 +51035,7 @@ const SOAR={
  ski:{l:'neu'},sled:{l:'neu'},salt:{l:'neu'},bike:{l:'bosc',v:.9},roc:{l:()=>RK&&RK.o&&RK.o.m==='roca'?'paret':'gimnas'},
  hip:{l:'hipica'},rc:{l:'estadi',v:.75,h:()=>RC&&RC.hr!=null?RC.hr:gHour()},parc:{l:'bosc',h:1},av3Scr:{l:'bosc'},golf:{l:'golf'},mgolf:{l:'jardi'},
  pq:{l:'placa'},pat:{l:'gel'},pesca:{l:'riu',h:1},pes:{l:'llar'},moli:{l:'moli'},lle:{l:'bosc'},bon:{l:'finestra'},cro:{l:'casa'},vj:{l:'camp'},
- bil:{l:'bar'},pok:{l:'bar'},bar:{l:'bar'},dau:{l:'bar'},qn:{l:'bar'},tp:{l:'poble',v:.6},
+ bil:{l:'bar',v:.5},pok:{l:'bar',v:.5},bar:{l:'bar',v:.5},dau:{l:'bar',v:.5},qn:{l:'bar',v:.5},tp:{l:'poble',v:.6},
  cst:{l:()=>CG&&CG.ctx&&CG.ctx.ev==='assaig'?'gimnas':'placa',v:.9},srd:{l:()=>SD&&SD.ctx&&SD.ctx.ev==='casal'?'gimnas':'placa',v:.6},hav:{l:()=>HV&&HV.ev==='casal'?'gimnas':'vent',v:.45},
  nfe:{l:'poble',v:.8},xam:{l:'estadi',v:.6},athScr:{l:'estadi',h:()=>ATG&&ATG.o&&ATG.o.hr!=null?ATG.o.hr:gHour()},
  somScr:{l:'somni'},nevScr:{l:'somni',v:.7},lliScr:{l:'somni'},fasScr:{l:'malson'},gomScr:{l:'malson',v:.8},malScr:{l:'malson'},altre:{l:'casa'}};
@@ -53985,7 +53991,7 @@ const ATHIC={vara:'<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" c
 const PAPV={on:1,len:.45};
 function papVist(k,v){let o={};try{o=JSON.parse(localStorage.getItem('gosmj.pap')||'{}')||{}}catch(e){}if(v!=null){o[k]=v;try{localStorage.setItem('gosmj.pap',JSON.stringify(o))}catch(e){}}return o[k]|0}
 let PAPE=null;
-function papOff(){if(PAPE){PAPE.remove();PAPE=null}}
+function papOff(){if(PAPE){PAPE.remove();PAPE=null;const h=document.getElementById('glHud');if(h)h.style.visibility=''}}
 // la targeta de qui t'ensenya: cara, nom, quin pas és i què toca. Amb botons (b: [[text,fn]]) o esperant el gest
 function papCard(host,who,k,i,n,b){papOff();if(!document.getElementById('papCss')){const s=document.createElement('style');s.id='papCss';s.textContent='.pap{position:absolute;left:14px;right:14px;top:calc(max(14px,env(safe-area-inset-top) + 14px) + 58px);z-index:9;margin:0 auto;max-width:420px;box-sizing:border-box;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:12px 16px 12px 12px;border-radius:20px;background:rgba(43,26,17,.93);color:#f5ebd9;font:600 16px/1.32 Outfit,system-ui,sans-serif;pointer-events:none;animation:papIn .22s ease-out}.pap img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#6a5140}.pap b{display:flex;justify-content:space-between;gap:10px;color:#efbb5c;font-weight:800;font-size:14px}.pap b small{font-size:13px;font-weight:700;color:rgba(245,235,217,.72);font-variant-numeric:tabular-nums}.pap p{margin:2px 0 0;text-wrap:pretty}.pap .pb{grid-column:1/-1;display:flex;gap:10px}.pap .pb button{pointer-events:auto;flex:1;min-height:48px;border:0;border-radius:14px;font:800 16px Outfit,system-ui,sans-serif;background:#efbb5c;color:#2b1a11}.pap .pb button.s{background:rgba(255,243,230,.13);color:#f5ebd9}@keyframes papIn{from{opacity:0;transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){.pap{animation:none}}';document.head.appendChild(s)}
  const e=PAPE=document.createElement('div');e.className='pap';e.setAttribute('role','status');let img='',nm=who;try{img=portraitOf(who)}catch(x){}try{nm=npcName(who)}catch(x){}
@@ -54026,6 +54032,22 @@ function papDo(ev){const A=ATG,T=A.tu,G=A.G,J=G.J,k=ev[1],s=papPas(A),lliure=()=
 const R0air=G=>G.R.air;
 function papFi(A){const T=A.tu;if(T.f)return;T.f=1;A.cd=1;const ok=T.i>=ATHPAS[A.ev].length,re=()=>{papOff();A.tu=null;A.cd=0;athAct('again')};
  papCard($('athScr'),'remei',ok?'pap.fi':'pap.quasi',0,0,[['pap.un',()=>{re();papAth(A);A.tu.i=0}],['pap.deb',()=>{papVist('ath.'+A.ev,1);re()}]])}
+// ---- el golf: el primer cop llarg i el primer putt. Aquí el cop sí que compta: t'ajuda i prou
+let PAPG=null;const papGl=k=>PAPV.on&&(PAPG?!PAPG[k]:!papVist('gl.'+k));
+// torna 1 si el temps s'ha d'aturar
+function papGolf(S){if(!PAPV.on||!S.H||S.ph!=='play'||S.who!=null||S.chc||CPM||S.tap&&S.mode==='wait'){if(S.pap){S.pap=null;papOff()}return 0}
+ const H=document.querySelector('#glScr .gf-wrap'),pt=S.cl&&S.cl[0]==='pt',k=pt?'putt':'cop',n=pt?2:3,G=PAPG_[k];let T=S.pap;const mos=(q,i)=>{papCard(H,papGw(),'pap.'+q,i,n);if(PAPE){PAPE.style.top='48px';const h=$('glHud');h.style.visibility='hidden'}};
+ if(!T){if(S.mode!=='aim'||S.cam&&GLTW.on||S.big||!pt&&!GLV.dos||!papGl(k))return 0;T=S.pap={k,i:0,h:0,c:S.cl[0]};mos(k+'1',1);return 0}
+ if(T.i===0){if(S.big){if(PAPE)PAPE.hidden=true;return 0}if(PAPE)PAPE.hidden=false;if(S.mode==='aim'){if(T.k!==k){S.pap=null;papOff()}return 0}T.i=1;T.h=0;papOff();T.q=G(S)}
+ if(T.i===1){if(S.mode!=='pow'||S.dlt){T.i=2;T.h=0;papOff();if(!S.dlt){papGlF(S);return 0}}else{if(!T.h&&S.pw>=T.q&&S.t<Math.PI/(pt?1.5:2.7)){T.h=1;mos(k+(pt?'2':S.hd?'2':'2t'),2);fxHx('obre')}return T.h}}
+ if(T.i===2){if(S.mode!=='pow'){papOff();papGlF(S);return 0}if(!T.h&&S.t2>.35&&Math.abs(glAgX(S.t2-.045))<.05){T.h=1;mos(k+'3',3);fxHx('obre')}return T.h}
+ return 0}
+function papGlF(S){papVist('gl.'+S.pap.k,1);if(PAPG)PAPG[S.pap.k]=1;S.pap=null;fxHx('bo')}
+// fins on ha de pujar la barra: la bandereta si s'hi arriba, i si no, el màxim sense passar-se
+const PAPG_={cop:S=>{const d=Math.hypot(S.b.x-S.H.gx,S.b.y)/(S.brg||1);return clamp(Math.min(d,glRed(S.imp||GLZ)-.02),.25,.97)},putt:S=>clamp(S.ptD/S.cl[1]*1.02,.06,.96)};
+// mentre s'aprèn, un gest abans d'hora no espatlla el cop
+function papGlN(S){return S.pap&&S.pap.i>0&&S.pap.i<3&&!S.pap.h&&S.mode==='pow'}
+function papGw(){try{return UNL.golf.l.find(p=>p!=='quim'&&p!=='narr')||'max'}catch(e){return 'max'}}
 // ---- el salt d'esquí. A: l'estat del joc. Torna 1 si el temps s'ha d'aturar
 const SLTPAS=['s1','s2','s3','s4','s5','s6'];
 function papSlt(A,S,x){const T=A.tu,H=$('sltScr'),n=SLTPAS.length,mos=k=>papCard(H,'edu','pap.'+k,T.i+1,n),seg=()=>{T.h=0;T.i++;papOff();fxHx('bo');return 0};if(T.f)return 1;
@@ -54670,7 +54692,7 @@ function openAth(){if(VIS||VISG)return;const S=athLoad(),U=athUi(),st=athSt(),mx
 const ATHEI={m100:'<circle cx="15.500" cy="4" r="2"/><path d="M13 8l-4 2-1 3M13 8l3 3 3-1M13 8l-1.500 5.500L15 16l-1 5M11.500 13.500L9 17l-4 1"/>',h110:'<circle cx="13" cy="4" r="2"/><path d="M11 8l-3 4 7 1 4-2M8 12l-5 1M11 8l4 2M14 21v-5h7v5"/>',perx:'<path d="M4 21.500Q14 15 9 3"/><path d="M13 8h9M20 8v13.500"/><circle cx="13.500" cy="4" r="1.800"/><path d="M10 5.500l3 2.500 4-2M13 8l-1 3"/>',rel:'<circle cx="6.500" cy="5" r="2"/><circle cx="17.500" cy="5" r="2"/><path d="M6 9l-1 6 3 2-1 4M5 15l-2 4M6 9l4 3M17 9l-1 6 3 2-1 4M16 15l-3 4M17 9l-4 3"/><path d="M9.500 12.500l4-1" stroke-width="3"/>',m800:'<circle cx="9" cy="5" r="2"/><path d="M7.500 9 5 13M7.500 9l3.500 3M7.500 9 7 14l3 2-1 5M7 14l-3 4"/><circle cx="18" cy="8" r="1.700"/><path d="M17 11.500l-.5 4 2 1.500-1 4M17 11.500l3 2.500M16.500 15.500l-2.500 3"/>',m1500:'<circle cx="9" cy="5" r="2"/><path d="M7.500 9 5 13M7.500 9l3.500 3M7.500 9 7 14l3 2-1 5M7 14l-3 4"/><circle cx="18" cy="8" r="1.700"/><path d="M17 11.500l-.5 4 2 1.500-1 4M17 11.500l3 2.500M16.500 15.500l-2.500 3"/>',jav:'<circle cx="9" cy="6" r="2"/><path d="M3 13 21 3M9 10l1 5 4 3-1 4M10 15l-4 2-2 4M9 10l5-1 1-3"/>',mar:'<circle cx="8" cy="5" r="2"/><path d="M8 9l1 6 4 2v4M9 15l-4 6M8 10l5 1 5 5"/><circle cx="20" cy="18" r="2.200" fill="currentColor"/>',llar:'<circle cx="9" cy="4.500" r="2"/><path d="M9 8l1 5 5 1 3 3M9 8l5 1M10 13l-1 4 4 2M2 21h20"/>'},athEvIc=ev=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ATHEI[ev]||''}</svg>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-atm]');if(!b||b.disabled)return;initAudio();hap('tick');const k=b.dataset.atm,c=Math.max(0,Math.min(athCatMx(),athUi().cat|0));if(k.startsWith('c:')){athUiSet('cat',+k.slice(2));openAth()}else if(k==='aj'){athUiSet('aj',athUi().aj?0:1);openAth()}else if(k.startsWith('g:')){athPlay(k.slice(2),{cat:c,menu:1})}});
 // des de Minijocs: totes les proves i totes les categories, sense esperar l'estadi
-function athJg(){return [{k:'ath',n:t('ath.t'),c:['#c25a3c','#4a2a1c'],s:ATHON().map(ev=>[t('ath.ev.'+ev),[0,1,2,3].map(c=>[t('ath.cs.'+c),()=>athPlay(ev,{cat:c,test:1})])]).concat([[t('pap.btn'),Object.keys(ATHPAS).map(ev=>[t('ath.ev.'+ev),()=>athPlay(ev,{cat:0,test:1,tut:1})])]])}]}
+function athJg(){return [{k:'ath',n:t('ath.t'),c:['#c25a3c','#4a2a1c'],s:ATHON().map(ev=>[t('ath.ev.'+ev),[0,1,2,3].map(c=>[t('ath.cs.'+c),()=>athPlay(ev,{cat:c,test:1})])]).concat([[t('pap.btn'),Object.keys(ATHPAS).map(ev=>[t('ath.ev.'+ev),()=>athPlay(ev,{cat:0,test:1,tut:1})]).concat([[t('un.n.golf'),()=>{PAPG={};openGolfP();kenLoad();const G=glLoad();G.cur={h:0,sc:[],rv:[],rs:[]};glStart()}]])]])}]}
 // ---------- campionats: el que demana el mòdul comú (CMPG, vegeu CONTRACTE.md) ----------
 // Una entrada per a cada prova; les dues de conjunt, els Jocs del Pirineu d'estiu i d'hivern, són a athJgCmp
 const ATHCM=Object.fromEntries(Object.entries({at100:'m100',at110:'h110',atllar:'llar',atjav:'jav',atmar:'mar',at800:'m800',at1500:'m1500',atrel:'rel',atperx:'perx'}).filter(([k,e])=>ATHEV[e].on));
