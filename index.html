@@ -55178,6 +55178,8 @@ const STEP={res(){},
   S.sup=1;if(t.k==='pont'){const B=S.oB;B.at+=(S.s-B.at)*MIN(1,dt*14);const j=taulo(B,t,S.s,S.u);if(j===-1){S.noS+=S.vs*dt;S.sup=0;if(S.noS>.52+(S.vs>6?.06:0)){cau(S,'forat');return}}else{S.noS=0;if(j>=0&&B.b[j]===2&&B.bt[j]<0){B.bt[j]=0;S.cr++;S.sn=.30;S.vs*=.78;fluix(S,-.24);S.combo=0;B.vz+=1.2;B.vr+=(j&1?1:-1)*2.4;ev(S,'esquerda',j)}}
    if(pe&&S.sup){B.vz+=.85;B.vr+=S.u*2.4;ev(S,'peu',j)}fluix(S,dt*.012)}else{S.noS=0;if(pe)ev(S,'peuP',0)}
   S.y0=terraY(S,t,S.s,S.u);
+  // a l'última plataforma ja no se salta: s'hi arriba, i prou (abans, un salt passava de llarg el final i s'hi quedava per sempre)
+  if(t.fi){S.rel=-9;if(S.s>=t.L*.62){S.s=MIN(S.s,t.L*.79);S.ph='fi';S.pt=0;S.vs=0;ev(S,'fi',0)}return}
   // aixecar el dit és saltar. Si l'has aixecat una mica abans d'hora o una mica tard, també val
   if(up){S.rel=S.T}if(S.T-S.rel<.10&&(S.sup||S.noS<.44)&&S.T-S.lT>.06){const d=vora(S),L=.62*CF('Marge',1),q=d<-.42?0:d<L?cl(1.12-ABS(d-.10)/L,0,1):0;S.rel=-9;if(t.k==='plat'&&!(S.K.T[S.i+1]&&S.K.T[S.i+1].k!=='pont'&&d<1.7)){if(d>1.7){salta(S,0,'p');return}}salta(S,q,d<1.7?'v':'p');return}
   if(S.s>=t.L){const n=S.K.T[S.i+1];if(!n){S.s=t.L;return}const o=S.s-t.L;if(t.k==='pont')fipont(S);
@@ -55185,9 +55187,9 @@ const STEP={res(){},
    if(n.k==='tiro'){seg(S,S.i+1,MAX(o,.05));agafaT(S);return}
    if(n.k==='xarxa'){seg(S,S.i+1,o);S.ph='cap';S.pt=0;S.q=0;S.vh=4.0;S.vs=cl(S.vs,4.4,7);ev(S,'salt',0);return}
    seg(S,S.i+1,o)}
-  if(t.fi&&S.s>=t.L*.62){S.ph='fi';S.pt=0;S.vs=0;ev(S,'fi',0)}},
+  },
  // l'aire: d'un salt al pont o a la plataforma
- aire(S,dt,I,t){S.vh-=GR*dt;S.h+=S.vh*dt;S.s+=S.vs*dt;const ut=I.h?I.x*.7:S.u;S.vu+=(cl((ut-S.u)*6,-2.4,2.4)-S.vu)*MIN(1,dt/.10);S.u=cl(S.u+S.vu*dt,-.74,.74);
+ aire(S,dt,I,t){S.vh-=GR*dt;S.h+=S.vh*dt;S.s+=S.vs*dt;if(t.fi)S.s=MIN(S.s,t.L*.79);const ut=I.h?I.x*.7:S.u;S.vu+=(cl((ut-S.u)*6,-2.4,2.4)-S.vu)*MIN(1,dt/.10);S.u=cl(S.u+S.vu*dt,-.74,.74);
   let q=S.t;if(S.s>=q.L){const n=S.K.T[S.i+1];if(n&&n.k==='liana'){const y=S.jy+S.h;seg(S,S.i+1,S.s-q.L);volaDe(S,S.q,y);return}if(n&&n.k==='tiro'){seg(S,S.i+1,MAX(.05,S.s-q.L));agafaT(S);return}if(n&&n.k==='xarxa'){const y=S.jy+S.h;seg(S,S.i+1,S.s-q.L);S.ph='cap';S.pt=0;S.y0=y;S.vs=MAX(S.vs,5);return}if(n){if(q.k==='pont')fipont(S);seg(S,S.i+1,S.s-q.L);q=S.t}}
   const y=S.jy+S.h,g=terraY(S,q,S.s,S.u);S.y0=y;if(S.vh<0&&y<=g){let j=-2;if(q.k==='pont'){const B=bru(S,q);j=taulo(B,q,S.s,S.u);if(j===-1)j=taulo(B,q,S.s+.20,S.u);if(j===-1)j=taulo(B,q,S.s-.16,S.u);if(j===-1){if(y<g-.25){cau(S,'curt')}return}B.at=S.s;B.vz+=MIN(4.2,-S.vh*.62);B.vr+=S.u*3}
    S.ph='corre';S.pt=0;S.h=0;S.y0=g;S.noS=0;S.lT=S.T;S.rel=-9;S.sup=1;const im=-S.vh;
