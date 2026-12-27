@@ -15793,12 +15793,12 @@ const I18N_ES=/*ES-INICIO*/{
  "av3.rules2":"<p>Una sola regla: <b>el dedo aguanta y levantarlo es saltar.</b></p><p><b>El salto.</b> Corre, levanta el dedo en el borde y vuelve a ponerlo para agarrarte a la red. Si das en el trapo rojo, empiezas con impulso.</p><p><b>La red.</b> Mueve el círculo hacia donde quieras subir: arriba, abajo o de lado. Si levantas el dedo, te quedas agarrado.</p><p><b>La cama.</b> Aguanta el dedo y te hundes. Suéltalo en lo más hondo y subes más en cada bote. Salta todo el rato que quieras: cuando llegues, mueve el círculo hacia arriba para ir a la plataforma.</p><p><b>Liana y tirolina.</b> Como siempre: balancéate y suéltate al subir; inclínate y frena en los banderines.</p>",
  "slt.tl":"Equilibrio",
  "slt.tl.0":"con el dedo",
- "slt.tl.1":"inclinando el móvil",
+ "slt.tl.1":"en vuelo, inclinando el móvil",
  "slt.tl.cam":"desde detrás",
- "slt.tl.hold":"Mantén el dedo para bajar e inclina el móvil para ir recto",
+ "slt.tl.hold":"Mantén el dedo y deslízalo para bajar recto. En el aire, inclina el móvil",
  "slt.tl.l1b":"Inclina el móvil a un lado y a otro: por el centro se corre más",
  "slt.tl.fly2":"Inclina el móvil al lado contrario de donde cae",
- "slt.tl.r":"<ul><li><b>Inclinando el móvil</b>: elígelo en el menú, en Equilibrio. Lo ves desde detrás; si se vence hacia un lado, inclina el móvil hacia el otro. La burbuja, en el centro.</li></ul>",
+ "slt.tl.r":"<ul><li><b>Bajada con el dedo, vuelo con el móvil</b>: en el aire, si se inclina hacia un lado, inclina el móvil hacia el otro. La burbuja, en el centro. El cero es como tienes el móvil al despegar. Se elige en el menú, en Equilibrio.</li></ul>",
  "av3.t3":"La vuelta entera",
  "av3.p.tronc":"Troncos",
  "av3.p.fluixa":"Cuerda floja",
@@ -15914,7 +15914,9 @@ const I18N_ES=/*ES-INICIO*/{
  "jg.g.comp":"Deporte y competición",
  "jg.g.taula":"Cartas, dados y dominó",
  "jg.g.fest":"Eventos y colecciones",
- "jg.g.feina":"Tareas del día a día"}/*ES-FIN*/;
+ "jg.g.feina":"Tareas del día a día",
+ "so.mu":"Silenciar la música de este juego",
+ "so.mu.g":"La música está apagada en Ajustes."}/*ES-FIN*/;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem('gos.lang')}catch(e){}if(l&&LANGS[l])return l;
  for(const n of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const b=String(n).toLowerCase().split('-')[0];if(LANGS[b])return b}
  return 'en'})();
@@ -21539,9 +21541,9 @@ const tlHas=()=>{try{return TL.prova||avtTiltHas()}catch(e){return false}},tlOn=
 function tlDesa(v){TLV=v?1:0;try{localStorage.setItem(tlKey,String(TLV))}catch(e){}}
 // l'iPhone només deixa demanar el permís dins d'un toc
 function tlAsk(){if(!tlOn()||AVTI.ok||TL.dem)return;TL.dem=1;avtTiltAsk(ok=>{TL.dem=0;if(ok||AVTI.ok)return;tlDesa(0);if(!A)return;if(A.menu)menu();else tlUI();try{toast(t('avt.tl.no'),4)}catch(e){}})}
-function tlPas(dt){if(!tlVa()||A.esp)return null;const S=A.S,g=S.ph==='gate';TL.f=TL.g==null?AVTI.raw:TL.f+(AVTI.raw-TL.f)*MIN(1,dt/.035);if(TL.g==null)TL.g=TL.f;if(g)TL.g+=(TL.f-TL.g)*MIN(1,dt*5);let d=TL.f-TL.g;const z=.7;d=ABS(d)<z?0:d-(d>0?z:-z);return cl(d/MAX(4,CF('Incl',15)),-1,1)}
+function tlPas(dt){if(!tlVa()||A.esp)return null;const S=A.S,g=S.ph==='gate'||S.ph==='run';TL.f=TL.g==null?AVTI.raw:TL.f+(AVTI.raw-TL.f)*MIN(1,dt/.035);if(TL.g==null)TL.g=TL.f;/* a la rampa mana el dit; el zero és com tens el mòbil just en enlairar-te */if(g)TL.g+=(TL.f-TL.g)*MIN(1,dt*3);if(S.ph!=='air')return null;let d=TL.f-TL.g;const z=.7;d=ABS(d)<z?0:d-(d>0?z:-z);return cl(d/MAX(4,CF('Incl',15)),-1,1)}
 // el nivell: la bombolla és el cos d'en Quim. Al mig, verda; com més tombat, més vermella
-function tlUI(){const e=$('sltE');if(!e)return;const S=A&&A.S,on=!!S&&!A.card&&!A.menu&&tlVa()&&!A.esp&&(S.ph==='run'||S.ph==='air');if(on!==TL.on){TL.on=on;e.classList.toggle('on',on)}if(!on)return;const v=cl(S.ph==='run'?S.z*1.1:S.p,-1,1),q=ABS(v);e.firstChild.style.transform=`translateX(${(v*74).toFixed(1)}px)`;const c=q<.2?0:q<.55?1:2;if(c!==TL.c){TL.c=c;e.firstChild.style.background=['#8fd07a','#efbb5c','#e0603f'][c]}e.lastChild.style.transform=`translateX(${(S.u*74).toFixed(1)}px)`}
+function tlUI(){const e=$('sltE');if(!e)return;const S=A&&A.S,on=!!S&&!A.card&&!A.menu&&tlVa()&&!A.esp&&S.ph==='air';if(on!==TL.on){TL.on=on;e.classList.toggle('on',on)}if(!on)return;const v=cl(S.ph==='run'?S.z*1.1:S.p,-1,1),q=ABS(v);e.firstChild.style.transform=`translateX(${(v*74).toFixed(1)}px)`;const c=q<.2?0:q<.55?1:2;if(c!==TL.c){TL.c=c;e.firstChild.style.background=['#8fd07a','#efbb5c','#e0603f'][c]}e.lastChild.style.transform=`translateX(${(S.u*74).toFixed(1)}px)`}
 function tlHap(now){const S=A.S;if(!tlVa()||S.ph!=='air'||A.esp)return;const q=ABS(S.p);if(q>.34&&now>=TL.hT){hp(q>.75?'med':q>.5?'light':'tick');TL.hT=now+lp(250,95,cl((q-.34)/.6,0,1))}else if(q<.12&&TL.q>.34){hx('bo')}if(q>.34)TL.q=q;else if(q<.12)TL.q=0}
 // just darrere de les espatlles, i s'hi queda fins a tocar a terra: és on es veu si vas dret
 function camDarr(S,P,h){const big=cl(h.K/200,0,1),at=S.T-S.t0,a=pHA(P,pGL(P,S.x)+5+big*12),op=sm(at/1.1);camT(0,a+lp(.24,.22,big),lp(5.4,lp(6.6,9,big),op),lp(1.6,lp(2.4,6,big),op),.12,.52);return 3}
@@ -21776,7 +21778,7 @@ function down(e){if(!A||A.menu||A.esp)return;e.preventDefault();try{$('sltCv').s
 function move(e){if(!A||e.pointerId!==A.pid)return;A.x=e.clientX;const r=A.rng;if(A.x-A.x0>r)A.x0=A.x-r;else if(A.x0-A.x>r)A.x0=A.x+r}
 function up(e){if(!A||e.pointerId!==A.pid)return;tlAsk();A.pid=null;let_(e);const S=A.S;S.dn=0;/* un toc a l'escena, i cap al resultat */if(!A.card&&e.type==='pointerup'&&performance.now()-A.tp<350&&ABS(e.clientX-A.tx)<16&&(S.ph==='out'&&!S.pend&&S.ot>.7||S.ph==='fall'&&S.ft>.7||S.ph==='stop')){hp('tick');A.resT=0;result()}}
 function fit(){const cv=$('sltCv'),w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,dp=MIN(2,devicePixelRatio||1);if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}W=w;HH=h;DP=dp;FF=cl(h*.60,380,620);CX=W/2;if(A)A.rng=cl(W*.20,62,96)}
-function tip(k,p,ms){if(A.esp)return;if(A.tk===k&&!p)return;A.tk=k;const e=$('sltT');clearTimeout(A.tto);if(!k){e.classList.remove('on');return}e.textContent=TT(tlVa()&&(k==='l1b'||k==='fly2')?'tl.'+k:k,p);e.classList.add('on');if(ms)A.tto=setTimeout(()=>{if(A&&A.tk===k){A.tk='';e.classList.remove('on')}},ms)}
+function tip(k,p,ms){if(A.esp)return;if(A.tk===k&&!p)return;A.tk=k;const e=$('sltT');clearTimeout(A.tto);if(!k){e.classList.remove('on');return}e.textContent=TT(tlVa()&&k==='fly2'?'tl.'+k:k,p);e.classList.add('on');if(ms)A.tto=setTimeout(()=>{if(A&&A.tk===k){A.tk='';e.classList.remove('on')}},ms)}
 function rules(){if($('sltRu'))return;if(A)A.pau=1;const d=document.createElement('div');d.className='slt-ru';d.id='sltRu';d.innerHTML=`<div><h3>${t('qr.t')}</h3>${TT('rules')}${tlHas()?TT('tl.r'):''}<div class="slt-bt">${A&&(A.ev||A.du)?'':`<button type="button" data-r="les">${TT('les')}</button>`}<button type="button" class="go" data-r="ok">${t('rl.ok')}</button></div></div>`;d.onclick=e=>{const b=e.target.closest('[data-r]');if(e.target!==d&&!b)return;hp('tick');d.remove();if(A){A.pau=0;A.last=performance.now()}if(b&&b.dataset.r==='les'&&!(A&&(A.ev||A.du)))start(0,{les:1})};$('sltScr').appendChild(d)}
 // ---- obrir, tancar i triar trampolí ----
 function open(o){o=o||{};try{closeRadial()}catch(e){}try{initAudio()}catch(e){}SV=null;load();el();try{$('concScr').classList.remove('on');OBSCR=false}catch(e){}$('sltScr').classList.add('on');$('sltX').setAttribute('aria-label',t('aria.back'));$('sltQ').setAttribute('aria-label',t('qr.t'));$('sltL').setAttribute('aria-label',TT('land'));if(!A)A={o,menu:1,sel:MIN(SV.sel||0,4),seed:(Date.now()/1000|0)%9973};else A.o=o;
@@ -38400,7 +38402,7 @@ function nfeLoop(){if(!NFE)return;if(NFE.world&&!NFE.inside){NFE.loopOn=0;return
  requestAnimationFrame(nfeLoop)}
 // música: melodies originals senzilles, de caixa de música, a l'altaveu de les mestres
 function nfeTune(k){if(!AC||!soundOn)return;const M={song0:[[67,1],[67,1],[69,1],[67,2],[72,1],[71,3],[67,1],[67,1],[69,1],[67,2],[74,1],[72,3]],song1:[[72,.5],[72,.5],[72,1],[67,1],[69,.5],[71,.5],[72,1],[67,1],[72,.5],[74,.5],[76,1],[74,1],[72,2]],choir:[[64,1],[67,1],[72,2],[71,1],[69,1],[67,2],[69,1],[71,1],[72,3]]}[k];if(!M)return;
- let t0=AC.currentTime+.6;const bt=k==='song1'?.34:.42;for(const [n,d] of M){const f=440*Math.pow(2,(n-69)/12),o=AC.createOscillator(),gn=AC.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(.09,t0+.02);gn.gain.exponentialRampToValueAtTime(.001,t0+d*bt*1.1);o.connect(gn);gn.connect(master);o.start(t0);o.stop(t0+d*bt*1.2);t0+=d*bt}}
+ let t0=AC.currentTime+.6;const bt=k==='song1'?.34:.42;for(const [n,d] of M){const f=440*Math.pow(2,(n-69)/12),o=AC.createOscillator(),gn=AC.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(.09,t0+.02);gn.gain.exponentialRampToValueAtTime(.001,t0+d*bt*1.1);o.connect(gn);gn.connect(soMfx());o.start(t0);o.stop(t0+d*bt*1.2);t0+=d*bt}}
 // ---------- el teatre dels Pastorets: figures amb volum, decorats pintats (es guarden fets), teló, focus i públic ----------
 // molts tracets iguals (palla, herba) en un sol camí per color: el mateix dibuix amb moltes menys ordres
 function gaStr(g,n,cols,lw,f){const P=cols.map(()=>new Path2D());for(let i=0;i<n;i++){const q=f(i);if(!q)continue;const p=P[i%cols.length];p.moveTo(q[0],q[1]);p.lineTo(q[2],q[3])}g.lineWidth=lw;P.forEach((p,i)=>{g.strokeStyle=cols[i];g.stroke(p)})}
@@ -46224,10 +46226,9 @@ function frameBody(now){
  updFx(dt);upFxUpd(dt);if(L.casa)owlUpd(dt);if(MSHOW)msUpd(dt);if(KEN&&KEN.upq&&KEN.upq.length&&!UPFX)upFxPend();updCam(dt);if(!yardFull||LZF%10===0)topLayout();if(radialDog)placeRadial();
  if(AC&&soundOn){
   if(moving.length&&Math.random()<dt*Math.min(6,.3+moving.length*.045)){const s=moving[(Math.random()*moving.length)|0];if(s.bell&&CONC)bell(s.bell,panOf(s.x),(.016+.024*Math.random())*volOf(s.x,s.y))}
-  esqTick(dt);
-  psTick(dt);
-  if(L.casa&&yardFull){const h=gHour(),nit=h<5.5||h>=21,se=gSeaOf(gDay());if(nit&&se!=='hivern'&&Math.random()<dt*(se==='estiu'?.55:.2))grillSnd(rnd(.4,1));}
-  if(Math.random()<dt*.035&&sheep.length){const s=sheep[(Math.random()*sheep.length)|0];bleat(panOf(s.x),s.sz<.8?1.5:1,.025*volOf(s.x,s.y))}
+  const amb0=!soaHas(SOX.k)||SOX.k==='prova';if(amb0){esqTick(dt);psTick(dt)}
+  if(amb0&&L.casa&&yardFull){const h=gHour(),nit=h<5.5||h>=21,se=gSeaOf(gDay());if(nit&&se!=='hivern'&&Math.random()<dt*(se==='estiu'?.55:.2))grillSnd(rnd(.4,1));}
+  if(amb0&&Math.random()<dt*.035&&sheep.length){const s=sheep[(Math.random()*sheep.length)|0];bleat(panOf(s.x),s.sz<.8?1.5:1,.025*volOf(s.x,s.y))}
   let wv=0;if(river){const d=riverD(cam.x,cam.y)[0];const u=clamp(1-d/Math.min(620,420/cam.s),0,1);wv=u*u*(3-2*u)*(L.casa?(.017+.019*PS.zk)*rivK():.05)*(INT?.15:1)}waterG.gain.setTargetAtTime(wv,AC.currentTime,1.4);
   if(motG){let n=0,cl=null,cd=1e9;const C=[...(ZN&&ZN.taxis||[]),...RCARS];for(const c of C){const d=Math.hypot(c.x-cam.x,c.y-cam.y);if(d<1100/cam.s*.6){n++;if(d<cd){cd=d;cl=c}}}motG.gain.setTargetAtTime(phase==='play'?Math.min(.16,n*.025):0,AC.currentTime,.8);
    if(n&&phase==='play'&&Math.random()<dt*(L.nervios?.22:.1)){const c=C[(Math.random()*C.length)|0];if(c&&Math.hypot(c.x-cam.x,c.y-cam.y)<1400/cam.s*.6){taxiHonk(c);for(const s of sheep){if(s.inPen)continue;const dd=Math.hypot(s.x-c.x,s.y-c.y);if(dd<300)s.st=Math.min(1,s.st+.25*(1-dd/300))}}}}
@@ -50792,10 +50793,10 @@ const soOn=id=>{const e=document.getElementById(id);return !!e&&e.classList.cont
 function soKey(){try{if(SOX.tst)return SOX.tst;if(BIL)return 'bil';if(POK)return 'pok';for(const id of JOCS)if(soOn(id)){const k=SOK[id]||(SOJ[id]?id:'altre');return k==='ski'&&SK&&SOJ[SK.m]?SK.m:k}for(const id in SOK)if(soOn(id))return SOK[id];if(BFM&&BF)return 'desb'}catch(e){}return ''}
 function soInt(v){SOX.It=clamp(+v||0,0,1);SOX.Iu=performance.now()}
 function soApply(){if(!AC||SOX.ac!==AC||!SOX.N)return;const J=SOJ[SOX.k],N=SOX.N,m=J?J.m:0,f=J?J.fx:1,full=J&&SOX.k!=='desb'&&SOX.k!=='hipm';
- soTo(soVil.gain,m?0:1,m?.35:1.1);soTo(master.gain,SOX.vf*f,.12);soTo(revIn.gain,SOX.vf*Math.min(f,1.6),.12);soTo(soBed.gain,SOX.vf,.2);soTo(soUi.gain,SOX.vf,.12);soTo(soAmb.gain,SOX.vf*(full?.1:1),full?.4:1);
- if(N.dk)soTo(N.dk.gain,J?1:.3,.2);soTo(N.mus.gain,SOX.vm,.1);if(N.vw){soTo(N.vw.gain,.8*SOX.vm,.1);soTo(N.mw.gain,(m===2?.45:.2)*SOX.vm,.1)}
- const on=m>0&&m<5&&musicOn&&soundOn;soTo(N.mood.gain,on?J.mus*SOMV[m]:0,on?.5:.3)}
-function soTick(){try{if(!AC||SOX.ac!==AC||AC.state!=='running'&&!SOX.sim||document.hidden)return;const k=soKey(),on=musicOn&&soundOn;
+ soTo(soVil.gain,m?0:1,m?.35:1.1);soTo(master.gain,SOX.vf*f,.12);soTo(revIn.gain,SOX.vf*Math.min(f,1.6),.12);soTo(soBed.gain,SOX.vf,.2);soTo(soUi.gain,SOX.vf,.12);soTo(soAmb.gain,SOX.vf*(full?soaHas(SOX.k)?0:.1:1),full?.4:1);
+ if(N.dk)soTo(N.dk.gain,J?1:.3,.2);const mv=soMut(SOX.k)?0:SOX.vm;soTo(N.mus.gain,mv,.1);if(N.vw){soTo(N.vw.gain,.8*mv,.1);soTo(N.mw.gain,(m===2?.45:.2)*mv,.1)}if(N.mfx){const q=mv&&musicOn?1:0;soTo(N.mfx.gain,q,.1);if(N.mfr)soTo(N.mfr.gain,q,.1)}
+ const on=m>0&&m<5&&musicOn&&soundOn&&mv>0;soTo(N.mood.gain,on?J.mus*SOMV[m]:0,on?.5:.3)}
+function soTick(){try{if(!AC||SOX.ac!==AC||AC.state!=='running'&&!SOX.sim||document.hidden)return;const k=soKey(),on=musicOn&&soundOn&&!soMut(k);
  if(k!==SOX.k||on!==SOX.on){const m0=SOJ[SOX.k]?SOJ[SOX.k].m:0,J=SOJ[k];SOX.on=on;if(k!==SOX.k){soLayStop();SOX.k=k;SOX.It=SOX.I=J?J.i:0;SOX.Iu=0}const m=J?J.m:0;if(m!==m0||!on||!SOX.m)SOX.m=on&&m>0&&m<5?{k:m,b:0,t:AC.currentTime+.35}:null;soApply();if(J)soWarm()}
  if(!SOX.k)return;soScene();const J=SOJ[SOX.k];SOX.I+=(SOX.It-SOX.I)*.12;if(!on)return;if(!SOX.m&&J&&J.m>0&&J.m<5)SOX.m={k:J.m,b:0,t:AC.currentTime+.3};if(SOX.m)soPlayer()}catch(e){if(frameErr++<5)console.error('so',e)}}
 setInterval(soTick,200);
@@ -50844,7 +50845,7 @@ SOGN.forEach((N,i)=>{SOB['g'+i]=()=>soKS(N,i<2?2.6:i<4?2:1.5,.34,i<2?.9975:i<4?.
 // cada so, a la seva hora: un trosset cada vegada perquè cap fotograma no se'n ressenti
 function soBuf(k){let A=SOX.B[k];if(!A){A=SOX.B[k]=[]}if(A.length<(SOVN[k]||1)&&(!A.length||SOX.wr)){const d=SOB[k](),b=AC.createBuffer(1,d.length,VSR);b.getChannelData(0).set(d);A.push(b)}return A[(Math.random()*A.length)|0]}
 const SOWM={1:'dum tak shk cas g0 g1 g2 g3 m2 m3 m4',2:'g0 g1 g2 g3 g4 m3 m4',3:'mar g0 g1 g2 g3 shk tak cas m3 m4',4:'got tas caf g0 g1 g2 g3 m3 m4'},SOWK={torre:'crk his des ompl xof tro cau cop acc Lfoc Lpal Lavi Lmot Lraig',puz:'des crk acc Lfoc Lraig Lmot',dron:'Lbrz',pesca:'Laig xof swi',mgolf:'pil for sor xof',golf:'swi pil for sor xof',desb:'her crk'};
-function soWarm(){const J=SOJ[SOX.k];if(!J)return;const Q=((SOWK[SOX.k]||'')+' '+(SOWM[J.m]||'')).split(' ').filter(k=>k&&(!SOX.B[k]||SOX.B[k].length<(SOVN[k]||1)));SOX.q=Q;if(SOX.wq)return;const go=()=>{SOX.wq=0;if(!AC)return;const k=SOX.q.shift();if(!k)return;SOX.wr=1;try{soBuf(k)}catch(e){}SOX.wr=0;if((SOX.B[k]||[]).length<(SOVN[k]||1))SOX.q.push(k);SOX.wq=setTimeout(go,45)};SOX.wq=setTimeout(go,60)}
+function soWarm(){const J=SOJ[SOX.k];if(!J)return;const Q=((SOWK[SOX.k]||'')+' '+(soaHas(SOX.k)?'Avent Aneu Asala Ariu Lfoc'.split(' ').filter((q,i)=>{let l=SOAR[SOX.k].l;if(typeof l==='function')try{l=l()}catch(e){l='casa'}return (SOAL[l]||SOAL.casa)[['ve','ne','sa','ai','ll'][i]]}).join(' '):'')+' '+(SOWM[J.m]||'')).split(' ').filter(k=>k&&(!SOX.B[k]||SOX.B[k].length<(SOVN[k]||1)));SOX.q=Q;if(SOX.wq)return;const go=()=>{SOX.wq=0;if(!AC)return;const k=SOX.q.shift();if(!k)return;SOX.wr=1;try{soBuf(k)}catch(e){}SOX.wr=0;if((SOX.B[k]||[]).length<(SOVN[k]||1))SOX.q.push(k);SOX.wq=setTimeout(go,45)};SOX.wq=setTimeout(go,60)}
 const soHas=k=>!!(SOX.B[k]&&SOX.B[k].length);
 // ---------- els tres temes: escrits nota a nota (altura.durada en corxeres; «-» és silenci) ----------
 const SOC={Dm:[50,57,62,65],C:[48,55,60,64],G:[43,50,59,62],F:[41,53,57,60],Am:[45,52,60,64],Em:[40,52,59,64],D:[50,57,62,66],Bm:[47,54,59,62],Bb:[46,53,58,62],Ce:[52,55,60,67],Df:[42,50,57,62]};
@@ -50897,8 +50898,8 @@ function soBar(S,t){const K=S.k===4?2:S.k,T=SOT[K],F=T.f.replace(/ /g,''),si=Mat
 // ---------- fons que canvien amb el joc: foc, pales, motors, aigua ----------
 function soLay(k,buf,lp){let l=SOX.L[k];if(l)return l;if(!soHas(buf))return null;const s=BaseAudioContext_.createBufferSource.call(AC),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();s.buffer=SOX.B[buf][0];s.loop=true;g.gain.value=0;let q=s;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp||6000;s.connect(f);f.connect(g);g.connect(p);p.connect(soBed);s.start(0,Math.random()*s.buffer.duration*.9);return SOX.L[k]={s,g,p,f,v:0}}
 function soSet(k,buf,v,pan,rate,lp){if(!v&&!SOX.L[k])return;const l=soLay(k,buf,lp);if(!l)return;soTo(l.g.gain,v,v>l.v?.16:.28);l.v=v;if(pan!=null&&l.p.pan)soTo(l.p.pan,clamp(pan,-.8,.8),.2);if(rate)soTo(l.s.playbackRate,rate,.2)}
-function soLayStop(){for(const k in SOX.L){const l=SOX.L[k];try{soTo(l.g.gain,0,.12);l.s.stop(AC.currentTime+.7);l.s.onended=()=>{try{l.p.disconnect();l.g.disconnect();l.f.disconnect()}catch(e){}}}catch(e){}}SOX.L={}}
-function soScene(){const k=SOX.k;if(!soundOn)return;
+function soLayStop(){soaStop();for(const k in SOX.L){const l=SOX.L[k];try{soTo(l.g.gain,0,.12);l.s.stop(AC.currentTime+.7);l.s.onended=()=>{try{l.p.disconnect();l.g.disconnect();l.f.disconnect()}catch(e){}}}catch(e){}}SOX.L={}}
+function soScene(){const k=SOX.k;if(!soundOn)return;soaTick();
  if(k==='torre'&&typeof BFZ!=='undefined'&&BFZ){const Z=BFZ,run=Z.ph==='run'||Z.ph==='fi',W=Z.vw||393,m=Z.bl?Math.min(1,Z.bl.length/42):0;let h=0,a=0,c=0,j=0,hx=0,ax=0,cx=0,jx=0,dg=0;for(const q of Z.A||[]){const n=q.x/W-.5;if(q.k==='h'){h++;hx+=n}else if(q.k==='c'||q.k==='t'){const v=q.v>1||q.mv?1:.45;c+=v;cx+=n*v;if(q.jet>0){j++;jx+=n}}else if(q.k!=='s'){a++;ax+=n}}for(const q of Z.ms||[])if(!q.ls)dg=Math.max(dg,q.hp||0);
   soSet('foc','Lfoc',run?SOFX.foc*Math.pow(m,.6):0,0);soSet('pal','Lpal',run&&h?SOFX.pal*(1+.2*(h-1)):0,h?hx/h:0);soSet('avi','Lavi',run&&a?SOFX.avi*(1+.2*(a-1)):0,a?ax/a:0);soSet('mot','Lmot',run&&c?SOFX.mot*Math.min(1.5,c):0,c?cx/c:0);soSet('raig','Lraig',j?SOFX.raig*Math.min(1.4,.8+.2*j):0,j?jx/j:0);
   if(Z.ph==='run')soInt(.12+.62*Math.pow(m,.8)+.35*dg);else SOX.It=.08}
@@ -50940,8 +50941,9 @@ document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.targ
 document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.sov==='vf'){SOX.gap.ok=0;soFx('good')}});
 // ---------- Mode proves: escoltar-ho tot sense tocar la partida ----------
 const SOPR={foc:['crk','his','des','xof','tro','tro','ompl','ple'],camio:['sir','acc','boci','camp','cau','ruta','arr'],toc:['tick','light','med','good','ok','bad','warn'],golf:['pil','swi','for','sor','xof','fusta'],bar:['tas','got','caf']};
-function soDevHTML(){const b=(k,l)=>`<button type="button" data-dt="so:${k}">${l}</button>`;return `<p class="k-dim dt-h">So dels jocs</p><div class="s-dev">${[[1,'Acció'],[3,'Pensar']].map(([m,n])=>[.1,.5,1].map((i,j)=>b('m'+m+'_'+i,n+' '+['fluix','mig','fort'][j])).join('')).join('')}${b('m2_0','Calma')}${b('m2_.5','Calma (tram B)')}${b('m2_1','Calma (tram C)')}${b('m4_0','Bar')}${b('stop','Para la música')}${b('g_foc','Efectes: foc i aigua')}${b('g_camio','Efectes: camió i alarmes')}${b('g_fons','Fons: foc, pales, avió, motor, raig')}${b('g_toc','Efectes: tocs')}${b('g_golf','Efectes: golf')}${b('g_bar','Efectes: bar')}</div>`}
+function soDevHTML(){const b=(k,l)=>`<button type="button" data-dt="so:${k}">${l}</button>`;return `<p class="k-dim dt-h">So dels jocs</p><div class="s-dev">${[[1,'Acció'],[3,'Pensar']].map(([m,n])=>[.1,.5,1].map((i,j)=>b('m'+m+'_'+i,n+' '+['fluix','mig','fort'][j])).join('')).join('')}${b('m2_0','Calma')}${b('m2_.5','Calma (tram B)')}${b('m2_1','Calma (tram C)')}${b('m4_0','Bar')}${b('stop','Para la música')}${b('g_foc','Efectes: foc i aigua')}${b('g_camio','Efectes: camió i alarmes')}${b('g_fons','Fons: foc, pales, avió, motor, raig')}${b('g_toc','Efectes: tocs')}${b('g_golf','Efectes: golf')}${b('g_bar','Efectes: bar')}${soaDevB(b)}</div>`}
 function soDev(k){initAudio();clearTimeout(SOX.tT);for(const q of SOX.tq||[])clearTimeout(q);SOX.tq=[];const end=()=>{SOX.tst=null;soTick()};if(k==='stop'){end();return}
+ if(k.startsWith('a_')){soaDev(k.slice(2),end);return}
  if(k[0]==='m'){const [m,i]=k.slice(1).split('_');SOJ.prova={m:+m,mus:1,fx:1,i:+i,h:0};SOX.k='';SOX.m=null;SOX.tst='prova';soTick();SOX.It=SOX.I=+i;if(SOX.m&&+m===2)SOX.m.b=+i===1?32:+i?16:8;SOX.tT=setTimeout(end,40000);return}
  const g=k.slice(2);if(g==='fons'){SOJ.prova={m:5,mus:0,fx:1,i:0,h:0};SOX.tst='prova';soTick();['foc','pal','avi','mot','raig'].forEach((q,i)=>{const B='L'+q;SOX.tq.push(setTimeout(()=>{soBuf(B);soSet(q,B,SOFX[q],0)},i*2600+200),setTimeout(()=>soSet(q,B,0,0),i*2600+2500))});SOX.tT=setTimeout(end,14500);return}
  (SOPR[g]||[]).forEach((q,i)=>SOX.tq.push(setTimeout(()=>soFx(q,g==='bar'?6:1),i*(g==='toc'||g==='golf'?700:g==='camio'?1500:1300)+80)))}
@@ -50949,6 +50951,132 @@ function soDev(k){initAudio();clearTimeout(SOX.tT);for(const q of SOX.tq||[])cle
 const SONM={torre:'Foc: torre',puz:'Foc: puzle',heli:'Dron pel barranc',dron:'Dron i ovelles',desb:'Desbrossar',ski:'Esquí',bike:'Bici',sled:'Trineu',salt:'Salts d’esquí',xam:'Campionats',roc:'Rocòdrom',hip:'Hípica',hipm:'Hípica (concurs)',rc:'Ràdio control',parc:'Parc d’aventures',golf:'Golf',mgolf:'Minigolf',pq:'Petanca',pat:'Patinatge',pesca:'Pesca',pes:'Pessebre',moli:'Molí',lle:'Llenya',bon:'Bonsais',cro:'Cromos',vj:'Vinya',bil:'Billar',pok:'Pòquer',bar:'Bar (dòmino, cartes)',dau:'Daus',qn:'Quines',nfe:'Festival de Nadal'};
 function soAdm(A){const G='So dels jocs';for(const k in SONM){A('so.'+k+'.m',G,SONM[k]+': música',()=>[SOJ[k],'m'],0,5,1,'0 la de sempre · 1 acció · 2 calma · 3 pensar · 4 bar · 5 cap');A('so.'+k+'.mus',G,SONM[k]+': volum de la música',()=>[SOJ[k],'mus'],0,2,.05,'1 = el normal');A('so.'+k+'.fx',G,SONM[k]+': volum dels efectes',()=>[SOJ[k],'fx'],0,3,.05,'1 = tal com són')}}
 window.simSo=()=>({SOX,SOJ,SOT,soBar});
+/*SOA<*/
+// ================= L'AMBIENT DE CADA JOC, I SILENCIAR-NE NOMÉS LA MÚSICA =================
+// Cada joc té un lloc (SOAR) i cada lloc, unes capes (SOAL). Les capes són trossos llargs cosits que respiren amb un atzar lent, i a sobre hi canta
+// o hi passa alguna cosa de tant en tant: mai no es repeteix. Tot va per soBed (efectes), mai per la música, i en sortir del joc s'atura i es desconnecta.
+// Un joc nou: SOAR['clau de SOJ']={l:'camp'}. l: lloc (o funció) · v: força · h:1 si el joc ensenya l'hora de debò (si no, sempre és de dia)
+const SOAV={on:1,vol:1,vent:1,oc:1,gent:1,nit:1,mut:1};
+Object.assign(SOB,{
+ Avent:()=>soNm(soLp(soMk(9,(o,n)=>{const b=soBp(300,.5),c=soBp(760,.6);let e=.6,g=.6;for(let i=0;i<n;i++){if(i%9000===0)g=.35+Math.random()*.65;e+=(g-e)*.00006;const x=soR1();o[i]=(b(x)+c(x)*.55*e)*(.5+.5*e)}}),1)),
+ Aneu:()=>soNm(soLp(soMk(9,(o,n)=>{const b=soBp(560,.8),c=soBp(1250,.9);let e=.5,g=.5;for(let i=0;i<n;i++){if(i%14000===0)g=.2+Math.random()*.8;e+=(g-e)*.00005;const x=soR1();o[i]=b(x,430+260*e)*(.45+.55*e)+c(x,1000+500*e)*.3*e*e}}),1)),
+ Asala:()=>soNm(soLp(soMk(6,(o,n)=>{const b=soBp(170,.5),c=soBp(420,.5);for(let i=0;i<n;i++){const x=soR1();o[i]=b(x)+c(x)*.4}}),.8)),
+ Ariu:()=>soNm(soLp(soMk(8,(o,n)=>{const b=soBp(620,.6),c=soBp(1500,.8);let e=.5,g=.5;for(let i=0;i<n;i++){if(i%5000===0)g=.35+Math.random()*.65;e+=(g-e)*.0002;const x=soR1();o[i]=b(x)*(.5+.3*e)+c(x)*.38*e}for(let j=0;j<120;j++){const s=Math.random()*(n-2400)|0,f=420+Math.random()*760,a=.05+Math.random()*.16;let p=0;for(let i=0;i<2200;i++){const T=i/VSR;p+=f*(1+T*4)/VSR;o[s+i]+=Math.sin(p*TAU)*a*Math.exp(-T*50)*Math.min(1,T*260)}}}),.8))});
+// ve vent · tv fins on arriba d'agut · ne vent de neu · fu fulles · ai rierol · fo la font · mu murmuri de gent · tm el seu tall · sa la sala · ll la llar
+// oc ocells · in insectes i nit · ev coses que passen: [so, cops per minut, força, tall, sala, to]
+const SOAL={
+ camp:{ve:.10,tv:760,fu:.020,oc:1,in:1},
+ golf:{ve:.12,tv:820,fu:.024,oc:1.15,in:1},
+ jardi:{ve:.06,tv:700,fu:.022,oc:1,in:1,mu:.10,tm:900},
+ prat:{ve:.13,tv:860,fu:.012,oc:.9,in:1,ev:[['esqm',2.4,.016,2200,.5,.9]]},
+ bosc:{ve:.07,tv:620,fu:.050,ai:.045,oc:1.2,in:1},
+ riu:{ve:.06,tv:640,fu:.022,oc:1.1,in:1.2,gr:1},
+ neu:{ve:.05,tv:560,ne:.10,oc:.18,in:0},
+ paret:{ve:.10,tv:700,oc:.5,in:.4},
+ barranc:{ve:.16,tv:900,ne:.03,oc:.5,in:.3},
+ vent:{ve:.12,tv:700,in:0},
+ estadi:{ve:.09,tv:760,fu:.008,mu:.26,tm:820,oc:.35,in:.8},
+ placa:{ve:.05,tv:640,fu:.012,mu:.22,tm:1200,fo:.012,oc:.7,in:.6},
+ gel:{ve:.05,tv:620,ne:.03,mu:.24,tm:1300,oc:.2,in:0},
+ hipica:{ve:.08,tv:720,fu:.018,mu:.12,tm:900,oc:.8,in:.8,ev:[['bufet',1.6,.028,1500,.4,1],['renill',.35,.016,2200,.8,1],['peulla',1.2,.028,1300,.3,1]]},
+ casa:{sa:.12,oc:.22,tall:1500,in:.3,ev:[['cas',1.1,.012,1300,.5,.5]]},
+ llar:{sa:.10,ll:.085,ev:[['crk',9,.022,2600,.25,.9]]},
+ finestra:{sa:.07,ve:.03,tv:520,fu:.010,oc:.6,tall:2600,in:.5},
+ bar:{sa:.10},
+ poble:{sa:.12,mu:.26,tm:1300,ev:[['tas',1.6,.018,2400,.5,1],['got',1.2,.012,2600,.6,.9]]},
+ gimnas:{sa:.17,mu:.16,tm:1000,ev:[['cop',2.2,.030,700,.8,.8]]},
+ moli:{sa:.10,ai:.075,ev:[['cas',2.6,.016,900,.6,.42],['cop',1.4,.026,500,.6,.7]]},
+ somni:{sa:.05,ve:.05,tv:420,ne:.045,in:.45,xo:1},
+ malson:{sa:.09,ve:.09,tv:360,ne:.03,in:.25,xo:.7}};
+// mesurat: així el fons queda uns 5 dB per sota de la música, i les sales gairebé no se senten
+for(const l in SOAL){const P=SOAL[l];for(const c of ['ve','ne','fu','ai','mu','ll'])if(P[c])P[c]*=.58;if(P.sa)P.sa*=.36}
+const SOAR={
+ torre:{l:'vent',v:.7},puz:{l:'vent',v:.6},heli:{l:'barranc'},dron:{l:'prat'},
+ ski:{l:'neu'},sled:{l:'neu'},salt:{l:'neu'},bike:{l:'bosc',v:.9},roc:{l:()=>RK&&RK.o&&RK.o.m==='roca'?'paret':'gimnas'},
+ hip:{l:'hipica'},rc:{l:'estadi',v:.75,h:()=>RC&&RC.hr!=null?RC.hr:gHour()},parc:{l:'bosc',h:1},av3Scr:{l:'bosc'},golf:{l:'golf'},mgolf:{l:'jardi'},
+ pq:{l:'placa'},pat:{l:'gel'},pesca:{l:'riu',h:1},pes:{l:'llar'},moli:{l:'moli'},lle:{l:'bosc'},bon:{l:'finestra'},cro:{l:'casa'},vj:{l:'camp'},
+ bil:{l:'bar'},pok:{l:'bar'},bar:{l:'bar'},dau:{l:'bar'},qn:{l:'bar'},tp:{l:'poble',v:.6},
+ cst:{l:()=>CG&&CG.ctx&&CG.ctx.ev==='assaig'?'gimnas':'placa',v:.9},srd:{l:()=>SD&&SD.ctx&&SD.ctx.ev==='casal'?'gimnas':'placa',v:.6},hav:{l:()=>HV&&HV.ev==='casal'?'gimnas':'vent',v:.45},
+ nfe:{l:'poble',v:.8},xam:{l:'estadi',v:.6},athScr:{l:'estadi',h:()=>ATG&&ATG.o&&ATG.o.hr!=null?ATG.o.hr:gHour()},
+ somScr:{l:'somni'},nevScr:{l:'somni',v:.7},lliScr:{l:'somni'},fasScr:{l:'malson'},gomScr:{l:'malson',v:.8},malScr:{l:'malson'},altre:{l:'casa'}};
+const SOA={on:0,out:null,wet:null,ev:new Set(),t:0,w:.6,wt:.6,g:.6,gt:.6,oc:null,key:'',ask:{},ac:null,h:12,se:'primavera',wx:'',ct:0};
+function soaHas(k){return !!(SOAV.on&&k&&SOAR[k])}
+// els fons que ja fabrica el poble (grills, prat, fulles, font...) s'aprofiten; si encara no hi són, es demanen un sol cop al procés a part
+function soaGet(k){if(SOX.B[k])return true;const m=PS.mx&&PS.ac===AC&&PS.mx[k.slice(1)];if(m&&m.s&&m.s.buffer){SOX.B[k]=[m.s.buffer];return true}if(!SOA.ask[k]){SOA.ask[k]=1;try{psMake(k,b=>{SOX.B[k]=[b]})}catch(e){}}return false}
+// quin temps fa: només on el joc ho ensenya; als altres sempre és de dia
+function soaCx(R){let h=12,se='primavera',wx='';try{se=gSeaOf(gDay());const f=R.h;h=f?(f===1?gHour():f()):clamp(gHour(),9,18);if(f)wx=wxNow().k}catch(e){}SOA.h=h;SOA.se=se;SOA.wx=wx}
+// una capa: soLay la fa i soLayStop l'atura. Només es toca si el canvi es pot sentir
+function soaSet(k,buf,v,lp,pan,rate){let l=SOX.L[k];if(!l){if(v<.0008||!soHas(buf))return;l=soLay(k,buf,lp);if(!l)return;l.f.Q.value=.3;if(pan&&l.p.pan)l.p.pan.value=pan;if(rate)l.s.playbackRate.value=rate;l.lp=lp}
+ if(Math.abs(v-l.v)>.02*(l.v+.004)){soTo(l.g.gain,v,1.1);l.v=v}if(lp&&Math.abs(lp-l.lp)>12){soTo(l.f.frequency,lp,1.2);l.lp=lp}}
+// una cosa que passa: tres peces, i s'esborra sola
+function soaEv(k,v,pan,lp,wet,r){const b=SOB[k]?(soHas(k)||!SOX.wq?soBuf(k):null):psGet(k);if(!b||!SOA.out)return 0;const A=AC,P=BaseAudioContext_,s=P.createBufferSource.call(A),g=A.createGain(),f=A.createBiquadFilter(),p=A.createStereoPanner?A.createStereoPanner():A.createGain(),w=A.createGain();
+ s.buffer=b;s.playbackRate.value=r||1;f.type='lowpass';f.Q.value=.3;f.frequency.value=lp||4000;g.gain.value=v;if(p.pan)p.pan.value=clamp(pan||0,-.85,.85);w.gain.value=wet||0;s.connect(f);f.connect(g);g.connect(p);p.connect(SOA.out);p.connect(w);w.connect(SOA.wet);
+ SOA.ev.add(s);s.onended=()=>{SOA.ev.delete(s);try{s.disconnect();f.disconnect();g.disconnect();p.disconnect();w.disconnect()}catch(e){}};s.start();return b.duration/(r||1)}
+function soaStop(){if(!SOA.on)return;SOA.on=0;const o=SOA.out,w=SOA.wet,E=[...SOA.ev];SOA.out=SOA.wet=SOA.oc=null;SOA.key='';if(!o)return;try{const n=o.context.currentTime;o.gain.setTargetAtTime(0,n,.12);w.gain.setTargetAtTime(0,n,.12);for(const s of E)s.stop(n+.7)}catch(e){}setTimeout(()=>{try{o.disconnect();w.disconnect()}catch(e){}},900)}
+// qui canta en aquest lloc: uns quants ocells amb casa fixa, segons l'estació
+function soaFill(){const o=[],i=Math.max(0,['primavera','estiu','tardor','hivern'].indexOf(SOA.se));for(const k in PSB){const B=PSB[k];for(let n=0;n<B.n;n++)if(Math.random()<B.w[i]*1.05)o.push({k,B,pan:psR(-.8,.8),far:Math.random(),p:psR(.94,1.05),nx:psR(.6,B.g[1]*.7)})}SOA.oc=o}
+function soaTick(){const R=SOAR[SOX.k];if(!SOAV.on||!R){soaStop();return}const n=AC.currentTime;
+ if(!SOA.on||SOA.ac!==AC){SOA.on=1;SOA.ac=AC;SOA.ev=new Set();SOA.out=AC.createGain();SOA.wet=AC.createGain();SOA.out.connect(soBed);SOA.wet.connect(revIn);SOA.t=n;SOA.t0=n;SOA.ct=0;SOA.nx=[]}
+ const d=Math.min(1,n-SOA.t);if(d<.15)return;SOA.t=n;
+ if(n>=SOA.ct){SOA.ct=n+3;soaCx(R);let l=R.l;if(typeof l==='function')try{l=l()}catch(e){l='casa'}SOA.P=SOAL[l]||SOAL.casa;const q=l+SOA.se;if(q!==SOA.key){SOA.key=q;soaFill();SOA.nx=(SOA.P.ev||[]).map(e=>n+psR(1,60/e[1]))}}
+ const P=SOA.P,V=(R.v||1)*SOAV.vol*(SOJ[SOX.k]&&SOJ[SOX.k].amb!=null?SOJ[SOX.k].amb:1),h=SOA.h,se=SOA.se,mull=SOA.wx==='pluja'||SOA.wx==='tempesta';
+ // el vent i la gent respiren, cadascú al seu aire
+ if(Math.random()<d*.18)SOA.wt=psR(.35,1)+(Math.random()<.16?.45:0);SOA.w+=(SOA.wt-SOA.w)*d*.36;if(Math.random()<d*.22)SOA.gt=psR(.5,1);SOA.g+=(SOA.gt-SOA.g)*d*.4;const w=SOA.w,ve=V*SOAV.vent,ge=V*SOAV.gent*(.55+.6*SOA.g)*(h>22.5||h<7?.5:1);
+ soaSet('a_ve','Avent',(P.ve||0)*ve*(.35+.85*w),(P.tv||700)*(.7+.5*w),-.12);soaSet('a_ne','Aneu',(P.ne||0)*ve*(.25+.95*w),900+900*w,.15);
+ if(P.fu&&soaGet('~ful'))soaSet('a_fu','~ful',P.fu*ve*(.3+w)*(se==='hivern'?.45:1),3400,.3);if(P.ai)soaSet('a_ai','Ariu',P.ai*V,2400,-.35);if(P.fo&&soaGet('~font'))soaSet('a_fo','~font',P.fo*V,2200,.4);
+ if(P.mu){if(CROWB&&!SOX.B.Agent)SOX.B.Agent=[CROWB];/* dues vegades la mateixa gent, a passos diferents: no se'n sent mai la volta */soaSet('a_m1','Agent',P.mu*ge,P.tm,-.4,.91);soaSet('a_m2','Agent',P.mu*ge*(1.25-.5*SOA.g),P.tm*.85,.4,1.07)}
+ soaSet('a_sa','Asala',(P.sa||0)*V,480);if(P.ll)soaSet('a_ll','Lfoc',P.ll*V,1700,.2);
+ // insectes, granotes i pluja, amb l'hora i l'estació que toca
+ const nit=h>12?clamp((h-20.3)/1.2,0,1):clamp((5.4-h)/1,0,1),som=!!P.xo,it=(P.in||0)*V*SOAV.nit*(mull?0:1),gri=som?.55:nit*(se==='estiu'?1:se==='primavera'?.45:se==='tardor'?.2:0),cig=!som&&se==='estiu'?clamp(Math.min(h-10.5,20-h)/1.5,0,1):0,pra=som?0:(se==='primavera'?1:se==='estiu'?.55:0)*clamp(Math.min(h-8,19.5-h)/1.5,0,1);
+ if(it*gri>.01&&soaGet('~gri')||SOX.L.a_gr)soaSet('a_gr','~gri',.013*it*gri,P.tall||4200,.45);if(it*cig>.01&&soaGet('~cig')||SOX.L.a_ci)soaSet('a_ci','~cig',.006*it*cig,3800,-.5);if(it*pra>.01&&soaGet('~pra')||SOX.L.a_pr)soaSet('a_pr','~pra',.004*it*pra,4200,.2);
+ if(mull&&!P.sa&&soaGet('~plu')||SOX.L.a_pl)soaSet('a_pl','~plu',mull?.045*V*(SOA.wx==='tempesta'?1.4:1):0,3200);
+ // els ocells es van contestant; a dins, sentits de darrere la finestra
+ const T=n-SOA.t0;if(P.oc&&SOA.oc&&!som)for(const b of SOA.oc){if(T<b.nx)continue;const hk=psH[b.B.h](h)*(mull?.25:1);if(hk<=0||Math.random()>hk*(.35+.8*SOA.g)){b.nx=T+psR(3,b.B.g[0]);continue}
+  const u=soaEv(b.k,b.B.v*1.25*(1-.6*b.far)*P.oc*V*SOAV.oc,b.pan,Math.min(P.tall||9000,b.B.lp*(1-.35*b.far)),b.B.wt*(.45+.45*b.far),b.p);b.nx=T+(u?u+psR(b.B.g[0],b.B.g[1]):psR(.4,1));if(u&&Math.random()<.5)for(const c of SOA.oc)if(c!==b&&c.k===b.k){c.nx=T+u+psR(.5,2);break}}
+ if(som&&Math.random()<d/26)soaEv(Math.random()<.6?'xot':'gamarus',.011*P.xo*V*SOAV.nit,psR(-.7,.7),1700,1,psR(.9,1));
+ if(P.gr&&nit>.3&&(se==='primavera'||se==='estiu')&&Math.random()<d*.22)soaEv('granota',.016*V*SOAV.nit,psR(-.7,.7),2600,.5,psR(.94,1.05));
+ if(P.ev)for(let i=0;i<P.ev.length;i++){if(n<SOA.nx[i])continue;const e=P.ev[i],u=soaEv(e[0],e[2]*V*psR(.6,1.15),psR(-.75,.75),e[3],e[4],e[5]*psR(.93,1.07));SOA.nx[i]=n+(u?u+psR(.35,1.65)*60/e[1]:.6)}}
+// ---------- el botó de la nota: calla la música d'aquest joc i prou. Els efectes i l'ambient continuen, i l'interruptor general d'Ajustos continua manant ----------
+// Als jocs que són la música (castells, sardana, havaneres i trepitjar el raïm) no hi és: allà la música marca què has de fer.
+const SOMU={o:{},b:null,q:null},SOMUO={somScr:1,nevScr:1,lliScr:1,fasScr:1,gomScr:1,malScr:1,nfe:1,athScr:1};try{const o=JSON.parse(localStorage.getItem('gos.musj')||'{}');if(o&&typeof o==='object')SOMU.o=o}catch(e){}
+function soMuHas(k){const J=SOJ[k];return !!J&&k!=='prova'&&(J.m>0&&J.m<5||!!SOMUO[k])}
+function soMut(k){return !!(SOAV.mut&&SOMU.o[k]&&soMuHas(k))}
+// la música que un joc toca pel camí dels efectes (la fanfara del podi, les cançons del festival) passa per aquí, i així també obeeix
+function soMfx(wet){const N=SOX.N;if(!N)return master;if(!N.mfx){N.mfx=AC.createGain();N.mfx.gain.value=musicOn&&!soMut(soKey())?1:0;N.mfx.connect(master)}if(!wet)return N.mfx;const g=AC.createGain(),w=AC.createGain();w.gain.value=wet;g.connect(N.mfx);g.connect(w);if(!N.mfr){N.mfr=AC.createGain();N.mfr.gain.value=N.mfx.gain.value;N.mfr.connect(revIn)}w.connect(N.mfr);return g}
+const SOMUN='<path d="M9 17.500V6l10-2.200v11.500"/><circle cx="6.600" cy="17.500" r="2.500" fill="currentColor"/><circle cx="16.600" cy="15.300" r="2.500" fill="currentColor"/>';
+function soMuUI(){const b=SOMU.b;if(!b)return;const g=!(musicOn&&soundOn),m=soMut(b.dataset.k)||g;b.setAttribute('aria-pressed',String(m));b.setAttribute('aria-label',t('so.mu'));const s=(m?1:0)+(g?2:0);if(b._s===s)return;b._s=s;b.style.opacity=g?'.55':'';b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;pointer-events:none">${SOMUN}${m?'<path d="M4 3.500l16.500 17"/>':''}</svg>`}
+function soMuTap(e){e.stopPropagation();e.preventDefault();const k=SOMU.b.dataset.k;initAudio();if(!(musicOn&&soundOn)){toast(t('so.mu.g'),3);return}if(SOMU.o[k])delete SOMU.o[k];else SOMU.o[k]=1;if(!VIS)try{localStorage.setItem('gos.musj',JSON.stringify(SOMU.o))}catch(x){}hap('tick');soTick();soMuUI()}
+const soMuVis=q=>!!q&&q.isConnected&&q.offsetWidth>0&&!q.hidden&&getComputedStyle(q).visibility!=='hidden',soMuTop=q=>{const r=q.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!e&&(e===q||q.contains(e))};
+function soMuScr(k){if(k==='desb')return $('bfHud');if(BIL)return $('bilScr');if(POK)return $('pokScr');for(const id of JOCS)if(soOn(id))return $(id);for(const id in SOK)if(soOn(id))return $(id);return null}
+function soMuOff(){const b=SOMU.b,q=SOMU.q;if(q&&SOMU.qm!=null)q.style.marginLeft=SOMU.qm;SOMU.qm=null;if(SOMU.gm)SOMU.gm.style.display='';SOMU.gm=null;if(b)b.remove();SOMU.b=SOMU.q=null}
+function soMuTick(){const k=SOAV.mut?soKey():'',S=k&&soMuHas(k)?soMuScr(k):null;if(!S){if(SOMU.b)soMuOff();return}
+ const b0=SOMU.b,q0=SOMU.q;if(b0&&b0.isConnected&&b0.dataset.k===k&&soMuVis(q0)&&b0._p===q0.parentNode&&(q0.tagName==='H2'?k==='pesca'||!soMuVis($('qrBtn')):soMuTop(q0)||soMuTop(b0))){soMuUI();if(b0._f)b0._f();return}
+ // el «?» d'aquest joc: el que es veu ara mateix. Si no en té, la capçalera
+ const C=[...S.querySelectorAll('button')].filter(q=>q.textContent.trim()==='?'&&soMuVis(q)),g=$('qrBtn');if(g&&soMuVis(g)&&!C.includes(g))C.push(g);let q=k==='heli'?$('hlBack'):k==='pesca'?$('peTitle'):C.find(soMuTop)||C[0]||null;if(!q){const h=S.querySelector('.k-head h2');if(soMuVis(h))q=h}
+ if(!q){if(b0&&!b0.isConnected)soMuOff();return}
+ if(b0&&b0.isConnected&&q===q0&&b0._p===q.parentNode&&b0.dataset.k===k)return;soMuOff();soMuPut(k,S,q)}
+// al costat del «?» i vestit com ell
+function soMuPut(k,S,q){const b=document.createElement('button'),h2=q.tagName==='H2',p=q.parentNode,c=getComputedStyle(q),pc=getComputedStyle(p),r=q.getBoundingClientRect(),z=h2?34:Math.max(34,Math.round(q.offsetHeight)),s=b.style;b.type='button';b.id='soMuB';b.dataset.k=k;b._p=p;b.onclick=soMuTap;for(const v of ['pointerdown','pointerup','touchstart','mousedown'])b.addEventListener(v,e=>e.stopPropagation(),{passive:true});
+ s.cssText=`width:${z}px;height:${z}px;min-width:0;min-height:0;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;flex:none;box-sizing:border-box;pointer-events:auto;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;`+(h2?'color:#fff3e6;background:rgba(255,243,230,.09);border:1px solid rgba(255,243,230,.18)':`color:${c.color};background:${c.backgroundColor};border:${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor};box-shadow:${c.boxShadow}`);
+ SOMU.b=b;SOMU.q=q;const G=10,fl=/flex/.test(pc.display)&&!/column/.test(pc.flexDirection)&&!/absolute|fixed/.test(c.position);
+ if(h2){const m=p.querySelector('.k-coins');s.marginLeft='auto';if(m)m.before(b);else p.appendChild(b)}
+ else if(fl&&!(/between/.test(pc.justifyContent)&&![...p.children].some(e=>+getComputedStyle(e).flexGrow>0))){const pr=p.getBoundingClientRect(),dr=r.left+r.width/2>pr.left+pr.width/2;
+  if(dr){const au=q.id==='qrBtn'||q.id==='baRules';q.before(b);if(au){SOMU.qm=q.style.marginLeft;q.style.marginLeft='0px';s.marginLeft='auto'}}else q.after(b);
+  const a=b.getBoundingClientRect(),o=q.getBoundingClientRect(),gp=dr?o.left-a.right:a.left-o.right;if(gp<G-.5){if(dr){if(SOMU.qm==null)SOMU.qm=q.style.marginLeft;q.style.marginLeft=(parseFloat(getComputedStyle(q).marginLeft)||0)+G-gp+'px'}else s.marginLeft=G-gp+'px'}}
+ else{/* el «?» va posat a mida: el nostre es posa al costat, o a sota si allà hi ha pestanyes o el rècord */const fx=c.position==='fixed',sota=k==='heli',f=b._f=()=>{/* amb offset i no amb rectangles: hi ha jocs que giren tota la pantalla */const o=fx?q.getBoundingClientRect():null,ql=o?o.left:q.offsetLeft,qt=o?o.top:q.offsetTop,W=o?innerWidth:(q.offsetParent||p).clientWidth,x=sota?ql:ql+z/2>W/2?ql-G-z:ql+q.offsetWidth+G,y=sota?qt+q.offsetHeight+G:qt;if(b._x!==x||b._y!==y){b._x=x;b._y=y;s.left=x+'px';s.top=y+'px'}};s.position=fx?'fixed':'absolute';s.zIndex=c.zIndex==='auto'?3:c.zIndex;p.appendChild(b);f()}
+ // en un mòbil estret, les gemmes (que dins del joc no fan res) deixen el lloc i el títol no s'esclafa
+ if(innerWidth<480){const g=p.querySelector('.k-gems');if(g&&g.offsetWidth){g.style.display='none';SOMU.gm=g}}soMuUI()}
+setInterval(()=>{try{soMuTick()}catch(e){if(frameErr++<5)console.error('so mut',e)}},400);
+document.addEventListener('click',()=>{if(SOX.k||SOMU.b)setTimeout(()=>{try{soMuTick()}catch(e){}},60)},true);
+// ---------- Mode proves i admin ----------
+const SOAN={camp:'camp',golf:'golf',prat:'prat',bosc:'bosc',riu:'riu',neu:'neu',barranc:'barranc',estadi:'estadi',placa:'plaça',gel:'pista de gel',hipica:'hípica',casa:'a casa',llar:'llar de foc',finestra:'finestra',gimnas:'rocòdrom',moli:'molí',poble:'sala amb gent',somni:'somni',malson:'malson'};
+const soaDevB=b=>Object.keys(SOAN).map(k=>b('a_'+k,'Ambient: '+SOAN[k])).join('');
+function soaDev(l,end){SOJ.prova={m:5,mus:0,fx:1,i:0,h:0};SOAR.prova={l,h:1};SOX.k='';SOX.tst='prova';soTick();SOX.tT=setTimeout(end,30000)}
+const SOANM=Object.assign({},SONM,{athScr:'Atletisme',av3Scr:'Parc: circuits en 3D',tp:'Trepitjar el raïm',cst:'Castells',srd:'Sardanes',hav:'Havaneres',somScr:'Somni: campanar i portes',nevScr:'Somni: bola de neu',lliScr:'Somni: el llit que cau',fasScr:'Malson: fas tard',gomScr:'Malson: la goma',malScr:'Malson: les ovelles'});
+function soaAdm(A){const G='Ambient dels jocs';A('soa.on',G,'Ambient propi a cada joc',()=>[SOAV,'on'],0,1,1,'0 = com abans');A('soa.mut',G,'Botó de silenciar la música',()=>[SOAV,'mut'],0,1,1,'0 = no surt, i sona tot');for(const [k,l] of [['vol','Tot l’ambient'],['vent','Vent i fulles'],['oc','Ocells'],['gent','Gent'],['nit','Grills, granotes i mussols']])A('soa.'+k,G,l+': volum',()=>[SOAV,k],0,3,.05,'1 = el normal');
+ for(const k in SOANM)if(SOAR[k]&&SOJ[k]){if(SOJ[k].amb==null)SOJ[k].amb=1;A('so.'+k+'.amb',G,SOANM[k]+': volum de l’ambient',()=>[SOJ[k],'amb'],0,3,.05,'1 = el normal')}}
+window.simSoa=()=>({SOA,SOAV,SOAR,SOAL,SOMU,soaTick});
+/*>SOA*/
 /*>SO*/
 /*SOM<*/
 // ================= ELS SOMNIS D'EN QUIM =================
@@ -53809,7 +53937,7 @@ function athPodProps(A,dr){if(A.pod.ob){athObProps(A,dr);return}const P0=ATHPOD,
 const ATHFM=[[0,62,1],[1,66,.5],[1.5,67,.5],[2,69,1.5],[3.5,67,.5],[4,66,1],[5,64,.5],[5.5,62,.5],[6,64,1],[7,69,1],[8,74,1.5],[9.5,73,.5],[10,74,1],[11,76,1],[12,78,1.5],[13.5,76,.5],[14,74,1],[15,71,1],[16,69,1],[17,71,.5],[17.5,73,.5],[18,74,1],[19,69,1],[20,74,2.4]],
  ATHF2=[[8,69,1.5],[9.5,69,.5],[10,69,1],[11,73,1],[12,74,1.5],[13.5,73,.5],[14,71,1],[15,67,1],[16,66,1],[17,67,.5],[17.5,69,.5],[18,69,1],[19,64,1],[20,66,2.4]],
  ATHFB=[[0,50,2],[2,50,2],[4,50,2],[6,45,2],[8,50,2],[10,45,2],[12,47,2],[14,43,2],[16,50,1],[17,45,1],[18,50,1],[19,45,1],[20,38,2.4]],ATHFC=[[8,[62,66,69],2],[10,[61,64,69],2],[12,[59,62,66],2],[14,[59,62,67],2],[16,[62,66,69],2],[18,[61,64,69],2],[20,[62,66,69,74],2.6]];
-function athFanf(A,cat){if(!AC||!soundOn||!A.pod)return;try{const G=AC.createGain(),B=.537,t0=AC.currentTime+.12-A.pod.T;G.gain.value=.9;G.connect(out(0,[.25,.35,.45,.55][cat]||.3));A.pod.mg=G;
+function athFanf(A,cat){if(!AC||!soundOn||!A.pod)return;try{const G=AC.createGain(),B=.537,t0=AC.currentTime+.12-A.pod.T;G.gain.value=.9;G.connect(soMfx([.25,.35,.45,.55][cat]||.3));A.pod.mg=G;
  const N=(ty,m,b,d,v,lp,at,vb)=>{const t=t0+b*B,e=t+d*B*.94,f=440*Math.pow(2,(m-69)/12),o=AC.createOscillator(),g=AC.createGain(),q=AC.createBiquadFilter();o.type=ty;o.frequency.value=f;if(vb){const l=AC.createOscillator(),h=AC.createGain();l.frequency.value=5.2;h.gain.value=f*.005;l.connect(h).connect(o.frequency);l.start(t+.12);l.stop(e+.25)}q.type='lowpass';q.frequency.value=lp;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,Math.max(t+at,e-.05));g.gain.exponentialRampToValueAtTime(.0001,e+.22);o.connect(q).connect(g).connect(G);o.start(t);o.stop(e+.3)};
  const H=(b,v,f,dec)=>{const t=t0+b*B,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g).connect(G);o.start(t);o.stop(t+dec+.05)};
  for(const [b,m,d] of ATHFM){N('triangle',m+12,b,d,.062,3200,.035,1);if(cat>1&&b>=8)N('sawtooth',m,b,d,.026,1500,.045,0);if(cat>2&&b>=8)N('sawtooth',m+.07,b,d,.018,2100,.05,1)}if(cat>0)for(const [b,m,d] of ATHF2)N('triangle',m+(cat>1?0:12),b,d,.040,2400,.04,1);if(cat>0)for(const [b,m,d] of ATHFB)N('triangle',m,b,d,.075,700,.02,0);if(cat>1)for(const [b,L,d] of ATHFC)for(const m of L)N('sawtooth',m,b,d,.011,900,.12,0);
@@ -58581,7 +58709,7 @@ return{tria,nit,text,assaig,fet,sort,treu,G,get on(){return on}}})();
 const AJV={tx_llam:1,tx_mur:1,tx_cami:1,tx_roca:1,tx_esc:1,tx_fusta:1,tx_s_ov:1,tx_s_llit:1,tx_s_vell:1,tx_morter:1,tx_heli:1,tx_neu:1,bon3On:1,bon3Pre:1,bon3Full:1,bon3Gir:1,bon3Vent:1,bon3Omb:1,bon3Llum:1,somNit:.35,somNitMal:.6,somNitMax:5,somMal:.12,somMalNeg:.3,somMalMal:.6,gomTemps:84,gomVel:1,gomFam:1,gomDur:1.5,gomCost:1,gomGasta:.09,gomMur:.34,gomPas:1,gomRes:2,fasSens:1,fasRit:1,fasAta:1,fasPen:1,fasCor:1,fasSo:.8,fasRes:1.7,malSens:1,malVel:1,malDif:1,malClava:1.8,malBat:40,malVides:6,malTort:1,malSo:.9,malRes:1.5,av3On:1,av3Vel:1,av3Salt:1,av3Marge:1,av3Gronx:1,av3Aire:1,av3Fre:1,av3Rod:.95,av3FreR:13,av3Xve:1,av3Xvn:1,av3Xal:1,av3Gir:1,av3Equi:1,av3EqV:1,av3Nus:0,av3Bot:0,av3LlS:1,av3Tac:1,av3Temps:1,av3Est:0,av3AiM:.8,av3Vol:1,av3Vib:1,lliSens:1,lliTomb:58,lliCau:1,lliMus:.9,lliRes:1.55,nevPorta:.42,nevVora:.45,nevSo:.8,nevMus:1,somVores:1,somVel:2.5,somPista:7,somPista2:36,somMarea:95,somVaive:3.4,somSo:.8,somMus:1,saltVent:1,saltTemps:1,saltAjut:1,saltTacte:1,saltLat:30,saltFre:1,saltFreZ:1,saltFreB:2,saltNeuG:1,saltNeuR:1,bkLlR:88,bkLlZ:5,bkLlC:.5,bkLlM:.36,bkLlK:.35,bkLlV:.05,bkTh0:.14,bkTh1:.46,bkThR:.4,bkThE:.02,bkThS:.04,bkThB:.11,bkThK:.55,bkThL:.3,bkThV:.05,saltCau:1,saltFreC:1,saltObert:0,saltPub:1,avtLl0:10,avtLl1:14,avtLl2:18,avtLl3:24,avtDies:3,avtMx:4,avtSens:1,avtMant:2,avtMantD:14,avtDon:10,avtH0:9.5,avtH1:19.5,avtVent:.6,avtDur:1,avtOr0:23.2,avtOr1:32.5,avtOr2:37,avtOr3:54.2,vpMin:7,vpRnd:9,conDia:10,fanK:1,fanMin:24,fanMax:52,fanAsk:4,visDia:600,visConv:60,colSeg:4.6,duIni:.5,duPuja:.045,duBaixa:.03,frCost:700,frObra:3,frDias:1,frColl:2,frMa:4,frBsk:45,hvCost:1400,hvObra:6,hvMant:3,hvVeg:15,ehOn:1,eh_riu:280,ehD_riu:2,eh_llam:340,ehD_llam:3,eh_cairo:300,ehD_cairo:2,eh_pis:400,ehD_pis:3,eh_llosa:460,ehD_llosa:3,eh_hidra:520,ehD_hidra:3,eh_panot:380,ehD_panot:3,eh_fusta:320,ehD_fusta:2,hvCost2:1200,hvObra2:4,hvCal:8,hvEst:.7,hvFora:1.2,igBot:2.7,igMerc:2.4,igFora:1.6,presOn:1,presBat:75,presMira:15,presViu:1,rkHx:1,rkPat:52,croFi:1,croFiV:1};
 function ajList(){const o=[],A=(id,g,l,f,mn,mx,st,x)=>o.push({id,g,l,f,mn,mx,st,x:x||''}),V=(k,g,l,mn,mx,st,x)=>A(k,g,l,()=>[AJV,k],mn,mx,st,x),nm=k=>t('ord.k.'+k);
  for(const k in ORDT){A('ord.'+k+'.c','Ordenances',nm(k)+': preu',()=>[ORDT[k],'c'],0,6000,10,'×10 monedes de la caixa');if(ORDT[k].d)A('ord.'+k+'.d','Ordenances',nm(k)+': dies d’obra',()=>[ORDT[k],'d'],1,60,1)}
- soAdm(A);A('cv.on','Cases del poble','Cases variades',()=>[CVV,'on'],0,1,1,'0 = les de sempre; 1 = variades. Qui juga ho pot canviar a Ajustos');A('cv.k','Cases del poble','Quantes en varien',()=>[CVV,'k'],0,1,.05,'0 = cap, 1 = totes');A('cv.llum','Cases del poble','Força de la llum de finestres i lluernes, de nit',()=>[CVV,'llum'],0,1.5,.05);A('cv.fum','Cases del poble','Forns de pa que també fumegen',()=>[CVV,'fum'],0,1,.05,'part de les cases que en tenen');
+ soAdm(A);soaAdm(A);A('cv.on','Cases del poble','Cases variades',()=>[CVV,'on'],0,1,1,'0 = les de sempre; 1 = variades. Qui juga ho pot canviar a Ajustos');A('cv.k','Cases del poble','Quantes en varien',()=>[CVV,'k'],0,1,.05,'0 = cap, 1 = totes');A('cv.llum','Cases del poble','Força de la llum de finestres i lluernes, de nit',()=>[CVV,'llum'],0,1.5,.05);A('cv.fum','Cases del poble','Forns de pa que també fumegen',()=>[CVV,'fum'],0,1,.05,'part de les cases que en tenen');
  for(const [k,l,a,b,st,x] of [['sol','La verema: segons fins que es pon el sol',30,240,5],['solp','La poda: segons fins que es pon el sol',30,240,5],['dif','Dificultat',.5,1.6,.1,'verds i podrits a la verema; gemmes més juntes a la poda']])A('vj.'+k,'La vinya: verema i poda',l,()=>[VJV,k],a,b,st,x);
  for(const [k,l,a,b,st,x] of [['on','Es pot sacsejar el mòbil',0,1,1,'0 = no; 1 = sí. Qui juga ho pot apagar en començar la partida'],['sen','Sensibilitat',.4,2.5,.1,'més alt = cal sacsejar menys fort'],['pau','Quiet abans que surtin els daus',.12,.8,.02,'segons']])A('dauv.'+k,'Pòquer de daus: sacsejar el mòbil',l,()=>[DAUV,k],a,b,st,x);
 for(const [k,l,a,b,st,x] of [['on','La vista en relleu hi és',0,1,1,'0 = només la de dalt, sense botó'],['def','Vista en obrir (qui no ha triat mai)',0,1,1,'0 = de dalt; 1 = en relleu'],['alt','Càmera: alçada',3,8,.1,'metres'],['enr','Càmera: a quina distància del darrere',3,9,.1,'metres'],['fov','Càmera: obertura',44,70,1,'graus'],['gent','Públic als bancs',0,2,1,'0 = ningú; 2 = tothom'],['fulles','Fulles als arbres',.2,1,.05,'menys = va més lleuger'],['vent','Aire a les fulles',0,3,.1,''],['omb','Quant enfosqueix una ombra',.2,1,.02,'1 = com abans'],['gra','Gra i petjades del sauló',0,1,1,''],['dp','Definició màxima',1,3,.1,'punts per punt de pantalla']])A('pt3.'+k,'Petanca: vista en relleu',l,()=>[PT3.V,k],a,b,st,x);
