@@ -58933,7 +58933,7 @@ const DEFS=[
   tr(300,24,-6,'bosc'),tr(340,-34,-6.2,'bosc'),tr(330,28,-6,'bosc'),tr(560,-10,-.1,'costa'),
   ...cota('Sant Ferm',3,3,[[260,5.4],[260,6]],26,[[300,-5,-30],[280,-5.2,26]]),tr(230,-8,0,'poble',{nom:'Coma del Llac',w:6.8,fita:['esprint',0,'Coma del Llac']}),
   ...cota('Civill',1,5,[[210,8.6,24],[190,10.4,-30],[180,9.4,26],[150,11.4,-20]],1,[[340,-7,30],[330,-7,-34],[250,-6.4,22]]),
-  ...cota('Sant Ferm',2,5,[[260,5.4],[280,6.4]],-26,[[300,-5.4,30],[290,-5.4,-26]]),tr(560,12,0,'costa'),tr(340,0,0,'poble',{nom:'Coma del Llac',w:7.8})]}
+  ...cota('Sant Ferm',2,5,[[260,5.4],[280,6.4]],26,[[300,-5.4,-30],[290,-5.4,34]]),tr(560,12,0,'costa'),tr(340,0,0,'poble',{nom:'Coma del Llac',w:7.8})]}
 ];
 return {DEFS};})();
 /* Club ciclista: motor de cursa. Simulació pura i determinista (cap DOM, cap Math.random). Vegeu ../DISSENY.md */
@@ -59251,7 +59251,7 @@ function pensa(G,c){
       if(g.n>14&&(c.eq!==G.meu||G.auto)&&c.capId<0){let mill=0;for(let k=g.a;k<=g.b;k++){const m=C[G.ord[k]];if(m.cap==='esprint'&&m.punxa>.1&&m.gi===c.gi&&m._s>c._s-28&&m.at.esprint>c.at.esprint+4)mill++;}if(mill>1)fr=Math.min(fr,.95);}sol=true;}
     if(c.fet>=0){const s=C[c.fet];if(s.cap==='esprint'&&actiu(s)&&s._s>c._s-70&&s._s<c._s+25&&c.arribat===null){tira=false;sol=false;mode=2;roda=-1;posW=1;fr=.6;lim=cp*(s._s<c._s-14?.8:.62);}else if(D0>1200)c.fet=-1;}
     break;
-  case'estalvia':lim=Math.min(lim,cp*(e<=2?.9:.98));posW=.85;if(behind){tira=true;fr=.68;}break;
+  case'estalvia':{const te=c.energia>.12&&c.punxa>.12;/* manté el lloc al mig amb el mínim esforç; si el grup accelera, l'aguanta mentre en té */if(!te)lim=Math.min(lim,cp*(e<=2?.9:.98));posW=te?.55:.85;if(behind){tira=true;const d=G.main.ts-c._s;fr=te&&d<260&&D0>600?cl(1.02+(260-d)/1700,1.02,1.16):.68;}break;}
   case'tira':case'tempo':case'persegueix':{tira=true;fr=c.frD>0?c.frD:[0,.7,.82,.94,1.04,1.16][e];if(o==='tempo'){fr=c.frD>0?c.frD:[0,.82,.9,.97,1.02,1.08][e];if(pd<.008&&c.tO>12&&c.fase){fiO(G,c,'coronat');break;}if(pd>.025)c.fase=1;}
     if(o==='persegueix'&&c.tO>3&&(c.gi===0||C[c.capId]&&C[c.capId].gi===c.gi)){fiO(G,c,'atrapat');break;}
     if(!(c.frD>0)&&o!=='tempo'&&g.act&&g.ntr>1)fr*=1+.075*Math.log2(Math.min(6,g.ntr)); // com més es reparteixen la feina, més fort tiba cadascú
@@ -59566,7 +59566,7 @@ function cau(G,c,cadena){if(c.caigut>0||c.ocult)return;c.caigut=.02;c.tc=0;c.dur
 // caigudes i punxades: poques, i més on toca. Es mira cada segon
 function atzars(G){if(G.R.crono)return;const R=G.R,_=R._,C=G.C,mull=G.pluja>.5?2.6:1;for(let k=0;k<G.nC;k++){const c=C[k];if(!actiu(c)||c.caigut>0||c.avaria>0||c.arribat!==null)continue;const i=ix(R,c._s),ll=_.crr[i]>.008;
     const p=(ll?5e-5*mull:4e-6*mull+(Math.abs(_.k[i])>.012?9e-6*mull*mull:0))*(1.6-c.at.baix/100)*(.5+1*c.posG)*(R.L-c._s<3000?1.5:1)*(G.perill||1)+(c.desp?2e-4*mull:0);
-    const u=G.a();if(u<p&&c.v>5){if(u<p*defensa(c))cau(G,c,2);else{const s=C[c.g1];ev(G,'protSalva',{id:c.g1,de:c.id,a:c.id});if(s&&actiu(s)&&!s.caigut&&G.a()<.3)cau(G,s,1);}}else if(G.a()<(ll?6e-5:4e-6)&&R.L-c._s>1500){c.avaria=9+G.a()*7;c.edge=c._y>0?1:-1;if(c.cap!=='segueix')fiO(G,c,'punxada');ev(G,'punxada',{id:c.id});}}}
+    const u=G.a();if(c._s<S0+1500)continue;/* a la sortida ningú no cau ni punxa */if(u<p&&c.v>5){if(u<p*defensa(c))cau(G,c,2);else{const s=C[c.g1];ev(G,'protSalva',{id:c.g1,de:c.id,a:c.id});if(s&&actiu(s)&&!s.caigut&&G.a()<.3)cau(G,s,1);}}else if(G.a()<(ll?6e-5:4e-6)&&R.L-c._s>1500){c.avaria=9+G.a()*7;c.edge=c._y>0?1:-1;if(c.cap!=='segueix')fiO(G,c,'punxada');ev(G,'punxada',{id:c.id});}}}
 function pas(G,dt){G.acu+=Math.min(dt,2);let k=0;while(G.acu>=H){step(G);G.acu-=H;k++;}const f=G.acu/H,C=G.C;for(let i=0;i<C.length;i++){const c=C[i];c.s=c._ps+(c._s-c._ps)*f;c.y=c._py+(c._y-c._py)*f;}for(let i=0;i<G.cotxes.length;i++){const q=G.cotxes[i];q.s=q._ps+(q.s_-q._ps)*f;}return k;}
 
 /* ───────────── DIRECTORS ───────────── */
@@ -61852,6 +61852,8 @@ function ordM(e){const s=S,o=s.odr;if(!o)return false;o.y=e.clientY;if(!o.m){if(
 function ordT(){const o=S.odr,f=o.f,h=f.offsetHeight,y=o.top+(o.y-o.y0)+(o.z.scrollTop-o.z0);let c=0;for(;;){const p=f.previousElementSibling,n=f.nextElementSibling;if(p&&y+h/2<p.offsetTop+p.offsetHeight/2+4)o.l.insertBefore(f,p);else if(n&&y+h/2>n.offsetTop+n.offsetHeight/2-4)o.l.insertBefore(n,f);else break;if(++c>7)break}if(c){hx('frega');so('swi',.3);const k=(S.G.meu+1)*10+1;[...o.l.children].forEach((q,j)=>{q.querySelector('.hd b').textContent=k+j})}f.style.transform=`translateY(${(y-f.offsetTop).toFixed(1)}px)`}
 function ordF(no){const s=S,o=s.odr;if(!o)return false;s.odr=null;if(!o.m){if(!no)fes(o.h);return true}if(!no){const L=[...o.l.children].map(q=>+q.querySelector('.hd').dataset.i);hx('deixa');so('fusta',.6);if(L.join()!==s.ord.join())ordTria(L)}plaZ();return true}
 // ================= plegar: toques els quilòmetres i es plega tot. A dalt queda una sola fila (què falta, com va la cursa, la pausa) i a baix, set cares petites. Tocar la fila ho torna a obrir; també va lliscant el dit =================
+// l'última càmera triada queda per a la cursa següent
+const camD=v=>{try{if(v)localStorage.setItem('gosmj.ciccam',v);const k=localStorage.getItem('gosmj.ciccam');return CAMS.includes(k)?k:''}catch(e){return''}};
 const plD=v=>{try{if(v)localStorage.setItem('gosmj.cicplec',v);return localStorage.getItem('gosmj.cicplec')||''}catch(e){return''}};
 // si hi ha un panell obert o la lliçó, a baix es veu tot; en tancar-lo, torna com estava
 function plegs(){const s=S;if(!s)return;if(s.pl==null)s.pl=/[pdb]/.test(plD());const d=s.fase==='cursa'&&!s.tut&&s.pl,L=s.el.classList;L.toggle('pld',d);L.toggle('plb',d&&!$('.cic-pan'));s.rK=null;s.ui=0;if(d)resum()}
@@ -61978,7 +61980,7 @@ function obre(o={}){tanca();const V=o.volta&&o.volta.rutes?o.volta:null,llavor=o
  if(V){/* una volta acabada de fer: el teu equip també s'ajusta al nivell, un sol cop */if(V.equips&&!o.equip&&o.nivellEquip==null&&V.rutes[V.etapa]){/* l'ajust viatja amb la volta i es posa al dia a cada etapa: la crono i el circuit en demanen un altre. Es desfà l'anterior i es posa el nou, sense acumular */const b=Math.round(DESN[niv]*9),n=Math.round(desniv(CIC.ruta(V.rutes[V.etapa]),niv)*9),a=V.ajN??(V.ajust?b:0);if(V.at0==null)V.at0=V.equips[V.meu|0].corredors.map(c=>{const q={};for(const k in c.at)q[k]=c.at[k]-(V.ajust?b:0);return q});V.ajust=1;V.ajN=n;V.equips[V.meu|0].corredors.forEach((c,j)=>{const z=V.at0[j];if(z)for(const k in c.at)c.at[k]=Math.round(cl(z[k]+n,15,99))});V.vis=b-n}G=CIC.etapa(V)}else{E=o.equips||CIC.equips(llavor,o.nivellCursa??niv+1,{meu:0,nivMeu:o.nivellEquip??cl((o.nivellCursa??niv+1)+desniv(CIC.ruta(o.ruta||'vallplana'),niv),0,5),club:o.equip&&typeof o.equip==='object'?o.equip:undefined});G=CIC.nova({ruta:o.ruta||'vallplana',equips:E,llavor,meu:0,pluja:o.pluja})}
  if(G.meu<0)G.meu=0;trets(G);const etN=V?V.etapa|0:0;const R=G.R,el=document.createElement('div');el.className='cic';if(!document.getElementById('cicCss')){const s=document.createElement('style');s.id='cicCss';s.textContent=CSS;document.head.append(s)}
  el.innerHTML=`<div class="cic-3d"><canvas></canvas></div><div class="cic-mks"></div><div class="cic-tag" hidden></div><div class="cic-vel"></div><div class="cic-top"><button data-a="surt" aria-label="${t_('surt')}">${ico('surt')}</button><button data-a="normes" aria-label="${t_('normes')}">?</button><button class="cic-km" data-a="ple" aria-label="${t_('ple.dalt')}"></button><button class="cic-rsm" data-a="ple"><b></b><span><em></em><canvas></canvas></span></button><button class="cam" data-a="cam" aria-label="${t_('camera')}"></button><button data-a="vel" aria-label="${t_('velocitat')}">×1</button><button class="pz" data-a="pausa" aria-label="${t_('pausa')}">${ico('pausa')}</button></div><button class="cic-per" data-a="sit" aria-label="${t_('si.obre')}"><canvas></canvas></button><div class="cic-gb"><div class="cic-gr"></div></div><button class="cic-fr" data-a="sit" hidden><span></span></button><div class="cic-pb"><b>${ico('pausa',18)}${t_('enpausa')}</b><button data-a="musica" aria-label="${t_('musica')}">${ico('musica')}</button></div><div class="cic-cams" hidden></div><div class="cic-av" aria-live="polite"></div><div class="cic-dock"></div><div class="cic-full" hidden></div>`;
- (o.host||document.body).append(el);S={o,G,R,V,E,el,niv,cv:el.querySelector('.cic-3d canvas'),fase:'pla',x:1,xr:1,xm:0,cb:0,pu:0,sel:null,foc:null,pag:0,tria:null,av:[],avT:0,ui:0,t0:0,t:0,so:1,m3:0,carr:0,cam:typeof CICM!=='undefined'&&CICM.objectiu?'tele':'moto',mira:null,viu:1,llavor};const s=S;/* tres coses aturen la cursa: la pausa que tries tu, una pantalla al damunt i la situació. Tancar-les només la fa seguir si no l'havies aturat tu */Object.defineProperty(s,'pausa',{get(){return this.cb||this.pu||this.sit?1:0},set(v){this.cb=v?1:0}});document.addEventListener('visibilitychange',s.vis=()=>{if(document.hidden&&S===s)pausa(1)});
+ (o.host||document.body).append(el);S={o,G,R,V,E,el,niv,cv:el.querySelector('.cic-3d canvas'),fase:'pla',x:1,xr:1,xm:0,cb:0,pu:0,sel:null,foc:null,pag:0,tria:null,av:[],avT:0,ui:0,t0:0,t:0,so:1,m3:0,carr:0,cam:camD()||(typeof CICM!=='undefined'&&CICM.objectiu?'tele':'moto'),mira:null,viu:1,llavor};const s=S;/* tres coses aturen la cursa: la pausa que tries tu, una pantalla al damunt i la situació. Tancar-les només la fa seguir si no l'havies aturat tu */Object.defineProperty(s,'pausa',{get(){return this.cb||this.pu||this.sit?1:0},set(v){this.cb=v?1:0}});document.addEventListener('visibilitychange',s.vis=()=>{if(document.hidden&&S===s)pausa(1)});
  s.eqD=o.equip&&typeof o.equip==='object'?o.equip:null;const de=V?V.equips[V.meu|0]:s.eqD||o.papers||{};s.D=director(G,niv,{parelles:de.parelles,papers:/* a la crono es tria qui la corre aquell dia, sense tocar els papers de la volta */R.crono?null:de.papers,grup:de.grup});ordIni();const M=v=>{if(S!==s)return;s.carr=v;const i=$('.cic-peu .p i');if(i){i.style.transform=`scaleX(${1-v})`}};
  el.addEventListener('change',e=>{const q=e.target.closest('.tft select');if(!q||S!==s)return;(s.tf||(s.tf={e:'',p:''}))[q.dataset.f]=q.value;hx('toc');montaT()});el.addEventListener('pointerdown',avall);el.addEventListener('pointermove',mou);el.addEventListener('pointerup',amunt);el.addEventListener('pointercancel',()=>{ordF(1);clearTimeout(s.llT);clearTimeout(s.bqT);s.bq=null;s.pd=null;trenF(1);if(s.esfD)ritFi();s.esfD=0;if(s.gD){s.gD=0;s.gTc=performance.now()}s.mpD=null;s.mpP=null;if(s.drg){s.drg.f.remove();s.drg=null;dock()}});el.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('[data-a]');b&&!b.disabled&&fes(b)}});
  
@@ -62143,7 +62145,7 @@ function vel(x,u){const s=S;s.x=x;if(u)s.xm=1;const b=$('[data-a="vel"]');b.text
 function reglaC(dt){const s=S,R=s.R,D=s.D,c=C_(D.dir),b=$('.cic-fl [data-a="salta"]');if(b)b.style.visibility=D.ara?'hidden':'';if(D.ara||s.av2||s.tut||s.pausa||s.sit)return;if(!s.r2&&R.L-c.s<200&&c.arribat===null){s.r2=1;if(!s.xm)vel(1);if(s.sel!=null){s.sel=null;s.tria=null;dock()}}
  if(c.arribat!==null||c.fora){s.tf2=(s.tf2||0)+dt;if(s.tf2<3.4)return;const k=C_(D.cap);/* si has acabat amb un altre i el cap encara corre, toca seguir el cap */if(D.dir!==D.cap&&k.arribat===null&&!k.fora){s.tf2=0;s.fiV=0;s.r2=0;s.fk=s.fn=null;D.canvia(D.cap);s.avT=0;html('.cic-av','');if(!s.xm)vel(2);miraSol(D.cap);dock();avis(t_('cr.ara',{a:esc(D.nom(D.cap))}));return}return final()}
  const a=D.salt();if(a!=null){const z=(s.sz=(s.sz||0)+dt);if(z>.2){s.sz=0;avanca(()=>c.s>=a||!actiu(c))}}}
-function regla(dt){const s=S,G=s.G,R=s.R,D=s.D;s.tj=(s.tj||0)+dt;if(R.crono)return reglaC(dt);if(!s.xm&&!s.r1&&s.tj>14){s.r1=1;vel(2)}const cap=null,a=Math.max(0,...G.grups.map(g=>g.s0),G.arrib.length?R.L:0);if(!s.r2&&R.L-a<1000){s.r2=1;vel(1);avis(t_('darrer'));/* l'últim quilòmetre es mira amb qui té opcions */const f=D.fin();if(f!=null&&typeof s.sel!=='number'&&f!==s.foc&&!s.mira)miraSol(f)}
+function regla(dt){const s=S,G=s.G,R=s.R,D=s.D;s.tj=(s.tj||0)+dt;if(R.crono)return reglaC(dt);/* sempre a ×1 fins que el jugador la canvia */const cap=null,a=Math.max(0,...G.grups.map(g=>g.s0),G.arrib.length?R.L:0);if(!s.r2&&R.L-a<1000){s.r2=1;vel(1);avis(t_('darrer'));/* l'últim quilòmetre es mira amb qui té opcions */const f=D.fin();if(f!=null&&typeof s.sel!=='number'&&f!==s.foc&&!s.mira)miraSol(f)}
  const b=$('[data-a="salta"]');if(b)b.style.visibility=R.L-a<260||D.ara?'hidden':'';
  
  // s'acaba quan ha entrat el primer dels teus, o qui fa la crono
@@ -62165,7 +62167,7 @@ function fes(b){const s=S,a=b.dataset.a,i=b.dataset.i!=null?+b.dataset.i:null,k=
  if(a!=='cam'&&a!=='camt')$('.cic-cams').hidden=true;
  switch(a){case'pausa':pausa();break;case'cor':if(s.tria&&s.tria.k==='parella'){assigna(i);break}if(s.tria&&s.tria.L.length&&(ORD.find(q=>q.id===s.tria.k)||{}).a==='meu'){if(s.tria.L.includes(i))tria2(i);else hx('mal');break}if(s.sel==='lloc'){tocaCol(i);break}if(s.sel==='equip'&&!s.R.crono){s.tria=null;tocaGrup(i);break}selec(i);if(s.tut)tutPas('cor');break;case'equip':selec('equip');break;case'tpan':s.sel=null;s.tria=null;hx('toc');dock();break;case'ord':k==='tren'?obreTren():ordena(k);break;case'tren':obreTren();break;case'trt':tocaTren(i);break;case'trk':s.tp.k=+k;hx('frega');pintaTren();break;case'trfet':fetTren();break;case'trdes':treuTren();break;case'oeq':if(k==='tren'&&teT()){obreTren();break}{const r=s.D.equip(k);hx(r?'agafa':'mal');so('fusta',.6);avis(t_('eq.'+(r?k:'no')));s.sel=null;dock();break}case'ogr':ordreGrup(k);break;case'desfes':s.D.grup=[];s.tria=null;desa();hx('deixa');dock();break;case'escorta':{const x=s.esx,n=s.D.escorta(x);hx(n<0?'mal':n?'agafa':'deixa');so(n<0?'cau':'fusta',.6);avis(n<0?t_('eq.no'):n?t_('g.protegeix',{n,a:esc(s.D.nom(x))}):t_('v.tornen'));dock();break}case'papd':s.tria={k:'paper',L:[]};hx('toc');dock();break;case'ordm':ordMou(i,k);break;case'orda':ordTria(null);hx('agafa');plaZ();break;case'papo':{s.pp=s.pp===i?null:i;hx('toc');const z=$('.cic-sc').scrollTop;pla();$('.cic-sc').scrollTop=z;break}
   case'pap':{posaPaper(i,k);if(s.fx){const z=$('.cic-sc').scrollTop;fitxa(s.fx.i,s.fx.j);$('.cic-sc').scrollTop=z}else if(s.fase==='pla'){const z=$('.cic-sc').scrollTop;pla();$('.cic-sc').scrollTop=z}else{s.tria=null;dock()}break}case'par':{const [a,b]=k.split('>').map(Number);fesParella(a,b);break}case'gelda':s.avT=0;html('.cic-av','');if(!s.D.dona(i,'menja'))hx('mal');pintaTira();dock();break;case'aigel':{const v=s.fx?s.fx.i:s.sel;if(typeof v!=='number'||C_(v).eq!==s.G.meu)break;if(s.fx){surtV();s.fx=null;treuCob();s.pausa=0;quiet();s.sel=v}s.tria={k:'aigel',L:[]};hx('toc');dock();break}case'gelsi':s.gok=1;s.tria=null;ordena('menja');break;case'envia':{const D=s.D,j=D.aiguader(i);s.avT=0;html('.cic-av','');if(j!=null&&D.dona(j,'bidons')){hx('agafa');avis(t_('aiguava',{a:esc(D.nom(j)),n:D.calen(j).length||1}));if(s.sel==='equip'){s.sel=null;dock()}if(s.sit)s.sit.t=0}else{hx('mal');avis(t_('eq.no'))}break}case'prt':{s.prt=k;hx('toc');if(s.fx){const z=$('.cic-sc').scrollTop;fitxa(s.fx.i,s.fx.j);$('.cic-sc').scrollTop=z}else dock();break}case'agrup':s.D.grup=s.gm?s.gm.meus.filter(i=>roda(C_(i))):[];desa();hx('agafa');so('fusta',.5);dock();break;case'col':obreCol();break;case'ple':plega();break;case'colt':colTots();break;case'colp':colP(k);break;case'mes':s.pag^=1;hx('toc');dock();break;case'enr':s.tria=null;hx('toc');dock();break;case'triat':tria2(i);break;case'resp':respon(i);break;case'salta':salta();break;case'tseg':hx('toc');tutPas('seg');break;
-  case'vel':vel({1:2,2:4,4:1}[s.x]||1,1);hx('toc');break;case'cam':{const e=$('.cic-cams');e.hidden=!e.hidden;html(e,CAMS.map(c=>`<button data-a="camt" data-k="${c}" class="${c===s.cam?'on':''}">${t_('cam.'+c)}</button>`).join(''));hx('toc');break}case'camt':s.cam=k;s.m3>0&&CICM.camera(k);nomCam();$('.cic-cams').hidden=true;hx('agafa');break;
+  case'vel':vel({1:2,2:4,4:1}[s.x]||1,1);hx('toc');break;case'cam':{const e=$('.cic-cams');e.hidden=!e.hidden;html(e,CAMS.map(c=>`<button data-a="camt" data-k="${c}" class="${c===s.cam?'on':''}">${t_('cam.'+c)}</button>`).join(''));hx('toc');break}case'camt':s.cam=k;camD(k);s.m3>0&&CICM.camera(k);nomCam();$('.cic-cams').hidden=true;hx('agafa');break;
   case'grup':tocaPin(+b.dataset.u);break;case'sit':obreSit();break;case'res':break;case'sitt':s.sit.tot=!s.sit.tot;s.sit.t=0;hx('toc');pintaSit(performance.now());break;case'sitg':{const g=(s.gp||[]).find(g=>g.u===+b.dataset.u);tancaSit();g&&vesGrup(g);break}case'sitm':tancaSit();mira(i);hx('toc');break;case'meuf':{const c=C_(i);if(c.ocult||c.arribat!==null)fitxa(i);else{mira(i);hx('toc')}break}case'meus':alsMeus();break;case'veu':mira(i);s.mira0=1;hx('toc');b.outerHTML=`<img src="${im(C_(i))}" alt="">`;break;
   case'musica':s.so=s.so?0:1;b.innerHTML=ico(s.so?'musica':'mut');try{s.o.musica&&s.o.musica(!!s.so)}catch(e){}hx('toc');break;
   case'surt':s.pausa=1;quiet();hx('toc');cobert(`<h2>${t_('plegar')}</h2><p>${t_('plegar2')}</p><div class="cic-peu"><button data-a="plega">${t_('plega')}</button><button class="p" data-a="cont">${t_('continua')}</button></div>`);break;
@@ -62357,9 +62359,9 @@ window.simCicso=()=>({CICSO,CICV,SOX,SOJ,CICJ});
 /*CICSO>*/
 /*CLB<*/
 // ================= LA CATEGORIA PROFESSIONAL: equips, curses grans i interruptor =================
-// reals:0 torna els equips inventats de sempre (abans de l'App Store). Aquí només hi van els noms del joc; la taula la fa pro/fes.py.
+// quants: equips per cursa, 8 o 22 (el pilot sencer). reals:0 torna els equips inventats de sempre (abans de l'App Store). Aquí només hi van els noms del joc; la taula la fa pro/fes.py.
 // Cada corredor: nom | rol | país | any de naixement (el 2027 és la temporada 0) | pes | caràcter | geni | pla munt llamb esprint crono fons recup baix cap turo acc
-const CICPRO=(()=>{const P={reals:1,niv:4.7,puja:0,forma:2.6,eq:[/*EQ<*/
+const CICPRO=(()=>{const P={reals:1,quants:8,niv:4.7,puja:0,forma:2.6,eq:[/*EQ<*/
  ['Emirats de Dalt',['#f4f1ea','#d2232a'],`Tadeu Pogassa|lider|SI|1998|66|a|.95|85 97 90 77 84 95 94 88 92 96 87;
 Isaac del Brau|lider|MX|2003|64|a|.85|80 91 62 74 82 86 88 83 86 90 83;
 Joan Alameda|lider|PT|1998|64|t|0.6|78 90 60 63 85 84 90 81 84 83 75;
@@ -62480,7 +62482,7 @@ Emilià Gener|esprinter|FR|1998|76|t|0.55|79 44 70 82 57 66 67 70 72 58 80;
 Kevin Genís|gregari|LU|1997|75|t|0.3|79 63 76 61 70 76 72 72 74 77 65;
 Llorenç Germà|gregari|IT|2002|66|t|0.3|76 74 70 60 69 77 71 71 73 76 64;
 Climent Rus|llancador|FR|1995|78|t|0.35|79 47 76 74 64 70 67 69 74 60 73`],
- ['Movistela',['#14305e','#6fc3e8'],`Enric Masia|lider|ES|1995|61|t|0.6|79 91 61 64 79 86 91 82 85 86 76;
+ ['Movistela',['#6fc3e8','#14305e'],`Enric Masia|lider|ES|1995|61|t|0.6|79 91 61 64 79 86 91 82 85 86 76;
 Cian Vuitdebrots|lider|BE|2003|64|t|0.6|72 84 54 57 77 78 84 75 78 77 69;
 Ivan Romaní|rodador|ES|2003|75|a|.8|86 74 72 64 84 83 78 77 80 72 70;
 Einer Rubiol|escalador|CO|1998|60|t|0.62|65 83 50 51 64 77 82 74 74 78 69;
@@ -62492,7 +62494,7 @@ Orluis Aula|esprinter|VE|1996|68|t|0.55|73 44 70 83 57 66 67 70 72 75 81;
 Rune Ferragost|gregari|BE|1998|75|t|0.3|84 66 75 64 80 79 75 75 77 70 68;
 Nelson Olivera|gregari|PT|1989|75|t|0.3|82 66 74 64 78 80 75 75 77 70 68;
 Davide Fórmula|gregari|IT|1992|65|t|0.35|73 78 58 54 69 80 77 73 75 76 64`],
- ['Barana Victòria',['#f2f3f0','#1e6fb8'],`Leni Martinell|escalador|FR|2003|52|t|0.62|70 89 55 56 69 82 84 79 79 86 74;
+ ['Barana Victòria',['#c9962b','#f2f3f0'],`Leni Martinell|escalador|FR|2003|52|t|0.62|70 89 55 56 69 82 84 79 79 86 74;
 Toni Tíber|lider|IT|2001|64|t|0.6|75 85 57 60 85 81 84 78 81 80 72;
 Afons Eulali|lider|PT|2001|64|a|.8|74 84 56 59 74 85 84 77 80 79 71;
 Jaka Omersell|lider|SI|2006|64|t|0.6|72 83 54 57 75 78 83 75 78 79 69;
@@ -62564,6 +62566,68 @@ Simó Velam|fugidor|IT|1995|66|a|0.75|70 75 66 74 63 72 70 71 71 80 74;
 Andreu Bagul|fugidor|IT|1999|66|a|0.75|73 71 69 76 66 75 73 74 74 81 81;
 Toni Urgell|rodador|FR|1994|72|t|0.6|79 56 80 78 71 82 74 75 77 73 74;
 Eugeni Fedora|rodador|KZ|2000|78|t|0.4|82 65 67 59 77 78 73 72 75 67 65`]/*EQ>*/],
+ // el pilot de 22: aquests cinc només surten amb quants:22. Si corre el teu club, en vénen quatre: el cinquè, el del mallot més semblant al teu, es queda a casa
+ conv:[/*CO<*/
+ ['Mobles Tres Potes',['#7a4a26','#f1e2c0'],`Bernat Tamboret|fugidor|ES|1998|69|a|0.8|83 73 73 70 76 81 77 78 77 80 78;
+Oriol Calaixera|fugidor|ES|2001|64|a|0.75|73 73 72 72 69 75 74 75 77 81 80;
+Lluc Pestell|esprinter|IT|1999|75|t|0.55|76 44 71 82 60 66 70 71 73 60 79;
+Hug Mirallet|lider|FR|1997|67|t|0.6|71 80 53 54 71 76 77 71 74 74 66;
+Nil Penja-robes|escalador|ES|2002|57|t|0.62|64 78 48 50 61 75 77 73 73 72 67;
+Gerard Frontissa|llancador|BE|1995|77|t|0.35|77 46 74 73 65 72 67 71 74 59 73;
+Joost Tauleta|rodador|NL|1996|75|t|0.6|77 55 80 72 69 79 75 73 76 71 72;
+Anders Prestatge|rodador|DK|1998|73|t|0.4|77 64 67 57 77 73 70 71 74 66 64;
+Pere Cargol|gregari|ES|1991|72|t|0.3|75 61 70 58 68 73 69 68 71 64 61;
+Tomek Serradura|gregari|PL|1994|78|t|0.3|73 58 69 59 67 73 69 68 69 62 62;
+Dario Coixinera|gregari|IT|1996|65|t|0.35|69 76 56 53 65 72 74 70 71 70 61;
+Marc Rebedor|fugidor|ES|2003|67|a|0.8|74 67 70 66 69 75 74 74 72 76 71`],
+ ['Paraigües del Sud',['#9aa3ab','#6b1f33'],`Kasper Plugim|rodador|DK|1997|77|t|0.6|83 59 84 78 73 80 76 78 82 77 79;
+Ruben Xàfec|rodador|BE|1994|73|t|0.6|78 57 81 76 72 80 76 75 78 72 76;
+Milo Gotellada|esprinter|NL|2000|77|t|0.55|75 47 74 83 58 68 69 72 75 59 80;
+Jules Ruixat|fugidor|FR|1999|64|a|0.75|72 71 69 70 65 74 72 74 76 80 76;
+Owen Boirina|fugidor|GB|1998|66|a|0.8|78 69 72 66 70 79 74 73 73 78 71;
+Pau Clariana|lider|ES|1998|63|t|0.6|68 75 49 52 72 74 75 71 75 73 65;
+Stef Toll|llancador|BE|1993|81|t|0.35|77 47 71 72 66 71 66 69 75 60 72;
+Andrea Ratxa|escalador|IT|2001|58|t|0.62|62 78 46 47 60 75 73 70 69 74 66;
+Lars Llamp|rodador|NO|1999|75|t|0.4|75 62 66 59 78 74 73 70 73 67 65;
+Wim Bassal|gregari|NL|1992|74|t|0.3|76 62 71 58 68 74 70 69 71 67 62;
+Karl Núvol|gregari|DE|1995|76|t|0.3|75 59 69 57 68 75 71 68 72 63 62;
+Txema Ruixim|gregari|ES|1997|62|t|0.35|69 75 56 52 66 74 74 70 73 68 60`],
+ ['Rellotges Mig Quart',['#1c1c1e','#7fe0b5'],`Florian Minutera|rodador|CH|1997|77|t|0.4|82 71 74 64 83 81 77 79 82 72 69;
+Reto Segonet|rodador|CH|2001|77|t|0.4|79 65 69 60 79 78 74 75 75 67 67;
+Matthias Pèndol|lider|AT|1998|66|t|0.6|73 82 53 58 76 76 80 76 78 76 67;
+Luca Despertador|esprinter|IT|1998|77|t|0.55|74 47 72 80 59 69 69 72 73 60 80;
+Jonas Corretja|rodador|DE|1996|76|t|0.6|77 55 79 71 70 75 73 75 77 70 74;
+Simon Campanar|fugidor|SI|2000|66|a|0.75|72 69 69 71 64 76 74 74 72 79 77;
+Damien Cucut|fugidor|FR|1995|66|a|0.8|77 70 70 66 68 78 73 72 73 77 71;
+Noah Sorrenc|escalador|CH|2003|61|t|0.62|62 77 45 49 59 73 73 69 70 71 66;
+Niels Busca|llancador|DK|1994|75|t|0.35|74 46 70 70 64 69 68 70 75 59 72;
+Urs Tictac|gregari|CH|1990|77|t|0.3|75 62 70 58 66 75 68 71 73 65 61;
+Filip Engranatge|gregari|CZ|1996|65|t|0.35|70 75 55 51 65 72 73 70 73 69 59;
+Otto Puntual|gregari|AT|1993|73|t|0.3|75 59 68 58 66 72 69 70 72 65 63`],
+ ['Formatge Amb Forats',['#a9cc3b','#3b2a1e'],`Eloi Rovelló|escalador|FR|1999|63|t|0.62|68 83 51 53 65 80 79 76 78 78 73;
+Aitor Mató|lider|ES|1997|63|t|0.6|72 81 54 55 75 77 79 73 78 75 68;
+Santi Quallada|escalador|CO|2000|63|t|0.62|65 79 48 51 65 77 79 75 72 76 68;
+Théo Crosta|fugidor|FR|2002|69|a|0.75|74 70 71 72 66 77 72 76 73 80 76;
+Bastien Llesca|esprinter|FR|1997|73|t|0.55|71 44 71 80 58 64 68 70 72 59 76;
+Iban Serrat|fugidor|ES|1996|70|a|0.8|79 69 72 67 70 78 75 76 73 75 72;
+Yves Raspador|rodador|BE|1995|78|t|0.6|76 53 78 73 68 74 72 72 73 72 71;
+Loris Brossat|gregari|IT|1998|64|t|0.35|73 77 56 54 68 75 75 73 74 73 61;
+Cédric Fonda|llancador|FR|1994|79|t|0.35|76 46 73 72 63 68 65 70 73 61 73;
+Mikel Cabrit|gregari|ES|2001|64|t|0.35|71 76 54 52 68 75 75 71 72 71 61;
+Damià Garrofa|gregari|ES|1992|77|t|0.3|74 59 69 59 68 74 67 70 69 65 60;
+Émile Rasclet|rodador|FR|1998|78|t|0.4|74 63 66 58 77 71 70 68 73 66 64`],
+ ['Ascensors Tercer Pis',['#7d4fc0','#d9ead0'],`Vasco Replà|fugidor|PT|1999|66|a|0.75|78 75 75 74 69 81 77 79 77 84 80;
+Rui Esglaó|lider|PT|1998|66|t|0.6|72 79 51 56 75 78 77 75 77 77 66;
+Tiago Botonera|esprinter|PT|2000|74|t|0.55|77 45 73 83 60 68 68 71 74 59 82;
+Nelson Politja|escalador|CO|1998|58|t|0.62|66 81 48 51 62 76 78 74 74 74 69;
+Artur Entresòl|fugidor|ES|2002|69|a|0.75|73 69 69 70 66 76 71 73 74 79 75;
+Duarte Portal|fugidor|PT|1996|69|a|0.8|77 70 72 68 70 78 75 74 74 76 74;
+Jens Cablejat|rodador|DE|1997|73|t|0.6|78 53 77 71 70 76 73 73 74 69 72;
+Paulo Baixador|llancador|PT|1993|75|t|0.35|76 47 73 71 63 71 68 68 73 59 73;
+Hugo Contrapès|rodador|FR|1999|73|t|0.4|78 65 66 56 77 72 71 69 74 66 63;
+Fábio Barana|gregari|PT|1995|68|t|0.35|69 76 55 53 65 73 75 69 74 71 61;
+Milan Sotan|gregari|CZ|1994|77|t|0.3|75 62 68 60 68 75 70 70 70 65 64;
+Iker Golfes|gregari|ES|1991|77|t|0.3|74 61 67 58 65 73 68 69 71 64 62`]/*CO>*/],
  // w = la setmana de la temporada on aniria (de 0 a 11). id = el de la ruta (curses/curses.js) o el de la volta; k: r cursa, v volta, m mundial
  curses:[{id:'caminsblancs',k:'r',w:0,nom:'Camins Blancs'},{id:'santremei',k:'r',w:1,mon:1,nom:'Milana–Sant Remei'},{id:'flams',k:'r',w:2,mon:1,nom:'Ronda dels Flams'},{id:'roquebaix',k:'r',w:3,mon:1,nom:'París–Roquebaix'},{id:'bastons',k:'r',w:4,mon:1,nom:'Lleia–Bastons–Lleia'},{id:'gir',k:'v',et:9,nom:'El Gir',lider:'#ef8fb5'},{id:'tomb',k:'v',et:9,nom:'El Gran Tomb',lider:'#f5cf2e'},{id:'revolta',k:'v',et:9,nom:'La Revolta',lider:'#cf2f2f'},{id:'moncrono',k:'m',crono:1,nom:'Campionat del Món, crono'},{id:'monlinia',k:'m',nom:'Campionat del Món'},{id:'llombarda',k:'r',w:11,mon:1,nom:'La Llombarda'}]};
 const Q=['pla','munt','llamb','esprint','crono','fons','recup','baix','cap','turo','acc'],CA={a:'atacant',t:'tranquil',g:'treballador'};
@@ -62575,9 +62639,9 @@ const cog=n=>n.split(' ').slice(1).join(' ')||n;
 const net=(v,m)=>typeof v==='string'?v.replace(/[<>|;`"\\]/g,'').replace(/\s+/g,' ').trim().slice(0,m):'';
 function edita(o){ED={};if(o&&typeof o==='object')for(const k in o){const q=o[k],r={};if(!q||typeof q!=='object')continue;const n=net(q.n,k[0]==='@'?24:28),c=net(q.k,16);if(n)r.n=n;if(c)r.k=c;if(q.a&&typeof q.a==='object')for(const z of Q)if(typeof q.a[z]==='number'&&isFinite(q.a[z]))(r.a=r.a||{})[z]=cl(Math.round(q.a[z]),15,99);ED[k]=r}E=null}
 // els equips, desplegats un sol cop. P.puja suma punts a tothom, per ajustar-ne la força des de l'admin
-const fes=()=>P.eq.map(([nom,col,t],i)=>({pid:i+1,nom,nom0:nom,colors:col,c:t.split(';').map(l=>{const [n,rol,pais,an,kg,ca,ge,a]=l.trim().split('|'),at={};a.split(' ').forEach((v,j)=>at[Q[j]]=+v);return{nom:n,nom0:n,rol,pais,an:+an,kg:+kg,car:ca==='t'&&+ge<.5?CA.g:CA[ca],geni:+ge,at}})}));
+const fes=()=>P.eq.concat(P.conv).map(([nom,col,t],i)=>({pid:i+1,nom,nom0:nom,colors:col,c:t.split(';').map(l=>{const [n,rol,pais,an,kg,ca,ge,a]=l.trim().split('|'),at={};a.split(' ').forEach((v,j)=>at[Q[j]]=+v);return{nom:n,nom0:n,rol,pais,an:+an,kg:+kg,car:ca==='t'&&+ge<.5?CA.g:CA[ca],geni:+ge,at}})}));
 const curts=T=>{for(const c of T.c)c.curt=cog(c.nom);for(const c of T.c)if(T.c.some(x=>x!==c&&cog(x.nom)===cog(c.nom)))c.curt=c.nom[0]+'. '+cog(c.nom);return T};
-const equips=()=>E||(E=fes().map(T=>{const e=ED['@'+T.nom0];if(e&&e.n)T.nom=e.n;for(const c of T.c){const q=ED[c.nom0];if(q){if(q.n)c.nom=q.n;if(q.a)Object.assign(c.at,q.a)}}curts(T);for(const c of T.c){const q=ED[c.nom0];if(q&&q.k)c.curt=q.k}return T}));
+const equips=()=>E||(E=fes().map(T=>{const e=ED['@'+T.nom0];if(e&&e.n)T.nom=e.n;for(const c of T.c){const q=ED[c.nom0];if(q){if(q.n)c.nom=q.n;if(q.a)Object.assign(c.at,q.a)}}curts(T);for(const c of T.c){const q=ED[c.nom0];if(q&&q.k)c.curt=q.k}return T})),mes=()=>P.quants>8;
 // tal com surten de sèrie, per a la taula de l'admin
 const base=()=>fes().map(curts).map(T=>({nom:T.nom,c:T.c.map(c=>({nom:c.nom,curt:c.curt,rol:c.rol,at:c.at}))}));
 // què demana cada mena de cursa, i què fa cadascun dels set: el primer és el cap de files
@@ -62593,13 +62657,15 @@ function surt(C,T,clau,r,no){const R=tria(T,clau,r,no),cap=R[0],spr=R.slice().so
  const e=cl(2027-c.an,19,45),m=Q.reduce((a,k)=>a+at[k],0)/11,rol=clau==='esprint'?(c===spr?'esprinter':i===1?'lider':c.rol):c===cap?'lider':c===spr?'esprinter':c.rol;
  const q={nom:c.nom,rol:rol===c.rol&&(rol==='lider'&&!(clau==='esprint'?i===1:c===cap)||rol==='esprinter'&&c!==spr)?(rol==='lider'?'escalador':'llancador'):rol,at,kg:c.kg,edat:e,jove:e<=25,pot:Math.round(cl(m+Math.max(0,30-e)*.8,20,98)),car:c.car,geni:c.geni,pais:c.pais};q.cos={tipus:C.tipusDe(at,c.rol),forma:1};return q})}}
 // qui hi va: set dels equips, amb més números com més bo és el seu millor corredor per a aquella cursa. Els de casa de la cursa, gairebé sempre
-function qui(clau,llavor,no,salta){const r=atz(llavor*13+5),w=W[(SET[clau]||SET.esprint)[0]],L=equips().map(T=>{const v=T.c.filter(c=>!(no&&no.has(c.nom))).map(c=>sum(c.at,w)).sort((a,b)=>b-a);return{T,v:v[0]*.75+v[1]*.25}}),m=Math.max(...L.map(x=>x.v));
- return L.map(x=>({T:x.T,k:-Math.log(1-r()*.9999)/(.12+Math.exp((x.v-m)/3.5))})).filter(x=>x.T.pid!==salta).sort((a,b)=>a.k-b.k).slice(0,7).map(x=>x.T)}
+// el convidat que es queda a casa quan hi va el teu club: el mallot que més s'hi assembla
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),dif=(a,b)=>{const [x,y]=[rgb(a),rgb(b)],m=(x[0]+y[0])/2;return Math.sqrt((2+m/256)*(x[0]-y[0])**2+4*(x[1]-y[1])**2+(2+(255-m)/256)*(x[2]-y[2])**2)},sobra=col=>equips().slice(17).sort((a,b)=>dif(a.colors[0],col[0])-dif(b.colors[0],col[0]))[0].pid;
+function qui(clau,llavor,no,salta,col){const r=atz(llavor*13+5),w=W[(SET[clau]||SET.esprint)[0]],fo=mes()&&!salta?sobra(col||['#b8402e']):0,L=equips().filter(T=>T.pid<=17||mes()&&T.pid!==fo).map(T=>{const v=T.c.filter(c=>!(no&&no.has(c.nom))).map(c=>sum(c.at,w)).sort((a,b)=>b-a);return{T,v:v[0]*.75+v[1]*.25}}),m=Math.max(...L.map(x=>x.v));
+ return L.map(x=>({T:x.T,k:-Math.log(1-r()*.9999)/(.12+Math.exp((x.v-m)/3.5))})).filter(x=>x.T.pid!==salta).sort((a,b)=>a.k-b.k).slice(0,mes()?21:7).map(x=>x.T)}
 // la graella sencera: el teu equip (o un d'aquests, meu=pid) i set més
-function graella(C,clau,llavor,meu,no){const r=atz(llavor*29+11);const n=typeof meu==='number'?meu:0,L=qui(clau,llavor,no,n),E0=n?surt(C,equips()[n-1],clau,r,no):meu;return[E0,...L.map(T=>surt(C,T,clau,r,no))]}
+function graella(C,clau,llavor,meu,no){const r=atz(llavor*29+11);const n=typeof meu==='number'?meu:0,L=qui(clau,llavor,no,n,n?0:meu&&meu.colors),E0=n?surt(C,equips()[n-1],clau,r,no):meu;return[E0,...L.map(T=>surt(C,T,clau,r,no))]}
 // també amb el nom de sortida: una volta desada abans de canviar-lo continua bé
 const eqDe=nom=>equips().find(T=>T.nom===nom)||equips().find(T=>T.nom0===nom)||null,pid=nom=>{const T=eqDe(nom);return T?T.pid:0},corDe=(T,nom)=>T.c.find(c=>c.nom===nom)||T.c.find(c=>c.nom0===nom)||null;
-return Object.assign(P,{Q,equips,tria,surt,qui,graella,pid,eqDe,corDe,edita,base,SET,refa:()=>{E=null}})})();
+return Object.assign(P,{Q,equips,tria,surt,qui,graella,pid,dif,eqDe,corDe,edita,base,SET,refa:()=>{E=null}})})();
 // ================= EL CLUB CICLISTA, el nucli: equip, setmanes, calendari, classificació, caixa i fitxatges =================
 // Cap DOM i cap rellotge: tot entra per paràmetre, i es prova amb node (prova/nucli.test.js). C = el motor de les curses (CICJ.peces().CIC)
 const CLBV={on:1,niv0:.5,niv1:1.6,niv2:2.9,niv3:4.3,mil:1,can:1,cur:.55,forma:8,mat:1.3,cx0:120,desp:18,despc:26,premi:1,fitx:1,pod:3,mincur:4,nc0:8,nc1:8,nc2:9,nc3:8,nv0:2,nv1:2,nv2:2,nv3:3,puj:.55,fin:6,gas:7,colles:2,surt:1,hsurt:9.4,htorn:11.6};
@@ -62647,10 +62713,10 @@ function papers(S,x){const E=S.eq,hi=n=>E.c.some(c=>c.nom===n);if(x.papers)E.pap
 const fora=(S,nom)=>{const E=S.eq;if(E.papers)delete E.papers[nom];if(E.grup)E.grup=E.grup.filter(n=>n!==nom);if(E.prot)E.prot=E.prot.filter(q=>!q.includes(nom))};
 function persona(q,S,r){const e=19+Math.floor(Math.pow(r(),1.25)*14);return{id:S.ids++,nom:q.nom,rol:q.rol,at:{...q.at},kg:q.kg,geni:q.geni,edat:e,jove:e<=25,pot:Math.round(mit(q)+7+(33-e)*.9+r()*6),car:q.car||CAR(q.rol,q.geni),cos:{...q.cos},forma:.45,can:.05,rg:{c:0,v:0,p:0,e:0,m:0},n0:S.n}}
 // a professional, els rivals són els equips de debò (pro/cicpro.js): set dels disset, segons la cursa. S.pro: temporada començada així; els punts es guarden per equip (0 el teu, 1..17 ells). Si s'apaga l'interruptor, tornen els de sempre
-const PR=()=>typeof CICPRO!=='undefined'&&CICPRO.reals?CICPRO:null,pro=S=>{const P=S.cat===3&&PR();if(S.pro&&!P){S.pro=0;S.pts=S.pts.slice(0,8);const v=S.vol&&S.cal[S.vol.i],x=S.tx!=null&&S.cal[S.tx];S.cal=S.cal.filter(e=>!e.gr||e.st===1);if(v)S.vol.i=S.cal.indexOf(v);if(x)S.tx=S.cal.indexOf(x)<0?null:S.cal.indexOf(x)}else if(P&&!S.pro&&!S.fi&&!S.vol&&!S.cal.some(e=>e.st===1)){S.pro=1;S.pts=new Array(P.equips().length+1).fill(0)}return S.pro?P:null};
+const PR=()=>typeof CICPRO!=='undefined'&&CICPRO.reals?CICPRO:null,pro=S=>{const P=S.cat===3&&PR();if(S.pro&&!P){S.pro=0;S.pts=S.pts.slice(0,8);const v=S.vol&&S.cal[S.vol.i],x=S.tx!=null&&S.cal[S.tx];S.cal=S.cal.filter(e=>!e.gr||e.st===1);if(v)S.vol.i=S.cal.indexOf(v);if(x)S.tx=S.cal.indexOf(x)<0?null:S.cal.indexOf(x)}else if(P&&!S.pro&&!S.fi&&!S.vol&&!S.cal.some(e=>e.st===1)){S.pro=1;S.pts=new Array(18).fill(0)}if(S.pro){const n=P.quants>8?23:18;if(S.pts.length!==n)S.pts=S.pts.slice(0,n).concat(new Array(Math.max(0,n-S.pts.length)).fill(0))}return S.pro?P:null};
 const clauDe=(C,e)=>e.k==='v'?'volta':CICPRO.SET[e.id]?e.id:C.ruta(e.id).clau;
 // els noms de la classificació, amb el mateix índex que S.pts
-const taula=(C,S)=>{const P=pro(S);return P?[S.eq.nom,...P.equips().map(T=>T.nom)]:rivals(C,S).map((e,i)=>i?e.nom:S.eq.nom)};
+const taula=(C,S)=>{const P=pro(S);return P?[S.eq.nom,...P.equips().slice(0,S.pts.length-1).map(T=>T.nom)]:rivals(C,S).map((e,i)=>i?e.nom:S.eq.nom)};
 const slot=(S,G,k)=>pro(S)&&k?PR().pid(G.eq[k].nom)||0:k;
 function rivals(C,S){// els mateixos set equips tota la temporada; cap nom repetit amb els teus
  const meus=new Set(S.eq.c.map(c=>c.nom));for(let i=0;i<30;i++){const E=C.equips(S.s+S.n*101+S.cat*13+i*7,niv(S.cat),{meu:0});if(!E.some((e,k)=>k&&e.corredors.some(c=>meus.has(c.nom))))return E}return C.equips(S.s+S.n*101+S.cat*13,niv(S.cat),{meu:0})}
@@ -62695,7 +62761,7 @@ const rapN=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.2832*r());
 function rapOmple(G){const q=RAP[G.R.clau]||RAP.esprint,r=atz(G.llavor*7+G.R.L|0),V=G.C.filter(c=>!c.fora),m=V.reduce((a,c)=>a+G.f[c.id],0)/V.length,k=Math.exp(rapN(r)*.35),P=[];
  for(const c of V){const T=G.eq[c.eq],e=(G.f[c.id]-m)/10*q.b[0]+(T.cap===c.id?q.b[1]:T.spr===c.id?q.b[2]:0)+(c.energia-.9)*10*q.b[3]+q.b[4+Math.max(0,RAPR.indexOf(c.rol))];P.push({c,e,x:e+rapN(r)*q.s*(r()<q.c[0]?q.c[1]:q.c[2])})}
  const esp=P.slice().sort((a,b)=>b.e-a.e);P.sort((a,b)=>b.x-a.x);let ant=0;
- P.forEach((p,i)=>{const l=i+1,c=p.c;let j=0;while(j<RAPL.length-2&&RAPL[j+1]<l)j++;const u=cl((l-RAPL[j])/(RAPL[j+1]-RAPL[j]),0,1.3),g=(q.g[j]+(q.g[j+1]-q.g[j])*u)*k*(.85+r()*.3);ant=Math.max(ant+.02,g);c.energia=q.e[l<6?0:l<21?1:2];if(l>12&&c.eq&&r()<q.f*1.3){c.fora=true;c.ocult=true;return}c.arribat=G.R.dur+ant});
+ const NV=P.length;P.forEach((p,i)=>{/* amb un pilot més gran, els temps de la cua s'estiren; amb 56 no canvia res */const l=NV>60&&i>9?10+(i-9)*44/(NV-12):i+1,c=p.c;let j=0;while(j<RAPL.length-2&&RAPL[j+1]<l)j++;const u=cl((l-RAPL[j])/(RAPL[j+1]-RAPL[j]),0,1.3),g=(q.g[j]+(q.g[j+1]-q.g[j])*u)*k*(.85+r()*.3);ant=Math.max(ant+.02,g);c.energia=q.e[i<5?0:i<20?1:2];if(i>11&&c.eq&&r()<q.f*1.3){c.fora=true;c.ocult=true;return}c.arribat=G.R.dur+ant});
  G.pasF=G.R.fites.map(f=>{const cim=f.tipus==='cim';return f.tipus==='avituallament'?[]:V.filter(c=>!c.fora).map(c=>[c.id,(cim?c.at.munt*.6+c.at.turo*.4:c.at.esprint)+(c.rol==='fugidor'?9:0)+rapN(r)*9]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0])});
  G.fi=true;return esp.findIndex(p=>p.c.eq===0)+1}
 function rapida(C,S,i,d){const e=S.cal[i],can=S.eq.c.reduce((a,c)=>a+c.can,0)/7,mx=k=>Math.max(...S.eq.c.map(c=>val(c,k))),K=Object.keys(PES);let x=null,esp=0,fit=0;
@@ -62924,13 +62990,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-clb]');if(
 
 // ================= admin i Mode proves =================
 function clbAJ(){const g='Club ciclista',e='Club ciclista: el local',o=[],A=(k,l,a,b,s,x)=>o.push(['clb.'+k,g,l,()=>[CLBV,k],a,b,s||1,x||'']);
- A('on','El club',0,1,1,'0 = apagat: ni proposta, ni equip, ni sortides');A('niv0','Força dels rivals: comarcal',0,5,.1,'de 0 a 5');A('niv1','Força dels rivals: nacional',0,5,.1);A('niv2','Força dels rivals: internacional',0,5,.1);A('niv3','Força dels rivals: professional',0,5,.1);if(typeof CICPRO!=='undefined')o.push(['clb.reals',g,'Professionals: equips que recorden els de debò',()=>[CICPRO,'reals'],0,1,1,'0 = els inventats de sempre, a tot arreu'],['clb.ppuja',g,'Professionals: punts de més o de menys',()=>[CICPRO,'puja'],-15,10,.5,'a totes les qualitats de tots'],['clb.pforma',g,'Professionals: dies bons i dolents',()=>[CICPRO,'forma'],0,8,.2,'0 = sempre iguals']);A('mil','Entrenar: quant milloren',0,4,.1,'1 = com ara');A('can','Quant cansen els entrenaments i les curses',0,3,.1,'1 = com ara');A('cur','El que s’aprèn en una cursa',0,3,.05);A('forma','Pes de la forma',0,20,.5,'punts entre la pitjor i la millor');A('mat','Pes de cada millora de bicis',0,5,.1,'punts');A('cx0','Caixa del club: el primer dia',0,2000,10);A('desp','Despeses per setmana',0,200,1);A('despc','Despeses de més per categoria',0,200,1);A('premi','Premis de les curses',0,5,.1,'1 = com ara; van a la caixa del club');A('fitx','Preu dels fitxatges',0,5,.1);A('pod','Lloc per pujar de categoria',1,7);A('mincur','Curses mínimes per pujar',1,10);['comarcal','nacional','internacional','professional'].forEach((n,i)=>{A('nc'+i,'Curses d’un dia per any: '+n,6,10,1,'val per a la temporada següent');A('nv'+i,'Voltes per any: '+n,1,3)});A('puj','Quant millora l’equip en pujar',0,1.5,.05,'1 = tot el salt de categoria');A('fin','Dies que s’espera cada cursa',1,14,1,'la següent sempre la talla');A('colles','Colles de més al bar',0,6,.5,'per dia; el cap de setmana, una mica més');A('gas','El que gasta cada ciclista al bar',0,40,1,'en surt l’IVA del poble');A('surt','L’equip surt a entrenar',0,1);A('hsurt','Hora de sortir',7,12,.1);A('htorn','Hora de tornar',9,14,.1);
+ A('on','El club',0,1,1,'0 = apagat: ni proposta, ni equip, ni sortides');A('niv0','Força dels rivals: comarcal',0,5,.1,'de 0 a 5');A('niv1','Força dels rivals: nacional',0,5,.1);A('niv2','Força dels rivals: internacional',0,5,.1);A('niv3','Força dels rivals: professional',0,5,.1);if(typeof CICPRO!=='undefined')o.push(['clb.reals',g,'Professionals: equips que recorden els de debò',()=>[CICPRO,'reals'],0,1,1,'0 = els inventats de sempre, a tot arreu'],['clb.pquants',g,'Professionals: equips per cursa',()=>[CICPRO,'quants'],8,22,14,'8 o 22. Amb 22, cinc equips convidats; el pilot sencer demana un motor i un mon preparats'],['clb.ppuja',g,'Professionals: punts de més o de menys',()=>[CICPRO,'puja'],-15,10,.5,'a totes les qualitats de tots'],['clb.pforma',g,'Professionals: dies bons i dolents',()=>[CICPRO,'forma'],0,8,.2,'0 = sempre iguals']);A('mil','Entrenar: quant milloren',0,4,.1,'1 = com ara');A('can','Quant cansen els entrenaments i les curses',0,3,.1,'1 = com ara');A('cur','El que s’aprèn en una cursa',0,3,.05);A('forma','Pes de la forma',0,20,.5,'punts entre la pitjor i la millor');A('mat','Pes de cada millora de bicis',0,5,.1,'punts');A('cx0','Caixa del club: el primer dia',0,2000,10);A('desp','Despeses per setmana',0,200,1);A('despc','Despeses de més per categoria',0,200,1);A('premi','Premis de les curses',0,5,.1,'1 = com ara; van a la caixa del club');A('fitx','Preu dels fitxatges',0,5,.1);A('pod','Lloc per pujar de categoria',1,7);A('mincur','Curses mínimes per pujar',1,10);['comarcal','nacional','internacional','professional'].forEach((n,i)=>{A('nc'+i,'Curses d’un dia per any: '+n,6,10,1,'val per a la temporada següent');A('nv'+i,'Voltes per any: '+n,1,3)});A('puj','Quant millora l’equip en pujar',0,1.5,.05,'1 = tot el salt de categoria');A('fin','Dies que s’espera cada cursa',1,14,1,'la següent sempre la talla');A('colles','Colles de més al bar',0,6,.5,'per dia; el cap de setmana, una mica més');A('gas','El que gasta cada ciclista al bar',0,40,1,'en surt l’IVA del poble');A('surt','L’equip surt a entrenar',0,1);A('hsurt','Hora de sortir',7,12,.1);A('htorn','Hora de tornar',9,14,.1);
  for(const i of [1,2,3])o.push(['clb.preu'+i,e,'Fase '+i+': preu',()=>[EQN['clb'+i],'c'],100,20000,100,'monedes de l’Ajuntament'],['clb.dies'+i,e,'Fase '+i+': dies d’obra',()=>[EQN['clb'+i],'d'],1,40,1,''],['clb.mant'+i,e,'Fase '+i+': manteniment al dia',()=>[EQN['clb'+i],'mt'],0,30,1,'']);return o}
 const clbDev=()=>[['0','Club: treure’l'],['o1','Club: obra del local prestat'],['i1','Club: inauguració avui'],['1','Club: local prestat'],['o2','Club: obra del taller'],['2','Club: taller'],['o3','Club: obra de la seu'],['3','Club: seu amb vitrina'],['nou','Club: equip nou'],['cursa','Club: avui hi ha cursa'],['volta','Club: volta a mitges'],['tx','Club: la Txell porta una cursa'],['txv','Club: la Txell porta una volta'],['tem','Club: calendari de l’any que ve'],['fet','Club: temporada feta'],['puja','Club: ascens'],['pro','Club: córrer contra els professionals'],['surt','Club: l’equip surt a entrenar'],['obre','Club: obrir la pantalla'],['b','Club: tornar al meu']].map(([k,l])=>`<button type="button" data-dt="clb:${k}">${l}</button>`).join('');
 // córrer ja contra els professionals: qualsevol cursa o volta, amb un equip de prova d'aquesta categoria o dirigint-ne un dels seus
 let CLBPE=0;
 function clbPro(){if(typeof CICPRO==='undefined'||!CICPRO.reals||!CLBS)return toast('Els professionals són apagats',3);clbCss();const C=clbC(),M=['esprint','puig','mur','coll','llambordes','crono'],b=(k,n,x)=>`<button type="button" data-clb="pro:${k}">${esc(n)}<small>${esc(x)}</small></button>`;
- scrOn('Contra els professionals',`<div class="clb-m"><div class="clb-c"><p class="clb-d">És una prova: no toca el teu club.</p><label class="clb-pe"><span>Dirigeixes</span><select id="clbPE"><option value="0">${esc(CLBS.eq.nom)} (de prova)</option>${CICPRO.equips().map(T=>`<option value="${T.pid}"${T.pid===CLBPE?' selected':''}>${esc(T.nom)}</option>`).join('')}</select></label></div><h3 class="k-sec">Curses</h3><div class="clb-o">${C.rutes.concat(C.rutesPro||[]).map(r=>[r,C.ruta(r.id).clau]).sort((a,b)=>M.indexOf(a[1])-M.indexOf(b[1])).map(([r,k])=>b(r.id,r.nom,t('cic.mena.'+k))).join('')}</div><h3 class="k-sec">Voltes</h3><div class="clb-o">${C.VOLTES.map(v=>b('v-'+v.id,v.nom,t('cic.j.nv',{n:v.rutes.length}))).join('')}</div></div>`,'clb.pro');$('cList').scrollTop=0;$('clbPE').onchange=e=>{CLBPE=+e.target.value}}
+ scrOn('Contra els professionals',`<div class="clb-m"><div class="clb-c"><p class="clb-d">És una prova: no toca el teu club.</p><label class="clb-pe"><span>Dirigeixes</span><select id="clbPE"><option value="0">${esc(CLBS.eq.nom)} (de prova)</option>${CICPRO.equips().filter(T=>T.pid<18||CICPRO.quants>8).map(T=>`<option value="${T.pid}"${T.pid===CLBPE?' selected':''}>${esc(T.nom)}</option>`).join('')}</select></label></div><h3 class="k-sec">Curses</h3><div class="clb-o">${C.rutes.concat(C.rutesPro||[]).map(r=>[r,C.ruta(r.id).clau]).sort((a,b)=>M.indexOf(a[1])-M.indexOf(b[1])).map(([r,k])=>b(r.id,r.nom,t('cic.mena.'+k))).join('')}</div><h3 class="k-sec">Voltes</h3><div class="clb-o">${C.VOLTES.map(v=>b('v-'+v.id,v.nom,t('cic.j.nv',{n:v.rutes.length}))).join('')}</div></div>`,'clb.pro');$('cList').scrollTop=0;$('clbPE').onchange=e=>{CLBPE=+e.target.value}}
 function clbProGo(k){const C=clbC(),S=CLBS,ll=Date.now()%99991+1,V=/^v-/.test(k)&&C.VOLTES.find(v=>v.id===k.slice(2)),E=CICPRO.graella(C,V?'volta':CICPRO.SET[k]?k:C.ruta(k).clau,ll,CLBPE||CLB.surt(S));clbCorre(-1,V?1:k,V?{volta:C.volta({rutes:V.rutes,equips:E,llavor:ll,meu:0,nivell:4})}:{ruta:k,equips:E,llavor:ll})}
 // tot és de prova: el teu club es guarda a part i torna tot sol quan el joc es torna a obrir
 const CLBBK='gos.clb0';
