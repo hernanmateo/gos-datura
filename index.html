@@ -16578,7 +16578,7 @@ const I18N_ES=/*ES-INICIO*/{
  "cic.gelsi":"Sí, ahora",
  "cic.aiguaN":"Agua ×{n}",
  "cic.aiguava":"{a} va a por agua para {n}",
- "cic.aiguano":"En otro grupo, sin agua: {a}",
+ "cic.aiguano":"Están en otro grupo y no les llegará agua: {a}",
  "cic.seca":"{a} no tiene agua",
  "cic.envia":"Manda a por agua",
  "cic.p10":"La gota es el agua y el punto amarillo, el único gel. Cuando la gota esté roja, manda a alguien a por agua para todos.",
@@ -58874,21 +58874,22 @@ const ORDRES=[{id:'segueix',niv:0,eq:1},{id:'posicio',niv:0,eq:1},{id:'dona',niv
 const ordresNivell=n=>ORDRES.filter(o=>o.niv<=n);
 
 /* ───────────── CURSA ───────────── */
+let TAC=null; // tàctica dels equips rivals (tactica.js). Sense, mana dirigeix()
 const H=.05,LL=1.72,SEP=.56;        // pas, llargada de bici, distància lateral mínima
 const NG=64;
 function nova(o){
   const R=typeof o.ruta==='object'&&o.ruta.punt?o.ruta:ruta(o.ruta),llavor=(o.llavor||1)>>>0,E=o.equips||equips(llavor,o.nivell);
   const G={R,llavor,meu:o.meu==null?-1:o.meu,auto:!!o.auto,t:0,n:0,acu:0,fi:false,ev:[],C:[],eq:[],grups:[],a:fesAtzar(hash('c'+llavor+R.id)),pluja:o.pluja==null?R.pluja:o.pluja,vent:o.vent||R.vent,gen:o.gen||null,
-    tornN:0,arrib:[],pas1:new Float32Array((R.LT/20|0)+2).fill(-1),pasF:R.fites.map(()=>[]),g:[],ng:0,main:null,fuga:null,B:{gap:0,ant:0,rate:0,ids:[],s:0,t:-99,n:0},intents:0,ultAtac:-99,final:0,caig:0,nivell:o.nivell};G.calor=o.calor==null?(.25+.6*G.a())*(G.pluja>.5?.5:1):o.calor;
+    tornN:0,arrib:[],pas1:new Float32Array((R.LT/20|0)+2).fill(-1),pasF:R.fites.map(()=>[]),g:[],ng:0,main:null,fuga:null,B:{gap:0,ant:0,rate:0,ids:[],s:0,t:-99,n:0},intents:0,ultAtac:-99,final:0,caig:0,nivell:o.nivell,cotxes:[]};G.calor=o.calor==null?(.25+.6*G.a())*(G.pluja>.5?.5:1):o.calor;
   for(let i=0;i<NG;i++)G.g.push({a:0,b:0,n:0,hs:0,ts:0,vG:0,tr:new Int16Array(56),ntr:0,sT:0,cap:0,main:false,pvT:[-9,-9],pvS:[0,0],pvI:[-1,-1],nose:-1,act:false,att:0,entra:false,fr:.6,pub:{ids:[],s0:0,s1:0,gap:0,nom:''}});
   const kd=(R.clau==='coll'?1.08:R.clau==='mur'?1.32:R.clau==='llambordes'?1.36:1.46)/R.dur*(o.duresa||1);
   E.forEach((e,k)=>{const T={id:k,nom:e.nom,colors:e.colors,nivell:e.nivell,mon:[],k:3.1+G.a()*2.6,bias:(G.a()-.5)*.24,gana:G.a(),amic:(k+1+(G.a()*7|0))%8,pla:'',lid:-1,spr:-1,esc:-1,cap:-1,amb:0,rk:9,espr:-1,fr:.86,cura:.5+G.a()*.8,tB:0,envia:0,tF:G.a()*40+6,vent:0};
     e.corredors.forEach((q,j)=>{completa(q);const id=G.C.length,at=q.at,f=q.fresc==null?1:q.fresc;
       const c={id,eq:k,dor:(k+1)*10+j+1,nom:q.nom,rol:q.rol,jove:q.edat?q.edat<=25:!!q.jove,at,st:fitxaDe(at),pot:q.pot||null,edat:q.edat||null,car:q.car||caracter(q.rol,q.geni==null?.5:q.geni),cos:q.cos||{tipus:tipusDe(at,q.rol),forma:+cl((e.nivell||0)/5,0,1).toFixed(2)},mallot:(o.mallots&&o.mallots[id])||null,vm:!!(o.vm&&o.vm.includes(id)),geni:q.geni==null?.5:q.geni,kg:q.kg,
         s:0,y:0,v:0,vy:0,ph:G.a()*6.28,W:0,dret:0,aero:0,energia:f,punxa:1,cap:'segueix',capId:-1,esf:3,grup:0,fora:false,caigut:0,arribat:null,ocult:false,avaria:0,t0:0,tira:false,lloc:0,
-        _s:0,_y:0,_ps:0,_py:0,P:0,a:0,m:q.kg+8.6,cda:.305*Math.pow(q.kg/70,.6),Wp:(250+1.7*at.pla)*Math.pow(q.kg/70,.6),Wm:q.kg*(3.55+.0225*at.munt),Wt:q.kg*(2.42+.0415*at.turo),Wc:(205+2.3*at.crono+.55*at.pla)*Math.pow(q.kg/70,.6),WP:10500+58*at.esprint+62*at.turo+35*at.acc,Pm:(150+12.6*at.esprint+2*at.acc)*Math.pow(q.kg/70,.5),
+        _s:0,_y:0,_ps:0,_py:0,P:0,a:0,m:q.kg+8.6,cda:.305*Math.pow(q.kg/70,.6),Wp:(250+1.7*at.pla)*Math.pow(q.kg/70,.6),Wm:q.kg*(3.55+.0225*at.munt),Wt:q.kg*(2.42+.0415*at.turo),Wc:(205+2.3*at.crono+.55*at.pla)*Math.pow(q.kg/70,.6),WP:10700+54*at.esprint+62*at.turo+35*at.acc,Pm:(60+14*at.esprint+2*at.acc)*Math.pow(q.kg/70,.5),PmT:(200+10*at.turo+3*at.acc)*Math.pow(q.kg/70,.8),xP:0,
         kE:kd*(1.17-.0034*at.fons)/(.35+.65*Math.min(1,f*1.05)),kR:.68*(.72+.0055*at.recup),bx:.82+.003*at.baix,llF:.34+.0106*at.llamb,rmp:.55+.0082*at.acc,colF:.76+.0044*at.cap,
-        cp:300,lim:400,posW:.5,roda:-1,mode:0,fr:.7,sol:false,torn:0,ti:-1,prev:-1,caient:0,pull:0,gi:0,rk:0,yT:0,sh:0,obre:0,nasOff:0,tO:0,fase:0,tf:0,pf:0,bid:2,gel:1,aigua:1,abs:0,menjant:0,fk:0,amp:6,cadT:88,dT:0,gua:-1,prot:-1,protMode:null,protB:false,protD:0,protT:0,g1:-1,g1T:0,g2T:0,guaF:-1,guaT:0,flk:-1,posG:0,costat:0,lloc1:.5,tancat:false,surt:0,surtT:0,passa:0,tall:0,sec:0,secAv:false,beu:null,beuT:0,gelT:0,gelOn:false,gelF:0,gelD:0,carr:0,don:0,carN:0,cT:0,cId:-1,col:true,inten:0,tc:0,edge:1,sort:true,av:0,tdret:G.a()*20,base:.5,frD:0,desp:0,hum:.93+G.a()*.14,dia:1,fum:0,man:false,cuid:0,flX:0,frX:0,mal:0,pn:.6,wmax:0,treb:0,fugat:false,frena:0,ced:0,fet:-1,flanc:0,flT:0,flR:99,emp:0,empS:0};
+        cp:300,lim:400,posW:.5,roda:-1,mode:0,fr:.7,sol:false,torn:0,ti:-1,prev:-1,caient:0,pull:0,gi:0,rk:0,yT:0,sh:0,obre:0,nasOff:0,tO:0,fase:0,tf:0,pf:0,bid:2,gel:1,aigua:1,abs:0,menjant:0,fk:0,amp:6,cadT:88,dT:0,gua:-1,prot:-1,protMode:null,protB:false,protD:0,protT:0,g1:-1,g1T:0,g2T:0,guaF:-1,guaT:0,flk:-1,posG:0,costat:0,lloc1:.5,tancat:false,guia:-1,segId:-1,segT:0,porta:0,dona:-1,donaT:0,crida:-1,criT:0,obS:0,obV:0,obY:0,cotx:null,surt:0,surtT:0,passa:0,tall:0,sec:0,secAv:false,beu:null,beuT:0,gelT:0,gelOn:false,gelF:0,gelD:0,carr:0,don:0,carN:0,lliur:0,costA:0,obrV:99,gRef:-1,cT:0,cId:-1,col:true,inten:0,tc:0,edge:1,sort:true,av:0,tdret:G.a()*20,base:.5,frD:0,desp:0,hum:.93+G.a()*.14,dia:1,fum:0,man:false,cuid:0,flX:0,frX:0,mal:0,pn:.6,wmax:0,treb:0,fugat:false,frena:0,ced:0,fet:-1,flanc:0,flT:0,flR:99,emp:0,empS:0};
       c.dia=1+(c.hum-1)*.2;c.base=q.rol==='lider'?.2:q.rol==='esprinter'?.38:q.rol==='escalador'?.35:.3+.5*G.a();
       G.C.push(c);T.mon.push(id);});
     G.eq.push(T);});
@@ -58902,7 +58903,7 @@ function nova(o){
   for(const c of G.C){c._ps=c.s=c._s;c._py=c.y=c._y;c.yT=c._y;G.ord[c.id]=c.id;}
   for(const c of G.C)c.gelD=R.clau==='coll'?450+900*G.a():R.clau==='mur'?450+550*G.a():R.crono?700+900*G.a():900+1300*G.a();
   if(o.prot)for(const i in o.prot)protector(G,+i,o.prot[i]);
-  plans(G);ordena(G);scan(G);publica(G);for(const c of G.C)pensa(G,c);return G;}
+  plans(G);ordena(G);scan(G);publica(G);for(const c of G.C)pensa(G,c);G.clas=o.clas||null;if(TAC)TAC(G,1);return G;}
 
 const ev=(G,t,d)=>{if(G.ev.length>400)G.ev.shift();d=d||{};d.t=G.t;G.ev.push([t,d]);};
 const ix=(R,s)=>{const _=R._;let q=(_.lap?s%_.V:s)/D|0;return q<0?0:q>_.n?_.n:q;};
@@ -58933,7 +58934,7 @@ function scan(G){const C=G.C,o=G.ord,R=G.R;let ng=0,g=null,ls=0;
       const pi=ix(R,n._s),pp=R._.p[pi],P=Math.min(1.1,n.mode===1||n.tira?n.fr:q.pas)*n.cp;let v=Math.max(4,n.v);for(let k=0;k<3;k++){const f=.56*n.cda*v*v*v+n.m*9.81*(pp+R._.crr[pi])*v-P,d=1.68*n.cda*v*v+n.m*9.81*(pp+R._.crr[pi]);v=cl(v-f/Math.max(8,d),2.5,18);}q.vP=Math.min(v,R._.vm[pi]*.9);}q.cap=q.act&&q.ntr>1?q.sT-(q.entra?4.1:2.05):n._s-(q.act?2.0:.85);
     if(q.main&&!q.act&&n.nasT>28&&q.n>6){n.nasT=0;n.nasOff=25;}}
 }
-function publica(G){const C=G.C,o=G.ord;let mi=-1;G.grups.length=G.ng;for(let i=0;i<G.ng;i++)if(G.g[i].main)mi=i;
+function publica(G){const C=G.C,o=G.ord;for(let k=0;k<C.length;k++)if(C[k].gi<0)C[k].grup=-1;let mi=-1;G.grups.length=G.ng;for(let i=0;i<G.ng;i++)if(G.g[i].main)mi=i;
   for(let i=0;i<G.ng;i++){const g=G.g[i],p=g.pub;p.ids.length=0;for(let k=g.a;k<=g.b;k++){const c=C[o[k]];if(c.gi===i){p.ids.push(c.id);c.grup=i;}}
     p.s0=g.hs;p.s1=g.ts;p.gap=Math.max(0,i?G.t-tempsA(G,g.hs):0);p.nom=i===mi?'gran grup':i<mi?(i===0?'fuga':'perseguidors'):'cua';G.grups[i]=p;}
   // pissarra: el que saben els directors
@@ -58941,9 +58942,9 @@ function publica(G){const C=G.C,o=G.ord;let mi=-1;G.grups.length=G.ng;for(let i=
     const ids=B.ids;ids.length=0;if(g)for(let k=0;k<mi;k++)for(const x of G.grups[k].ids)ids.push(x);}
 }
 const util=(c,k)=>Math.min(1,c.energia/.55);
-function capacitat(G,c,pend,i){const e=c.energia,f=(.8+.2*Math.min(1,e/.62))*(e<.07?.72+4*e:1);const lg=G.R._.lg[i],Wm=c.Wt+(c.Wm-c.Wt)*lg,x=cl((pend-.008)/.04,0,1);let b=G.R.crono?c.Wc+(Wm-c.Wc)*x*.5:c.Wp+(Wm-c.Wp)*x;
+function capacitat(G,c,pend,i){const e=c.energia,f=(.8+.2*Math.min(1,e/.62))*(e<.07?.72+4*e:1);const lg=G.R._.lg[i],Wm=c.Wt+(c.Wm-c.Wt)*lg,x=cl((pend-.008)/.04,0,1);c.xP+=(x-c.xP)*.3;let b=G.R.crono?c.Wc+(Wm-c.Wc)*x*.5:c.Wp+(Wm-c.Wp)*x;
   b*=.9*c.dia;if(G.R._.crr[i]>.008)b*=c.llF+.0*i;return c.cp=b*f*(c.mal>0?.9:1)*(1-.2*c.fum)*(1-.12*c.sec)*(1+GEL.forca*c.gelF);}
-const maxim=c=>c.cp+(c.Pm*(.7+.3*Math.min(1,c.energia/.4))-c.cp)*su(c.punxa/.3);
+const maxim=c=>c.cp+((c.Pm+(c.PmT-c.Pm)*c.xP)*(.7+.3*Math.min(1,c.energia/.4))-c.cp)*su(c.punxa/.3);
 /* ritme que l'energia aguanta fins a la meta, com a fracció de cp */
 function ritme(G,c,n){const R=G.R,i=ix(R,c._s),q=(R.L-c._s)/(R.L-S0),tl=Math.max(15,q*R.dur*1.02),u=(c.energia-.03)/(c.kE*tl);
   let r=Math.pow(cl((u-.1)/.9,.2,2),1/3.2);r=cl(r,.68,1.0+.05*(c.at.cap/100));if(n>1)r=Math.min(1.16,r*(1+.22*(1-1/n)));
@@ -58955,12 +58956,12 @@ const L2=G=>G.R.L;
 function pensa(G,c){
   if(!actiu(c)||c.caigut>0){c.tira=false;return;}
   const R=G.R,_=R._,i=ix(R,c._s),pd=_.p[i],g=c.gi>=0?G.g[c.gi]:null,C=G.C,q=.25,D0=R.L-c._s,cp=capacitat(G,c,pd,i);if(!g)return;
-  c.tO+=q;if(c.menjant>0)c.menjant-=q;if(c.nasOff>0)c.nasOff-=q;if(c.obre>0)c.obre-=q;if(c.ced>0)c.ced-=q;if(c.emp>0)c.emp-=q;if(c.cuid>0)c.cuid-=q;if(c.frX>0)c.frX-=q;if(c.flX>0)c.flX-=q;if(c.mal>0)c.mal-=q;
+  c.tO+=q;if(c.menjant>0)c.menjant-=q;if(c.nasOff>0)c.nasOff-=q;if(c.obre>0)c.obre-=q;else c.obrV=99;if(c.ced>0)c.ced-=q;if(c.emp>0)c.emp-=q;if(c.cuid>0)c.cuid-=q;if(c.frX>0)c.frX-=q;if(c.flX>0)c.flX-=q;if(c.mal>0)c.mal-=q;
   if(g.nose===c.id){c.nasT=(c.nasT||0)+q;c.pull+=q;}else c.nasT=0;
   // beure, menjar
   beure(G,c,q,pd,D0);
   if(c.abs>0){const d=Math.min(c.abs,.0022*q*(1100/R.dur));c.abs-=d;c.energia=Math.min(1,c.energia+d);}
- c.posG=g.n>1?c.rk/(g.n-1):0;if(c.g1T>0)c.g1T-=q;if(c.g2T>0)c.g2T-=q;if(c.guaT>0)c.guaT-=q;c.flk=-1;c.protMode=null;
+ c.posG=g.n>1?c.rk/(g.n-1):0;if(c.g1T>0)c.g1T-=q;if(c.g2T>0)c.g2T-=q;if(c.guaT>0)c.guaT-=q;c.flk=-1;c.protMode=null;c.guia=-1;if(c.segT>0)c.segT-=q;if(c.criT>0)c.criT-=q;else c.crida=-1;
   if(c.protB&&c.energia>.16)c.protB=false;
   if(c.cap==='segueix'&&c.prot>=0&&!c.protB&&c.fet<0&&!R.crono&&D0>300&&actiu(C[c.prot]))posa(G,c,'protegeix',{id:c.prot});
   const tl=_.up[i]/Math.max(3,c.v),bud=Math.max(0,c.punxa-.06)*c.WP,br=.65+.6*c.geni;
@@ -58984,7 +58985,7 @@ function pensa(G,c){
   case'estalvia':lim=Math.min(lim,cp*(e<=2?.9:.98));posW=.85;if(behind){tira=true;fr=.68;}break;
   case'tira':case'tempo':case'persegueix':{tira=true;fr=c.frD>0?c.frD:[0,.7,.82,.94,1.04,1.16][e];if(o==='tempo'){fr=c.frD>0?c.frD:[0,.82,.9,.97,1.02,1.08][e];if(pd<.008&&c.tO>12&&c.fase){fiO(G,c,'coronat');break;}if(pd>.025)c.fase=1;}
     if(o==='persegueix'&&c.tO>3&&(c.gi===0||C[c.capId]&&C[c.capId].gi===c.gi)){fiO(G,c,'atrapat');break;}
-    if(o==='persegueix')fr*=1.04;lim=Math.max(lim,cp*1.12);if(c.energia<.09||c.punxa<.05&&fr>1){c.inten+=q;fr=Math.min(fr,.86);if(c.energia<.05||c.inten>25){c.inten=0;fiO(G,c,'esgotat');c.base=.9;tira=false;}}break;}
+    if(o==='persegueix')fr*=1.04;lim=Math.max(lim,cp*(c.rk>5&&c.punxa>.25?1.4:1.12));if(c.energia<.09||c.punxa<.05&&fr>1){c.inten+=q;fr=Math.min(fr,.86);if(c.energia<.05||c.inten>25){c.inten=0;fiO(G,c,'esgotat');c.base=.9;tira=false;}}break;}
   case'protegeix':{const p=C[c.capId];if(!p||!actiu(p)){fiO(G,c,'fet');break;}const dd=p._s-c._s,junts=p.gi===c.gi,fix=c.prot===p.id,vl=G.wLat*_.ob[i];
     posW=p.cap==='segueix'?5/Math.max(8,g.n-1):Math.max(.02,(p.cap==='posicio'?p.lloc1:p.base)-.05);if(p.gua<0||C[p.gua].capId!==p.id||c.rk<C[p.gua].rk&&c.rk<p.rk)p.gua=c.id;
     if(junts&&Math.abs(dd)<14){p.cuid=1.2;if(p.g1===c.id||p.g1T<=0){p.g1=c.id;p.g1T=1.2;}else p.g2T=1.2;}
@@ -58996,18 +58997,28 @@ function pensa(G,c){
       if(c.punxa>.3&&c.energia>.15){mode=1;sol=true;fr=Math.min(maxim(c),cp*1.75)/cp;}}
     else if(m==='fuga'){if(c.punxa>.1&&c.energia>.1){tira=true;fr=Math.max(ritme(G,c,g.n)*1.04,behind?1:.7);if(dd<-5)fr*=.8;p.guaF=c.id;p.guaT=.8;g.apro=c.eq+1;}}
     else if(m==='pilot'&&!junts){lim*=1.05;if(behind)tira=true,fr=1;}
-    else{if(p.rk>c.rk+7&&p.rk>16)posW=Math.min(1,(p.rk-1)/Math.max(1,g.n-1));lim*=1.08;if(m==='vent'&&Math.abs(dd)<9)c.flk=p.id;if(m==='puja'){if(dd<-6)posW=Math.min(1,p.rk/Math.max(1,g.n-1));lim=Math.max(lim,cp*1.05);}}break;}
+    else{ // en parella: el protector va just davant i mana el camí; el protegit li va a roda
+      lim*=1.08;const f1=p.segT>0&&p.segId!==c.id&&C[p.segId].capId===p.id&&C[p.segId].cap==='protegeix'?C[p.segId]:null,q1=p.cap==='posicio'?p.lloc1:p.cap==='davant'?.03:p.cap==='estalvia'?.8:p.base,on=1/Math.max(1,g.n-1);
+      if(p.sol||p.mode===1||p.cap==='bidons'||p.cap==='tira'||p.cap==='tempo'){if(p.rk>c.rk+7&&p.rk>16)posW=Math.min(1,(p.rk-1)*on);if(Math.abs(vl)>3.5&&Math.abs(dd)<9)c.flk=p.id;}
+      else if(f1&&f1.gi===c.gi&&Math.abs(vl)>3.5){if(Math.abs(dd)<9)c.flk=p.id;posW=Math.max(0,p.rk*on);}
+      else{const cap2=f1||p;cap2.segId=c.id;cap2.segT=.9;c.guia=cap2.id;posW=Math.max(0,q1-(f1?2:1)*on);if(p.cap==='posicio'||p.cap==='davant'||c.rk-posW*(g.n-1)>8)lim=Math.max(lim,cp+bud/20*br);if(pd>.02)lim=Math.max(lim,cp*1.05);}}
+    break;}
   case'davant':posW=.03;lim=cp+bud/18*br;if(c.tO>90&&c.eq===G.meu||c.eq===G.meu&&c.tO>25&&D0<250)fiO(G,c,'fet');break;
   case'espera':{const p=C[c.capId];if(p&&actiu(p)&&p._s<c._s-6||!p&&c.tO<30){mode=2;lim=cp*.55;}else{if(p){c.capId=-1;}fiO(G,c,'fet');}break;}
-  case'bidons':{const T=G.eq[c.eq].mon;if(!c.fase){posW=1;lim=Math.min(lim,cp*.95);if(c.rk>=g.n-2||g.n<4||c.tO>40){c.fase=1;c.tf=0;c.don=0;c.carN=0;c.cId=-1;for(const m of T)if(m!==c.id&&actiu(C[m])&&C[m].gi===c.gi)c.carN++;}}
-    if(c.fase===1){mode=2;lim=cp*.6;c.tf+=q;if(c.tf>6+.4*c.carN){c.fase=2;c.tf=0;c.bid=2;c.aigua=Math.min(1,c.aigua+.5);c.carr=c.carN*1.1;c.m+=c.carr;c.energia=Math.max(0,c.energia-.005*c.carN);ev(G,'cotxe',{id:c.id,n:c.carN});}}
-    if(c.fase===2){c.tf+=q;lim=cp*(1.2-.012*c.carN)+bud/90;let t=-1,b=1e9;for(let k=0;k<T.length;k++){const p=C[T[k]];if(p===c||!actiu(p)||p.gi!==c.gi||c.don>>k&1||p.bid>1&&p.aigua>.5)continue;let v=Math.abs(p._s-c._s)*.1;if(p.g1T>0)v-=20;if(k===T.indexOf(G.eq[c.eq].lid)||p.id===G.eq[c.eq].cap)v-=10;if(v<b){b=v;t=k;}}
-      if(t>=0){const p=C[T[t]];if(c.cId!==p.id){c.cId=p.id;c.cT=0;}c.cT+=q;posW=p.rk/Math.max(1,g.n-1);if(Math.abs(p._s-c._s)<3.5+.4*c.cT&&c.cT>.7){c.don|=1<<t;p.bid=2;p.aigua=Math.min(1,p.aigua+.35);p.beu=1;p.beuT=3;c.cId=-1;c.m-=1.1;c.carr-=1.1;}}
-      else if(c.tf<100&&g.n<4&&c.gi>0){mode=1;fr=1.14-.01*c.carN;}
-      else if(c.tf<100&&behind){tira=true;fr=1.08;}
-      else{let n=0;for(let k=0;k<T.length;k++)n+=c.don>>k&1;if(n||c.tf>100||c.tf>4){ev(G,'bidons',{id:c.id,n});fiO(G,c,'fet');}}
-      if(c.tf>170&&c.cap==='bidons'){let n=0;for(let k=0;k<T.length;k++)n+=c.don>>k&1;ev(G,'bidons',{id:c.id,n});fiO(G,c,'fet');}}break;}
-  case'dona':{const p=C[c.capId];if(!p||!actiu(p)||c.bid<1||c.tO>40){fiO(G,c,'no pot');break;}if(p.gi===c.gi){posW=p.rk/Math.max(1,g.n-1);lim*=1.08;if(Math.abs(p._s-c._s)<3+.2*c.tO&&c.tO>1){c.bid--;p.bid++;ev(G,'dona',{id:c.id,a:p.id});fiO(G,c,'fet');}}else if(p._s<c._s){mode=2;lim=cp*.6;}break;}
+  case'bidons':{const T=G.eq[c.eq].mon,K=c.cotx;
+    if(c.fase===0){posW=1;lim=Math.min(lim,cp*.95);if(c.rk>=g.n-2||g.n<4||c.tO>40){c.fase=1;c.tf=0;c.don=0;c.porta=0;c.lliur=0;c.cId=-1;c.carN=0;for(const m of T)if(m!==c.id&&actiu(C[m])&&C[m].gi===c.gi&&(C[m].bid<2||C[m].aigua<.5))c.carN++;c.gRef=refG(G,c);}}
+    else if(c.fase===1){mode=4;lim=cp*1.3+bud/30;c.tf+=q;const k=c.cotx=cotxeDe(G,c);c.obS=k.s_+.1;c.obV=k.v;c.obY=k.y-1.5;
+      if(k.amb<0&&Math.abs(c._s-c.obS)<.35&&Math.abs(c.v-k.v)<.6&&Math.abs(c._y-c.obY)<.3){k.amb=c.id;k.t=0;k.n=0;c.pf=0;}
+      if(k.amb===c.id){c.pf+=q;crides(G,c,T);const tot=Math.max(5,1.1*(c.carN+1));k.t=Math.min(1,c.pf/tot);const m=Math.min(c.carN+1,Math.floor(c.pf/tot*(c.carN+1)+1e-6));if(m>k.n){k.n=m;if(m===1){c.bid=2;c.aigua=Math.min(1,c.aigua+.4);}else{c.porta=m-1;c.m+=.7;c.carr+=.7;}}
+        if(c.pf>=tot){k.amb=-1;k.t=0;c.fase=2;c.tf=0;c.energia=Math.max(0,c.energia-.004*c.carN);ev(G,'cotxe',{id:c.id,n:c.carN});}}
+      if(c.tf>70){if(k.amb===c.id)k.amb=-1;fiO(G,c,'no hi arriba');}}
+    else{c.cotx=null;c.tf+=q;crides(G,c,T);
+      const t=c.dona>=0?c.dona:tria2(G,c,T),n=c.carN-c.porta;lim=cp*(1.25-.01*c.porta)+bud/35;
+      if(c.porta>0&&t>=0){const p=C[t];if(c.cId!==t){c.cId=t;c.cT=0;}if(Math.abs(p._s-c._s)<4)c.cT+=q;else c.cT+=q*.4;posW=p.rk/Math.max(1,g.n-1);if(!lliura(G,c,p)&&c.cT>16&&c.dona<0){c.don|=1<<T.indexOf(t);c.cId=-1;}else if(p._s-c._s<3.2&&p._s-c._s>-40)mode=4;}
+      else if(c.porta>0&&c.tf<75&&(g.n<4&&c.gi>0||behind)){mode=1;fr=Math.min(1.3,1.24-.01*c.porta+(c.punxa>.5?.08:0));}
+      else if(c.tf>3){ev(G,'bidons',{id:c.id,n:c.lliur});fiO(G,c,'fet');break;}
+      if(c.tf>150&&c.dona<0){ev(G,'bidons',{id:c.id,n:c.lliur});fiO(G,c,'fet');}}break;}
+  case'dona':{const p=C[c.capId];if(!p||!actiu(p)||c.dona<0&&(c.bid<1||c.tO>40)){fiO(G,c,'no pot');break;}if(p.gi===c.gi){posW=p.rk/Math.max(1,g.n-1);lim=Math.max(lim*1.08,cp+bud/30);if(!c.costA)c.costA=c._y+p._y>=0?1:-1;const f=lliura(G,c,p);if(f===2)fiO(G,c,'fet');else if(Math.abs(p._s-c._s)<3.2)mode=4;}else if(p._s<c._s){mode=2;lim=cp*.6;}break;}
   case'ataca':case'fuga':case'puja':{sol=true;mode=1;const dur=o==='puja'?60:16+14*c.at.fons/100+e*2;
     if(c.fase===0){ // col·locar-se abans d'arrencar
       posW=0;sol=false;mode=0;lim=cp*1.35;if(o==='fuga'&&G.B.n>8&&c.tO>15){fiO(G,c,'tard');break;}
@@ -59048,6 +59059,8 @@ if(!R.crono&&c.energia<.05)fiO(G,c,'esgotat');break;
   else if(front&&!c.fugat&&g.n<6&&c.eq!==G.meu&&(o==='segueix'||o==='protegeix')&&D0>210){tira=false;mode=2;lim=cp*.78;}
   if(!R.crono&&front&&c.fugat&&D0<900&&g.n>1&&c.eq!==G.meu&&o!=='esprint'&&(o==='fuga'||o==='segueix'||o==='puja'||o==='ataca')&&!sol){const am=G.B.gap>9;if(am&&D0>300&&g.n<9){tira=c.rk===0||c.col&&D0>650;fr=Math.min(fr,.84+.2*c.geni);}posW=.4;}
   if(c.guaT>0&&(o==='segueix'||o==='fuga'||o==='puja'||o==='ataca'||o==='posicio')&&!sol){const w=C[c.guaF];if(w&&w.gi===c.gi){tira=false;roda=w.id;posW=1/Math.max(1,g.n-1);}}
+  if(c.segT>0&&!sol&&!tira&&mode===0&&(o==='segueix'||o==='posicio'||o==='davant'||o==='estalvia'||o==='protegeix')){const w=C[c.segId];if(w&&w.gi===c.gi&&w.guia===c.id){roda=w.id;posW=w.posW+1/Math.max(1,g.n-1);lim=Math.max(lim,cp*1.05,Math.min(w.lim/w.cp,1.9)*cp);}else c.segT=0;}
+  if(c.criT>0&&c.crida>=0&&!sol&&!tira&&mode===0&&g.n>6&&c.id!==G.eq[c.eq].cap&&c.id!==G.eq[c.eq].lid&&c.gua<0&&C[c.crida].cap==='bidons'){const k=C[G.eq[c.eq].cap],h=k.gi===c.gi&&k.id!==c.crida?k:null;posW=h?Math.min(1,(h.rk+3)/(g.n-1)):Math.max(posW,.5);lim=Math.max(lim,cp*1.05);}
   if(g.apro===c.eq+1)g.apro=0;else if(g.apro&&tira&&g.n<6&&c.eq!==G.meu)fr*=.95;
   if(tira)posW=0;
   if(tira&&!c.tira){c.torn=++G.tornN;if(c.eq===G.meu&&!G.auto&&g.ntr&&g.main&&C[g.tr[0]].eq!==c.eq)c.torn=C[g.tr[0]].torn+.01+c.rk*.001;c.pull=0;c.caient=0;}
@@ -59055,10 +59068,11 @@ if(!R.crono&&c.energia<.05)fiO(G,c,'esgotat');break;
   c.tira=tira&&!sol;c.mode=mode;c.lim=Math.min(lim,maxim(c));c.posW=posW;c.roda=roda>=0&&roda!==c.id?roda:-1;c.fr=fr;c.sol=sol;
 }
 const real=(G,g)=>{if(G.main&&G.t-tempsA(G,G.main.hs)-(G.t-tempsA(G,g.hs))>14)return true;for(let k=g.a;k<=g.b;k++){const c=G.C[G.ord[k]];if((c.cap==='fuga'||c.cap==='ataca'||c.cap==='puja'||c.cap==='esprint'||c.cap==='atope')&&G.g[c.gi]===g)return true;}return false;};
-function fiO(G,c,com){ev(G,'fiOrdre',{id:c.id,ordre:c.cap,com});c.cap='segueix';c.capId=-1;c.fase=0;c.tO=0;c.frD=0;c.inten=0;if(c.carr){c.m-=c.carr;c.carr=0;}if(c.esf>3)c.esf=3;}
+function fiO(G,c,com){ev(G,'fiOrdre',{id:c.id,ordre:c.cap,com});c.cap='segueix';c.capId=-1;c.fase=0;c.tO=0;c.frD=0;c.inten=0;netejaAigua(c);if(c.esf>3)c.esf=3;}
+function netejaAigua(c){if(c.carr){c.m-=c.carr;c.carr=0;}c.porta=0;c.dona=-1;c.donaT=0;c.cotx=null;c.costA=0;}
 function menja(G,c){if(c.gel<=0||c.gelT>0)return false;c.gel--;c.abs+=.09*(1-c.energia);c.menjant=5;c.gelT=GEL.espera+GEL.dura;c.gelOn=false;ev(G,'gel',{id:c.id});return true;}
 /* Aigua i gel. El bidó propi es beu sol; el gel, un per cursa, triga una mica i dura poc */
-const GEL={espera:20,dura:90,forca:.055},COTXE=30;
+const GEL={espera:20,dura:90,forca:.055},COTXE=45;
 function beure(G,c,q,pd,D0){const R=G.R;
   c.aigua-=q/Math.max(1000,R.dur)*2*(.65+.7*G.calor)*(G.pluja>.5?.7:1)*(pd>.03?1.3:1)*(.45+.6*c.pn*c.pn);
   if(c.aigua<.4&&c.bid>0&&c.dret<.3){c.bid--;c.aigua+=.55;c.beu=1;c.beuT=4;}if(c.beuT>0&&(c.beuT-=q)<=0)c.beu=null;if(c.aigua<0)c.aigua=0;
@@ -59068,8 +59082,32 @@ function beure(G,c,q,pd,D0){const R=G.R;
   if(c.gelT>0){c.gelT-=q;if(!c.gelOn&&c.gelT<=GEL.dura){c.gelOn=true;c.punxa=Math.min(1,c.punxa+.15);}if(c.gelT<=0){c.gelT=0;c.gelOn=false;ev(G,'gelfi',{id:c.id});}}
   c.gelF+=((c.gelOn?1:0)-c.gelF)*.06;}
 /* Es pot anar al cotxe? '' = sí; si no, el motiu */
-function cotxe(G,id){const c=G.C[id],M=G.main;if(!c||!actiu(c)||c.gi<0)return'fora';if(G.R.crono)return'crono';if(G.R.L-c._s<3000)return'final';
+function cotxe(G,id){const c=G.C[id],M=G.main;if(!c||!actiu(c)||c.gi<0)return'fora';if(G.R.crono)return'crono';if(G.R.L-c._s<3000)return'final';{const i=ix(G.R,c._s);if(G.R._.p[i]>.045&&G.R._.w[i]<5.9)return'port estret';}
   if(M&&!G.g[c.gi].main&&G.g[c.gi].hs>M.hs&&c.gi+1<G.ng&&(G.t-tempsA(G,G.g[c.gi+1].hs))-(G.t-tempsA(G,G.g[c.gi].ts))<COTXE)return'poc avantatge';return'';}
+/* Cotxes d'equip: van darrere del grup; quan algú hi va, el seu s'avança per la dreta i l'espera */
+const refG=(G,c)=>{const t=G.eq[c.eq].mon;let b=-1;for(const m of t)if(m!==c.id&&actiu(G.C[m])&&G.C[m].gi===c.gi){b=m;break;}return b<0?G.ord[G.g[c.gi].a]:b;};
+function cotxeDe(G,c){let k=G.cotxes.find(k=>k.eq===c.eq);if(!k){const g=c.gi>=0?G.g[c.gi]:G.main;k={eq:c.eq,s:g.ts-45,s_:g.ts-45,_ps:g.ts-45,y:1.35,v:g.vG,amb:-1,t:0,n:0,per:-1};G.cotxes.push(k);}k.per=c.id;return k;}
+function mouCotxes(G){const C=G.C,R=G.R,L=G.cotxes;if(G.meu>=0&&G.main&&!L.some(k=>k.eq===G.meu))L.push({eq:G.meu,s:G.main.ts-40,s_:G.main.ts-40,_ps:G.main.ts-40,y:1.35,v:G.main.vG,amb:-1,t:0,n:0,per:-1});let ord=0;
+  for(let i=L.length-1;i>=0;i--){const k=L[i],c=k.per>=0?C[k.per]:null;if(c&&!(c.cap==='bidons'&&c.fase===1&&actiu(c)&&!c.caigut)){k.per=-1;k.amb=-1;k.t=0;k.lliure=G.t;}
+    if(k.per<0&&k.eq!==G.meu&&G.t-(k.lliure||0)>6){L.splice(i,1);continue;}
+    const rf=c?C[c.gRef]:null,g=rf&&rf.gi>=0?G.g[rf.gi]:G.main;if(!g)continue;
+    // lloc: 15-30 m darrere del grup, on no hi hagi ningú; els que no esperen, més enrere
+    let d=c?cl(g.ts-c._s,15,32):30+9*ord++;for(let z=0;z<12;z++){let ple=false;for(const x of C)if(x!==c&&!x.ocult&&Math.abs(x._s-(g.ts-d))<4.5&&x._y>k.y-1.4){ple=true;break;}if(!ple)for(const x of L)if(x!==k&&Math.abs(x.s_-(g.ts-d))<6&&(x.per>=0||k.per<0&&L.indexOf(x)>i))ple=true;if(!ple)break;d+=5;}
+    if(k.amb>=0||c&&Math.abs(k.s_-c._s)<6)d=cl(g.ts-k.s_,12,45); // amb algú a la finestra no fa estrebades
+    k.vg=k.vg==null?g.vG:k.vg+(C[G.ord[g.b]].v-k.vg)*.03;const vG=k.vg,pr=c&&Math.abs(k.s_-c._s)<8,e=pr?c._s-.1-k.s_:0,va=pr?cl(c.v+cl(e*.9,-2,2),0,vG+4):cl(vG+(g.ts-d-k.s_)*.22,0,vG+4.5);k.v+=cl(va-k.v,-3*H,(pr?2.2:1.8)*H);
+    for(const x of C)if(x!==c&&!x.ocult&&!(x._y<k.y-1.35)&&x._s>k.s_&&x._s-k.s_<7)k.v=Math.min(k.v,Math.max(0,x.v-.6));
+    k._ps=k.s_;k.s_+=k.v*H;const w=R._.w[ix(R,k.s_)];let y=cl(w/2-1.35,1.05,1.5);if(k.amb<0)for(const x of C)if(x!==c&&!x.ocult&&x._y>y-1.75&&x._s-k.s_<9&&x._s-k.s_>-24){y=Math.max(y,w/2-1);break;}k.y+=cl(y-k.y,-.9*H,.9*H);}}
+/* els companys que esperen bidó es van posant a la vora per on pujarà */
+function crides(G,c,T){const C=G.C,rf=C[c.gRef],gi=c.fase===2&&c.gi>=0&&G.g[c.gi].n>3?c.gi:rf?rf.gi:-1;if(gi<0||G.g[gi].n<4){c.costA=0;return;}
+  if(!c.costA){const l=C[G.eq[c.eq].cap===c.id?G.eq[c.eq].lid:G.eq[c.eq].cap];c.costA=(l&&l.gi===gi?l._y:rf._y)>=0?1:-1;}
+  for(let k=0;k<T.length;k++){const p=C[T[k]];if(p!==c&&actiu(p)&&p.gi===gi&&!(c.don>>k&1)&&!(p.bid>1&&p.aigua>.6)&&!p.sol&&!p.tira){p.crida=c.id;p.criT=.8;}}}
+/* a qui toca donar-li: primer el protegit i el cap de files, després el més a prop */
+function tria2(G,c,T){const C=G.C;let t=-1,b=1e9;for(let k=0;k<T.length;k++){const p=C[T[k]];if(p===c||!actiu(p)||p.caigut>0||p.gi!==c.gi||c.don>>k&1||p.bid>1&&p.aigua>.6)continue;let v=Math.abs(p._s-c._s)*.1;if(p.id===c.prot||p.g1T>0)v-=20;if(p.id===G.eq[c.eq].lid||p.id===G.eq[c.eq].cap)v-=30;if(c.cId===p.id)v-=5;if(v<b){b=v;t=p.id;}}return t;}
+/* Entrega de costat, de mà en mà. Torna 0 = encara no, 1 = s'estan donant el bidó, 2 = fet */
+function lliura(G,c,p){const ds=p._s-c._s,dy=p._y-c._y,sd=dy>=0?1:-1;if(Math.abs(ds)<7&&c.dona<0){p.crida=c.id;p.criT=.8;}c.obS=p._s;c.obV=p.v;c.obY=p._y-sd*.9;
+  if(c.dona<0){if(Math.abs(ds)<.25&&Math.abs(p.v-c.v)<.4&&Math.abs(dy)>.76&&Math.abs(dy)<1.08&&!(p.dona>=0)){c.dona=p.id;c.donaT=0;}return 0;}
+  p.crida=c.id;p.criT=.8;const a=c.donaT;c.donaT=Math.min(1,a+.25/1.4);if(a<.5&&c.donaT>=.5){p.bid=Math.min(2,p.bid+1);p.aigua=Math.min(1,p.aigua+.3);p.beu=1;p.beuT=3;if(c.cap==='bidons'){c.porta--;c.m-=.7;c.carr-=.7;c.lliur++;c.don|=1<<G.eq[c.eq].mon.indexOf(p.id);}else c.bid--;ev(G,'dona',{id:c.id,a:p.id});}
+  if(c.donaT>=1){c.dona=-1;c.donaT=0;c.cId=-1;p.criT=0;return 2;}return 1;}
 /* Protector fix: i protegeix j sempre que no té res més a fer. j=-1 el treu. Màxim dos per corredor i sense cercles */
 function protector(G,i,j){const C=G.C,c=C[i];if(!c)return false;if(j==null||j<0){if(c.cap==='protegeix'&&c.capId===c.prot)posa(G,c,'segueix');c.prot=-1;return true;}
   const p=C[j];if(!p||i===j||p.eq!==c.eq)return false;for(let k=j,n=0;k>=0&&n<9;n++){if(k===i)return false;k=C[k].prot;}
@@ -59089,8 +59127,8 @@ function sortida(G,c,g,n,ed,lx){const C=G.C,nb=G.nb,nd=G.nd;
     if(dy>.12&&d>-2&&d<2.02){lim=Math.min(lim,j._y*s-SEP-.03);if(d<1.05){if(j.ti<0&&!j.surt)j.obre=.8;}else lent=1;}
     else if(d>1.2&&d<13&&j._y*s>ed-.1-SEP-.12&&ys>ed-1.4&&j.ti<0&&!(j.emp>0)){j.emp=.8;j.empS=-s;}}
   if(ys>ed-1.3){const k=s<0?0:1;if(G.t-g.pvT[k]>.6||c.id===g.pvI[k]||c._s<g.pvS[k]){g.pvS[k]=c._s;g.pvI[k]=c.id;g.pvT[k]=G.t;}}
-  c.passa=ys>ed-.75?0:lent?-.7:.9;c.yT=s*Math.max(lim,Math.min(ys,ed-.1));c.flanc=s;c.flX=6;return true;}
-function tria(G,c){triaC(G,c);const g=c.gi>=0?G.g[c.gi]:null;if(!g||c.surt||c.sol||c.avaria>0||c.arribat!==null)return;
+  c.passa=c.cap==='bidons'?(ys>ed-1?0:lent?-.7:1):ys>ed-.75?0:lent?-.7:.9;c.yT=s*Math.max(lim,Math.min(ys,ed-.1));c.flanc=s;c.flX=6;return true;}
+function tria(G,c){triaC(G,c);for(const k of G.cotxes)if(c.cotx!==k&&c._s-k.s_<6&&c._s-k.s_>-20&&c.yT>k.y-1.55)c.yT=k.y-1.55;const g=c.gi>=0?G.g[c.gi]:null;if(!g||c.surt&&!(c.guia>=0)||c.sol||c.avaria>0||c.arribat!==null)return;
   if(c.emp>0&&!c.desp&&c.mode!==1&&!(c.ti>=0&&g.act)){const t=c._y+c.empS*.5;c.yT=c.empS>0?Math.max(c.yT,t):Math.min(c.yT,t);}
   // si algú puja per una vora, qui és al davant li deixa el passadís
   for(let s=-1;s<2;s+=2){const k=s<0?0:1;if(G.t-g.pvT[k]<.6&&c._s>g.pvS[k]-1&&c._s<g.pvS[k]+30){const e=G.R._.w[ix(G.R,c._s)]/2-1.24;if(c.yT*s>e){c.yT=s*e;if(c.ti<0){const nb=G.C;for(let q=Math.max(0,c.og-5);q<Math.min(G.nC,c.og+6);q++){const j=nb[G.ord[q]],d=j._s-c._s,dy=(c._y-j._y)*s;if(j!==c&&d<1.9&&d>-1.9&&dy>.3&&dy<.75&&j.ti<0&&!(j.emp>0)){j.emp=.7;j.empS=-s;}}}}}}}
@@ -59098,12 +59136,19 @@ function triaC(G,c){
   const C=G.C,o=G.ord,R=G.R,_=R._,i=ix(R,c._s),w=_.w[i],ed=w/2-.38,g=c.gi>=0?G.g[c.gi]:null,nb=G.nb,nd=G.nd;let n=0;
   if(c.avaria>0){c.yT=c.edge*(w/2+.3);return;}
   if(!g){c.yT=cl(c._y,-ed,ed);return;}
+  if(c.mode===4&&c.cap==='bidons'&&c.fase===1){c.yT=cl(c._s-c.obS>5?Math.min(c._y,c.obY):c.obY,-ed,ed);return;}
   for(let k=c.og-1;k>=0&&n<40;k--){const j=C[o[k]],d=j._s-c._s;if(d>17)break;if(j.ocult||j.caigut>0)continue;nb[n]=j.id;nd[n++]=d;}
   for(let k=c.og+1;k<G.nC&&n<48;k++){const j=C[o[k]],d=j._s-c._s;if(d<-2.3)break;if(j.ocult||j.caigut>0)continue;nb[n]=j.id;nd[n++]=d;}
   const lat=G.wLat*_.ob[i],tb=cl(lat/Math.max(5,c.v+G.wHead),-.6,.6),nose=g.nose===c.id&&c.mode!==1;
   // amplada del grup: com més de pressa, més estret
   const nz=C[g.nose],pr=nz.P/Math.max(80,nz.cp),st=su((pr-.6)/.5),am=Math.abs(lat)>3.8&&c.v>8?w-.8:mix(w-2.5,g.n>25?2.5:1.5,st);c.amp+=(am-c.amp)*.12;
   const lx=_.yl[ix(R,c._s+c.v*.35)]*cl(1.15-c.amp/w,.12,1);let ct=lx;if(c.cap==='posicio'&&c.costat)ct=cl(lx+c.costat*Math.max(.8,c.amp/2-.4),-ed+.2,ed-.2);if(nose&&Math.abs(lat)>3.5)ct=-Math.sign(lat)*(ed-.3);
+  // bidons: qui en porta puja per la vora i els companys que n'esperen es posen a la filera del costat
+  {const du=c.costA&&(c.cap==='dona'||c.cap==='bidons'&&c.fase===2),L=du?c.costA:c.criT>0&&c.crida>=0?C[c.crida].costA:0;
+    if(L&&g.n>1){if(du&&c.mode!==4&&c.dona<0){c.surt=L;c.surtT=9;c.tancat=false;if(sortida(G,c,g,n,ed,lx))return;}
+      c.passa=0;let lim=ed-(du?.1:1);const ys=c._y*L;for(let q=0;q<n;q++){const j=C[nb[q]],e=j._y*L-ys;if(e>.12&&nd[q]>-1.95&&nd[q]<1.95&&j._y*L<lim+.6){lim=Math.min(lim,j._y*L-SEP-.03);if(j.ti<0&&!(du&&j.crida===c.id)&&j.dona<0){j.obre=.8;j.obrV=c.v;}}}
+      if(ys>lim+.05&&!du){for(let q=0;q<n;q++){const j=C[nb[q]];if(j._y*L<ys-.3&&j._y*L>ys-1.1&&nd[q]<1.9&&nd[q]>-1.9&&!(j.emp>0)){j.emp=.7;j.empS=-L;}}}
+      c.yT=L*lim;return;}}
   // enganxat a una roda (tren o company)
   let wh=-1;if(c.ti>0&&g.act&&!c.caient)wh=c.prev;else if(c.roda>=0&&!c.sol){const r=C[c.roda],d=r._s-c._s;if(d>.8&&d<9)wh=c.roda;}
   if(wh>=0){const r=C[wh],d=r._s-c._s;if(d>0&&d<9){const t=cl(r._y+cl(tb*d,-.75,.75),-ed,ed);let lliure=true;for(let k=0;k<n;k++){const j=C[nb[k]];if(j===r||Math.abs(nd[k])>2.0)continue;const a=Math.min(t,c._y)-SEP,b=Math.max(t,c._y)+SEP;if(j._y>a&&j._y<b){lliure=false;
@@ -59113,7 +59158,7 @@ function triaC(G,c){
   if(c.caient&&g.act){const h=C[g.nose];if(!c.cost)c.cost=Math.abs(lat)>2?-Math.sign(lat):(h._y>0?-1:1);let t=h._y+c.cost*.95;if(Math.abs(t)>ed)c.cost=-c.cost,t=h._y+c.cost*.95;c.yT=cl(t,-ed,ed);return;}c.cost=0;
   const vulA=c.sol||c.mode===1||c.tira&&!g.act||(c.rk-c.posW*(g.n-1))>(c.cap==='posicio'?2:3),dinsP=(c.sol||c.mode===1)&&!c.desp&&c.rk>1&&g.n>8&&c._s<C[g.nose]._s-1,lluny=c.rk-c.posW*(g.n-1),puj=dinsP||c.ti===0&&!g.act&&c.rk>1&&c._s<C[g.nose]._s-1.5||vulA&&!c.sol&&c.mode!==1&&lluny>(c.cap==='posicio'?2:c.cap==='davant'||c.tira||c.cap==='protegeix'||c.cuid>0?3:c.cap==='esprint'||c.cap==='llanca'||c.eq===G.meu&&!G.auto?6:c.cap==='ataca'||c.cap==='fuga'||c.cap==='puja'?4:12),em=c.emp>0&&!puj?c.empS:0,wS=c.desp?.4:c.sol||puj?1:3.4,wF=c.desp?.5:vulA?(puj?.45:.3):.07;
   if(c.surtT>0)c.surtT-=.2;
-  if(puj&&!c.desp&&(c.cap==='posicio'||c.cap==='davant'||c.cap==='ataca'||c.cap==='fuga'||c.cap==='puja'||c.cap==='dona'||c.cap==='bidons'&&c.fase===2||c.tira)&&g.n>8&&lluny>(c.surt?2.5:5)){if(sortida(G,c,g,n,ed,lx))return;}else{c.passa=0;c.surt=0;}
+  if(puj&&!c.desp&&!(c.segT>0)&&(c.guia>=0&&(C[c.guia].cap==='posicio'||C[c.guia].cap==='davant')||c.cap==='posicio'||c.cap==='davant'||c.cap==='ataca'||c.cap==='fuga'||c.cap==='puja'||c.cap==='dona'||c.cap==='bidons'&&c.fase===2||c.tira)&&g.n>8&&lluny>(c.surt?2.5:c.guia>=0?7:5)){if(sortida(G,c,g,n,ed,lx))return;}else{c.passa=0;c.surt=0;}
   if(!puj){if(c.flX<=0)c.flanc=0;}else c.flX=6;if(puj&&!c.flanc){let e=0;for(let k=0;k<n;k++)if(Math.abs(nd[k])<7)e+=C[nb[k]]._y>c._y?1:-1;c.flanc=e>1?-1:e<-1?1:c._y>ct?1:-1;}
   if(puj){if(c.rk<c.flR){c.flR=c.rk;c.flT=0;}else if(++c.flT>(c.cap==='posicio'?34:70)){c.flanc=-c.flanc;c.flT=0;c.flR=c.rk;}}else{c.flT=0;c.flR=99;}c.tancat=puj&&c.flT>8;
   let best=1e9,yb=c._y,lb=0,bb=1e9;const base=nose||g.n===1?ct:c._y;
@@ -59146,10 +59191,10 @@ function step(G){
   if(n%5===0)scan(G);if(n%10===0)publica(G);
   for(let k=n%5;k<nC;k+=5)pensa(G,C[k]);
   for(let k=n%4;k<nC;k+=4)if(C[k].sort&&!C[k].ocult)tria(G,C[k]);
-  if(!R.crono){const k=n%40;if(k%5===0&&k/5<G.eq.length)dirigeix(G,G.eq[k/5]);}
+  if(TAC)TAC(G);else if(!R.crono){const k=n%40;if(k%5===0&&k/5<G.eq.length)dirigeix(G,G.eq[k/5]);}
   if(n%20===0)atzars(G);
   const i0=G.main?ix(R,G.main.hs):0,rb=_.r[i0]+0,wd=G.vent.dir-rb;G.wLat=G.vent.v*Math.sin(wd);G.wHead=-G.vent.v*Math.cos(wd);G.vL=Math.abs(G.wLat);
-  const mull=G.pluja>.5;
+  if(!R.crono)mouCotxes(G);const mull=G.pluja>.5;
   for(let q=0;q<nC;q++){const c=C[o[q]];c._ps=c._s;c._py=c._y;
     if(c.ocult){if(!c.sort&&G.t>=c.t0){c.sort=true;c.ocult=false;ev(G,'surt',{id:c.id});}else continue;}
     const i=ix(R,c._s),pd=_.p[i],w=_.w[i];
@@ -59166,6 +59211,7 @@ function step(G){
     const g=c.gi>=0?G.g[c.gi]:null;let a=9,Pl=c.lim,cp=c.cp;
     if(c.arribat!==null){a=(4.5-v)*.35;Pl=cp;if(c._s>R.L+230){c.ocult=true;continue;}}
     else if(c.avaria>0){a=Math.abs(c._y)>w/2-.1?-1.6:v>7?-.35:0;Pl=a===0?cp*.5:0;if(v<.6){a=-v*2;c.avaria-=H;if(c.avaria<=0){c.avaria=0;ev(G,'represa',{id:c.id});}}}
+    else if(c.mode===4){const xb=c.cap==='bidons'&&c.fase===1&&c.cotx;if(xb){c.obS=c.cotx.s_+.1;c.obV=c.cotx.v;}else{const p=C[c.dona>=0?c.dona:c.cap==='dona'?c.capId:c.cId];if(p){c.obS=p._s;c.obV=p.v;}}const e=c.obS-c._s;if(xb&&Math.abs(e)<8){const g=c.gRef>=0&&C[c.gRef].gi>=0?G.g[C[c.gRef].gi]:G.main,d=g.ts-c._s;c.obV=c.cotx.vg+(d<14?-.8:d>26?.8:0);}a=cl(1.8*(c.obV+cl(e*(xb?.35:.7),-2,2.5)-v),-1.8,1.3);}
     else if(c.mode===1||g&&g.nose===c.id&&!c.caient&&c.mode!==2){ // obre camí o va sol: mana la potència
       let P=c.fr*cp;if(c.mode!==1&&!c.tira)P=cp*(g.pas||.7);if(v>15.5&&pd<-.015&&!c.desp)P*=cl(1-(v-15.5)/4,0,1);
       a=(P/Math.max(1.4,v)-F)/c.m;if(c.tira&&g&&g.ntr>1)a=Math.min(a,.32);else if(c.mode!==1)a=Math.min(a,.5);Pl=P;}
@@ -59176,16 +59222,18 @@ function step(G){
         else a=Math.max(.42*(p._s-2.2-c._s)+.95*(p.v-v),(vG-.8-v)*.8);
         if(!c.caient)a=Math.min(a,(vG+2.2-v)*.8);}
       else if(c.ti===0&&!g.act){a=(vG+2.3-v)*.7;Pl=Math.max(Pl,cp*1.2);}
-      else{let rel=(x=>(c.cap==='posicio'||c.cap==='dona'||c.cap==='bidons'&&c.fase===2)&&(x<-2||x>2)?x>0?Math.min(4,.5+(x-2)*.4):Math.max(-2.6,-.2+(x+2)*.22):x>4?Math.min(c.surt?4:c.cap==='davant'||c.cap==='ataca'||c.cap==='fuga'||c.tira?3:c.cap==='protegeix'||c.roda>=0||c.tira||c.sol||c.cap==='ataca'||c.cap==='fuga'||c.cap==='esprint'||c.cap==='llanca'?2.1:1.3,.22+(x-4)*(c.surt||c.cap==='davant'||c.tira?.4:.12)):x<-6?Math.max(c.posW>.8?-1.1:-.45,(x+6)*(c.posW>.8?.09:.05)):.22)(c.rk-c.posW*(g.n-1));if(c.nasOff>18)rel=-.7;else if(!c.sol){const x=g.cap-c._s;if(x>3&&c.rk<8)rel=Math.max(rel,Math.min(2,.16*x));}
-        if(c.passa){rel=c.passa;a=(vG+rel-v)*.9;}if(c.flk>=0){const p=C[c.flk];a=.5*(p._s+.3-c._s)+.9*(p.v-v);}
-        const r=c.roda>=0?C[c.roda]:null;if(r&&r.gi===c.gi){const d=r._s-c._s;if(d>-3&&d<9)a=.4*(d-2.15)+.9*(r.v-v);else rel=cl(d*.12,-.6,1.7);}
+      else{let rel=(x=>(c.cap==='posicio'||c.guia>=0&&(x<-6||x>4)||c.cap==='dona'||c.cap==='bidons'&&c.fase!==1)&&(x<-2||x>2)?x>0?Math.min(4,.5+(x-2)*.4):Math.max(-2.6,-.2+(x+2)*.22):x>4?Math.min(c.surt?4:c.cap==='davant'||c.cap==='ataca'||c.cap==='fuga'||c.tira?3:c.cap==='protegeix'||c.roda>=0||c.tira||c.sol||c.cap==='ataca'||c.cap==='fuga'||c.cap==='esprint'||c.cap==='llanca'?2.1:1.3,.22+(x-4)*(c.surt||c.cap==='davant'||c.tira?.4:.12)):x<-6?Math.max(c.posW>.8?-1.1:-.45,(x+6)*(c.posW>.8?.09:.05)):.22)(c.rk-c.posW*(g.n-1));if(c.nasOff>18)rel=-.7;else if(!c.sol){const x=g.cap-c._s;if(x>3&&c.rk<8)rel=Math.max(rel,Math.min(2,.16*x));}
+        if(c.passa){rel=c.passa;a=(vG+rel-v)*.9;}if(c.criT>0&&c.crida>=0){const p=C[c.crida],d=c._s-p._s,cf=c.id===G.eq[c.eq].cap||c.id===G.eq[c.eq].lid;if(p.cId===c.id&&p.gi===c.gi&&d<45&&d>-12){if(d<3&&d>-3)a=cl(1.2*(p.v-v)-.6*d,-1,.8);else{rel=cl(-.3*d,cf?-.6:-1.1,.7);a=(vG+rel-v)*.8;}}}if(c.guia>=0){const p=C[c.guia],d=c._s-p._s;if(d<1.95){if(d>-9){rel=Math.max(rel,.9);if(a>8)a=(vG+rel-v)*.8;}}else if(d>2.6)rel=Math.min(rel,Math.max(-1.1,-.12*(d-2.2)));}
+        if(c.flk>=0){const p=C[c.flk];a=.5*(p._s+.3-c._s)+.9*(p.v-v);}
+        const r=c.roda>=0?C[c.roda]:null;if(r&&r.gi===c.gi){const d=r._s-c._s;if(d>-3&&d<9){a=.4*(d-2.15)+.9*(r.v-v);if(c.segT>0&&d<1.9)a=Math.min(a,(vG-.6-v)*.8);}else rel=cl(d*.12,-.6,1.7);}
         if(rel>.22)rel*=c.surt?Math.max(.95,c.colF):c.colF;if(a>8)a=(vG+rel-v)*.75;
         if(!c.sol&&g.nose!==c.id)a=Math.min(a,Math.max(.4*(g.cap-Math.min(2.6,Math.abs(c._y-C[g.nose]._y)*.75)-c._s),g.act&&c._s>C[g.nose]._s-1?-.22:-.75)+.8*(vG-v));}
       if(a>1.6)a=1.6;}
     if(c.surt)c.frena=0;if(c.frena>0){c.frena-=H;if(c.mode<2&&g&&!c.desp)a=Math.min(a,(g.vG-.7-v)*.9);}
     if(c.tall>0){c.tall-=H;a=Math.min(a,v>3?-3.4:0);}
+    if(c.criT>0&&c.crida>=0&&C[c.crida].dona===c.id){const d=C[c.crida];a=Math.min(a,cl(1.2*(d.v-v)+.9*(d._s-c._s),-.8,.6));}
     // roda del davant
-    if(c.obre>0&&!c.surt){gd+=1.3;if(c.mode===0&&c.ti<0&&g)a=Math.min(a,(g.vG-1-v)*.9);}
+    if(c.obre>0&&!c.surt){gd+=1.3;if(c.mode===0&&c.ti<0&&g)a=Math.min(a,(Math.min(g.vG,c.obrV)-1-v)*.9);}
     if(aw>=0){const j=C[aw],gp=ad-LL;const lli=g&&!c.sol&&!c.surt&&c.mode===0&&g.nose!==c.id,f=lli?.62*(j.v-v)+.24*(gp-gd)+.12*(g.vG-v):.75*(j.v-v)+.42*(gp-gd);if(lli&&c.ti<0&&gp<9&&v>8.5&&v>g.vG-.8)a=Math.min(a,.14+.1*Math.max(0,gp-1.2)+.35*Math.max(0,j.v-v));if(gp<9||f<0)a=Math.min(a,f);if(gp<.12)a=Math.min(a,(j.v-v)*3-.6);}
     if(v>vm)a=Math.min(a,(vm-v)*1.8);
     // potència necessària, límit i frenada
@@ -59227,8 +59275,8 @@ function cau(G,c,cadena){if(c.caigut>0||c.ocult)return;c.caigut=.02;c.tc=0;c.dur
 // caigudes i punxades: poques, i més on toca. Es mira cada segon
 function atzars(G){if(G.R.crono)return;const R=G.R,_=R._,C=G.C,mull=G.pluja>.5?2.6:1;for(let k=0;k<G.nC;k++){const c=C[k];if(!actiu(c)||c.caigut>0||c.avaria>0||c.arribat!==null)continue;const i=ix(R,c._s),ll=_.crr[i]>.008;
     const p=(ll?5e-5*mull:4e-6*mull+(Math.abs(_.k[i])>.012?9e-6*mull*mull:0))*(1.6-c.at.baix/100)*(.5+1*c.posG)*(R.L-c._s<3000?1.5:1)*(G.perill||1)+(c.desp?2e-4*mull:0);
-    const u=G.a();if(u<p&&c.v>5){if(u<p*defensa(c))cau(G,c,2);else{const s=C[c.g1];ev(G,'protSalva',{id:c.g1,de:c.id});if(s&&actiu(s)&&!s.caigut&&G.a()<.3)cau(G,s,1);}}else if(G.a()<(ll?6e-5:4e-6)&&R.L-c._s>1500){c.avaria=9+G.a()*7;c.edge=c._y>0?1:-1;if(c.cap!=='segueix')fiO(G,c,'punxada');ev(G,'punxada',{id:c.id});}}}
-function pas(G,dt){G.acu+=Math.min(dt,2);let k=0;while(G.acu>=H){step(G);G.acu-=H;k++;}const f=G.acu/H,C=G.C;for(let i=0;i<C.length;i++){const c=C[i];c.s=c._ps+(c._s-c._ps)*f;c.y=c._py+(c._y-c._py)*f;}return k;}
+    const u=G.a();if(u<p&&c.v>5){if(u<p*defensa(c))cau(G,c,2);else{const s=C[c.g1];ev(G,'protSalva',{id:c.g1,de:c.id,a:c.id});if(s&&actiu(s)&&!s.caigut&&G.a()<.3)cau(G,s,1);}}else if(G.a()<(ll?6e-5:4e-6)&&R.L-c._s>1500){c.avaria=9+G.a()*7;c.edge=c._y>0?1:-1;if(c.cap!=='segueix')fiO(G,c,'punxada');ev(G,'punxada',{id:c.id});}}}
+function pas(G,dt){G.acu+=Math.min(dt,2);let k=0;while(G.acu>=H){step(G);G.acu-=H;k++;}const f=G.acu/H,C=G.C;for(let i=0;i<C.length;i++){const c=C[i];c.s=c._ps+(c._s-c._ps)*f;c.y=c._py+(c._y-c._py)*f;}for(let i=0;i<G.cotxes.length;i++){const q=G.cotxes[i];q.s=q._ps+(q.s_-q._ps)*f;}return k;}
 
 /* ───────────── DIRECTORS ───────────── */
 const NOTA={esprint:a=>a.esprint*.65+a.acc*.17+a.pla*.18,mur:a=>a.turo*.6+a.acc*.2+a.esprint*.1+a.fons*.1,puig:a=>a.turo*.45+a.acc*.15+a.esprint*.15+a.pla*.1+a.fons*.15,coll:a=>a.munt*.85+a.fons*.15,llambordes:a=>a.llamb*.65+a.pla*.2+a.esprint*.15,crono:a=>a.crono*.8+a.pla*.2};
@@ -59243,7 +59291,7 @@ function plans(G){const C=G.C,f=NOTA[G.R.clau];G.f=C.map(c=>f(c.at)*c.hum**.35);
   // en Quim també necessita algú que protegeixi: per defecte res; ho mana l'usuari
 }
 function posa(G,c,o,x){x=x||0;if(c.cap!==o||(x.id!=null&&c.capId!==x.id)){if(c.cap==='protegeix'&&G.C[c.capId])G.C[c.capId].gua=-1;c.cap=o;c.capId=x.id==null?-1:x.id;c.fase=0;c.tf=0;c.tO=0;c.inten=0;}
-  if(o!=='posicio')c.costat=0;if(o!=='bidons'&&c.carr){c.m-=c.carr;c.carr=0;}if(x.esf)c.esf=x.esf;c.frD=x.fr||0;if(x.lloc!=null)c.lloc0=x.lloc;if(x.seg!=null)c.segL=x.seg;}
+  if(o!=='posicio')c.costat=0;netejaAigua(c);if(x.esf)c.esf=x.esf;c.frD=x.fr||0;if(x.lloc!=null)c.lloc0=x.lloc;if(x.seg!=null)c.segL=x.seg;}
 // posa n peons a treballar
 function treballa(G,T,n,fr,o){const C=G.C;let k=0;for(let v=0;v<2;v++)for(const i of T.obr){const c=C[i];if(!actiu(c)||c.caigut>0||c.avaria>0)continue;const dins=c.gi>=0&&G.g[c.gi].main,feina=c.cap==='tira'||c.cap==='tempo';
     if(v===0?feina:!feina&&c.cap==='segueix'){if(dins&&k<n&&c.energia>.1&&(feina||c.energia>.16&&c.punxa>.35)){k++;posa(G,c,o||'tira',{fr:fr});c.treb=1;}else if(feina)posa(G,c,'segueix'),c.base=c.energia<.14?.9:.3;}}return k;}
@@ -59279,7 +59327,7 @@ function dirigeix(G,T){
   if(B.n>0&&B.n<7&&B.gap>2&&B.gap<13&&!dav&&T.pla!=='control'&&prog<.45&&G.a()<.10){for(const j of T.fug){const c=C[j];if(c.cap==='segueix'&&c.gi===M_i(G)&&c.punxa>.8){posa(G,c,'puja',{esf:4});break;}}}
   // ── perill de la fuga
   let per=0;for(const x of B.ids){const c=C[x];if(G.gen&&G.gen[x]<B.gap*1.0+4&&T.pla==='general')per=1.5;if(G.f[x]>G.f[T.cap]-3)per+=.35;}if(B.n>8)per+=.5;
-  const km=D0/1000,ideal=T.k*km*(T.pla==='general'?1.5:1)*(per>1?.4:1)*(R.clau==='esprint'?1:R.clau==='llambordes'?1:R.clau==='coll'?1.0:.55)+1;
+  const km=D0/1000,ideal=T.k*km*(T.pla==='general'?1.5:1)*(per>1?.4:1)*(R.clau==='esprint'?1:R.clau==='llambordes'?1:R.clau==='coll'?.85:.55)+1;
   const est=B.gap*(1+T.bias)+(G.t-B.t)*0;
   const final=R.clau==='coll'?D0<R._.up[ix(R,Math.max(M.hs,R.L-60))]:0,uc=R.claus.length?R.claus[R.claus.length-1]:null,aColl=R.clau==='coll'&&uc&&M.hs>uc.s0-150;
   const interes=T.pla==='control'||T.pla==='general'||(T.rk<5&&est>ideal*1.35);
@@ -59365,7 +59413,7 @@ function repartiment(k){const o={},p={};for(const[m,l]of[['general',k.general],[
 function mallotsDe(V){const o={};for(const m in V.mallots||{})o[V.mallots[m]]=m;return o;}
 function aspirants(V){return V.mun.map((p,i)=>[p,i]).filter(q=>q[0]>0&&!V.fora[q[1]]&&V.t[q[1]]-Math.min(...V.t.filter((_,j)=>!V.fora[j]))>12).sort((a,b)=>b[0]-a[0]).slice(0,4).map(q=>q[1]);}
 function etapa(V){let k=0;for(const e of V.equips)for(const c of e.corredors)c.fresc=V.fresc[k++];
-  const G=nova({ruta:V.rutes[V.etapa],equips:V.equips,llavor:V.llavor*31+V.etapa,meu:V.meu,auto:V.auto,mallots:mallotsDe(V),vm:V.etapa?aspirants(V):null,gen:V.etapa?V.t.map((t,i)=>V.fora[i]?1e6:t-Math.min(...V.t.filter((_,j)=>!V.fora[j]))):null});
+  const G=nova({ruta:V.rutes[V.etapa],equips:V.equips,llavor:V.llavor*31+V.etapa,meu:V.meu,auto:V.auto,mallots:mallotsDe(V),vm:V.etapa?aspirants(V):null,clas:V.etapa?{pts:V.pts,mun:V.mun,et:V.etapa,n:V.n,rutes:V.rutes}:{et:0,n:V.n,rutes:V.rutes},gen:V.etapa?V.t.map((t,i)=>V.fora[i]?1e6:t-Math.min(...V.t.filter((_,j)=>!V.fora[j]))):null});
   V.t.forEach((_,i)=>{if(V.fora[i]){const c=G.C[i];c.fora=true;c.ocult=true;c.sort=true;}});V.G=G;return G;}
 function tanca(V,G){G=G||V.G;const R=G.R,r=resultats(G),ult=r.length?r[r.length-1].t+30:0,vist={};
   r.forEach((x,i)=>{vist[x.id]=1;V.t[x.id]+=x.t-(R.crono?0:BON[i]||0);V.pts[x.id]+=(R.clau==='coll'||R.crono?.5:R.clau==='esprint'||R.clau==='llambordes'?1.6:1)*(PMETA[i]||0)|0;});
@@ -59383,7 +59431,7 @@ const VOLTES=[{id:'valls',nom:'Volta a les Valls',rutes:['planariba','cronoriu',
   {id:'sisrius',nom:'Volta dels Sis Rius',rutes:['llunaplena','paretsroges','camivell','cronoriu','collnegre']}];
 volta.classes=V=>V.classes||classif(V);
 
-return{ruta,rutes:DEFS.map(d=>({id:d.id,nom:d.nom,mena:d.mena,lloc:d.lloc,tipus:TIPR[d.mena],classe:CLASSICA[d.id]?'classica':'etapa'})),defRuta,creua,equips,progressa,entrena,anyMes,completa,tipusDe,ORDRES,ordresNivell,ROLS,nova,pas,ordre,protector,cotxe,GEL,COTXE,esforc,salta,resultats,VOLTES,volta,etapa,tanca,classif,H,LL,SEP,
+return{ruta,rutes:DEFS.map(d=>({id:d.id,nom:d.nom,mena:d.mena,lloc:d.lloc,tipus:TIPR[d.mena],classe:CLASSICA[d.id]?'classica':'etapa'})),defRuta,creua,equips,progressa,entrena,anyMes,completa,tipusDe,ORDRES,ordresNivell,ROLS,nova,pas,ordre,tactica:f=>{TAC=f||null;},protector,cotxe,GEL,COTXE,esforc,salta,resultats,VOLTES,volta,etapa,tanca,classif,H,LL,SEP,
   bot:(G,k)=>{const m=G.meu,a=G.auto;G.auto=true;dirigeix(G,G.eq[k==null?m:k]);G.auto=a;}};
 })();
 // Fet per mon/fa.py a partir de mon/src. No editar aquí.
@@ -60686,7 +60734,7 @@ function director(G,niv,o={}){
  const e_=(p,c)=>{const a=gr(p),b=gr(c);return a&&b?b.gap-a.gap:0};
  // ---- aigua i gel
  D.te=k=>(CIC.ordresNivell?CIC.ordresNivell(9):[]).some(q=>q.id===k);const teDona=D.te('dona');
- /* s'avisa quan encara s'hi és a temps: sense bidó de recanvi i amb mig dipòsit; als últims 3 km ja no es pot anar al cotxe */D.set=()=>viu().filter(i=>C[i].bid<1&&C[i].aigua<.55);D.colles=i=>E.mon.filter(j=>j!==i&&actiu(C[j])&&C[j].grup===C[i].grup);D.fora=i=>E.mon.filter(j=>j!==i&&actiu(C[j])&&C[j].grup!==C[i].grup);
+ /* s'avisa quan encara s'hi és a temps: sense bidó de recanvi i amb mig dipòsit; als últims 3 km ja no es pot anar al cotxe */D.set=()=>viu().filter(i=>C[i].bid<1&&C[i].aigua<.55);D.colles=i=>E.mon.filter(j=>j!==i&&actiu(C[j])&&C[j].grup===C[i].grup);/* a qui li falta un bidó: els altres ja van plens */D.calen=i=>D.colles(i).filter(j=>C[j].bid<2);D.fora=i=>E.mon.filter(j=>j!==i&&actiu(C[j])&&C[j].bid<1&&C[j].grup!==C[i].grup);
  // qui hi va: del mateix grup que qui té set, amb més forces i sense ningú a càrrec
  D.aiguader=i=>[i,...D.colles(i)].filter(j=>j!==i&&j!==D.cap&&j!==D.spr&&D.par[j]==null&&!/^(bidons|dona|espera|llanca|esprint|fuga|ataca|puja)$/.test(C[j].cap)&&C[j].energia>.15).sort((a,b)=>C[b].energia-C[a].energia)[0];
  D.desat=()=>({parelles:Object.fromEntries(Object.entries(D.par).map(([a,b])=>[C[a].nom,C[b].nom])),papers:Object.fromEntries(E.mon.map(i=>[C[i].nom,D.pap[i]])),grup:D.grup.map(i=>C[i].nom)});
@@ -60718,7 +60766,7 @@ function director(G,niv,o={}){
   return false};
  // quines ordres tenen sentit ara mateix
  D.pot=(id)=>{const c=C[id],g=gr(c),m=c.grup===mi(),d=D0(c),n=g?g.ids.length:1,comp=E.mon.filter(i=>i!==id&&actiu(C[i])),junts=comp.some(i=>gI(C[i])===c.grup),ok={dona:teDona&&!R.crono&&c.bid>=1&&comp.some(i=>gI(C[i])===c.grup&&C[i].bid<=1),grup:1,guarda:1,tira:!R.crono,ataca:!R.crono&&d>250&&c.punxa>.22&&(niv<1||d<R.L*.65||!m),esprinta:!R.crono&&d<3000,
-   protegeix:junts&&!R.crono,davant:!R.crono&&n>8,fuga:!R.crono&&m&&d>R.L*.35&&G.B.n<=8,menja:c.gel>0&&c.abs<=.01&&c.energia<.93,enganxa:c.grup>0&&c.punxa>.22&&!R.crono,roda:!R.crono&&n>1,bidons:!R.crono&&c.cap!=='bidons'&&(CIC.cotxe?!CIC.cotxe(G,id):d>3000&&c.s>1500),espera:comp.some(i=>C[i]._s<c._s-12),llanca:junts&&d<4500&&!R.crono};
+   protegeix:junts&&!R.crono,davant:!R.crono&&n>8,fuga:!R.crono&&m&&d>R.L*.35&&G.B.n<=8,menja:c.gel>0&&c.abs<=.01&&c.energia<.93,enganxa:c.grup>0&&c.punxa>.22&&!R.crono,roda:!R.crono&&n>1,bidons:!R.crono&&c.cap!=='bidons'&&D.calen(id).length>0&&(CIC.cotxe?!CIC.cotxe(G,id):d>3000&&c.s>1500),espera:comp.some(i=>C[i]._s<c._s-12),llanca:junts&&d<4500&&!R.crono};
   if(!actiu(c))for(const k in ok)ok[k]=0;const L=ORD.filter(q=>q.niv<=niv&&!q.pad&&(q.id!=='dona'||teDona)&&!(R.crono&&q.id!=='menja')).map(q=>({...q,ok:!!ok[q.id]}));return L.filter(q=>q.ok).concat(L.filter(q=>!q.ok))};
  D.potE=()=>{const m=main(),d=m?R.L-m.s0:0;return ORDE.filter(q=>q.niv<=niv).map(q=>({...q,ok:!R.crono&&!!({tranquils:1,cap:actiu(C[D.cap]),controla:G.B.n>0&&d>2500,tren:d<4500,menjar:viu().some(i=>C[i].gel>0&&C[i].energia<.9),endureix:d>1200,ventall:Math.abs(G.wLat||0)>3.6&&d>1500}[q.id])}))};
  // a qui: companys del grup, o les rodes que valen la pena
@@ -60962,6 +61010,7 @@ const CSS=`.cic{container:cic/size;position:fixed;inset:0;z-index:90;overflow:hi
 .cic .vg{width:auto;height:46px;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.vx{display:flex;align-items:center;gap:3px;color:#ffe2a6;font-weight:700;font-size:15px}.vx>i{display:flex;color:#efbb5c}.vq0{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.cic .vq0 button{height:44px;padding:0 13px;border-radius:14px;background:rgba(255,243,230,.13);font-size:14px;font-weight:700}.vs{font-size:15px;font-weight:700;color:#ffe2a6;display:flex;gap:9px;align-items:center}.vt{display:flex;gap:6px;align-items:center;padding:5px 9px;border-radius:99px;background:rgba(20,10,5,.6);font-size:14px;font-weight:700}.vt em{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75)}
 .cic .vf{display:block;width:80px;padding:8px 8px 2px}.cic .vf.cic-tira button{width:56px;opacity:1}.cic .vf .a{width:52px;max-width:none}.v2 svg{position:static!important;width:24px;height:29px}.vz{width:16px;height:16px;border-radius:50%;background:#f6cf4e;border:2px solid #2b1a11}.vi{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#2b1a11;border:1.5px solid rgba(245,235,217,.55)}.cic .cic-ba.vm{display:block;width:60px;margin:0}.ve{display:flex;gap:4px;align-items:center;width:100%}.ve i{flex:1;height:12px;border-radius:4px}
 .cic-baf{position:absolute;z-index:7;width:max-content;max-width:min(300px,calc(100% - 28px));padding:11px 14px 12px;border-radius:16px;background:#f5ebd9;color:#2b1a11;box-shadow:0 10px 30px rgba(10,6,2,.45);pointer-events:none;animation:cicin .16s}.cic-baf b{font-size:16px;line-height:20px;font-weight:800;display:block}.cic .cic-baf p{margin:2px 0 0;font-size:15px;line-height:20px;font-weight:500}.cic .cic-baf .no{font-weight:700;color:#a8391f}.cic-baf>i{position:absolute;bottom:-6px;width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);border-radius:3px}.cic-baf.ba>i{bottom:auto;top:-6px}
+@container cic (max-width:392px){.cic .cic-top button,.cic .cic-top .cam{width:40px;flex:none}}
 @container cic (max-height:690px){.cic .cic-or .ap{display:none}.dos .cic-mom .tp{display:none}.cic.dos .cic-ops button{min-height:52px;padding-top:6px;padding-bottom:6px}.dos .cic-ops svg{display:none}.dos .cic-mom .tb{margin-top:10px}.dos .cic-ph{height:40px}.dos .cic-ph img{width:40px;height:40px}.dos .cic-ph .cic-sub{display:none}.cic.dos .cic-mp,.cic.tut .cic-mp{display:none}.cic.dos .cic-tor{display:none}.cic .cic-ph{height:42px;margin-bottom:9px}.cic .cic-ph button.fc{width:42px;height:42px}.cic .cic-ph img{width:42px;height:42px}.cic-ph .q{display:none}.cic-ph .cic-sub{line-height:17px}.cic-mp{height:52px;margin-bottom:8px}.cic-pb{top:calc(var(--t) + 164px)}.cic.pau .cic-av{top:calc(var(--t) + 218px)}.dos .cic-pb,.cic.ob .cic-pb{display:none!important}.cic.pau.ob .cic-av{top:calc(var(--t) + 164px)}.cic.dos .cic-ba,.cic.dos .cic-es2{display:none}.cic .cic-esf,.cic .cic-es2 .ll{height:40px}.cic-ba{margin-bottom:8px}.cic-es2{margin-bottom:10px}.cic .cic-per{height:44px;top:calc(var(--t) + 54px)}.cic-gb{top:calc(var(--t) + 108px)}.cic-av{top:calc(var(--t) + 164px)}.cic .cic-fr{top:calc(var(--t) + 162px)}.cic .cic-sit .pf{height:100px}.cic-tor{margin-bottom:10px}.cic .cic-or button{height:50px}.cic-gp{height:108px}.cic .cic-ops button{min-height:62px}}
 @container cic (min-width:640px){.cic-top,.cic .cic-per,.cic-av,.cic-gb,.cic .cic-fr,.cic-cams{left:50%;right:auto;width:420px;margin-left:-210px}.cic-sitb{padding-left:calc(50% - 210px);padding-right:calc(50% - 210px)}.cic-dock{padding-left:calc(50% - 210px);padding-right:calc(50% - 210px)}}`;
 // ================= l'estat de la cursa: una píndola per grup, en l'ordre de la carretera, i la càmera que hi va =================
@@ -61129,7 +61178,7 @@ const QUE=()=>{const s=S,D=s.D,c=C_(D_()),cr=s.R.crono,L=[
  {k:'riv',g:'grups',n:'wn.riv',c:0,d:()=>(s.fo||(s.fo=forts())).slice(0,2).map(i=>samarreta(...colE(C_(i)),22)).join(' ')},{k:'qti',g:'grups',n:'wn.qti',c:0,d:()=>{const e=s.G.eq.find((e,i)=>i!==s.G.meu);return `<span class="vx">${ico('tira',15)}${samarreta(...e.colors,20)}2</span>`}},{k:'cnt',g:'grups',n:'gr.mes',c:0,s:'.cic-gb>button',d:()=>'<span class="vn">2 ›</span>'},
  {k:'dit',t:'p12',g:'carr',n:'wn.dit',c:0,d:()=>icV('posicio')},{k:'nom',g:'carr',n:'wn.nom',s:'.cic-tag',d:()=>`<span class="vt"><em style="background:${colE(c)[0]}"></em>${c.dor}</span>`},{k:'fra',g:'carr',n:'wn.fra',c:0,s:'.cic-fr',d:()=>icV('fitxa')},{k:'meus',g:'carr',n:'alsmeus',s:'[data-a="meus"]',d:()=>icV('equip','cl')},{k:'equip',g:'carr',n:'equip',c:0,s:'[data-a="equip"]',d:()=>icV('equip')},{k:'salta',g:'carr',n:'salta',s:'[data-a="salta"]',d:()=>icV('salta')},
  {k:'cara',g:'set',am:1,d:()=>copia(caraV(),'cic-tira vf'+(cr?'':' gg'))},
- {k:'ene',g:'set',n:'ba.en',s:'.cic-ba>div:first-child',d:()=>anV(20,3.6,'#9ccb6a',70)},{k:'for',g:'set',n:'ba.fo',s:'.cic-ba>div:nth-child(2)',d:()=>anV(16.9,2.6,'#7ec4e8',70)},{k:'mar',g:'set',n:'ba.fo',c:0,d:()=>`<span class="cic-ba vm"><u class="bf"><i style="width:70%"></i><s style="left:${BO*100}%"></s></u></span>`},
+ {k:'ene',g:'set',n:'ba.en',s:'.cic-ba>div:first-child',d:()=>anV(20,3.6,'#9ccb6a',70)},{k:'for',g:'set',n:'ba.fo',s:'.cic-ba>div:nth-child(2)',d:()=>anV(16.9,2.6,'#7ec4e8',70)},
  {k:'got',g:'set',n:'wn.got',s:'.cic-ba .ag',d:()=>copia(caraV()+' .g','v2')},{k:'gel',g:'set',n:'wn.gel',d:()=>'<i class="vz"></i>'},{k:'pap',g:'set',n:'wn.pap',c:0,s:'.pk',d:()=>`<span class="vi">${ico('p'+D.pap[D.cap],14)}</span>`},{k:'ord',g:'set',n:'wn.ord',c:0,d:()=>`<span class="vi cl">${ico('tira',14)}</span>`},{k:cr?'dorc':'dor',g:'set',n:'wn.dor',s:'.cic-tira b',d:()=>`<b class="vs">${c.dor}</b>`},
  {k:'esc',g:'set',n:'wn.esc',c:0,d:()=>'<svg width="56" height="26" viewBox="0 0 56 26"><path d="M4 23C16 2 40 2 52 23" fill="none" stroke="#8fd0f0" stroke-width="2.500"/><path transform="translate(20 1)scale(.68)" d="M12 1l9 3.400v6.500c0 5.800-3.600 9.600-9 11.800-5.400-2.200-9-6-9-11.800V4.400z" fill="#8fd0f0" stroke="#23150c" stroke-width="2.500"/></svg>'},{k:'pro',g:'set',n:'wn.pro',c:0,s:'[data-a="escorta"]',d:()=>icV('protegeix')},
  {k:'esf',g:'set',n:'esforc',s:'.cic-esf',am:1,d:()=>`<span class="ve">${ico('guarda',18)}${ESFC.map(c=>`<i style="background:${c}"></i>`).join('')}${ico('ataca',18)}</span>`},{k:'llo',g:'set',n:'lloc',c:0,s:'[data-a="mpo"],.cic-mp',d:()=>icV('posicio')}];
@@ -61205,7 +61254,7 @@ const colEn=e=>e>.5?'#9ccb6a':e>.25?'#efbb5c':'#e0603c';
 const COST={ataca:.45,fuga:.42,esprinta:.4,enganxa:.28},CAL={ataca:.45,fuga:.6,esprinta:.4,enganxa:.45},BO=CAL.ataca,poca=(k,c)=>COST[k]!=null&&c.punxa<CAL[k];
 // les dues barres: l'energia del dia i la força d'atac, amb l'aigua i el gel al costat
 const barres=(c,x='')=>`<div class="cic-ba ${x}"><div><span>${t_('ba.en')}<em class="pc"></em></span><u class="be"><i></i></u></div><div><span>${t_('ba.fo')}<em class="fx"></em></span><u class="bf"><i></i><s style="left:${BO*100}%"></s></u></div><span class="ag"><svg width="17" height="21" viewBox="0 0 15 18"><path d="M7.500 1.500C10.800 5.700 13 8.400 13 11.300a5.500 5.500 0 0 1-11 0C2 8.400 4.200 5.700 7.500 1.500z" fill="#2b1a11" stroke="#f5ebd9" stroke-width="1.400"/><rect x="3" y="4" width="9" height="12" fill="#6fc3ee" clip-path="url(#cicgota)"/></svg><i></i></span></div>`;
-function pintaBa(e,c){if(!e)return;const s=S,n=Math.round(c.energia*100),q=e.q||(e.q={p:e.querySelector('.pc'),f:e.querySelector('.fx'),b:e.querySelector('.be i'),g:e.querySelector('.bf i'),w:e.querySelector('.ag rect'),l:e.querySelector('.ag>i')});if(q.n!==n){q.n=n;q.p.textContent=n+' %';q.b.style.width=n+'%';q.b.style.background=colEn(c.energia)}const f=Math.round(c.punxa*100);if(q.v!==f){q.v=f;q.g.style.width=f+'%'}
+function pintaBa(e,c){if(!e)return;const s=S,n=Math.round(c.energia*100),q=e.q||(e.q={p:e.querySelector('.pc'),f:e.querySelector('.fx'),b:e.querySelector('.be i'),g:e.querySelector('.bf i'),w:e.querySelector('.ag rect'),l:e.querySelector('.ag>i')});if(q.n!==n){q.n=n;q.p.textContent=n+' %';q.b.style.width=n+'%';q.b.style.background=colEn(c.energia)}const f=Math.round(c.punxa*100);if(q.v!==f){q.v=f;q.g.style.width=f+'%';q.g.nextElementSibling.style.visibility=c.punxa<BO?'':'hidden'}
  /* la fletxa: si ara mateix en gasta o en recupera */const d=s.fase!=='cursa'||!roda(c)?0:c.W>c.cp*1.02?-1:c.punxa<.99&&c.W<c.cp*.97?1:0;if(q.d!==d){q.d=d;q.f.innerHTML=d?`<i class="tr ${d>0?'p':'b'}"></i>`:''}const a=Math.round(cl(c.aigua??1,0,1)*12);if(q.a!==a){q.a=a;q.w.setAttribute('y',16-a);q.w.setAttribute('height',a);q.w.setAttribute('fill',a<3?'#ff5b45':'#6fc3ee')}const h=!(c.gel>0);if(q.h!==h){q.h=h;q.l.style.visibility=h?'hidden':''}}
 const targ=(i,at,cls,q,no)=>{const D=S.D,p=D.pap[i];return `<button ${at} class="tg ${cls}" ${no?'disabled':''} aria-label="${esc(D.nom(i))}, ${t_('pap.'+p)}, ${esc(q)}"><span class="en" style="${ener(C_(i).energia)}"><img src="${im(C_(i))}" alt=""></span><span class="tx"><b>${esc(D.nom(i))}</b><em class="${p==='cap'?'c':''}">${ico('p'+p,14)}${t_('pap.'+p)}</em><small>${esc(q)}</small></span></button>`};
 const orP=i=>i===S.D.cap?0:i===S.D.spr?1:2;
@@ -61246,7 +61295,7 @@ function tocaGrup(i){const s=S,g=s.D.grup,k=g.indexOf(i);if(k<0){if(!actiu(C_(i)
 function dock(){const s=S,D=s.D;let p='';D.grup=D.grup.filter(i=>!C_(i).fora&&C_(i).arribat===null);if(s.tria&&s.tria.k==='paper')p=`<div class="cic-pan"><div class="cic-ph"><button data-a="enr" aria-label="${t_('enrere')}">${ico('enrere')}</button><div><b>${t_('paperde',{a:esc(D.nom(s.sel))})}</b></div></div>${papGrid(s.sel)}</div>`;else if(s.tria&&s.tria.k==='parella')p=`<div class="cic-pan">${parGrid(s.sel,1)}</div>`;else if(s.tria&&s.tria.k==='gel')p=`<div class="cic-pan"><div class="cic-ph"><div><b>${t_('gel1')}</b></div></div><div class="cic-or c2"><button data-a="enr">${ico('enrere')}<span>${t_('gelno')}</span></button><button class="on" data-a="gelsi">${ico('menja')}<span>${t_('gelsi')}</span></button></div></div>`;else if(s.tria){const q=ORD.find(q=>q.id===s.tria.k);p=`<div class="cic-pan"><div class="cic-ph"><button data-a="enr" aria-label="${t_('enrere')}">${ico('enrere')}</button><div><b>${t_('a.'+s.tria.k)}</b></div></div>${q.a==='meu'?`<div class="tgs">${s.tria.L.slice().sort((a,b)=>orP(a)-orP(b)).map(i=>targ(i,`data-a="triat" data-i="${i}"`,i===s.tria.on?'on':'',D.prot(i).length?t_('q.te',{a:D.prot(i).map(D.nom).join(', ')}):queFa(i))).join('')}</div>`:`<div class="cic-or">${s.tria.L.map(i=>`<button data-a="triat" data-i="${i}"><img src="${im(C_(i))}" alt=""><span>${esc(cognom(i))}</span></button>`).join('')}</div>`}</div>`}
  else if(s.sel==='equip'&&D.grup.length){p=`<div class="cic-pan"><div class="cic-ph"><div><b>${t_(D.grup.length>1?'triats':'triat1',{n:D.grup.length})}</b><small>${D.grup.map(i=>D.grup.length<3?`${esc(D.nom(i))} (${t_('pap.'+D.pap[i])})`:esc(D.nom(i))).join(', ')}</small></div><button data-a="desfes" aria-label="${t_('desfes')}">${ico('desfes')}</button><button data-a="tpan" aria-label="${t_('tanca')}">${ico('tanca')}</button></div>${padH()}<div class="cic-or c3">${D.potG().map(q=>`<button data-a="ogr" data-k="${q.id}" class="${D.grup.every(i=>D.man[i]===q.id)?'on':''}" ${q.ok?'':'disabled'}>${ico(q.id)}<span>${t_('o.'+q.id)}${(n=>n?` (${n})`:'')(q.id==='protegeix'?Math.min(2,D.grup.filter(i=>i!==D.cap&&actiu(C_(i))).length):D.grup.filter(i=>D.pot(i).some(z=>z.id===q.id&&z.ok)).length)}</span></button>`).join('')}<button data-a="ogr" data-k="paper">${ico('paper')}<span>${t_('elseu')}</span></button></div></div>`}
  else if(s.sel==='equip')p=`<div class="cic-pan"><div class="cic-ph"><div>${pestEq(0)}</div><button data-a="tpan" aria-label="${t_('tanca')}">${ico('tanca')}</button></div><p class="cic-to">${t_(s.R.crono?'cadascu':'tocacares')}</p><div class="cic-or">${D.potE().map(q=>`<button data-a="oeq" data-k="${q.id}" ${q.ok?'':'disabled'}>${ico(q.id)}<span>${t_('e.'+q.id)}</span></button>`).join('')}</div>${botoAi()}${s.R.crono||!s.gm||!s.gm.meus.length||s.gm.meus.length===7?'':`<button class="cic-ag" data-a="agrup"><i style="background:${GCOL[s.gm.k]}"></i>${t_('q.nomes',{n:s.gm.meus.length,g:s.gm.tot.length===1?esc(nPin(s.gm)):nGr(s.gm)})}</button>`}</div>`;
- else if(s.sel!=null){const c=C_(s.sel);let L=D.pot(s.sel),m=L.length>8;/* anar a buscar aigua, sempre a la primera pàgina */if(m){const k=L.findIndex(q=>q.id==='bidons');if(k>6)L.splice(6,0,...L.splice(k,1))}if(m)L=s.pag?L.slice(7,14):L.slice(0,7);const ara=araO(c);s.kO=clauO();const cr=s.R.crono;p=`<div class="cic-pan"><div class="cic-ph"><button class="fc" data-a="fitxa" data-i="${s.sel}" aria-label="${t_('fitxa')}"><img src="${im(c)}" alt=""></button><div><b>${esc(c.nom)}</b><em class="q">${s.R.crono?rolDe(c):t_('pap.'+D.pap[s.sel])}</em><small class="cic-sub"></small></div>${s.R.crono?'':`<button class="pk ${D.pap[s.sel]}" data-a="papd" aria-label="${t_('paperde',{a:esc(D.nom(s.sel))})}">${ico('p'+D.pap[s.sel])}</button>`}<button data-a="tpan" aria-label="${t_('tanca')}">${ico('tanca')}</button></div>${barres(c)}<div class="cic-es2"><div class="cic-esf" role="slider" aria-valuemin="1" aria-valuemax="5" aria-label="${t_('esforc')}"><p>${t_('esforc')}</p><span class="g">${ico('guarda',18)}</span><div class="s"><u></u><u></u><u></u><u></u><u></u><i></i><b></b></div><span class="f">${ico('ataca',18)}</span></div>${s.R.crono?'':`<button class="ll ${s.mpO?'on':''}" data-a="mpo" aria-label="${t_('lloc')}">${ico('posicio')}</button>`}</div>${s.mpO?padH():''}<div class="cic-or${cr?' c2':L.length===5?' c5':''}">${L.map((q,k)=>`<button data-a="ord" data-k="${q.id}" class="${q.id===ara?'on':''} ${!m&&k>3&&L.slice(4).every(q=>!q.ok)?'ap':''}" ${q.ok?'':'disabled'}>${ico(q.id)}<span>${q.id==='menja'?t_(c.gel>1?'o.menja':'gelun'):q.id==='bidons'?t_('aiguaN',{n:D.colles(s.sel).length}):t_('o.'+q.id)}</span>${COST[q.id]?poca(q.id,c)?`<small>${t_('ba.no')}</small>`:`<s class="ct"><i style="width:${COST[q.id]*100}%"></i></s>`:''}</button>`).join('')}${m?`<button data-a="mes">${ico('mes')}<span>${t_('mes')}</span></button>`:''}${cr&&!s.pu?`<button data-a="salta">${ico('salta')}<span>${t_('salta')}</span></button>`:''}</div></div>`}
+ else if(s.sel!=null){const c=C_(s.sel);let L=D.pot(s.sel),m=L.length>8;/* anar a buscar aigua, sempre a la primera pàgina */if(m){const k=L.findIndex(q=>q.id==='bidons');if(k>6)L.splice(6,0,...L.splice(k,1))}if(m)L=s.pag?L.slice(7,14):L.slice(0,7);const ara=araO(c);s.kO=clauO();const cr=s.R.crono;p=`<div class="cic-pan"><div class="cic-ph"><button class="fc" data-a="fitxa" data-i="${s.sel}" aria-label="${t_('fitxa')}"><img src="${im(c)}" alt=""></button><div><b>${esc(c.nom)}</b><em class="q">${s.R.crono?rolDe(c):t_('pap.'+D.pap[s.sel])}</em><small class="cic-sub"></small></div>${s.R.crono?'':`<button class="pk ${D.pap[s.sel]}" data-a="papd" aria-label="${t_('paperde',{a:esc(D.nom(s.sel))})}">${ico('p'+D.pap[s.sel])}</button>`}<button data-a="tpan" aria-label="${t_('tanca')}">${ico('tanca')}</button></div>${barres(c)}<div class="cic-es2"><div class="cic-esf" role="slider" aria-valuemin="1" aria-valuemax="5" aria-label="${t_('esforc')}"><p>${t_('esforc')}</p><span class="g">${ico('guarda',18)}</span><div class="s"><u></u><u></u><u></u><u></u><u></u><i></i><b></b></div><span class="f">${ico('ataca',18)}</span></div>${s.R.crono?'':`<button class="ll ${s.mpO?'on':''}" data-a="mpo" aria-label="${t_('lloc')}">${ico('posicio')}</button>`}</div>${s.mpO?padH():''}<div class="cic-or${cr?' c2':L.length===5?' c5':''}">${L.map((q,k)=>`<button data-a="ord" data-k="${q.id}" class="${q.id===ara?'on':''} ${!m&&k>3&&L.slice(4).every(q=>!q.ok)?'ap':''}" ${q.ok?'':'disabled'}>${ico(q.id)}<span>${q.id==='menja'?t_(c.gel>1?'o.menja':'gelun'):q.id==='bidons'?t_('aiguaN',{n:D.calen(s.sel).length}):t_('o.'+q.id)}</span>${COST[q.id]?poca(q.id,c)?`<small>${t_('ba.no')}</small>`:`<s class="ct"><i style="width:${COST[q.id]*100}%"></i></s>`:''}</button>`).join('')}${m?`<button data-a="mes">${ico('mes')}<span>${t_('mes')}</span></button>`:''}${cr&&!s.pu?`<button data-a="salta">${ico('salta')}<span>${t_('salta')}</span></button>`:''}</div></div>`}
  const fl=p?'':`<div class="cic-fl">${s.R.crono?`<button data-a="cor" data-i="${D.dir}">${ico('ataca')}${t_('ritmeb')}</button>`:`<button data-a="equip">${ico('equip')}${t_('equip')}</button>`}${s.R.crono||(s.esx=escX())==null?'':`<button class="esc ${D.guardes(s.esx).length?'on':''}" data-a="escorta" aria-label="${t_('protcap',{a:esc(D.nom(s.esx))})}">${ico('protegeix')}<img src="${im(C_(s.esx))}" alt=""></button>`}${s.pu?`<button class="co" data-a="pausa">${ico('juga',20)}${t_('continua')}</button>`:`<button data-a="salta">${t_('salta')}${ico('salta',20)}</button>`}</div>`;s.el.classList.toggle('ob',!!p);
  const an=(r,w,k)=>`<circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(20,10,5,.55)" stroke-width="${w}"/><circle class="${k}" cx="22" cy="22" r="${r}" fill="none" stroke-width="${w}" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>`;
  html('.cic-dock',`<div class="cic-tor" ${fora_()?'':'hidden'}><button data-a="meus">${ico('equip')}${t_('alsmeus')}</button></div>`+p+fl+`<div class="cic-tira ${s.R.crono?'':'gg'}">${meus().map(i=>`<button data-a="cor" data-i="${i}" class="${i===s.sel?'on':''} ${i===(s.R.crono?D.dir:D.cap)?'cf':''} ${D.grup.includes(i)?'gr':''}" aria-label="${esc(C_(i).nom)}"><span class="a"><svg class="r" viewBox="0 0 44 44">${an(20,3.600,'en')}${an(16.900,2,'pu')}</svg><img src="${im(C_(i))}" alt="">${s.R.crono?'':`<span class="p">${ico('p'+D.pap[i],12)}</span>`}<svg class="g" width="15" height="18" viewBox="0 0 15 18"><path d="M7.500 1.500C10.800 5.700 13 8.400 13 11.300a5.500 5.500 0 0 1-11 0C2 8.400 4.200 5.700 7.500 1.500z" fill="#2b1a11" stroke="#f5ebd9" stroke-width="1.400"/><rect class="w" x="3" y="4" width="9" height="12" fill="#6fc3ee" clip-path="url(#cicgota)"/><clipPath id="cicgota"><path d="M7.500 3C10.200 6.500 12 8.900 12 11.300a4.500 4.500 0 0 1-9 0C3 8.900 4.800 6.500 7.500 3z"/></clipPath></svg><span class="z" hidden></span><span class="o" hidden></span></span><b>${ico('enganxa',11)}<span class="d">${C_(i).dor}</span></b></button>`).join('')}</div>`);
@@ -61269,7 +61318,7 @@ function selec(i){const s=S;s.tria=null;s.pag=0;if(s.R.crono&&typeof i==='number
 // els meus, a la carretera: un punt amb el dorsal damunt del cap. Només es mouen; el text no es refà mai
 function marquesM(){const s=S,e=$('.cic-mks');if(!s.mks||s.mks.e!==e){e.innerHTML=meus().map(i=>`<span>${C_(i).dor}</span>`).join('');s.mks={e,L:meus().map((i,k)=>({i,q:e.children[k],v:-1}))}}const on=s.fase==='cursa'&&!s.R.crono&&!s.av2;for(const o of s.mks.L){let p=null;if(on&&o.i!==s.foc&&!C_(o.i).ocult){p=CICM.onEs(o.i);if(p&&!(p.veu&&p.w<70&&p.y-8>s.topL&&p.y<s.botL-6))p=null}const v=p?1:0;if(v!==o.v){o.v=v;o.q.style.opacity=v}if(p)o.q.style.transform=`translate(${p.x.toFixed(1)}px,${(p.y-4).toFixed(1)}px)`}}
 function etiqueta(){const s=S,e=$('.cic-tag');if(s.foc==null||s.fase!=='cursa'||!actiu(C_(s.foc))){e.hidden=true;return}const c=C_(s.foc);e.innerHTML=`<button data-a="fitxa" data-i="${s.foc}"><em style="background:${colE(c)[0]}"></em>${esc(c.eq===s.G.meu?s.D.nom(s.foc):cognom(s.foc))} ${c.dor}</button>`;e.hidden=false}
-function ordena(k){const s=S,D=s.D,q=ORD.find(q=>q.id===k);/* tocar l'ordre encesa la treu: torna al seu paper */if(D.man[s.sel]===k&&araO(C_(s.sel))===k&&!s.tut){D.lliura(s.sel);hx('deixa');avis(t_('v.torna',{a:esc(D.nom(s.sel))}));return dock()}if(k==='protegeix'){s.tria={k:'parella',L:[]};s.prt='a';hx('toc');return dock()}if(k==='menja'&&!s.gok&&C_(s.sel).gel===1&&D.D0(C_(s.sel))>(s.R.L-s.R.S0)*.5){s.tria={k:'gel',L:[]};hx('toc');return dock()}s.gok=0;if(k==='bidons'){const n=D.colles(s.sel).length,F=D.fora(s.sel);if(D.dona(s.sel,k)){hx('agafa');so('fusta',.6);avis(t_('aiguava',{a:esc(D.nom(s.sel)),n}));if(F.length)avis(t_('aiguano',{a:F.map(i=>esc(D.nom(i))).join(', ')}))}else hx('mal');s.pag=0;return dock()}if(q.a){let L=D.aqui(s.sel,k);if(!L.length)return;s.tria={k,L};hx('toc');return dock()}const pc=poca(k,C_(s.sel)),r=s.D.dona(s.sel,k);if(r&&pc)avis(t_('v.curt',{a:esc(D.nom(s.sel))}));hx(r?k==='ataca'||k==='esprinta'||k==='fuga'?'obre':'agafa':'mal');so(r?'fusta':'cau',.6);if(r&&k==='ataca'&&s.D.posG(s.sel)>.3&&s.G.grups[C_(s.sel).grup]?.ids.length>12)avis(t_('v.tancat',{a:s.D.nom(s.sel)}));if(r&&k==='menja')avis(t_('v.menja',{a:s.D.nom(s.sel)}));s.pag=0;dock();if(s.tut)tutPas('ord')}
+function ordena(k){const s=S,D=s.D,q=ORD.find(q=>q.id===k);/* tocar l'ordre encesa la treu: torna al seu paper */if(D.man[s.sel]===k&&araO(C_(s.sel))===k&&!s.tut){D.lliura(s.sel);hx('deixa');avis(t_('v.torna',{a:esc(D.nom(s.sel))}));return dock()}if(k==='protegeix'){s.tria={k:'parella',L:[]};s.prt='a';hx('toc');return dock()}if(k==='menja'&&!s.gok&&C_(s.sel).gel===1&&D.D0(C_(s.sel))>(s.R.L-s.R.S0)*.5){s.tria={k:'gel',L:[]};hx('toc');return dock()}s.gok=0;if(k==='bidons'){const n=D.calen(s.sel).length,F=D.fora(s.sel);if(D.dona(s.sel,k)){hx('agafa');so('fusta',.6);avis(t_('aiguava',{a:esc(D.nom(s.sel)),n}));if(F.length)avis(t_('aiguano',{a:F.map(i=>esc(D.nom(i))).join(', ')}))}else hx('mal');s.pag=0;return dock()}if(q.a){let L=D.aqui(s.sel,k);if(!L.length)return;s.tria={k,L};hx('toc');return dock()}const pc=poca(k,C_(s.sel)),r=s.D.dona(s.sel,k);if(r&&pc)avis(t_('v.curt',{a:esc(D.nom(s.sel))}));hx(r?k==='ataca'||k==='esprinta'||k==='fuga'?'obre':'agafa':'mal');so(r?'fusta':'cau',.6);if(r&&k==='ataca'&&s.D.posG(s.sel)>.3&&s.G.grups[C_(s.sel).grup]?.ids.length>12)avis(t_('v.tancat',{a:s.D.nom(s.sel)}));if(r&&k==='menja')avis(t_('v.menja',{a:s.D.nom(s.sel)}));s.pag=0;dock();if(s.tut)tutPas('ord')}
 function ordreGrup(k){const s=S,D=s.D;if(k==='paper'){D.grup.forEach(D.lliura);hx('deixa');avis(t_('v.tornen'));return dock()}const n=D.colla(k,D.cap);if(k==='protegeix'){const L=meus().filter(i=>actiu(C_(i))&&(i===D.cap||!D.grup.includes(i)||D.grup.length>1)).sort((a,b)=>(b===D.cap)-(a===D.cap));s.tria={k,L,g:1,on:n?D.cap:null}}hx(n?'agafa':'mal');so(n?'fusta':'cau',.6);avis(n?t_('g.'+k,{n,a:esc(D.nom(D.cap))}):t_('eq.no'));dock()}
 function tria2(i){const s=S,k=s.tria.k,r=s.tria.g?s.D.colla(k,i):s.D.dona(s.sel,k,{id:i});if(s.tria.g&&r)avis(t_('g.'+k,{n:r,a:esc(s.D.nom(i))}));s.tria=null;hx(r?'agafa':'mal');so('fusta',.6);dock()}
 
@@ -61336,7 +61385,7 @@ function pausa(v){const s=S;/* mentre s'avança, la pausa talla l'avanç i hi qu
 function fes(b){const s=S,a=b.dataset.a,i=b.dataset.i!=null?+b.dataset.i:null,k=b.dataset.k;if(s.tut&&a!=='tseg'){const q=TT()[s.tut.i];if(!(q.g===a&&(a==='cor'?i===s.D.cap:k==='guarda')||q.g==='grups'&&a==='grup'||q.g==='grup'&&(a==='equip'||a==='cor'&&s.sel==='equip')))return}
  if(a!=='cam'&&a!=='camt')$('.cic-cams').hidden=true;
  switch(a){case'pausa':pausa();break;case'cor':if(s.tria&&s.tria.k==='parella'){assigna(i);break}if(s.tria&&s.tria.L.length&&(ORD.find(q=>q.id===s.tria.k)||{}).a==='meu'){if(s.tria.L.includes(i))tria2(i);else hx('mal');break}if(s.sel==='equip'&&!s.R.crono){s.tria=null;tocaGrup(i);break}selec(i);if(s.tut)tutPas('cor');break;case'equip':selec('equip');break;case'tpan':s.sel=null;s.tria=null;hx('toc');dock();break;case'ord':ordena(k);break;case'oeq':{const r=s.D.equip(k);hx(r?'agafa':'mal');so('fusta',.6);avis(t_('eq.'+(r?k:'no')));s.sel=null;dock();break}case'ogr':ordreGrup(k);break;case'desfes':s.D.grup=[];s.tria=null;desa();hx('deixa');dock();break;case'escorta':{const x=s.esx,n=s.D.escorta(x);hx(n<0?'mal':n?'agafa':'deixa');so(n<0?'cau':'fusta',.6);avis(n<0?t_('eq.no'):n?t_('g.protegeix',{n,a:esc(s.D.nom(x))}):t_('v.tornen'));dock();break}case'papd':s.tria={k:'paper',L:[]};hx('toc');dock();break;case'papo':{s.pp=s.pp===i?null:i;hx('toc');const z=$('.cic-sc').scrollTop;pla();$('.cic-sc').scrollTop=z;break}
-  case'pap':{posaPaper(i,k);if(s.fx){const z=$('.cic-sc').scrollTop;fitxa(s.fx.i,s.fx.j);$('.cic-sc').scrollTop=z}else if(s.fase==='pla'){const z=$('.cic-sc').scrollTop;pla();$('.cic-sc').scrollTop=z}else{s.tria=null;dock()}break}case'par':{const [a,b]=k.split('>').map(Number);fesParella(a,b);break}case'gelda':s.avT=0;html('.cic-av','');if(s.D.dona(i,'menja')){hx('agafa');so('fusta',.6);avis(t_('v.menja',{a:esc(s.D.nom(i))}))}else hx('mal');dock();break;case'gelsi':s.gok=1;s.tria=null;ordena('menja');break;case'envia':{const D=s.D,j=D.aiguader(i);s.avT=0;html('.cic-av','');if(j!=null&&D.dona(j,'bidons')){hx('agafa');avis(t_('aiguava',{a:esc(D.nom(j)),n:D.colles(j).length}));if(s.sel==='equip'){s.sel=null;dock()}if(s.sit)s.sit.t=0}else{hx('mal');avis(t_('eq.no'))}break}case'prt':{s.prt=k;hx('toc');if(s.fx){const z=$('.cic-sc').scrollTop;fitxa(s.fx.i,s.fx.j);$('.cic-sc').scrollTop=z}else dock();break}case'agrup':s.D.grup=s.gm?s.gm.meus.filter(i=>roda(C_(i))):[];desa();hx('agafa');so('fusta',.5);dock();break;case'mpo':s.mpO=!s.mpO;hx('toc');dock();break;case'mes':s.pag^=1;hx('toc');dock();break;case'enr':s.tria=null;hx('toc');dock();break;case'triat':tria2(i);break;case'resp':respon(i);break;case'salta':salta();break;case'tseg':hx('toc');tutPas('seg');break;
+  case'pap':{posaPaper(i,k);if(s.fx){const z=$('.cic-sc').scrollTop;fitxa(s.fx.i,s.fx.j);$('.cic-sc').scrollTop=z}else if(s.fase==='pla'){const z=$('.cic-sc').scrollTop;pla();$('.cic-sc').scrollTop=z}else{s.tria=null;dock()}break}case'par':{const [a,b]=k.split('>').map(Number);fesParella(a,b);break}case'gelda':s.avT=0;html('.cic-av','');if(s.D.dona(i,'menja')){hx('agafa');so('fusta',.6);avis(t_('v.menja',{a:esc(s.D.nom(i))}))}else hx('mal');dock();break;case'gelsi':s.gok=1;s.tria=null;ordena('menja');break;case'envia':{const D=s.D,j=D.aiguader(i);s.avT=0;html('.cic-av','');if(j!=null&&D.dona(j,'bidons')){hx('agafa');avis(t_('aiguava',{a:esc(D.nom(j)),n:D.calen(j).length||1}));if(s.sel==='equip'){s.sel=null;dock()}if(s.sit)s.sit.t=0}else{hx('mal');avis(t_('eq.no'))}break}case'prt':{s.prt=k;hx('toc');if(s.fx){const z=$('.cic-sc').scrollTop;fitxa(s.fx.i,s.fx.j);$('.cic-sc').scrollTop=z}else dock();break}case'agrup':s.D.grup=s.gm?s.gm.meus.filter(i=>roda(C_(i))):[];desa();hx('agafa');so('fusta',.5);dock();break;case'mpo':s.mpO=!s.mpO;hx('toc');dock();break;case'mes':s.pag^=1;hx('toc');dock();break;case'enr':s.tria=null;hx('toc');dock();break;case'triat':tria2(i);break;case'resp':respon(i);break;case'salta':salta();break;case'tseg':hx('toc');tutPas('seg');break;
   case'vel':vel({1:2,2:4,4:1}[s.x]||1,1);hx('toc');break;case'cam':{const e=$('.cic-cams');e.hidden=!e.hidden;html(e,CAMS.map(c=>`<button data-a="camt" data-k="${c}" class="${c===s.cam?'on':''}">${t_('cam.'+c)}</button>`).join(''));hx('toc');break}case'camt':s.cam=k;s.m3>0&&CICM.camera(k);nomCam();$('.cic-cams').hidden=true;hx('agafa');break;
   case'grup':tocaPin(+b.dataset.u);break;case'sit':obreSit();break;case'res':break;case'sitt':s.sit.tot=!s.sit.tot;s.sit.t=0;hx('toc');pintaSit(performance.now());break;case'sitg':{const g=(s.gv||[]).find(g=>g.u===+b.dataset.u);tancaSit();g&&vesGrup(g);break}case'sitm':tancaSit();mira(i);hx('toc');break;case'gesq':correT(-1);break;case'gdre':correT(1);break;case'meuf':{const c=C_(i);if(c.ocult||c.arribat!==null)fitxa(i);else{mira(i);hx('toc')}break}case'meus':alsMeus();break;case'veu':mira(i);s.mira0=1;hx('toc');b.outerHTML=`<img src="${im(C_(i))}" alt="">`;break;
   case'musica':s.so=s.so?0:1;b.innerHTML=ico(s.so?'musica':'mut');try{s.o.musica&&s.o.musica(!!s.so)}catch(e){}hx('toc');break;
@@ -61475,7 +61524,7 @@ function pas(){
  if(CROWB&&!SOX.B.Agent)SOX.B.Agent=[CROWB];
  if(!s){if(S)S=null;SOAR.cicScr.v=1e-4;if(!sil){calla();sil=calla()?0:1}SOX.It=.2;return}
  if(s!==S)nou(s);else if(s.D!==DD)nouD(s);const G=s.G,R=s.R,n=AC.currentTime;
- if(s.soC&&s.m3>0){s.cam=s.soC;s.soC=null;M.CICM.camera(s.cam);const b=s.el.querySelector('.cic-top .cam');if(b)b.textContent=t('cic.cam.'+s.cam)}
+ if(s.soC&&s.m3>0){s.cam=s.soC;s.soC=null;M.CICM.camera(s.cam)}
  // les ordres noves: d'un corredor, o de tot l'equip
  {const T=G.eq[G.meu].mon;let o=0;for(let i=0;i<T.length;i++){const m=s.D.man[T[i]];if(m!==man[i]){man[i]=m;if(m)o=1}}if((s.D.eman||0)>s.soE){s.soE=s.D.eman;o=1}if(o&&s.fase==='cursa')toca('ordre')}
  while(cua.length)toca(cua.shift());
