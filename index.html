@@ -2238,7 +2238,7 @@ const I18N_ES=/*ES-INICIO*/{
  "p3.set":"Vista del pueblo",
  "p3.v0":"Desde arriba",
  "p3.v3":"En 3D",
- "p3.note":"En 3D, arrastra un dedo para girar y usa dos para acercarte.",
+ "p3.note":"En 3D, un dedo mueve el mapa y dos lo giran y lo acercan.",
  "set.hora":"Día o noche",
  "set.horaNote":"En automático, el pueblo sigue su propio reloj, que solo avanza mientras juegas (un día son 12 minutos): de noche se encienden las farolas y los perros duermen.",
  "hora.auto":"Automático",
@@ -18342,7 +18342,7 @@ S.quadre=t=>{const now=performance.now(),dt=MIN(.05,(now-(ult||now))/1000);const
  const r=cvR;if(S.rk!==[r.left,r.top,RW,RH].join()){S.rk=[r.left,r.top,RW,RH].join();cv3.style.left=r.left+'px';cv3.style.top=r.top+'px';cv3.style.width=RW+'px';cv3.style.height=RH+'px'}
  // la càmera baixa a poc a poc de la vista de dalt a la de costat, i a l'inrevés
  S.k=cl(S.k+(go?1:-1)*dt/(reduce?.05:.95),0,1);if(!go&&S.k<=0){S.on=0;S.fora=now;cv3.style.display='none';cv.style.background='';document.body.classList.remove('p3d');return false}
- if(!yPtrs.size&&Math.abs(S.vy)>.01){S.yT+=S.vy*dt;S.vy*=Math.pow(.04,dt)}if(S.yT==null){S.yT=-.62;S.pT=P3V.pitch}const e=S.k*S.k*(3-2*S.k);S.yaw=S.yT*e;S.pit=lp(89.9,S.pT,e);if(S.yT>PI*2)S.yT-=S.k<1?0:PI*2;if(S.yT<-PI*2)S.yT+=S.k<1?0:PI*2;
+ llisca(dt);if(!yPtrs.size&&Math.abs(S.vy)>.01){S.yT+=S.vy*dt;S.vy*=Math.pow(.04,dt)}if(S.yT==null){S.yT=-.62;S.pT=P3V.pitch}const e=S.k*S.k*(3-2*S.k);S.yaw=S.yT*e;S.pit=lp(89.9,S.pT,e);if(S.yT>PI*2)S.yT-=S.k<1?0:PI*2;if(S.yT<-PI*2)S.yT+=S.k<1?0:PI*2;
  eixos();vista(90);const a0=performance.now();nota();const a1=performance.now();gentTick(dt);const a2=performance.now();
  const lliure=!(yPtrs.size)&&S.k>=1;terraTick(S.k<1?0:TER.job||lliure?2.5:0);const a3=performance.now();if(S.f%45===0){const k=geoSig();if(k!==geoK){geoK=k;S.gT=S.f}if(S.gT&&S.f-S.gT>=45&&!TER.job){S.gT=0;for(const c of CH.values())lliura(c);try{construeix();GEO++}catch(e){say(e)}}}
  dibuixa(dt);const a4=performance.now();damunt(t);const a5=performance.now();const M=S.M||(S.M={});const m=(k,v)=>{const q=M[k]||(M[k]=[0,0,0]);q[0]+=v;q[1]++;q[2]=MAX(q[2],v)};m('nota',a1-a0);m('gent',a2-a1);m('terra',a3-a2);m('dibuix',a4-a3);m('damunt',a5-a4);m('tot',a5-a0);
@@ -18356,10 +18356,13 @@ S.mon=(u,v)=>{const g=terra(u,v);if(!S.pk||S.cp<.15)return g;
  // i si toques una paret o una teulada, és aquella casa
  const k=S.cp/S.sp;let z=-1,r=null;for(const q of BX){for(let h=q.H*1.18;h>2;h-=6){if(h<=z)break;const X=g.x-F[0]*k*h,Y=g.y-F[2]*k*h,c=cap(X,Y,q,0);if(c){z=h;const m=COS(q.a),n=SIN(q.a),a=cl(c[0],-q.w/2+8,q.w/2-8),d=cl(c[1],-q.h/2+8,q.h/2-8);r={x:q.x+a*m-d*n,y:q.y+a*n+d*m};break}}}return r||g};
 S.scr=(x,y,h)=>{const p=pj(x,h||0,y,[0,0]);return toScreen(p[0],p[1])};S.pj=(p,X,Y)=>S.on?pj(p.x,0,p.y,[0,0]):[(p.x-X)*cam.s+RCX,(p.y-Y)*cam.s+RCY];
-// un dit fa girar; dos dits, acosten, giren i desplacen
+// un dit desplaça el mapa (el terra va enganxat al dit); dos dits acosten, giren (en rodó o de costat) i inclinen (amunt i avall)
 S.mou=e=>{const P=yPtrs.get(e.pointerId);if(!P)return true;P.t=performance.now();const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;
- if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()],m={x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2},an=Math.atan2(v[1].y-v[0].y,v[1].x-v[0].x),w0=terraC(yPinch.m.x,yPinch.m.y);if(yPinch.a!=null){let d=an-yPinch.a;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;S.yT+=d;S.yaw=S.yT;S.vy=0}yPinch.a=an;ycam.z=cl(yPinch.z0*hyp(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.28,3.2);cam.s=yardTS();eixos();const w1=terraC(m.x,m.y),x=w0.x-w1.x,y=w0.y-w1.y;cam.x+=x;cam.y+=y;ycam.x+=x;ycam.y+=y;yPinch.m=m;eixos();return true}
- if(!P.moved&&hyp(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved&&S.k>=1){const d=-dx*P3V.gira;S.yT+=d;S.pT=cl(S.pT+dy*.10,P3V.pmin,P3V.pmax);const n=performance.now(),q=MAX(.008,(n-(P.tt||n-16))/1000);P.tt=n;S.vy=lp(S.vy,cl(d/q,-7,7),.4)}return true};
+ if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()],m={x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2},an=Math.atan2(v[1].y-v[0].y,v[1].x-v[0].x),w0=terraC(yPinch.m.x,yPinch.m.y);if(yPinch.a!=null){let d=an-yPinch.a;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;S.yT+=d-(m.x-yPinch.m.x)*P3V.gira*.7;S.yaw=S.yT;S.vy=0;S.pT=cl(S.pT+(m.y-yPinch.m.y)*.2,P3V.pmin,P3V.pmax);S.pit=S.pT}S.px=S.py=0;for(const p of v)p.tt=0;yPinch.a=an;ycam.z=cl(yPinch.z0*hyp(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.28,3.2);cam.s=yardTS();eixos();const w1=terraC(yPinch.m.x,yPinch.m.y),x=w0.x-w1.x,y=w0.y-w1.y;cam.x+=x;cam.y+=y;ycam.x+=x;ycam.y+=y;yPinch.m=m;eixos();return true}
+ if(!P.moved&&hyp(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved&&S.k>=1){const w0=terraC(e.clientX-dx,e.clientY-dy),w1=terraC(e.clientX,e.clientY),n=performance.now(),q=MAX(.008,(n-(P.tt||n-16))/1000),ax=w0.x-w1.x,ay=w0.y-w1.y;P.tt=n;if(yardSel){yardSel=null;yardCard()}if(QM)QM.follow=false;mouT(ax,ay);S.px=lp(S.px||0,cl(ax/q,-2600,2600),.4);S.py=lp(S.py||0,cl(ay/q,-2600,2600),.4)}return true};
+const mouT=(x,y)=>{const c=YC(),x0=ycam.x,y0=ycam.y;ycam.x=cl(x0+x,XA-260-c.x,XB+260-c.x);ycam.y=cl(y0+y,YA-260-c.y,YB+260-c.y);cam.x+=ycam.x-x0;cam.y+=ycam.y-y0;eixos()};
+// deixat anar amb impuls, el mapa llisca i s'atura suau; amb un dit posat, no
+const llisca=dt=>{if(yPtrs.size){const n=performance.now();for(const p of yPtrs.values())if(!p.moved||n-(p.tt||0)>70)S.px=S.py=0;return}if(!S.px&&!S.py)return;if(hyp(S.px,S.py)<12||QM&&QM.follow||CAMLOOK){S.px=S.py=0;return}mouT(S.px*dt,S.py*dt);const k=Math.pow(.02,dt);S.px*=k;S.py*=k};
 const terraC=(x,y)=>{const c=toCanvas(x,y);return terra(c.u,c.v)};
 S.baixa=()=>{S.vy=0};
 S.posa=v=>{S.want=v?1:0;S.no=0;try{localStorage.setItem(K,S.want)}catch(e){}};S.vol=vol;S.info=()=>({...STAT,on:S.on,k:S.k,prep:S.prep,rajoles:TER.m.size,terraOk:TER.ok,err,qk:S.qk||1,ft:+(S.ft||0).toFixed(1),M:Object.fromEntries(Object.entries(S.M||{}).map(([k,q])=>[k,(q[0]/q[1]).toFixed(2)+'/'+q[2].toFixed(1)])),mb:Math.round(((TER.c?CP*CP*CN*CN*5.33:0)+[...TER.m.values()].reduce((a,t)=>a+t.px*t.px*5.33,0)+TS*TS*LAY.length*5.33+SZ*SZ*4+(cv3?cv3.width*cv3.height*4*6:0)+[...CH.values()].reduce((a,c)=>a+(c.mem||0),0))/1048576)});S.zero=()=>{S.M={}};
@@ -62252,6 +62255,7 @@ function finalFuga(G,S,T,c,r,q){const X=G.tac,C=G.C,R=G.R,k=R.clau,{D,up,r1,r2,f
 function beure(G,T){const X=G.tac,C=G.C,x=T.x;const dp=X.uc?X.uc.s0-X.g.hs:-1,abans=dp>900&&dp<4600;/* abans de l'última pujada, tothom amb els bidons plens */if(X.prog<.15||X.a()>(abans?.5:.12)*(.4+x.enc))return;const c=C[T.cap];
   if(c.bid===0&&c.aigua<.4&&sa(c))for(const j of T.obr){const b=C[j];if(b.gi===c.gi&&lliure(b)&&b.bid>0&&b.aigua>.3&&O(G,j,'dona',{id:T.cap}))return;}
   let n=0,ja=0;for(const j of T.mon){const b=C[j];if(b.cap==='bidons')ja=1;if(viu(b)&&b.gi===X.mi&&(abans?b.bid<2:b.bid<1&&b.aigua<.6))n++;}
+  let mb=0;for(const c of C)if(c.cap==='bidons'&&c.fase<2)mb++;if(mb>3)return;
   if(ja||n<2||X.D<3800||G.R._.up[ix(G.R,X.g.hs)]>300)return;let b=null;for(const j of T.obr){const q=C[j];if(q.cap==='segueix'&&j!==x.prot&&q.gi===X.mi&&q.energia>.25&&(!b||q.at.pla<b.at.pla))b=q;}
   if(b&&(!M.cotxe||!M.cotxe(G,b.id)))O(G,b.id,'bidons');}
 /* l'esprínter que pateix al port no es crema: es deixa anar amb un company i torna al pla */
@@ -65892,7 +65896,7 @@ return{CIC,CICM,CICP}}
 // ------- la cursa en línia (CICL): fins a 22 persones, un equip cadascú; els altres els porta la IA. La sala és a curses/{codi} -------
 // Pel servidor només hi passen les ordres: cada mòbil fa la cursa sencera i surt igual a tots (pantalla/src/12_net.js)
 const CICL=(()=>{let R=null,err='',env='';
-const VER='25956cd229',H=36e5,B=(k,n,x,c,no)=>`<button data-l="${k}" class="${c||''}" ${no?'disabled':''}>${n}${x?`<small>${x}</small>`:''}</button>`;
+const VER='64ead29a7c',H=36e5,B=(k,n,x,c,no)=>`<button data-l="${k}" class="${c||''}" ${no?'disabled':''}>${n}${x?`<small>${x}</small>`:''}</button>`;
 const C=()=>CICJ.peces().CIC,rutes=()=>C().rutes.concat((typeof CICPRO!=='undefined'&&CICPRO.reals?C().rutesPro||[]:[]).filter(r=>!/^(mon|gir\d|tomb\d|revolta\d)/.test(r.id))).filter(r=>C().ruta(r.id).clau!=='crono');
 const ara=()=>Date.now()+(R?R.off:0),viu=(u,s=20)=>{const p=R&&R.d.p&&R.d.p[u];return !!p&&ara()-p.t<s*1e3},gent=s=>Object.keys(R.d.p||{}).filter(u=>viu(u,s)).sort(),nomDe=u=>{const p=R.d.p&&R.d.p[u];return cleanName(p&&p.n)||'·'};
 const eqs=()=>{const o={},q=R.d.eq||{};for(const e in q)if(q[e]!=null)o[e]=q[e];return o},meu=()=>{const q=eqs();for(const e in q)if(q[e]===R.me)return+e;return-1};
