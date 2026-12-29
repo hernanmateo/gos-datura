@@ -60780,7 +60780,7 @@ function prepara(G){const R=G.R,C=G.C,X=G.tac={pes:new Float32Array(G.eq.length)
   const f=NOTA[R.clau];X.nota=C.map(c=>f(c.at));X.w0=C.map(c=>Math.exp((X.nota[c.id]-60)/7));X.sort=(X.a()+X.a()-1)*(R.clau==='esprint'?.85:.55); // el que ningú no sap d'aquesta fuga: tots s'hi equivoquen cap al mateix costat
   X.uc=R.claus.length?R.claus[R.claus.length-1]:null;
   X.gen=G.gen&&!G.gen.every(t=>t===G.gen[0])?G.gen:null;X.ord=X.gen?C.map(c=>c.id).filter(i=>!C[i].fora).sort((a,b)=>X.gen[a]-X.gen[b]):[];X.rg=new Int16Array(G.nC).fill(99);X.ord.forEach((i,k)=>X.rg[i]=k);
-  const et=G.clas;X.queda=et&&et.n?et.n-et.et-1:X.gen?1:0;X.pts=et&&et.pts&&et.et?et.pts:null;
+  const et=G.clas;X.queda=et&&et.n?et.n-et.et-1:X.gen?1:0;X.pts=et&&et.pts&&et.et?et.pts:null;X.prim=!!(et&&et.n>1&&!et.et);/* primera etapa: qui guanya s'emporta també la general i els punts */X.pols=0;
   const niv=G.nivell==null?null:G.nivell;
   for(const T of G.eq){const a=X.a,h=hash(T.nom);T.x={of:(h%1000)/1000,enc:cl((niv==null?T.nivell||0:mix(niv,T.nivell==null?niv:T.nivell,.5))/3.1,0,1),esf:3,n:0,t0:-99,motiu:'',tEv:-99,con:0,pac:1,pausa:0,tI:-1,on:false,vent:0,envia:0,tF:6+a()*30,tCap:0,dav:0,port:0,sprT:0,gana:a(),res:{}};
     const x=T.x;x.err=(a()+a()-1)*mix(.6,.1,x.enc);x.ret=mix(38,4,x.enc)*(.6+.8*a());x.nota=X.nota;plaInicial(G,T);}
@@ -60810,9 +60810,9 @@ function plaInicial(G,T){const C=G.C,X=G.tac,v=T.mon.filter(i=>!C[i].fora),n=X.n
     if(G.R.clau==='esprint'&&lla!=null&&T.cap===T.spr&&C[lla].prot<0)M.protector(G,lla,T.spr);}}
 // bo per a una fuga, i que no faci por a la general (si no, no el deixaran marxar)
 const vF=(G,i)=>{const c=G.C[i],X=G.tac;return X.vf[i]+X.nota[i]*.25+(c.car==='atacant'?7:0)+(c.geni||0)*8+(ESTIL.on&&G.R.clau!=='coll'?cl((c.at.crono-68)*.35,0,7):0)+(c.vm?25:0)+sens(G,i)*1.4+(X.gen?cl(X.gen[i]/12,0,14):0);};
-function tria(G,T){const X=G.tac,R=G.R,k=R.clau,x=T.x,g=X.gen,rg=g?X.rg[x.gl]:99,of=x.of;
+function tria(G,T){const X=G.tac,R=G.R,k=R.clau,x=T.x,g=X.gen,rg=g?X.rg[x.gl]:99,of=x.of+cl(sens(G,T.cap)*.07,-.3,.3);/* amb el líder fi s'atreveixen més; si el veuen fluix, menys */
   if(R.crono)return'crono';if(rg===0)return'mallot';
-  if(k==='esprint')return T.rk<3?'esprint':g&&rg<5?'control':'fuga';
+  if(k==='esprint')return T.rk<(X.prim?6:3)?'esprint':g&&rg<5?'control':'fuga';
   if(k==='coll'){if(g&&rg>18&&T.rk>2)return'etapa';return T.rk<2?(of>.45?'endurir':'port'):T.rk<5||g&&rg<6?'port':'fuga';}
   if(T.rk<2)return of>.6?'endurir':'control';if(T.rk<4)return of>.55?'endurir':'control';return g&&rg<4?'control':g?'etapa':'fuga';}
 const ENV={fuga:2,etapa:2,port:.6,endurir:.7,control:.35,esprint:0,mallot:0,salva:1,crono:0};
@@ -60823,6 +60823,9 @@ const pic=(X,i,c)=>X.nota[i]+Math.min(0,c.energia-X.E)*45+(c.energia-.4)*4;
 function ideal(G,D){const k=CACA[G.R.clau]||CACA.esprint,X=G.tac;let c0=k.c0;let Dc=k.Dc;
   if(k.m&&X.uc){Dc=G.R.L-X.uc.s0;c0=k.m*Math.min(D,Dc);}
   return Math.max(0,c0*cl(D/Math.max(600,Dc),0,1)+k.k*Math.max(0,D-Dc)/1000);}
+/* com es veuen els que manen: >0 volen cursa dura, <0 la volen adormir perquè el líder arribi amb forces. Canvia a poc a poc */
+function pols(G){const X=G.tac,C=G.C;let s=0,w=0;for(const T of G.eq){if(T.id===G.meu&&!G.auto)continue;const i=X.gen&&X.rg[T.x.gl]<6?T.x.gl:T.cap,c=C[i];if(!viu(c)||c.gi!==X.mi)continue;const q=X.gen&&X.rg[i]<6?1-X.rg[i]*.12:T.rk<6?.8-T.rk*.11:0;if(q<=0)continue;
+    const z=sens(G,i);s+=q*cl((Math.abs(z)<2?0:z/4)+Math.min(0,c.energia-X.E+.03)*3,-1,1);w+=q;}X.pols+=((w>.3?s/w:0)-X.pols)*.03;}
 function mira(G){const X=G.tac,C=G.C,R=G.R;if(!G.main)return;
   // el grup de referència: el gran grup, o el dels favorits si s'ha partit i els bons són davant
   const pes=X.pes;let mg=0;pes.fill(0);for(let i=0;i<G.ng;i++)if(G.g[i]===G.main)mg=i;for(let i=0;i<G.nC;i++){const c=C[i];if(viu(c)&&c.gi>=0&&c.gi<8)pes[c.gi]+=X.w0[i];}
@@ -60836,7 +60839,7 @@ function mira(G){const X=G.tac,C=G.C,R=G.R;if(!G.main)return;
   // perill: pot arribar? compta l'avantatge, els km, les forces que els queden i quants són a relleus
   // qui hi va: a un gran corredor no se li deixa el mateix marge
   if(X.n&&(nova||!X.qui)){let m=0;for(const i of X.dav)m=Math.max(m,importancia(G,i));X.gros=m;X.qui=cl(1.1-.85*m,.18,1.06);}else if(!X.n){X.qui=1;X.gros=0;}
-  X.ideal=ideal(G,D);const col=X.n<2?.72:X.n<3?.86:X.n<9?1:R.clau==='esprint'?1.08:.92,id=X.ideal*(1+cl((X.E-X.EF)*1.6,-.3,.45))/col*X.qui;X.idF=id*(R.clau==='esprint'?.65:X.gen?1:.85);/* dia d'esprint o clàssica: es controla abans */
+  X.ideal=ideal(G,D);const col=X.n<2?.72:X.n<3?.86:X.n<9?1:R.clau==='esprint'?1.08:.92,id=X.ideal*(1+cl((X.E-X.EF)*1.6,-.3,.45))/col*X.qui;X.idF=id*(R.clau==='esprint'?X.prim?.55:.65:X.gen||X.prim?1:.85);/* dia d'esprint o clàssica: es controla abans */
   X.p=X.n?1/(1+Math.exp(-(X.gap-id)/(3+.16*id))):0;
   // qui guanyaria si s'ajunten, i qui si arriba la fuga (tant per u de cada equip)
   const E=G.eq,t=X.tog,f=X.fug;let st=0,sf=0;for(let k=0;k<E.length;k++){t[k]=f[k]=0;for(const i of E[k].mon){const c=C[i];if(!sa(c)||c.gi<0)continue;const e=Math.exp((pic(X,i,c)-60)/3.6);if(c.gi<=mi)t[k]+=c.gi<mi?e*.6:e;if(c.gi<mi){f[k]+=Math.exp((pic(X,i,c)-60)/6);}}st+=t[k];sf+=f[k];}
@@ -60850,7 +60853,7 @@ function interes(G,T,mi){const X=G.tac,C=G.C,x=T.x,k=T.id;x.mot='etapa';x.marge=
   let mill=0;for(const i of T.mon){const c=C[i];if(viu(c)&&c.gi>=0&&c.gi<mi)x.nd++;}
   let I=cl((X.tog[k]-X.fug[k]*.9-.07)/.2,0,1);if(T.x.of<.4)I*=1.1;if(x.nd)I=Math.max(0,I-.55-X.fug[k]);
   // dia d'esprint: l'equip que porta un esprintador se la juga a l'arribada junts; tenir algú davant no l'eximeix de caçar
-  x.spr=0;if(G.R.clau==='esprint'&&X.sq[k]>.45&&sa(C[T.spr])&&C[T.spr].gi>=mi&&(!x.nd||T.rk<3)){x.spr=1;I=Math.max(I,cl(X.sq[k]*.7,.25,.7)-(x.nd?.2+X.fug[k]:0));}
+  x.spr=0;if(G.R.clau==='esprint'&&X.sq[k]>(X.prim?.22:.45)&&sa(C[T.spr])&&C[T.spr].gi>=mi&&(!x.nd||T.rk<3)){x.spr=1;I=Math.max(I,cl(X.sq[k]*(X.prim?.95:.7),.25,X.prim?.9:.7)-(x.nd?.2+X.fug[k]:0));}
   if(ESTIL.on&&G.R.clau!=='esprint'&&G.R.clau!=='coll'&&X.prog>.4&&!x.nd){const s=C[T.cap].gi>=mi?C[T.cap]:null,e=s?estilDe(G,s.id):0;if(s&&sa(s)&&e<-ESTIL.llindar&&T.rk<8&&s.energia>X.E-.08)I=Math.max(I,cl(-e*.8,.2,.6));}
   // un dels grans se'n va de lluny: això ho han de tancar entre tots els que hi tenen algú per guanyar
   if(X.gros>.7&&!x.nd&&X.tog[k]>.03)I=Math.max(I,cl((X.gros-.5)*1.6,0,1)*cl(.35+X.tog[k]*3,0,1));
@@ -60861,6 +60864,7 @@ function interes(G,T,mi){const X=G.tac,C=G.C,x=T.x,k=T.id;x.mot='etapa';x.marge=
     if(am>I){I=am;x.mot=r===0?'mallot':'podi';}
     if(r===0&&I<.22){I=.22;x.mot='mallot';} // qui porta el mallot sempre posa un mínim d'ordre
   }
+  if(x.mot==='etapa'&&T.pla.id==='salva')I*=.45;
   return cl(I,0,1.8);}
 
 /* ───────── feina: qui i quants ───────── */
@@ -60898,7 +60902,7 @@ function equip(G,T){
   if(bo&&dins(cap)){if(vol&&(cap.cap==='segueix'||cap.cap==='estalvia')&&cap.posG>.22||!vol&&prog>.5&&up<60&&(cap.cap==='segueix')&&cap.posG>.38){O(G,T.cap,'posicio',{lloc:.05+.02*T.rk});x.port=G.t;}else if(cap.cap==='posicio'&&(up>80||!vol&&G.t-x.port>25))O(G,T.cap,'segueix',{esf:3});
     if(D<4800&&k!=='coll'&&cap.base>.12)cap.base=.1;}
   // un home de la general mai a la cua: allà es gasta més i es queda tallat
-  const gc=x.gl>=0&&X.rg[x.gl]<8?C[x.gl]:null;if(gc&&sa(gc)&&dins(gc)&&gc.id!==T.spr){if(gc.cap==='segueix'&&gc.posG>.42&&up<60)O(G,gc.id,'posicio',{lloc:.16+.012*X.rg[x.gl]}),x.gcT=G.t;else if(gc.cap==='posicio'&&(up>80||gc.posG<.3&&!vol&&G.t-(x.gcT||0)>20))O(G,gc.id,'segueix',{esf:3});if(gc.base>.2)gc.base=.18;}
+  const gc=x.gl>=0&&X.rg[x.gl]<8?C[x.gl]:null;if(gc&&sa(gc)&&dins(gc)&&gc.id!==T.spr){if(gc.cap==='segueix'&&gc.posG>.42&&up<60)O(G,gc.id,'posicio',{lloc:X.rg[x.gl]?.12+.012*X.rg[x.gl]:.07}),x.gcT=G.t;else if(gc.cap==='posicio'&&(up>80||gc.posG<.3&&!vol&&G.t-(x.gcT||0)>20))O(G,gc.id,'segueix',{esf:3});if(gc.base>.2)gc.base=.18;}
   if(esp&&D<5200&&T.spr!==T.cap&&dins(C[T.spr])&&C[T.spr].base>.22)C[T.spr].base=.2;
   esprinter(G,T,up);
   // ── ve un tros obert: tothom vol ser davant abans que comenci. Els millors equips hi porten el cap
@@ -60921,8 +60925,24 @@ function equip(G,T){
   if(T.pla.id==='endurir'&&prog>.4&&(k==='puig'||k==='mur'||k==='coll')&&up>120&&!x.nd&&!X.p){treballa(G,T,1+(x.of>.7),4,'port','tempo');return;}
   // etapa reina: els que hi tenen cap s'hi posen ja al penúltim port, hi hagi fuga o no; els pesats hi deixen les cames
   if((k==='coll'&&prog>.38&&up>150||k==='mur'&&prog>.6&&up>100&&PORT.mur)&&PORT.abans&&(!X.n||X.p>.4||k==='mur')&&bo&&dins(cap)&&!(x.nd&&X.fug[T.id]>.35)&&(T.pla.id==='endurir'||T.rk<2||T.pla.id==='mallot'&&k!=='mur')&&!(X.treva>G.t)&&sens(G,T.cap)>-3){if(treballa(G,T,T.pla.id==='endurir'?2:1,PORT.abans,'port','tempo'))return;}
+  if(punxeurs(G,T,k,up,prog))return;
+  if(T.pla.id==='mallot'&&prog>.05&&!x.nd&&!(X.treva>G.t)&&bo){for(const j of T.obr){const c=C[j];if(dins(c)&&c.base>.2&&c.energia>.2)c.base=.08+.03*(j%4);}
+    const n0=X.fan-(x.ara||0);if(n0<.6&&(up<90||k!=='coll')&&D>1500&&(!X.n||X.gap<X.idF)&&perill(x,X)<.1&&sens(G,x.gl)>-4){x.obj='control';if(treballa(G,T,1,sens(G,x.gl)<=-2?2:3,'mallot'))return;}}
   caca(G,T);
 }
+/* final ràpid amb costes pel mig: qui té un home que puja millor que els velocistes hi estreny perquè es despengin;
+   i si han quedat enrere, no els deixa tornar */
+function punxeurs(G,T,k,up,prog){const X=G.tac,C=G.C,x=T.x;if(k!=='esprint'&&k!=='puig'||X.treva>G.t||x.nd)return false;
+  if(!X.vel){X.vel=C.filter(viu).sort((a,b)=>b.at.esprint-a.at.esprint).slice(0,5).map(c=>c.id);const q=X.vel.map(i=>C[i]),e=q[2].at.esprint-3,t=q.reduce((p,c)=>p+c.at.turo,0)/q.length+7;
+    X.pun=G.eq.map(T=>({T,c:T.mon.map(i=>C[i]).filter(c=>viu(c)&&c.at.esprint<e&&c.at.turo>t).sort((a,b)=>b.at.turo+b.at.esprint-a.at.turo-a.at.esprint)[0]})).filter(q=>q.c&&!T_vel(X,q.T)).sort((a,b)=>b.c.at.turo+b.c.at.esprint+sens(G,b.c.id)-a.c.at.turo-a.c.at.esprint-sens(G,a.c.id)).slice(0,4);}
+  const jo=X.pun.find(q=>q.T===T);if(!jo||prog<.28||prog>.94||!sa(jo.c)||jo.c.gi!==X.mi||sens(G,jo.c.id)<=-3)return false;
+  const dav=X.vel.filter(i=>viu(C[i])&&C[i].gi===X.mi).length,dar=X.vel.filter(i=>viu(C[i])&&C[i].gi>X.mi&&X.g.hs-C[i]._s<900).length;
+  if(up>70&&dav){if(!X.punA||G.t-X.punA>60){X.punA=G.t;ev(G,'endureix',{eq:T.id,id:jo.c.id});}x.punT=G.t+12;return treballa(G,T,2,5,'port','tempo')>0;}
+  if(x.punT>G.t&&dav)return treballa(G,T,2,5,'port','tempo')>0;
+  if(dar>=2&&dav<=2)return treballa(G,T,2,4,'tallat')>0;return false;}
+const T_vel=(X,T)=>T.mon.some(i=>i===X.vel[0]||i===X.vel[1]||i===X.vel[2]);
+// 0 = la fuga no amenaça el mallot; 1 = ja l'està perdent
+const perill=(x,X)=>X.n&&x.marge<1e8?cl((35-(x.marge-X.gap))/45,0,1):0;
 const finalD=(k,X)=>k==='esprint'?2700:k==='llambordes'||k==='puig'?2700:k==='mur'?2300:X.uc?X.uc.s1-X.uc.s0+150+Math.max(0,X.R-X.uc.s1):3000;
 
 /* control i caça: quant es deixa, quants hi treballen i a quin ritme */
@@ -60948,7 +60968,8 @@ function caca(G,T){const X=G.tac,x=T.x,D=X.D,prog=X.prog,I=X.I[T.id]*x.pac;x.obj
     const just=X.fan*part;if(x.con>1&&x.con>just*1.7+.4&&tot-X.I[T.id]>.35&&X.I[T.id]<1.1&&D>3500&&prog>.25)x.pac-=.05*(.5+x.gana);else x.pac=Math.min(1,x.pac+.04);
     if(x.pac<.55){x.pac=.85;x.pausa=G.t+16+18*x.gana;atura(G,T,'escaqueig');return;}}
   // el mallot es defensa amb els rodadors i al pla: pujant, qui tira davant cansa el seu propi líder i es queda sense gent per al final
-  if(x.mot==='mallot'&&G.R.clau!=='esprint'){n=Math.min(n,2);x.esf=Math.min(x.esf,4);if(G.R._.up[ix(G.R,X.g.hs)]>90||D<3500){atura(G,T,'mallot');return;}}
+  {/* com més a prop de perdre el mallot, més gent i més fort: és feina seva */const pe=perill(x,X);if(x.mot==='mallot'&&pe>0){n=Math.max(n,1+Math.round(pe*3));x.esf=Math.max(x.esf,Math.round(3+pe*2));}
+  if(x.mot==='mallot'&&G.R.clau!=='esprint'){n=Math.min(n,2+Math.round(pe*2));x.esf=Math.min(x.esf,4+Math.round(pe));if(pe<.35&&(G.R._.up[ix(G.R,X.g.hs)]>90||D<3500)){atura(G,T,'mallot');return;}}}
   if(n<1&&x.n&&ur>(x.spr?-.45:-.95)&&(ur>-.5||G.t-x.t0<40))n=1;if(!x.n&&ur<-.5&&x.mot!=='mallot')n=0;if(n<1){atura(G,T);return;}treballa(G,T,n,suau(G,T,x.esf),x.mot);}
 
 // qui es posa al davant sense tirar, per fer nosa a la caça
@@ -60956,6 +60977,7 @@ const C_=(G,T)=>{let b=null;for(const j of T.obr){const c=G.C[j];if(j===T.x.prot
 /* el cap d'avui encara és el bon cap? */
 function revisa(G,T){const X=G.tac,C=G.C,x=T.x,c=C[T.cap];if(G.t<x.tCap)return;x.tCap=G.t+14;
   const mi=X.mi,D=X.D,perd=c.fora||viu(c)&&c.gi>mi&&(X.gen==null||T.pla.id!=='mallot')&&(X.g.hs-c._s>600||D<2500||X.g.hs-c._s>200&&c.energia<X.E-.12),sense=viu(c)&&(X.prog>.45&&c.energia<X.E-mix(.2,.1,x.enc)||X.prog>.2&&sens(G,T.cap)<=-3&&T.pla.id!=='mallot');
+  if(!perd&&!sense&&!x.puja_&&X.prog>.35&&X.prog<.7&&T.rk<5&&(T.pla.id==='control'||T.pla.id==='port')&&G.R.clau!=='esprint'&&sens(G,T.cap)>=2&&c.energia>=X.E-.02&&c.gi===mi){x.puja_=1;pla(G,T,'endurir','cames');}
   if(!(perd||sense))return;let b=-1,m=-1e9;for(const i of T.mon){const q=C[i];if(!sa(q)||q.gi<0||q.gi>mi||i===T.cap)continue;const v=pic(X,i,q)+sens(G,i)*.9;if(v>m){m=v;b=i;}}
   if(b<0||!perd&&m<pic(X,T.cap,c)+sens(G,T.cap)*.9+3)return;const v=T.cap;T.cap=b;if(T.papers){T.papers[b]='cap';T.papers[v]='gre';}T.obr=T.obr.filter(i=>i!==b);if(!T.obr.includes(v)&&v!==T.lid&&v!==T.spr)T.obr.push(v);if(T.seg===b)T.seg=v;
   if(C[b].cap==='protegeix'||C[b].prot>=0)M.protector&&M.protector(G,b,-1);if(x.prot!=null&&x.prot!==b&&viu(C[x.prot])&&(!X.gen||X.rg[v]>8)){M.protector(G,x.prot,-1);M.protector(G,x.prot,b);}
@@ -61146,7 +61168,7 @@ function resposta(G,T,cap,bo,up){const X=G.tac,C=G.C,x=T.x,R=G.R,k=R.clau,mi=X.m
     for(const i of T.mon){const c=C[i];if(i===jo.id||i===x.prot||i===T.spr&&k==='esprint'||!pot(c)||c.energia<.16)continue;const v=nec*dist(c)*cl(.3+c.punxa*.6,0,1)*cl(.62+(c.at.acc+(puja?c.at.munt:c.at.pla)-X.vTop*1.6)/70,.3,1)*(i===T.seg?1.1:1)*(1.15-.55*fD);if(v>vS){vS=v;s=c;}}
     // amb rivals a roda ja n'hi ha prou: que tirin ells
     vS*=1-fr;
-    if(q.n>2){vL*=.22;vS*=.2;}else if(q.n>1){vL*=.42;vS*=.4;}
+    const meu=rival&&X.rg[x.gl]<3&&X.rg[q.id]<4&&jo.id===x.gl;/* els que es disputen el mallot no es deixen anar */if(meu)vL*=1.5;if(q.n>2){vL*=meu?.8:.22;vS*=.2;}else if(q.n>1){vL*=meu?.9:.42;vS*=.4;}
     if(vL>.075*ll2&&vL>=vS){if(seca(G,T,jo.id,q,'lider'))return;}
     if(vS>.065*ll2&&s){if(seca(G,T,s.id,q,'gregari'))return;}
     if(nec>.18&&D>900&&!x.nd){x.fre=G.t+26;return;} // ningú no hi arriba: l'equip al davant
@@ -61244,7 +61266,7 @@ function tactica(G,prep){if(!M)M=CIC;if(!G.tac)prepara(G);if(prep)return;const n
   const pt=Math.max(1,Math.min(5,Math.floor(40/G.eq.length)));/* tots els equips pensen un cop cada dos segons, en siguin 8 o 22 */if(G.R.crono){const k=n%40;if(k%pt===0&&k/pt<G.eq.length)crono(G,G.eq[k/pt]);return;}
   if(n%20===3)mira(G);if(n%20===13&&X.v&&C0(G,X)&&X.n)fugues(G);if(n%10===7&&X.v&&C0(G,X)){vigila(G);pugen(G);}const k=n%40;if(k%pt!==0||k/pt>=G.eq.length||!G.main)return;
   if(k===0){ // ritme del gran grup quan ningú no hi treballa
-    const g=G.main,D=G.R.L-g.hs,p=G.R._.p[ix(G.R,g.hs)]>.02?1.18:1;G.ritme0=(G.t<40?.85:X.treva>G.t?.5:G.t-G.ultAtac<14&&D>5000?.6:G.B.n>0?(G.B.gap<25?.6:.72):.8)*p;if(D<3000)G.ritme0=(D<1300?1.12:1)*Math.min(1.1,p);}
+    const g=G.main,D=G.R.L-g.hs,p=G.R._.p[ix(G.R,g.hs)]>.02?1.18:1;G.ritme0=(G.t<40?.85:X.treva>G.t?.5:G.t-G.ultAtac<14&&D>5000?.6:G.B.n>0?(G.B.gap<25?.6:.72):.8)*p;if(D<3000)G.ritme0=(D<1300?1.12:1)*Math.min(1.1,p);else if(X.v){pols(G);G.ritme0*=1+cl(X.pols*.3,-.14,.1);}}
   if(!X.v)return;const q=C0(G,X);if(!q)return;equip(G,G.eq[k/pt]);}
 tactica.motor=m=>{M=m;};tactica.equip=(G,k)=>{if(!G.tac)tactica(G,1);if(!G.tac.v)mira(G);if(!C0(G,G.tac))return;const a=G.auto;G.auto=true;equip(G,G.eq[k]);G.auto=a;};tactica.CACA=CACA;tactica.ESTIL=ESTIL;tactica.estilDe=estilDe;tactica.PORT=PORT;
 return tactica;})();
