@@ -2238,7 +2238,7 @@ const I18N_ES=/*ES-INICIO*/{
  "p3.set":"Vista del pueblo",
  "p3.v0":"Desde arriba",
  "p3.v3":"En 3D",
- "p3.note":"En 3D, un dedo mueve el mapa y dos lo giran y lo acercan.",
+ "p3.note":"En 3D, un dedo mueve el mapa y dos lo giran y lo acercan. El botón de abajo a la derecha cambia de vista.",
  "set.hora":"Día o noche",
  "set.horaNote":"En automático, el pueblo sigue su propio reloj, que solo avanza mientras juegas (un día son 12 minutos): de noche se encienden las farolas y los perros duermen.",
  "hora.auto":"Automático",
@@ -17928,7 +17928,7 @@ const OMV={on:1,al:.48,gir:74,llarg:1,max:2.1,pas:20,fosa:3,nuv:.45,plu:.22,neu:
 // ================= EL POBLE EN RELLEU: el mateix poble viu, vist de costat i amb gir de 360 graus =================
 // No té cap lògica pròpia: dibuixa el que ja hi ha (QM, NPCS, HOUSES, VZ, obs, llums, estació, hora, neu) i torna els tocs al mapa de sempre.
 // Món: X = x del mapa, Z = y del mapa, Y = amunt. A 90 graus d'inclinació es veu exactament com des de dalt: per això el pas d'una vista a l'altra és seguit.
-const P3V={mod:1,def:0,pitch:36,pmin:28,pmax:58,alt:1.5,pend:.56,rafec:7,gent:27,ombra:.6,nit:.74,llum:1.15,copa:1,tapa:1,ground:1.6,rajoles:14,figures:34,dp:2,neu:1,fum:1,gira:.0085};
+const P3V={mod:1,def:0,pitch:36,pmin:28,pmax:58,alt:1.5,pend:.56,rafec:7,gent:27,ombra:.6,nit:.74,llum:1.15,copa:1,tapa:1,ground:1.6,rajoles:14,figures:34,dp:2,neu:1,fum:1,gira:.0085,temps:1.1,boto:1};
 var P3=(()=>{
 const S={on:0,bk:0,rec:0,ov:0,pk:0,k:0,yaw:0,pit:90,vy:0,want:0,W:0,H:0},SIN=Math.sin,COS=Math.cos,PI=Math.PI,hyp=Math.hypot,MIN=Math.min,MAX=Math.max,lp=(a,b,k)=>a+(b-a)*k,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const hex=h=>{if(!h)return [.7,.7,.7];if(h[0]!=='#'){const m=(h.match(/[\d.]+/g)||[180,180,180]).map(Number);return [m[0]/255,m[1]/255,m[2]/255]}if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const v=parseInt(h.slice(1),16);return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]};
@@ -18317,32 +18317,36 @@ function damunt(t){const g=ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.wi
  try{const k=wxNow().k;if(!reduce&&(k==='pluja'||k==='tempesta'||k==='neu')&&!VIS){const n=k==='neu'?110:130;g.lineWidth=1.2;g.strokeStyle='rgba(206,220,238,.42)';g.fillStyle='rgba(255,255,255,.86)';g.beginPath();for(let i=0;i<n;i++){const a=(i*97.13)%1,u=((i*53.7+(k==='neu'?SIN(t*.8+i)*14:0))%RW+RW)%RW,v=((i*131.9+t*(k==='neu'?46+i%5*12:760))%(RH+30))-15;if(k==='neu'){const r=1+i%3*.7;g.moveTo(u+r,v);g.arc(u,v,r,0,TAU)}else{g.moveTo(u,v);g.lineTo(u-3,v+13)}}k==='neu'?g.fill():g.stroke()}if(k==='boira'){g.fillStyle='rgba(225,228,232,.26)';g.fillRect(0,0,RW,RH)}}catch(e){}
  if(S.nit<.6)g.drawImage(lightBase(),0,0,RW,RH);g.setTransform(D,0,0,D,0,0);try{p3Fletxa(t,cam.x+cam.ox,cam.y+cam.oy)}catch(e){say(e)}}
 // ================= ENTRAR I SORTIR =================
-function obre(cx){if(gl&&!gl.isContextLost())return true;try{cv3=cx||document.createElement('canvas');if(!cx){cv3.id='c3d';cv3.setAttribute('aria-hidden','true');cv3.style.cssText='position:fixed;pointer-events:none;display:none';cv.parentNode.insertBefore(cv3,cv)}gl=cv3.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});if(!gl)throw new Error('sense WebGL2');cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();plega(1)});
-  PR={s:prog(VS0,FS0),so:prog(VSO,FSO),f:prog(VSF,FSF),fo:prog(VSF,FSFO),g:prog(VSG,FSG),w:prog(VSW,FSW),q:prog(VSQ,FSQ)};textures();
+function obre(cx){const g=obreG(cx);let r;do r=g.next();while(!r.done);return r.value}
+function* obreG(cx){if(gl&&!gl.isContextLost())return true;try{cv3=cx||document.createElement('canvas');if(!cx){cv3.id='c3d';cv3.setAttribute('aria-hidden','true');cv3.style.cssText='position:fixed;pointer-events:none;display:none';cv.parentNode.insertBefore(cv3,cv)}gl=cv3.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});if(!gl)throw new Error('sense WebGL2');cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();plega(1)});
+  yield;PR={};for(const [k,v,f] of [['s',VS0,FS0],['so',VSO,FSO],['f',VSF,FSF],['fo',VSF,FSFO],['g',VSG,FSG],['w',VSW,FSW],['q',VSQ,FSQ]]){PR[k]=prog(v,f);yield}textures();yield;
   TX.sh=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,TX.sh);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SZ,SZ);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);TX.fs=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,TX.fs);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,TX.sh,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  TX.LM=tex(LMP,LMP,0);TX.lc=gaCv(LMP,LMP);S.lmOn=null;const quadv=(a)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v};TX.q01=quadv([0,0,1,0,0,1,1,1]);TX.qv=quadv([-1,-1,1,-1,-1,1,1,1]);TX.qi=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,TX.qi);for(let i=0;i<3;i++){gl.enableVertexAttribArray(5+i);gl.vertexAttribPointer(5+i,4,gl.FLOAT,false,48,i*16);gl.vertexAttribDivisor(5+i,1)}gl.bindVertexArray(null);tauArbres();
+  TX.LM=tex(LMP,LMP,0);TX.lc=gaCv(LMP,LMP);S.lmOn=null;const quadv=(a)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v};TX.q01=quadv([0,0,1,0,0,1,1,1]);TX.qv=quadv([-1,-1,1,-1,-1,1,1,1]);TX.qi=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,TX.qi);for(let i=0;i<3;i++){gl.enableVertexAttribArray(5+i);gl.vertexAttribPointer(5+i,4,gl.FLOAT,false,48,i*16);gl.vertexAttribDivisor(5+i,1)}gl.bindVertexArray(null);yield;tauArbres();yield;
   try{E=ATLN.engine(gl,{shadow:16})}catch(e){say(e);E=null}TER={m:new Map(),c:null,job:null,ver:'',bc:null,ms:[]};S.shK='';geoK='';return true}catch(e){say(e);plega(1);S.no=1;return false}}
-function plega(mort){if(cv3){try{if(E)E.free()}catch(e){}try{const x=gl&&gl.getExtension('WEBGL_lose_context');if(x&&!mort)x.loseContext()}catch(e){}cv3.remove();cv3.width=cv3.height=1}if(TER.bc)cvFree(TER.bc);if(TX.lc)cvFree(TX.lc);for(const n in ARTC)if(n.endsWith('~3'))artDel(n);cv3=null;gl=null;E=null;TX={};PR={};CH=new Map();ARB=[];TM={};OBJ={};WTR=null;FIG.clear();PREP.clear();RV.clear();TER={m:new Map(),c:null,job:null,ver:'',bc:null,ms:[]};S.on=0;S.k=0;S.prep=0;cv.style.background='';document.body.classList.remove('p3d')}
+function plega(mort){S.ob=null;if(cv3){try{if(E)E.free()}catch(e){}try{const x=gl&&gl.getExtension('WEBGL_lose_context');if(x&&!mort)x.loseContext()}catch(e){}cv3.remove();cv3.width=cv3.height=1}if(TER.bc)cvFree(TER.bc);if(TX.lc)cvFree(TX.lc);for(const n in ARTC)if(n.endsWith('~3'))artDel(n);cv3=null;gl=null;E=null;TX={};PR={};CH=new Map();ARB=[];TM={};OBJ={};WTR=null;FIG.clear();PREP.clear();RV.clear();TER={m:new Map(),c:null,job:null,ver:'',bc:null,ms:[]};S.on=0;S.k=0;S.prep=0;cv.style.background='';document.body.classList.remove('p3d')}
 // quan el 3D no toca (jocs, interiors, escenes especials) es torna sol a la vista de dalt
-const pot=()=>!S.vz&&vol()&&!S.no&&yardOn&&yardFull&&L&&L.casa&&!DRONE&&!BFM&&!FNL&&!ASM&&!ADMSNAP&&!UPFX&&!TIO&&!(NFE&&NFE.world)&&!VW&&!TUR3()&&!reveal();
+const pot=()=>vol()&&pot0(),calent=()=>S.want!=null&&BATQ.k<1&&pot0();S.pot=()=>pot0();
+const pot0=()=>!S.vz&&!S.no&&yardOn&&yardFull&&L&&L.casa&&!DRONE&&!BFM&&!FNL&&!ASM&&!ADMSNAP&&!UPFX&&!TIO&&!(NFE&&NFE.world)&&!VW&&!TUR3()&&!reveal();
 const TUR3=()=>false,reveal=()=>false;
 const geoSig=()=>[rvN,HOUSES.length,obs.length,walls.length,VLAMPS.length,VBANCS.length,hivern()?1:0,L.season,river?1:0,typeof VSEED!=='undefined'?VSEED:0,L.name||''].join();
 let ult=0;
 // cada fotograma, en comptes del dibuix de sempre. Torna cert si se n'ha encarregat
-S.quadre=t=>{const now=performance.now(),dt=MIN(.05,(now-(ult||now))/1000);const go=pot();if(!go&&!S.on){if(gl&&now-(S.fora||now)>20000)plega();ult=now;return false}
- ult=now;S.f=(S.f||0)+1;if(!gl){if(!obre())return false}if(gl.isContextLost()){plega(1);return false}
+S.quadre=t=>{const now=performance.now(),dt=MIN(.05,(now-(ult||now))/1000);const go=pot(),cal=!go&&!S.on&&calent();if(cal)S.fora=now;if(!go&&!S.on&&!cal){if(gl&&now-(S.fora||now)>20000)plega();ult=now;return false}
+ ult=now;S.f=(S.f||0)+1;if(!gl||S.ob){if(!S.ob)S.ob=obreG();const q=S.ob.next();if(!q.done)return false;S.ob=null;if(!q.value)return false}if(gl.isContextLost()){plega(1);return false}
  // fora del poble (un paisatge, l'inici): es plega de cop, sense transició
  if(!go&&S.on&&!(yardOn&&yardFull&&L&&L.casa)){S.on=0;S.k=0;S.fora=now;cv3.style.display='none';cv.style.background='';document.body.classList.remove('p3d');return false}
- if(go&&S.L!==L){S.L=L;S.prep=0;S.esc=0;S.k=0;S.on=0}
+ if((go||cal)&&S.L!==L){S.L=L;S.prep=0;S.esc=0;S.k=0;S.on=0}
  if(!S.prep){// preparar-ho mentre encara es veu el poble de dalt
-  eixos();vista(80);if(!terraTick(S.k?6:14)&&!TER.ok)return false;if(!go)return false;eixos();try{construeix();geoK=geoSig();GEO++;for(const c of CH.values());}catch(e){say(e);S.no=1;return false}S.prep=1;S.esc=0;return false}
+  eixos();vista(80);if(!terraTick(cal?2:6)&&!TER.ok)return false;if(!go&&!cal)return false;eixos();try{construeix();geoK=geoSig();GEO++;for(const c of CH.values());}catch(e){say(e);S.no=1;return false}S.prep=1;S.esc=0;return false}
  // un primer dibuix amagat, repartit en uns quants fotogrames: així el pas d'una vista a l'altra ja va fi
- if(!S.on&&go&&S.esc!==-1){S.esc=(S.esc||0)+1;if(S.yT==null){S.yT=-.62;S.pT=P3V.pitch}S.yaw=0;S.pit=89.9;eixos();vista(90);if(S.esc===1)nota();else if(S.esc===2)dibuixa(.016);else{if(S.esc%30===0)nota();gentTick(.016);if(S.esc>150||S.esc>12&&!PREP.size&&FL.length){dibuixa(.016);S.esc=-1}}S.lt=0;return false}
+ if(!S.on&&(go||cal)&&S.esc!==-1){S.esc=(S.esc||0)+1;if(S.yT==null){S.yT=-.62;S.pT=P3V.pitch}S.yaw=0;S.pit=89.9;eixos();vista(90);if(S.esc===1)nota();else if(S.esc===2)dibuixa(.016);else{if(S.esc%30===0)nota();gentTick(.016);if(S.esc>150||S.esc>12&&!PREP.size&&FL.length){dibuixa(.016);S.esc=-1}}S.lt=0;return false}
+ // es mira des de dalt però la vista en 3D ja és a punt: només es manté al dia, a estones
+ if(cal){S.yaw=0;S.pit=89.9;eixos();vista(80);if(S.f%3===0)terraTick(1.5);if(S.f%60===0)nota();else if(S.f%60===30)gentTick(.016);if(S.f%120===45){const k=geoSig();if(k!==geoK){geoK=k;for(const c of CH.values())lliura(c);try{construeix();GEO++}catch(e){say(e)}}}S.lt=0;return false}
  if(!S.on){if(!go)return false;S.on=1;S.k=0;const r=cv.getBoundingClientRect();cv3.style.display='block';cv.style.background='transparent';document.body.classList.add('p3d')}
  const r=cvR;if(S.rk!==[r.left,r.top,RW,RH].join()){S.rk=[r.left,r.top,RW,RH].join();cv3.style.left=r.left+'px';cv3.style.top=r.top+'px';cv3.style.width=RW+'px';cv3.style.height=RH+'px'}
  // la càmera baixa a poc a poc de la vista de dalt a la de costat, i a l'inrevés
- S.k=cl(S.k+(go?1:-1)*dt/(reduce?.05:.95),0,1);if(!go&&S.k<=0){S.on=0;S.fora=now;cv3.style.display='none';cv.style.background='';document.body.classList.remove('p3d');return false}
- llisca(dt);if(!yPtrs.size&&Math.abs(S.vy)>.01){S.yT+=S.vy*dt;S.vy*=Math.pow(.04,dt)}if(S.yT==null){S.yT=-.62;S.pT=P3V.pitch}const e=S.k*S.k*(3-2*S.k);S.yaw=S.yT*e;S.pit=lp(89.9,S.pT,e);if(S.yT>PI*2)S.yT-=S.k<1?0:PI*2;if(S.yT<-PI*2)S.yT+=S.k<1?0:PI*2;
+ S.k=cl(S.k+(go?1:-1)*dt/(reduce?.05:P3V.temps),0,1);if(!go&&S.k<=0){if(S.pT>P3V.pmax)S.pT=P3V.pitch;S.on=0;S.fora=now;cv3.style.display='none';cv.style.background='';document.body.classList.remove('p3d');return false}
+ llisca(dt);if(!yPtrs.size&&Math.abs(S.vy)>.01){S.yT+=S.vy*dt;S.vy*=Math.pow(.04,dt)}if(S.yT==null){S.yT=-.62;S.pT=P3V.pitch}if(go&&S.pT>P3V.pmax&&!yPtrs.size){if(S.pT>70)S.posa(0);else S.pT=lp(S.pT,P3V.pmax-.1,1-Math.pow(.0008,dt))}const e=S.k*S.k*S.k*(S.k*(6*S.k-15)+10);S.yaw=S.yT*e;S.pit=lp(89.9,S.pT,e);if(S.yT>PI*2)S.yT-=S.k<1?0:PI*2;if(S.yT<-PI*2)S.yT+=S.k<1?0:PI*2;
  eixos();vista(90);const a0=performance.now();nota();const a1=performance.now();gentTick(dt);const a2=performance.now();
  const lliure=!(yPtrs.size)&&S.k>=1;terraTick(S.k<1?0:TER.job||lliure?2.5:0);const a3=performance.now();if(S.f%45===0){const k=geoSig();if(k!==geoK){geoK=k;S.gT=S.f}if(S.gT&&S.f-S.gT>=45&&!TER.job){S.gT=0;for(const c of CH.values())lliura(c);try{construeix();GEO++}catch(e){say(e)}}}
  dibuixa(dt);const a4=performance.now();damunt(t);const a5=performance.now();const M=S.M||(S.M={});const m=(k,v)=>{const q=M[k]||(M[k]=[0,0,0]);q[0]+=v;q[1]++;q[2]=MAX(q[2],v)};m('nota',a1-a0);m('gent',a2-a1);m('terra',a3-a2);m('dibuix',a4-a3);m('damunt',a5-a4);m('tot',a5-a0);
@@ -18358,14 +18362,17 @@ S.mon=(u,v)=>{const g=terra(u,v);if(!S.pk||S.cp<.15)return g;
 S.scr=(x,y,h)=>{const p=pj(x,h||0,y,[0,0]);return toScreen(p[0],p[1])};S.pj=(p,X,Y)=>S.on?pj(p.x,0,p.y,[0,0]):[(p.x-X)*cam.s+RCX,(p.y-Y)*cam.s+RCY];
 // un dit desplaça el mapa (el terra va enganxat al dit); dos dits acosten, giren (en rodó o de costat) i inclinen (amunt i avall)
 S.mou=e=>{const P=yPtrs.get(e.pointerId);if(!P)return true;P.t=performance.now();const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;
- if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()],m={x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2},an=Math.atan2(v[1].y-v[0].y,v[1].x-v[0].x),w0=terraC(yPinch.m.x,yPinch.m.y);if(yPinch.a!=null){let d=an-yPinch.a;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;S.yT+=d-(m.x-yPinch.m.x)*P3V.gira*.7;S.yaw=S.yT;S.vy=0;S.pT=cl(S.pT+(m.y-yPinch.m.y)*.2,P3V.pmin,P3V.pmax);S.pit=S.pT}S.px=S.py=0;for(const p of v)p.tt=0;yPinch.a=an;ycam.z=cl(yPinch.z0*hyp(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.28,3.2);cam.s=yardTS();eixos();const w1=terraC(yPinch.m.x,yPinch.m.y),x=w0.x-w1.x,y=w0.y-w1.y;cam.x+=x;cam.y+=y;ycam.x+=x;ycam.y+=y;yPinch.m=m;eixos();return true}
+ if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()],m={x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2},an=Math.atan2(v[1].y-v[0].y,v[1].x-v[0].x),w0=terraC(yPinch.m.x,yPinch.m.y);if(yPinch.a!=null){let d=an-yPinch.a;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;S.yT+=d-(m.x-yPinch.m.x)*P3V.gira*.7;S.yaw=S.yT;S.vy=0;S.pT=cl(S.pT+(m.y-yPinch.m.y)*.2,P3V.pmin,89.9);S.pit=S.pT}S.px=S.py=0;for(const p of v)p.tt=0;yPinch.a=an;ycam.z=cl(yPinch.z0*hyp(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.28,3.2);cam.s=yardTS();eixos();const w1=terraC(yPinch.m.x,yPinch.m.y),x=w0.x-w1.x,y=w0.y-w1.y;cam.x+=x;cam.y+=y;ycam.x+=x;ycam.y+=y;yPinch.m=m;eixos();return true}
  if(!P.moved&&hyp(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved&&S.k>=1){const w0=terraC(e.clientX-dx,e.clientY-dy),w1=terraC(e.clientX,e.clientY),n=performance.now(),q=MAX(.008,(n-(P.tt||n-16))/1000),ax=w0.x-w1.x,ay=w0.y-w1.y;P.tt=n;if(yardSel){yardSel=null;yardCard()}if(QM)QM.follow=false;mouT(ax,ay);S.px=lp(S.px||0,cl(ax/q,-2600,2600),.4);S.py=lp(S.py||0,cl(ay/q,-2600,2600),.4)}return true};
+// des de dalt: dos dits cap amunt, junts i sense pessigar, baixen la càmera
+S.puja=()=>{const q=yPinch;if(!q||yPtrs.size<2||q.fet||S.want==null||!pot0())return false;const v=[...yPtrs.values()],x=(v[0].x+v[1].x)/2,y=(v[0].y+v[1].y)/2,r=hyp(v[0].x-v[1].x,v[0].y-v[1].y)/q.d0;if(q.y0==null){q.x0=x;q.y0=y;return false}
+ if(r<.86||r>1.16||Math.abs(x-q.x0)>55){q.fet=1;return false}if(q.y0-y>80){q.fet=1;S.posa(1);try{hap('tick')}catch(e){}}return false};
 const mouT=(x,y)=>{const c=YC(),x0=ycam.x,y0=ycam.y;ycam.x=cl(x0+x,XA-260-c.x,XB+260-c.x);ycam.y=cl(y0+y,YA-260-c.y,YB+260-c.y);cam.x+=ycam.x-x0;cam.y+=ycam.y-y0;eixos()};
 // deixat anar amb impuls, el mapa llisca i s'atura suau; amb un dit posat, no
 const llisca=dt=>{if(yPtrs.size){const n=performance.now();for(const p of yPtrs.values())if(!p.moved||n-(p.tt||0)>70)S.px=S.py=0;return}if(!S.px&&!S.py)return;if(hyp(S.px,S.py)<12||QM&&QM.follow||CAMLOOK){S.px=S.py=0;return}mouT(S.px*dt,S.py*dt);const k=Math.pow(.02,dt);S.px*=k;S.py*=k};
 const terraC=(x,y)=>{const c=toCanvas(x,y);return terra(c.u,c.v)};
 S.baixa=()=>{S.vy=0};
-S.posa=v=>{S.want=v?1:0;S.no=0;try{localStorage.setItem(K,S.want)}catch(e){}};S.vol=vol;S.info=()=>({...STAT,on:S.on,k:S.k,prep:S.prep,rajoles:TER.m.size,terraOk:TER.ok,err,qk:S.qk||1,ft:+(S.ft||0).toFixed(1),M:Object.fromEntries(Object.entries(S.M||{}).map(([k,q])=>[k,(q[0]/q[1]).toFixed(2)+'/'+q[2].toFixed(1)])),mb:Math.round(((TER.c?CP*CP*CN*CN*5.33:0)+[...TER.m.values()].reduce((a,t)=>a+t.px*t.px*5.33,0)+TS*TS*LAY.length*5.33+SZ*SZ*4+(cv3?cv3.width*cv3.height*4*6:0)+[...CH.values()].reduce((a,c)=>a+(c.mem||0),0))/1048576)});S.zero=()=>{S.M={}};
+S.posa=v=>{S.want=v?1:0;S.no=0;try{localStorage.setItem(K,S.want)}catch(e){}S.bot&&S.bot()};S.vol=vol;S.info=()=>({...STAT,on:S.on,k:S.k,prep:S.prep,rajoles:TER.m.size,terraOk:TER.ok,err,qk:S.qk||1,ft:+(S.ft||0).toFixed(1),M:Object.fromEntries(Object.entries(S.M||{}).map(([k,q])=>[k,(q[0]/q[1]).toFixed(2)+'/'+q[2].toFixed(1)])),mb:Math.round(((TER.c?CP*CP*CN*CN*5.33:0)+[...TER.m.values()].reduce((a,t)=>a+t.px*t.px*5.33,0)+TS*TS*LAY.length*5.33+SZ*SZ*4+(cv3?cv3.width*cv3.height*4*6:0)+[...CH.values()].reduce((a,c)=>a+(c.mem||0),0))/1048576)});S.zero=()=>{S.M={}};
 S._={TER:()=>TER,RV,BX:()=>BX,CH:()=>CH,GN:()=>GN,FIG,PREP,capes,ARB:()=>ARB,gl:()=>gl,construeix:()=>{for(const c of CH.values())lliura(c);construeix();GEO++},plega,quad,caixa,tub,bola,placa,edifici,malla,marc,LI};
 // ================= ELS MODELS, UN PER UN: el taller de l'admin i els ajustos de cada objecte =================
 const P3M={ajuntament:{h:1,to:1,ca:0},esglesia:{h:1,to:1,ca:0},font:{e:1,h:1,to:1,ca:0},fanal:{e:1,h:1,to:1,ca:0},banc:{e:1,h:1,to:1,ca:0},parasol:{e:1,h:1,to:1,ca:0},tendal:{h:1,to:1,ca:0},parada:{e:1,h:1,to:1,ca:0},pont:{h:1,to:1,ca:0},mur:{h:1,to:1,ca:0},tanca:{h:1,to:1,ca:0},roca:{e:1,h:1,to:1,ca:0},cotxe:{e:1,h:1,to:1,ca:0},ovella:{e:1,h:1,to:1,ca:0}};
@@ -18403,6 +18410,15 @@ function p3Dev(k){if(k==='on')P3.posa(1);else if(k==='off')P3.posa(0)}
 // l'ajust del jugador, als Ajustos del joc
 function p3Set(){if(!P3V.mod)return '';const on=P3.vol();return `<h3 class="k-sec">${t('p3.set')}</h3><div class="k-box"><div class="s-seg" id="sP3">${[0,1].map(k=>`<button type="button" data-p3v="${k}" aria-pressed="${!!on===!!k}">${t(k?'p3.v3':'p3.v0')}</button>`).join('')}</div><p class="k-dim">${t('p3.note')}</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3v]');if(!b)return;P3.posa(+b.dataset.p3v);for(const x of b.parentNode.querySelectorAll('[data-p3v]'))x.setAttribute('aria-pressed',String(x===b));try{hap('tick')}catch(er){}});
+
+// el botó de la càmera, a baix a la dreta del poble: ensenya la vista on aniràs
+P3.bot=()=>{let b=document.getElementById('yCam');const u=document.getElementById('yardUI');if(!u)return;
+ if(!b){const s=document.createElement('style');s.textContent='.y-cam{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 70px);width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(40,24,14,.72);color:#f2b95c;border:0;transition:transform .15s,opacity .25s}.y-cam:active{transform:scale(.92)}.y-cam[hidden]{display:none}.y-cam svg{width:24px;height:24px}.y-cam g{transition:opacity .35s}.y-cam .g3,.y-cam.v3 .g0{opacity:1}.y-cam.v3 .g3,.y-cam .g0{opacity:0}.y-cam.esp svg{animation:yCamE .8s ease-in-out infinite alternate}@keyframes yCamE{to{opacity:.35}}';document.head.appendChild(s);
+  b=document.createElement('button');b.type='button';b.id='yCam';b.className='y-cam';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="g3"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g><g class="g0"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 12h16M12 4v16"/></g></svg>';
+  b.addEventListener('click',e=>{e.stopPropagation();P3.posa(P3.vol()?0:1);try{hap('tick')}catch(er){}});u.appendChild(b)}
+ const v=P3.vol(),h=!P3V.mod||!P3V.boto||!!DLG||!P3.pot();if(b.hidden!==h)b.hidden=h;b.classList.toggle('v3',!!v);b.classList.toggle('esp',!!v&&!P3.on);b.setAttribute('aria-label',t(v?'p3.v0':'p3.v3'))};
+{const q1=P3.quadre;let n=0;P3.quadre=t=>{if(n++%12===0)P3.bot();return q1(t)}}
+{const f1=P3.fora3;P3.fora3=()=>{const b=document.getElementById('yCam');if(b&&!b.hidden)b.hidden=true;return f1()}}
 /*>P3D*/
 const OMB=(()=>{
  const LV=[.2,.4,.8,1.6],TP=512,DG=Math.PI/180,RF=20;   // RF: el que fa d'alt un pis, en unitats del mapa
@@ -25505,7 +25521,7 @@ function yardDown(e){YFL=null;P3.vy=0;if(INT)INT.fl=null;{
  if(yPtrs.size===2){const v=[...yPtrs.values()];if(yardSel){yardSel=null;yardCard()}if(QM)QM.follow=false;yPinch={d0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1,z0:ycam.z,m:{x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2}};for(const q of v)q.moved=true}}
 // dins de casa també s'arrossega; quan en Quim torna a caminar, la càmera el segueix
 function intMove(e){const P=yPtrs.get(e.pointerId);if(!P||DLG||yPtrs.size>1)return;P.t=performance.now();const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;if(!P.moved&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(!P.moved)return;if(INT.ed&&edMove(P,e))return;flAdd(P,e);INT.fl=null;const s=intView().s;INT.pan=intPan(INT.cam.x-dx/s,INT.cam.y-dy/s);INT.cam.x=INT.pan.x;INT.cam.y=INT.pan.y}
-function yardMove(e){if(INT){intMove(e);return}if(P3.on&&P3.mou(e))return;const P=yPtrs.get(e.pointerId);if(!P)return;P.t=performance.now();const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;
+function yardMove(e){if(INT){intMove(e);return}if(P3.on?P3.mou(e):P3.puja(e))return;const P=yPtrs.get(e.pointerId);if(!P)return;P.t=performance.now();const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;
  if(yPinch&&yPtrs.size>=2){const v=[...yPtrs.values()],m={x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2};zoomAt(m.x,m.y,()=>{ycam.z=clamp(yPinch.z0*Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)/yPinch.d0,.28,3.2)});
   const ddx=(m.x-yPinch.m.x)/cam.s,ddy=(m.y-yPinch.m.y)/cam.s;yPinch.m=m;ycam.x-=ddx;ycam.y-=ddy;cam.x-=ddx;cam.y-=ddy;return}
  if(!P.moved&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>8)P.moved=true;if(P.moved){flAdd(P,e);if(yardSel){yardSel=null;yardCard()}if(QM)QM.follow=false;ycam.x-=dx/cam.s;ycam.y-=dy/cam.s;cam.x-=dx/cam.s;cam.y-=dy/cam.s;{const c=YC();ycam.x=clamp(ycam.x,XA-260-c.x,XB+260-c.x);ycam.y=clamp(ycam.y,YA-260-c.y,YB+260-c.y)}}}
@@ -61407,7 +61423,7 @@ function fiO(G,c,com){if(c.cap==='bidons'){c.espT=60;if(c.abB){c.abB=0;if(G.main
 function netejaAigua(c){if(c.carr){c.m-=c.carr;c.carr=0;}c.porta=0;c.dona=-1;c.donaT=0;c.cotx=null;c.costA=0;}
 function menja(G,c){if(c.gel<=0||c.gelT>0)return false;c.gel--;c.abs+=GES.gel*(1-c.energia);c.menjant=5;c.gelT=GEL.espera+GEL.dura;c.gelOn=false;ev(G,'gel',{id:c.id});return true;}
 /* Aigua i gel. El bidó propi es beu sol; el gel, un per cursa, triga una mica i dura poc */
-const GEL={espera:20,dura:90,forca:.055},COTXE=45;
+const GEL={espera:20,dura:90,forca:.055},COTXE=45,CARX={atac:.95,refa:1.06,feina:.95};
 function beure(G,c,q,pd,D0){const R=G.R;
   c.aigua-=q/Math.max(1000,R.dur)*2*(R.crono?1:GES.aigua)*(.65+.7*G.calor)*(G.pluja>.5?.7:1)*(pd>.03?1.3:1)*(.45+.6*c.pn*c.pn);
   if(c.aigua<.4&&c.bid>0&&c.dret<.3){c.bid--;c.aigua+=.55;c.beu=1;c.beuT=4;}if(c.beuT>0&&(c.beuT-=q)<=0)c.beu=null;if(c.aigua<0)c.aigua=0;
@@ -61656,8 +61672,8 @@ function step(G){if(G.cua)while(G.cua.length&&G.cua[0].n<=G.n+1){const x=G.cua.s
     for(let k=q-1;k>=0;k--){const j=C[o[k]],d=j._s-ns;if(d>4)break;if(j.ocult||j.caigut>0||j._s<=c._s)continue;const dy=j._y-ny;if(d<LL&&dy<SEP-.04&&dy>-SEP+.04&&j._s-c._s>.9){ns=Math.max(c._s,j._s-LL);if(c.v>j.v)c.v=j.v;}}
     c.vy=c.vy*.6+(ny-c._y)/H*.4;c._y=ny;c._s=ns;
     // fisiologia
-    if(c.arribat===null){const x=P-cp;if(x>0)c.punxa-=x*H/(c.WP*(.62+.38*Math.min(1,c.energia/.5)));else c.punxa-=x*(1-.5*c.sec)*c.kR*(1+.02*c.sens)*REC(c.energia)*Math.min(1.25,-x/(.33*cp))*(1-c.punxa)*H/c.WP;c.punxa=cl(c.punxa,0,1);
-      {const at=HU(G,c.eq),T=at&&c.segA&&c.roda>=0?C[c.roda]:null,x=T&&T._s-c._s<4?/* a roda: el que gasta qui ataca, passat al seu pes i a les seves forces, i una mica menys */Math.max(P/cp,T.P/Math.max(80,T.m)*c.m/cp)*(pd>.03?SGA.puja:SGA.pla):P/cp;c.pn+=(Math.min(x,at&&(c.atM||c.cap==='ataca'||c.segA)?ATC.gasta*(T&&T._s-c._s<4?pd>.03?SGA.puja:SGA.pla:1):R.crono?9:GES.sostre)-c.pn)*.0045;}const r=c.pn,e0=c.energia;c.energia-=c.kE*(.1+.9*r*r*r*Math.pow(r+.001,.2))*H*(1+GES.sec*c.sec)*(c.portT>0?(c.portT-=H,PROG.paga):1)*(c.protMode&&!c.protL&&(c.prN||c.protMode!=='pilot')?c.protMode==='pilot'||c.protMode==='vent'?PRG.recer+(PRG.davant-PRG.recer)*cl((PRG.fi-c.rk)/(PRG.fi-PRG.ini),0,1):.9:1)*(g&&g.n>14&&c.posG>.75&&(pd>.03||Math.abs(_.k[i])>.01)?1+.8*(c.posG-.75):1)*(_.crr[i]>.01?1.9-.013*c.at.llamb:_.crr[i]>.007?1.36-.0052*c.at.llamb:1);if(c.energia<0)c.energia=0;
+    if(c.arribat===null){const x=P-cp;if(x>0)c.punxa-=(c.car==='atacant'?CARX.atac:1)*x*H/(c.WP*(.62+.38*Math.min(1,c.energia/.5)));else c.punxa-=x*(1-.5*c.sec)*(c.car==='tranquil'?CARX.refa:1)*c.kR*(1+.02*c.sens)*REC(c.energia)*Math.min(1.25,-x/(.33*cp))*(1-c.punxa)*H/c.WP;c.punxa=cl(c.punxa,0,1);
+      {const at=HU(G,c.eq),T=at&&c.segA&&c.roda>=0?C[c.roda]:null,x=T&&T._s-c._s<4?/* a roda: el que gasta qui ataca, passat al seu pes i a les seves forces, i una mica menys */Math.max(P/cp,T.P/Math.max(80,T.m)*c.m/cp)*(pd>.03?SGA.puja:SGA.pla):P/cp;c.pn+=(Math.min(x,at&&(c.atM||c.cap==='ataca'||c.segA)?ATC.gasta*(T&&T._s-c._s<4?pd>.03?SGA.puja:SGA.pla:1):R.crono?9:GES.sostre)-c.pn)*.0045;}const r=c.pn,e0=c.energia;c.energia-=(c.car==='treballador'&&(c.tira||c.protMode||c.cap==='bidons')?CARX.feina:1)*c.kE*(.1+.9*r*r*r*Math.pow(r+.001,.2))*H*(1+GES.sec*c.sec)*(c.portT>0?(c.portT-=H,PROG.paga):1)*(c.protMode&&!c.protL&&(c.prN||c.protMode!=='pilot')?c.protMode==='pilot'||c.protMode==='vent'?PRG.recer+(PRG.davant-PRG.recer)*cl((PRG.fi-c.rk)/(PRG.fi-PRG.ini),0,1):.9:1)*(g&&g.n>14&&c.posG>.75&&(pd>.03||Math.abs(_.k[i])>.01)?1+.8*(c.posG-.75):1)*(_.crr[i]>.01?1.9-.013*c.at.llamb:_.crr[i]>.007?1.36-.0052*c.at.llamb:1);if(c.energia<0)c.energia=0;
       /* a recer i a poc ritme, l'energia es refà a poc a poc: com més recuperació i resistència, més i fins més amunt. Mai tot el que s'ha gastat */
       {const k=cl((.8*c.at.recup+.2*c.at.fons-45)/45,0,1.1);c.eG+=e0-c.energia;if(ENR.on&&r<ENR.ritme&&sh>.3&&!(c.buit>GES.set)&&!R.crono){const st=c.e0-c.eG*(1-ENR.torna*(.35+.65*k)),x=c.kE*ENR.forca*(.25+.75*k)*Math.min(1,(ENR.ritme-r)/.18)*Math.min(1,(sh-.3)/.25)*H;if(c.energia<st){const y=Math.min(st-c.energia,x);c.energia+=y;}}}}
     // vista
@@ -61856,7 +61872,7 @@ function repartiment(k){const o={},p={};for(const[m,l]of[['general',k.general],[
 function mallotsDe(V){const o={};for(const m in V.mallots||{})o[V.mallots[m]]=m;return o;}
 function aspirants(V){return V.mun.map((p,i)=>[p,i]).filter(q=>q[0]>0&&!V.fora[q[1]]&&V.t[q[1]]-Math.min(...V.t.filter((_,j)=>!V.fora[j]))>12).sort((a,b)=>b[0]-a[0]).slice(0,4).map(q=>q[1]);}
 function etapa(V){let k=0;for(const e of V.equips)for(const c of e.corredors)c.fresc=V.fresc[k++];
-  const G=nova({ruta:V.rutes[V.etapa],equips:V.equips,llavor:V.llavor*31+V.etapa,meu:V.meu,auto:V.auto,mallots:mallotsDe(V),vm:V.etapa?aspirants(V):null,sAnt:V.sAnt||null,clas:V.etapa?{pts:V.pts,mun:V.mun,et:V.etapa,n:V.n,rutes:V.rutes}:{et:0,n:V.n,rutes:V.rutes},gen:V.etapa?V.t.map((t,i)=>V.fora[i]?1e6:t-Math.min(...V.t.filter((_,j)=>!V.fora[j]))):null});
+  const G=nova({ruta:V.rutes[V.etapa],equips:V.equips,llavor:V.llavor*31+V.etapa,meu:V.meu,auto:V.auto,mallots:mallotsDe(V),vm:V.etapa?aspirants(V):null,sAnt:V.sAnt||null,clas:V.etapa?{pts:V.pts,mun:V.mun,et:V.etapa,n:V.n,rutes:V.rutes,mem:V.mem||null}:{et:0,n:V.n,rutes:V.rutes},gen:V.etapa?V.t.map((t,i)=>V.fora[i]?1e6:t-Math.min(...V.t.filter((_,j)=>!V.fora[j]))):null});
   V.t.forEach((_,i)=>{if(V.fora[i]){const c=G.C[i];c.fora=true;c.ocult=true;c.sort=true;}});V.G=G;return G;}
 function tanca(V,G){G=G||V.G;const R=G.R,r=resultats(G),ult=r.length?r[r.length-1].t+30:0,vist={};
   r.forEach((x,i)=>{vist[x.id]=1;V.t[x.id]+=x.t-(R.crono?0:BON[i]||0);V.pts[x.id]+=(R.clau==='coll'||R.crono?.5:R.clau==='esprint'||R.clau==='llambordes'?1.6:1)*(PMETA[i]||0)|0;});
@@ -61865,7 +61881,7 @@ function tanca(V,G){G=G||V.G;const R=G.R,r=resultats(G),ult=r.length?r[r.length-
     else if(!vist[c.id])V.t[c.id]+=ult;
     // la fatiga que queda: es dorm, però no es recupera tot
     V.fresc[c.id]=cl(V.fresc[c.id]-(1-c.energia)*ENR.etapa*(1-.95*(.5*c.at.recup+.5*c.at.fons)/100)-(c.mal>0?.02:0),.7,1);}
-  V.hist.push({ruta:R.id,res:r.slice(0,15)});V.etapa++;V.sAnt=G.C.map(c=>({s:c.sens0,c:c.sCau?1:0}));V.G=null;const k=V.classes=classif(V);V.mallots=repartiment(k);k.mallots=V.mallots;return k;}
+  if(TAC&&TAC.mem)V.mem=TAC.mem(G,V.mem);V.hist.push({ruta:R.id,res:r.slice(0,15)});V.etapa++;V.sAnt=G.C.map(c=>({s:c.sens0,c:c.sCau?1:0}));V.G=null;const k=V.classes=classif(V);V.mallots=repartiment(k);k.mallots=V.mallots;return k;}
 function classif(V){const ids=V.t.map((_,i)=>i).filter(i=>!V.fora[i]),j=[],eq=[];let k=0;V.equips.forEach((e,q)=>{const m=[];e.corredors.forEach(c=>{if(c.edat?c.edat<=25:c.jove)j[k]=1;if(!V.fora[k])m.push(V.t[k]);k++;});m.sort((a,b)=>a-b);eq.push({eq:q,t:m.slice(0,3).reduce((a,b)=>a+b,0)+(3-Math.min(3,m.length))*9999});});
   const g=ids.slice().sort((a,b)=>V.t[a]-V.t[b]),t0=V.t[g[0]];eq.sort((a,b)=>a.t-b.t);
   return{general:g.map(id=>({id,t:V.t[id],dif:V.t[id]-t0})),punts:ids.filter(i=>V.pts[i]>0).sort((a,b)=>V.pts[b]-V.pts[a]).map(id=>({id,p:V.pts[id]})),muntanya:ids.filter(i=>V.mun[i]>0).sort((a,b)=>V.mun[b]-V.mun[a]).map(id=>({id,p:V.mun[id]})),
@@ -65896,7 +65912,7 @@ return{CIC,CICM,CICP}}
 // ------- la cursa en línia (CICL): fins a 22 persones, un equip cadascú; els altres els porta la IA. La sala és a curses/{codi} -------
 // Pel servidor només hi passen les ordres: cada mòbil fa la cursa sencera i surt igual a tots (pantalla/src/12_net.js)
 const CICL=(()=>{let R=null,err='',env='';
-const VER='64ead29a7c',H=36e5,B=(k,n,x,c,no)=>`<button data-l="${k}" class="${c||''}" ${no?'disabled':''}>${n}${x?`<small>${x}</small>`:''}</button>`;
+const VER='838ee266fa',H=36e5,B=(k,n,x,c,no)=>`<button data-l="${k}" class="${c||''}" ${no?'disabled':''}>${n}${x?`<small>${x}</small>`:''}</button>`;
 const C=()=>CICJ.peces().CIC,rutes=()=>C().rutes.concat((typeof CICPRO!=='undefined'&&CICPRO.reals?C().rutesPro||[]:[]).filter(r=>!/^(mon|gir\d|tomb\d|revolta\d)/.test(r.id))).filter(r=>C().ruta(r.id).clau!=='crono');
 const ara=()=>Date.now()+(R?R.off:0),viu=(u,s=20)=>{const p=R&&R.d.p&&R.d.p[u];return !!p&&ara()-p.t<s*1e3},gent=s=>Object.keys(R.d.p||{}).filter(u=>viu(u,s)).sort(),nomDe=u=>{const p=R.d.p&&R.d.p[u];return cleanName(p&&p.n)||'·'};
 const eqs=()=>{const o={},q=R.d.eq||{};for(const e in q)if(q[e]!=null)o[e]=q[e];return o},meu=()=>{const q=eqs();for(const e in q)if(q[e]===R.me)return+e;return-1};
