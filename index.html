@@ -18700,7 +18700,7 @@ function* flCon(){const t0=performance.now();CH=new Map();BX=[];XEM=[];FIXE=[];F
  lcPosa({tros,posaB,portesDe,V});let nv=0;for(const c of CH.values()){raUV(c.M);pujaMalla(c);yield;nv+=c.M.n;c.bb=[c.M.x0,c.M.y0,c.M.x1,c.M.y1,c.M.h];c.n=c.M.I.length;c.M=null}yield;arbres();yield;riu();STAT.verts=nv;STAT.trossos=CH.size;STAT.cases=BX.length;STAT.msGeo=Math.round(performance.now()-t0);if(!flJ)S.shK=''}
 const H2=o=>o.H;// un paquet compacte de 32 octets per vèrtex
 function pujaMalla(c){const M=c.M;if(OBR)OBR.M.push({P:M.P,I:M.I});const n=M.n,b=new ArrayBuffer(n*EST),f=new Float32Array(b),u=new Uint8Array(b),i8=new Int8Array(b),P=M.P;for(let i=0;i<n;i++){const o=i*16,k=i*8,z=i*EST;f[k]=P[o];f[k+1]=P[o+1];f[k+2]=P[o+2];i8[z+12]=P[o+3]*127;i8[z+13]=P[o+4]*127;i8[z+14]=P[o+5]*127;i8[z+15]=P[o+6]*127;f[k+4]=P[o+7];f[k+5]=P[o+8];for(let j=0;j<3;j++)u[z+24+j]=cl(P[o+9+j]*127.5,0,255);u[z+27]=P[o+12]*255;u[z+28]=P[o+13];u[z+29]=P[o+14];u[z+30]=P[o+15]}
- c.vao=gl.createVertexArray();gl.bindVertexArray(c.vao);c.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,c.vb);gl.bufferData(gl.ARRAY_BUFFER,b,gl.STATIC_DRAW);c.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,n>65535?new Uint32Array(M.I):new Uint16Array(M.I),gl.STATIC_DRAW);c.ty=n>65535?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;c.n=M.I.length;c.mem=n*EST+M.I.length*2;
+ c.vao=gl.createVertexArray();gl.bindVertexArray(c.vao);c.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,c.vb);gl.bufferData(gl.ARRAY_BUFFER,b,gl.STATIC_DRAW);c.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,n>65535?new Uint32Array(M.I):new Uint16Array(M.I),gl.STATIC_DRAW);c.ty=n>65535?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;c.n=M.I.length;c.mem=n*EST+M.I.length*2;if(c.L&&n<3000)c.pk={b,I:M.I,n};
  const at=(l,s,t,nn,o)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,t,nn,EST,o)};at(0,3,gl.FLOAT,false,0);at(1,4,gl.BYTE,true,12);at(2,2,gl.FLOAT,false,16);at(3,4,gl.UNSIGNED_BYTE,true,24);at(4,4,gl.UNSIGNED_BYTE,true,28);gl.bindVertexArray(null)}
 const lliura=c=>{if(!c||!gl)return;gl.deleteVertexArray(c.vao);gl.deleteBuffer(c.vb);gl.deleteBuffer(c.ib);if(c.in)gl.deleteBuffer(c.in)};
 // el riu: una cinta que segueix el curs de sempre, amb aigua que corre
@@ -18795,7 +18795,7 @@ const gentAra=dt=>{if(!S.flX){if(E)return gentTick(dt);ovellesAra();return bestT
 function proporcio(){for(const f of FL){const z=f.z_||1,M=f.M;for(let j=0;j<3;j++){M[4+j]*=z;M[8+j]*=z}}}
 let FAC=new Set();// si en Quim es canvia de roba, la figura es refà; la vella s'hi queda fins que la nova és a punt
 function robaNova(){const q=AV.quim&&AV.quim.sk,k='quim*';if(!q||q===S.sQ)return;if(S.sQ==null){S.sQ=q;return}if(S.g8&&S.g8.on||!FIG.has('quim#1')){FIG.delete('quim#1');PREP.delete('quim#1');S.sQ=q;return}if(S.sP!==q){S.sP=q;FIG.delete(k);PREP.delete(k)}figura(k,()=>cinta(lookDe({q:1})),1);const f=FIG.get(k);if(f){FIG.set('quim#1',f);FIG.delete(k);S.sQ=q}}
-function gentTick(dt){if(!E)return;robaNova();FL.length=0;const cnt=new Map();let cst=0;for(const p of GN){if(p.k){cst++;continue}const s=p.q?'quim':sig(p.A),n=(cnt.get(s)||0)+1;cnt.set(s,n);p.k=s+'#'+n}if(cst)poseCst();const LIM=P3V.figures*(S.flE>2?.7:1)+MIN(26,cst)+MIN(22,GN.reduce((a,p)=>a+(p.e?1:0),0)),fa=new Set();ESC=P3V.gent;const A=[];for(const p of GN)if(dinsV(p.x,p.y,40)&&p.al>.25)A.push([hyp(p.x-cam.x,p.y-cam.y)-(p.q?1e5:0)-(FAC.has(p.k)?70:0),p]);A.sort((a,b)=>a[0]-b[0]);STAT.gent=A.length;let i=0;for(const [,p] of A){if(i++>=LIM)break;const k=p.k;fa.add(k);const f=figura(k,()=>cinta(lookDe(p)),p.q?1:2);if(!f)continue;let g=((p.g*2.2/TAU)%1+1)%1;const ddx=p.x-(f.pX??p.x),ddy=p.y-(f.pY??p.y);f.pX=p.x;f.pY=p.y;{const q=MAX(.004,dt),k=MIN(1,dt*5);f.vx=(f.vx||0)+(MAX(-90,MIN(90,ddx/q))-(f.vx||0))*k;f.vy=(f.vy||0)+(MAX(-90,MIN(90,ddy/q))-(f.vy||0))*k;f.vV=Math.sqrt(f.vx*f.vx+f.vy*f.vy)}/* la velocitat neta: anar i tornar al mateix lloc no és avançar *//* camina qui avança de debò: encallat, dret */const gP=!!p.g&&Math.abs(p.g-(f.g0||0))>1e-5;/* qui es desplaça sense comptar passes (rotllanes, balls, corrues) també camina: la passa surt de la distància */if(f.gd==null)f.gd=g;{const d=(p.g||0)-(f.g0??p.g??0);if(gP&&d>0&&d<1.2)f.gd=(f.gd+d*2.2/TAU)%1;else if(f.vV>6)f.gd=(f.gd+MIN(90*dt,Math.sqrt(ddx*ddx+ddy*ddy))*.026)%1;g=f.gd}const mv=f.vV>(gP?5:7);f.g0=p.g;f.mv=mv?.18:MAX(0,(f.mv||0)-dt);PO.T=T;if(f.kk==null)f.kk=(FIG.size*1.7)%6;PO.k=f.kk;PO.am=.62;PO.e=p.e||null;let nm=(p.po||p.nm)&&ATLN.poses[p.po||p.nm]?(p.po||p.nm):f.mv>0?'camina':ATLN.poses.pqespera?'pqespera':'dret';const nP=f.nm_;const quiet=!p.q&&f.mv<=0&&f.n_===nm&&f.x_===p.x&&f.y_===p.y&&f.h_===p.h&&f.f_===S.fg-1&&(!p.nm||S.flE>0);f.n_=nm;f.x_=p.x;f.y_=p.y;f.h_=p.h;f.f_=S.fg;f.qt=quiet&&((S.fg+(f.kk*10|0))%(S.flE>0?3:2)!==0)?1:0;if(f.qt)f.dq=(f.dq||0)+dt;else if(p.q){const cm=nm==='camina'||nm==='escObreC';baTick(f,cm,dt);if(cm||nm==='dret'||nm==='pqespera'){ATLN.go(f,baPose(nm),cm?g:0,PO,dt,cm?14:7)}else ATLN.go(f,nm,0,PO,dt,7)}else{ATLN.go(f,nm,nm==='camina'||p.c?g:nm==='cstPu'?((p.g%1)+1)%1:0,PO,dt+(f.dq||0),MIN(nm==='camina'||p.c?14:7,f.wL||14));f.dq=0;if(nP!==f.nm_){let m=.1;const X=f.I_&&f.I_.x;if(X)for(let b=0;b<96;b+=3){const q=X[b]*X[b]+X[b+1]*X[b+1]+X[b+2]*X[b+2];if(q>m)m=q}f.wL=X?16/Math.sqrt(m):14}}FV[0]=COS(p.h);FV[2]=SIN(p.h);if(p.q)CRO=p;f.z_=p.z||1;if(p.e){const o=f.eo||(f.eo=[0,0,0]),k=f.eoK;o[0]=f.M[12];o[1]=f.M[13];o[2]=f.M[14];f.basis(p.x/ESC,(p.Y||0)/ESC,p.y/ESC,FV,UPV,p.z||1);if(k)escDuu(f,p,o);f.eoK=1}else{f.eoK=0;f.basis(p.x/ESC,(p.Y||0)/ESC,p.y/ESC,FV,UPV,p.z||1)}FL.push(f)}FAC=fa;proporcio();
+function gentTick(dt){if(!E)return;robaNova();FL.length=0;const cnt=new Map();let cst=0;for(const p of GN){if(p.k){cst++;continue}const s=p.q?'quim':sig(p.A),n=(cnt.get(s)||0)+1;cnt.set(s,n);p.k=s+'#'+n}if(cst)poseCst();const LIM=P3V.figures*(S.flE>2?.7:1)+MIN(26,cst)+MIN(22,GN.reduce((a,p)=>a+(p.e?1:0),0)),fa=new Set();ESC=P3V.gent;const A=[];for(const p of GN)if(dinsV(p.x,p.y,40)&&p.al>.25)A.push([hyp(p.x-cam.x,p.y-cam.y)-(p.q?1e5:0)-(FAC.has(p.k)?70:0),p]);A.sort((a,b)=>a[0]-b[0]);STAT.gent=A.length;let i=0;for(const [,p] of A){if(i++>=LIM)break;const k=p.k;fa.add(k);const f=figura(k,()=>cinta(lookDe(p)),p.q?1:2);if(!f)continue;let g=((p.g*2.2/TAU)%1+1)%1;const ddx=p.x-(f.pX??p.x),ddy=p.y-(f.pY??p.y);f.pX=p.x;f.pY=p.y;{const q=MAX(.004,dt),k=MIN(1,dt*5);f.vx=(f.vx||0)+(MAX(-90,MIN(90,ddx/q))-(f.vx||0))*k;f.vy=(f.vy||0)+(MAX(-90,MIN(90,ddy/q))-(f.vy||0))*k;f.vV=Math.sqrt(f.vx*f.vx+f.vy*f.vy)}/* la velocitat neta: anar i tornar al mateix lloc no és avançar *//* camina qui avança de debò: encallat, dret */const gP=!!p.g&&Math.abs(p.g-(f.g0||0))>1e-5;/* qui es desplaça sense comptar passes (rotllanes, balls, corrues) també camina: la passa surt de la distància */if(f.gd==null)f.gd=g;{const d=(p.g||0)-(f.g0??p.g??0);if(gP&&d>0&&d<1.2)f.gd=(f.gd+d*2.2/TAU)%1;else if(f.vV>6)f.gd=(f.gd+MIN(90*dt,Math.sqrt(ddx*ddx+ddy*ddy))*.026)%1;g=f.gd}const mv=f.vV>(gP?5:7);f.g0=p.g;f.mv=mv?.18:MAX(0,(f.mv||0)-dt);PO.T=T;if(f.kk==null)f.kk=(FIG.size*1.7)%6;PO.k=f.kk;PO.am=.62;PO.e=p.e||null;let nm=(p.po||p.nm)&&ATLN.poses[p.po||p.nm]?(p.po||p.nm):f.mv>0?'camina':ATLN.poses.pqespera?'pqespera':'dret';const nP=f.nm_;const quiet=!p.q&&f.mv<=0&&f.n_===nm&&f.x_===p.x&&f.y_===p.y&&f.h_===p.h&&f.f_===S.fg-1&&(!p.nm||S.flE>0);f.n_=nm;f.x_=p.x;f.y_=p.y;f.h_=p.h;f.f_=S.fg;f.qt=quiet&&((S.fg+(f.kk*10|0))%(S.flE>0?3:2)!==0)?1:!p.q&&!p.e&&!p.c&&nm==="camina"&&nP===nm&&cam.s<1.4&&(S.flE>0||S.lgLent&&S.lgLent())&&((S.fg+(f.kk*10|0))&1)?2:0;if(f.qt)f.dq=(f.dq||0)+dt;else if(p.q){const cm=nm==='camina'||nm==='escObreC';baTick(f,cm,dt);if(cm||nm==='dret'||nm==='pqespera'){ATLN.go(f,baPose(nm),cm?g:0,PO,dt,cm?14:7)}else ATLN.go(f,nm,0,PO,dt,7)}else{ATLN.go(f,nm,nm==='camina'||p.c?g:nm==='cstPu'?((p.g%1)+1)%1:0,PO,dt+(f.dq||0),MIN(nm==='camina'||p.c?14:7,f.wL||14));f.dq=0;if(nP!==f.nm_){let m=.1;const X=f.I_&&f.I_.x;if(X)for(let b=0;b<96;b+=3){const q=X[b]*X[b]+X[b+1]*X[b+1]+X[b+2]*X[b+2];if(q>m)m=q}f.wL=X?16/Math.sqrt(m):14}}FV[0]=COS(p.h);FV[2]=SIN(p.h);if(p.q)CRO=p;f.z_=p.z||1;if(p.e){const o=f.eo||(f.eo=[0,0,0]),k=f.eoK;o[0]=f.M[12];o[1]=f.M[13];o[2]=f.M[14];f.basis(p.x/ESC,(p.Y||0)/ESC,p.y/ESC,FV,UPV,p.z||1);if(k)escDuu(f,p,o);f.eoK=1}else{f.eoK=0;f.basis(p.x/ESC,(p.Y||0)/ESC,p.y/ESC,FV,UPV,p.z||1)}FL.push(f)}FAC=fa;proporcio();
  ovellesAra();bestTick(dt);
  STAT.figs=FL.length;if(S.f%120===0)for(const [k,f] of FIG)if(S.f-f.u>900)FIG.delete(k)}
 // ================= DIBUIX =================
@@ -19801,7 +19801,7 @@ precision mediump float;void main(){}`;
 // ---------- la targeta: es refà tota sola si el context es perd ----------
 function blGl(){if(blG===gl)return true;blG=gl;blB={};blR={};PR.blb=prog(blVB,blFB);PR.blv=prog(blVV,blFV);PR.blo=prog(blVO,blFO);blST.kb=0;return true}
 const blLlista=n=>blB[n]||(blB[n]={n,r:blRadi(n),L:new FlLs(12),in:gl.createBuffer(),g:[null,null,null],u:[0,0,0],va:{}});
-function blMalla(b,l,m){const V=gl.createBuffer(),I=gl.createBuffer(),g32=m.nv>65535;gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,V);gl.bufferData(gl.ARRAY_BUFFER,m.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,I);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g32?m.I:new Uint16Array(m.I),gl.STATIC_DRAW);const kb=(m.nv*16+m.I.length*(g32?4:2))/1024;blST.kb+=kb;b.g[l]={V,I,kb,n:m.I.length-m.nn,nn:m.nn,ty:g32?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,ref:m.ref};m.v=m.I=null}// ja és a la targeta: a la pàgina no cal
+function blMalla(b,l,m){const V=gl.createBuffer(),I=gl.createBuffer(),g32=m.nv>65535;gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,V);gl.bufferData(gl.ARRAY_BUFFER,m.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,I);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g32?m.I:new Uint16Array(m.I),gl.STATIC_DRAW);const kb=(m.nv*16+m.I.length*(g32?4:2))/1024;blST.kb+=kb;b.g[l]={V,I,kb,n:m.I.length-m.nn,nn:m.nn,ty:g32?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,ref:m.ref};if(S.lgDesa)S.lgDesa(b.n,l,m);m.v=m.I=null}// ja és a la targeta: a la pàgina no cal
 function blTreu(b,l){const g=b.g[l];if(!g)return;if(b.va[l])for(const v of b.va[l].values())gl.deleteVertexArray(v);delete b.va[l];gl.deleteBuffer(g.V);gl.deleteBuffer(g.I);blST.kb-=g.kb;b.g[l]=null;const q=blR[b.n];if(q){q.m[l]=null;q.p[l]=0}}
 let blNet=0;function blNeteja(){if(blAra-blNet<3)return;blNet=blAra;for(const k in blB){const b=blB[k];for(const l of blSY[k]?[0,1,2]:[0,1])if(b.g[l]&&blAra-b.u[l]>(l?25*l:8))blTreu(b,l)}}
 // la malla per dibuixar: el nivell que toca, i si encara no és a punt, el que hi hagi
@@ -19824,14 +19824,14 @@ let BLI=[];
 const blVa=(M,n)=>blOn&&M&&M.bl&&blHi(n);
 // quin model toca a cada objecte repetit del joc
 const blOk=new Map(),blOb=k=>{let r=blOk.get(k);if(r===undefined){r=null;for(const [e,f] of blOB){const m=e.exec(k);if(m&&blHi(f(m))){r=f(m);break}}if(!r)r=blFi(k);blOk.set(k,r)}return r};
-const blNiv=r=>{const z=cam.s;if(S.om)return z<.42?2:1;return z<.42||r*2*z<22?2:z>1.7&&(S.qk||1)>.8&&P3V.bl0!==0&&!(blF[0]===null&&blFp[0]&&blFp[0].no)?0:1};
+const blNiv=r=>{const z=cam.s;if(S.lgNiv){const l=S.lgNiv(r);if(l>=0)return l}if(S.om)return z<.42?2:1;return z<.42||r*2*z<22?2:z>1.7&&(S.qk||1)>.8&&P3V.bl0!==0&&!(blF[0]===null&&blFp[0]&&blFp[0].no)?0:1};
 const blQ=[];
 // tria què es veu ara. A l'ombra, tot el que hi cap
 const blAmaga=n=>S.neu>.5&&(blD()[n]||{}).an;
 function blTria(){blQ.length=0;blAra=blT();for(const k in blB)blB[k].L.n=0;const om=S.om,R3=SHR*1.3;if(!om){blMV.length=0;blST.esp=0;if(!S.m)for(const f of blCada)try{f(blAra)}catch(e){say(e);blCada.splice(blCada.indexOf(f),1);break}}
- for(const Q of [BLI,blMV])for(const q of Q){if(S.ofsBl&&S.ofsBl(q))continue;const b=blLlista(q.n),r=b.r*q.v[4]*1.05;if(om?Math.abs(q.x-SHC[0])>R3+r||Math.abs(q.y-SHC[1])>R3+r:!dinsV(q.x,q.y,r+20))continue;if(blAmaga(q.n))continue;b.L.fila(q.v)}
- for(const k in blB){const L=blB[k].L;if(!L.n)continue;const b=blAgafa(k);if(!b)continue;if(L.d||L.n>L.p){gl.bindBuffer(gl.ARRAY_BUFFER,b.in);gl.bufferData(gl.ARRAY_BUFFER,L.a,gl.DYNAMIC_DRAW,0,L.n);L.p=L.n;L.d=0}blQ.push([b.g[b.l],blVao(b,b.l,b.in,12),L.n/12,blLu(b.n)])}
- for(const k in OBJ){const c=OBJ[k];if(!c.ni||!c.bl||blAmaga(c.bl))continue;const b=blAgafa(c.bl);if(!b)continue;blQ.push([b.g[b.l],blVao(b,b.l,c.in,8),c.ni,blLu(b.n),blOC[k]])}if(!om)blNeteja()}
+ for(const Q of [S.lgR?S.lgR(BLI):BLI,blMV])for(const q of Q){if(q.lc&&q.lc.va)continue;if(S.ofsBl&&S.ofsBl(q))continue;const b=blLlista(q.n),r=b.r*q.v[4]*1.05;if(om?Math.abs(q.x-SHC[0])>R3+r||Math.abs(q.y-SHC[1])>R3+r:!dinsV(q.x,q.y,r+20))continue;if(blAmaga(q.n))continue;b.L.fila(q.v)}
+ for(const k in blB){const L=blB[k].L;if(!L.n||S.lgD&&S.lgD(k,L))continue;const b=blAgafa(k);if(!b)continue;if(L.d||L.n>L.p){gl.bindBuffer(gl.ARRAY_BUFFER,b.in);gl.bufferData(gl.ARRAY_BUFFER,L.a,gl.DYNAMIC_DRAW,0,L.n);L.p=L.n;L.d=0}blQ.push([b.g[b.l],blVao(b,b.l,b.in,12),L.n/12,blLu(b.n)])}
+ for(const k in OBJ){const c=OBJ[k];if(!c.ni||!c.bl||blAmaga(c.bl)||S.lgO&&S.lgO(k,c))continue;const b=blAgafa(c.bl);if(!b)continue;blQ.push([b.g[b.l],blVao(b,b.l,c.in,8),c.ni,blLu(b.n),blOC[k]])}if(!om)blNeteja()}
 function blPassa(P,mal){const neu=S.neu>.02,u=P.u;for(const [m,v,n,ll,co] of blQ){if(co)gl.vertexAttrib4f(8,...co.map(blCol));else gl.vertexAttrib4f(8,-1,-1,-1,-1);if(u.uLl)gl.uniform1f(u.uLl,ll);if(u['uRf[0]'])gl.uniform3fv(u['uRf[0]'],m.ref);gl.bindVertexArray(v);const N=m.n+(neu?m.nn:0);gl.drawElementsInstanced(gl.TRIANGLES,N,m.ty,0,n);nD++;blST.dc++;if(!mal)blST.tri+=N/3*n}}
 const blDia=[1,1,1];
 function blU(P){pUnif(P);const u=P.u;if(u.uT)gl.uniform1f(u.uT,blAra%3600);for(let i=0;i<3;i++)blDia[i]=(S.am[i]+S.sc[i]*S.sun[1])/1.38;if(u.uDia)gl.uniform3fv(u.uDia,blDia);if(u.uX){gl.uniform1i(u.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,E&&E.tn||TX.LM)}if(u.uPin)gl.uniform1f(u.uPin,.12);if(u.uW){const pm=cam.s*27;gl.uniform2f(u.uW,MAX(.0001,(pm<60?.62:1)/pm),.0045)}}
@@ -19839,7 +19839,7 @@ function blDibuixa(){if(!blGl())return;blTria();if(!blQ.length)return;
  if(S.om){gl.useProgram(PR.blo.p);gl.uniformMatrix4fv(PR.blo.u.uVP,false,SM);if(PR.blo.u.uNeu)gl.uniform1f(PR.blo.u.uNeu,S.neu||0);if(PR.blo.u.uT)gl.uniform1f(PR.blo.u.uT,blAra%3600);blPassa(PR.blo,1);gl.useProgram(PR.so.p);return}
  blST.dc=blST.tri=0;gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);blU(PR.blv);blPassa(PR.blv,1);gl.disable(gl.CULL_FACE);blU(PR.blb);blPassa(PR.blb);gl.cullFace(gl.BACK);gl.bindVertexArray(null);blST.n=BLI.length}
 // ---------- els enganxalls: apagat, tot passa de llarg ----------
-{const o0=objectes;objectes=()=>{if(!blOn){o0();return}for(const k in OBJ){const c=OBJ[k];if(c.blk===undefined){c.blk=1;c.bl=blOb(k)}if(c.ni&&!(c.bl&&blFet(c.bl))){gl.bindVertexArray(c.vao);gl.drawElementsInstanced(gl.TRIANGLES,c.n,c.ty,0,c.ni);nD++}}try{blDibuixa()}catch(e){say(e);blOn=0}}}
+{const o0=objectes;objectes=()=>{if(!blOn){o0();return}for(const k in OBJ){const c=OBJ[k];if(c.blk===undefined){c.blk=1;c.bl=blOb(k)}if(c.ni&&!(c.bl&&(S.lgTe&&S.lgTe(c.bl)||blFet(c.bl)))&&!(S.lgN&&S.lgN(k,c))){gl.bindVertexArray(c.vao);gl.drawElementsInstanced(gl.TRIANGLES,c.n,c.ty,0,c.ni);nD++}}try{blDibuixa()}catch(e){say(e);blOn=0}}}
 {const f0=font3;font3=(M,x,y,R0)=>{if(blVa(M,'font')){blPosa('font',x,0,y,0,R0/39*blE('font'));FONTS.push([x,y,R0,R0/39*blE('font')])}else f0(M,x,y,R0)}}
 {const f0=fanal;fanal=(M,x,y,led)=>{const n=led?'fanal_led':'fanal';if(blVa(M,n))blPosa(n,x,0,y,0,blE('fanal'));else f0(M,x,y,led)}}
 {const f0=banc;banc=(M,x,y,a,w)=>{if(blVa(M,'banc'))blPosa('banc',x,0,y,a||0,(w||60)/60*blE('banc'));else f0(M,x,y,a,w)}}
@@ -20387,8 +20387,9 @@ S.g8=(()=>{const TW=128,st={st:0,on:0,bytes:0};let D=null;
   return R}
  function malla8(cap,cos,l){const k=cap+'|'+cos+'|'+l,fi=l===2;let m=G.mm.get(k);if(m)return m;if(fi)l=0;const br=cap.endsWith('+b'),us=cap.endsWith('+u');if(br||us)cap=cap.slice(0,-2);const L=D.L[l],R=cap==='-'?[]:cap.startsWith('Q~')?capQ(cap,l):[tros(L,'cap_'+cap,1,null,br?[8]:null)];if(br){const o=obra();BAR.barretina(o,l?8:14,l);R.push(o.fi())}if(us)R.push(ulleres8('sol',l,1));if(cos.startsWith('R~'))R.push(...cosQ(cos,l,fi));else if(cos.startsWith('G~'))R.push(basto8(cos.slice(2)));else R.push(tros(L,'cos_'+cos,0));
   let nv=0,ni=0;for(const r of R){nv+=r.nv;ni+=r.ix.length}const vb=new Uint8Array(nv*28),ix=new Uint16Array(ni),nt=ni/3;let v0=0,i0=0;for(const r of R){vb.set(new Uint8Array(r.vb,0,r.nv*28),v0*28);for(let i=0;i<r.ix.length;i++)ix[i0++]=r.ix[i]+v0;v0+=r.nv}
-  const vao=gl.createVertexArray();const BU=[gl.createBuffer(),gl.createBuffer()];gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,BU[0]);gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);const at=(i,n,ty,no,of)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,ty,no,28,of)};at(0,3,gl.FLOAT,false,0);at(1,4,gl.BYTE,true,12);at(2,4,gl.UNSIGNED_BYTE,true,16);gl.enableVertexAttribArray(3);gl.vertexAttribIPointer(3,4,gl.UNSIGNED_BYTE,28,20);at(4,4,gl.UNSIGNED_BYTE,true,24);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,BU[1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);G.gpu+=nv*28+ix.byteLength;m={vao,n:ix.length,nt,B:BU,b:nv*28+ix.byteLength};G.mm.set(k,m);return m}
+  m={vao:null,n:ix.length,nt,nv,vb,ix,id:++nM8,B:[],b:0};G.mm.set(k,m);return m}
+ let nM8=0;const at8=()=>{const at=(i,n,ty,no,of)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,ty,no,28,of)};at(0,3,gl.FLOAT,false,0);at(1,4,gl.BYTE,true,12);at(2,4,gl.UNSIGNED_BYTE,true,16);gl.enableVertexAttribArray(3);gl.vertexAttribIPointer(3,4,gl.UNSIGNED_BYTE,28,20);at(4,4,gl.UNSIGNED_BYTE,true,24);};
+ function vao8(m){if(m.vao)return m.vao;const vao=m.vao=gl.createVertexArray();m.B=[gl.createBuffer(),gl.createBuffer()];gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,m.B[0]);gl.bufferData(gl.ARRAY_BUFFER,m.vb,gl.STATIC_DRAW);at8();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.B[1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.ix,gl.STATIC_DRAW);gl.bindVertexArray(null);m.b=m.nv*28+m.ix.byteLength;G.gpu+=m.b;return vao}
  // el bastó solt, per a les pantalles on no el pinta el poble: el mateix que el del vestidor de sempre (dret, amb la punta a terra)
  function basto8(k){const o=obra(),H=.98,r=k==='castanyer'?.0145:.0115,T8=[];for(let i=0;i<=8;i++){const y=i/8*H;T8.push([.004*SIN(i*1.9),y,.003*SIN(i*2.7),r*(.82+.18*i/8)*(k==='tallat'&&i>4&&i<8&&i%2?1.22:1)])}
   const g=(R,q,m)=>{const Q=[];for(let i=0;i<=11;i++){const a=PI-i/11*PI*1.12;Q.push([0,H+R*SIN(a),R+R*COS(a),q])}o.tub(Q,m,8);o.bola(0,Q[11][1],Q[11][2],q*1.12,q*1.12,q*1.12,m,8,4)};
@@ -20408,7 +20409,7 @@ uniform sampler2D uD;uniform int uI0;uniform mat4 uVP;
 #define TX(x,y) texelFetch(uD,ivec2(x,y),0)
 mat3x4 os(int b,int r){b*=3;return mat3x4(TX(b,r),TX(b+1,r),TX(b+2,r));}
 void pell(int r,out vec3 p,out vec3 n){mat3x4 K=os(int(aI.x),r)*aW.x;if(aW.y>0.)K+=os(int(aI.y),r)*aW.y;if(aW.z>0.)K+=os(int(aI.z),r)*aW.z;if(aW.w>0.)K+=os(int(aI.w),r)*aW.w;p=vec4(aP,1.)*K;vec3 a=K[0].xyz,b=K[1].xyz,c=K[2].xyz;n=normalize(vec3(dot(cross(b,c),aN.xyz),dot(cross(c,a),aN.xyz),dot(cross(a,b),aN.xyz)));}
-`,VS8=CP8+`uniform float uE8;out vec3 vN,vP,vR;out float vA;flat out vec3 vC;flat out vec4 vD,vO,vT,vK,vQ,vU,vS;flat out int vM;void main(){int r=(uI0+gl_InstanceID)*2;vec3 p,n;pell(r,p,n);int m=int(aG.x*255.+.5);vC=TX(m<16?4+m:30+m,r+1).rgb;vM=m;vN=n;vP=p*uE8;vR=aP;vA=aN.w;vD=TX(70+m,r+1);vO=vT=vK=vQ=vU=vS=vec4(0.);if(m==1||m==2){vO=TX(100,r+1);vT=TX(101,r+1);vK=TX(102,r+1);vQ=TX(103,r+1);vU=TX(104,r+1);vS=TX(105,r+1);}gl_Position=uVP*vec4(p,1.);}`,
+`,VS8=CP8+`uniform float uE8;out vec3 vN,vP,vR;out float vA;flat out vec3 vC;flat out vec4 vD,vO,vT,vK,vQ,vU,vS;flat out int vM;void main(){int r=(uI0<0?int(aG.y*255.+.5)+256*int(aG.z*255.+.5):uI0+gl_InstanceID)*2;vec3 p,n;pell(r,p,n);int m=int(aG.x*255.+.5);vC=TX(m<16?4+m:30+m,r+1).rgb;vM=m;vN=n;vP=p*uE8;vR=aP;vA=aN.w;vD=TX(70+m,r+1);vO=vT=vK=vQ=vU=vS=vec4(0.);if(m==1||m==2){vO=TX(100,r+1);vT=TX(101,r+1);vK=TX(102,r+1);vQ=TX(103,r+1);vU=TX(104,r+1);vS=TX(105,r+1);}gl_Position=uVP*vec4(p,1.);}`,
  FS8=`#version 300 es
 precision highp float;precision highp int;uniform vec3 uSun,uB,uK,uKo;uniform mat4 uS;uniform highp sampler2DShadow uSh;uniform sampler2D uLM;uniform vec4 uL;uniform float uOmb;
 in vec3 vN,vP,vR;in float vA;flat in vec3 vC;flat in vec4 vD,vO,vT,vK,vQ,vU,vS;flat in int vM;out vec4 o;
@@ -20451,7 +20452,7 @@ void main(){vec3 N=normalize(vN),A=vC;float gW=length(fwidth(vR));if(vD.a>.5)A=d
  float h=max(0.,dot(N,normalize(uB+uSun)));h*=h;h*=h;h*=h;c+=A*h*.16*s*uK;float f=1.-max(0.,dot(N,uB));c+=vec3(.055,.066,.077)*f*f*f*uKo;
  vec2 u=(vP.xz-uL.xy)/uL.zw;if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){vec3 l=texture(uLM,u).rgb;c+=A*l*l*1.25*(.55+.45*N.y);}
  c=max(c,0.);c=c/(1.+max(max(c.r,c.g),c.b)*.10)*1.06;o=vec4(sqrt(c),1.);}`,
- VO8=CP8+`uniform float uW;flat out vec3 vC;void main(){int r=(uI0+gl_InstanceID)*2,m=int(aG.x*255.+.5);if(m==16||m==10||m==11||m==12){vC=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);return;}vec3 p,n;pell(r,p,n);p+=n*max(.0045,uW)*(.70+.6*fract(sin(dot(floor(aP*28.),vec3(12.9,78.2,37.7)))*43.7));vC=mix(TX(m<16?4+m:30+m,r+1).rgb*.10,vec3(.070,.030,.014),.8);gl_Position=uVP*vec4(p,1.);gl_Position.z+=.00016;}`,
+ VO8=CP8+`uniform float uW;flat out vec3 vC;void main(){int r=(uI0<0?int(aG.y*255.+.5)+256*int(aG.z*255.+.5):uI0+gl_InstanceID)*2,m=int(aG.x*255.+.5);if(m==16||m==10||m==11||m==12){vC=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);return;}vec3 p,n;pell(r,p,n);p+=n*max(.0045,uW)*(.70+.6*fract(sin(dot(floor(aP*28.),vec3(12.9,78.2,37.7)))*43.7));vC=mix(TX(m<16?4+m:30+m,r+1).rgb*.10,vec3(.070,.030,.014),.8);gl_Position=uVP*vec4(p,1.);gl_Position.z+=.00016;}`,
  FO8=`#version 300 es
 precision mediump float;uniform vec3 uK;flat in vec3 vC;out vec4 o;void main(){o=vec4(sqrt(vC*uK),1.);}`;
  // un programa en tres passos (els dos shaders, enllaçar, mirar-ne el resultat): seguits si fa falta ara mateix, o cadascun en una imatge des de calenta()
@@ -20537,16 +20538,24 @@ precision mediump float;uniform vec3 uK;flat in vec3 vC;out vec4 o;void main(){o
   for(const a of N.values()){if(a.length<2)continue;for(const f of a){const M=f.M,z=f.s*(f.z_||1),z2=(f.z_||1);f.mans=[null,null];for(let r=0;r<2;r++){let bd=9;for(const g of a){if(g===f)continue;for(const q of [-1,1]){const b=3*12,R1=g.row,px=q*.13,wx=R1[b]*px+R1[b+1]*1.47+R1[b+2]*-.03+R1[b+3],wy=R1[b+4]*px+R1[b+5]*1.47+R1[b+6]*-.03+R1[b+7],wz=R1[b+8]*px+R1[b+9]*1.47+R1[b+10]*-.03+R1[b+11];if(!wx&&!wz)continue;const dx=wx-M[12],dy=wy-M[13],dz=wz-M[14],X=(dx*M[0]+dy*M[1]+dz*M[2])/(z2*z2)/f.s,Y=(dx*M[4]+dy*M[5]+dz*M[6])/(z2*z2)/f.s,Z=(dx*M[8]+dy*M[9]+dz*M[10])/(z2*z2)/f.s;if((r?-X:X)<-.02||Z<.03)continue;const d=Math.hypot(X-(r?-.2:.2),Z);if(d<bd){bd=d;f.mans[r]=[X,Y+.03,Z]}}}}}}}
  // ---------- dibuix ----------
  const DR=[],K8=[0,0,0],KO8=[0,0,0];let ult=null;
- function dibuixa8(L,o){const g=targeta();if(gl.isContextLost())return;const n=L.length;if(n>g.cap){g.cap=MAX(16,n*1.4|0);gl.deleteTexture(g.t);g.t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,g.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,TW,g.cap*2);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);g.up=new Float32Array(g.cap*TW*8)}
-  mans(L);const ppm=cam.s*ESC*S.dp;DR.length=0;let i=0;for(const f of L){f.o8=0;const h=ppm*1.4*f.s*(f.z_||1);f.lod=h>62*(f.lod===1?.88:1)||n===1?1:2;f.m8=malla8(f.cap8,f.q.cos,f.fi?2:f.lod-1)}
-  for(const f of L){if(f.o8)continue;const d={m:f.m8,i,n:0};for(const w of L)if(!w.o8&&w.m8===f.m8){w.o8=1;if(!w.fix&&!(w.qt&&w.b8===S.fg-1&&!w.mans))cou(w);w.b8=S.fg;g.up.set(w.row,i*TW*8);i++;d.n++}DR.push(d)}
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,g.t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TW,n*2,gl.RGBA,gl.FLOAT,g.up);
+ function dibuixa8(L,o){const g=targeta();if(gl.isContextLost())return;const n=L.length;
+  mans(L);const ppm=cam.s*ESC*S.dp;DR.length=0;for(const f of L){f.o8=0;const h=ppm*1.4*f.s*(f.z_||1);f.lod=h>(S.lgPop?S.lgPop():62)*(f.lod===1?.88:1)||n===1?1:2;f.m8=malla8(f.cap8,f.q.cos,f.fi?2:f.lod-1)}
+  // els que no van repetits comparteixen malla i surten d'un sol dibuix; la resta, com abans, un dibuix per vestit
+  const AR=P3V.lg!==0&&n>3&&S.LgAr?g.ar||(g.ar=new S.LgAr(28,25,at8,1)):null,SOL=[],GR8=[];if(AR)AR.comenca();
+  for(const f of L){if(f.o8)continue;const W=[];for(const w of L)if(!w.o8&&w.m8===f.m8){w.o8=1;W.push(w)}if(AR&&W.length<4)W.forEach((w,j)=>{AR.posa(w.m8.id+'#'+j,w.m8,()=>w.m8.vb);SOL.push(w)});else GR8.push(W)}
+  let O8=null,i=0;if(AR&&SOL.length){O8=AR.tanca();i=AR.max+1}const files=i+n-SOL.length;
+  if(files>g.cap){g.cap=MAX(16,files*1.4|0);gl.deleteTexture(g.t);g.t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,g.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,TW,g.cap*2);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);g.up=new Float32Array(g.cap*TW*8)}
+  const fila8=(w,r)=>{const M=w.M;if(!w.fix&&!(w.qt&&w.b8===S.fg-1&&!w.mans))cou(w);else if(w.qt===2&&!w.fix){const R1=w.row,x=M[12]-w.x8,y=M[13]-w.y8,z=M[14]-w.z8;for(let j=0;j<NB*12;j+=12){R1[j+3]+=x;R1[j+7]+=y;R1[j+11]+=z}}w.x8=M[12];w.y8=M[13];w.z8=M[14];w.b8=S.fg;g.up.set(w.row,r*TW*8)};
+  if(O8){SOL.forEach((w,j)=>fila8(w,O8[j].i));AR.lliga(O8,0)}
+  for(const W of GR8){DR.push({m:W[0].m8,i,n:W.length});for(const w of W)fila8(w,i++)}
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,g.t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TW,files*2,gl.RGBA,gl.FLOAT,g.up);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,TX.sh);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,TX.LM);
   for(let k=0;k<3;k++){K8[k]=S.am[k]+S.sc[k]*S.sun[1];KO8[k]=lp(K8[k],S.am[k]*1.7,.4)}
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);st.tri=0;
   for(const [P,c] of [[g.pc,gl.BACK],[g.pv,gl.FRONT]]){const u=P.u;gl.useProgram(P.p);gl.cullFace(c);gl.uniformMatrix4fv(u.uVP,false,o.vp);gl.uniform1i(u.uD,0);gl.uniform3fv(u.uK,K8);if(u.uSh){gl.uniform1i(u.uSh,1);gl.uniform1i(u.uLM,2);gl.uniform1f(u.uE8,ESC);gl.uniform3fv(u.uSun,S.sun);gl.uniform3fv(u.uB,B);gl.uniform3fv(u.uKo,KO8);gl.uniformMatrix4fv(u.uS,false,SM);gl.uniform4f(u.uL,S.lx||0,S.ly||0,LMW,LMW);gl.uniform1f(u.uOmb,MIN(1,S.omb))}else gl.uniform1f(u.uW,1/ppm);
-   for(const d of DR){gl.uniform1i(u.uI0,d.i);gl.bindVertexArray(d.m.vao);gl.drawElementsInstanced(gl.TRIANGLES,d.m.n,gl.UNSIGNED_SHORT,0,d.n);st.tri+=d.m.nt*d.n}}
-  gl.cullFace(gl.BACK);gl.bindVertexArray(null);st.dc=DR.length*2;st.n=n}
+   if(O8){gl.uniform1i(u.uI0,-1);gl.bindVertexArray(AR.va[0]);gl.drawElements(gl.TRIANGLES,AR.n[0],gl.UNSIGNED_INT,0);st.tri+=AR.n[0]/3}
+   for(const d of DR){gl.bindVertexArray(vao8(d.m));gl.uniform1i(u.uI0,d.i);gl.drawElementsInstanced(gl.TRIANGLES,d.m.n,gl.UNSIGNED_SHORT,0,d.n);st.tri+=d.m.nt*d.n}}
+  gl.cullFace(gl.BACK);gl.bindVertexArray(null);st.dc=(DR.length+(O8?1:0))*2;st.n=n}
  // ---------- s'enganxa al poble ----------
  let PA=null;const actiu=()=>on()&&st.st===2&&!!E;
  {const l0=lookDe;lookDe=p=>{PA=p;return l0(p)}}
@@ -20559,6 +20568,145 @@ precision mediump float;uniform vec3 uK;flat in vec3 vC;out vec4 o;void main(){o
 S.g8info=()=>S.g8.info();
 
 }]);
+/*LLEUGER<*/blTard.push(["lleuger.js",()=>{
+// ================= LLEUGER: els models de Blender amb molts menys dibuixos. Va dins de P3, darrere de gent8.js (el posa posa_lleuger.py) =================
+// 1) Tot el que és quiet s'ajunta per quadres de terreny: un sol dibuix per quadre, amb el lloc, el gir i el color ja fets. Es munta a trossos petits, sense parar la imatge;
+//    mentre un quadre no és a punt, els seus models es dibuixen com abans. Si el poble es refà igual, el quadre es queda.
+// 2) Les coses soltes (gegants, portes, cartells, vehicles d'un sol exemplar) i la gent comparteixen una malla: cada peça sap la seva fila en una textura petita.
+// 3) En un aparell fluix no es demana mai L0 i es passa abans a L2.
+// P3V.lg=0 (o localStorage 'gos.lleuger'='0') ho apaga tot i torna al dibuix d'abans. Als nivells de les ovelles i al visor no hi entra.
+const lgK='gos.lleuger';try{if(P3V.lg==null)P3V.lg=localStorage.getItem(lgK)==='0'?0:1}catch(e){P3V.lg=1}
+S.lleuger=v=>{if(v!==undefined){P3V.lg=v?1:0;try{localStorage.setItem(lgK,v?'1':'0')}catch(e){}S.shK=''}return !!P3V.lg};
+const lgOn=()=>blOn&&P3V.lg!==0&&!S.m&&!S.vz&&!lgMal;let lgMal=0;
+const lgST={q:0,qok:0,kb:0,cel:0,sol:0,ms:0,max:0,refets:0};
+// ---------- aparell fluix ----------
+// El que diu el navegador i, sobretot, el que ha passat: si la nitidesa automàtica ha hagut de baixar, es recorda. P3V.fluix: 0 mai, 1 sempre
+const lgFK='gos.fluix';let lgFl=0;try{lgFl=localStorage.getItem(lgFK)==='1'?1:0}catch(e){}
+const lgFluix=()=>{if(P3V.fluix!=null)return +P3V.fluix;if(lgFl)return 1;const n=navigator;if(n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=4)return 1;
+ if(S.on&&S.k>=1&&((S.qk||1)<.8||(S.flE||0)>=2)){lgFl=1;try{localStorage.setItem(lgFK,'1')}catch(e){}return 1}return 0};
+let lgFx=0;S.lgLent=()=>lgFx&&P3V.lg!==0;S.lgNiv=r=>{const z=cam.s;if(!lgFx||P3V.lg===0)return -1;if(S.om)return 2;return z<.42||r*2*z<15?2:1};
+// ---------- les malles a la memòria de la pàgina, només mentre es munta ----------
+const lgM=new Map();// 'nom|nivell' -> {m,u} o {p}
+const lgCo=m=>({v:m.v,I:m.I.subarray?m.I:Uint32Array.from(m.I),nv:m.nv,nn:m.nn||0,ref:m.ref});S.lgDesa=(n,l,m)=>{if(P3V.lg===0||S.m)return;lgM.set(n+'|'+l,{m:lgCo(m),u:blAra})};
+async function lgPorta(n,l){if(blSY[n]){const m=await blSY[n].fes(l);m.ref=new Float32Array(12).fill(1);return m}if(!blF[l]&&!await blFit(l))return null;const T=[];for(const c of blPC[n]||[[n]]){const F=blF[l],e=F.H[c[0]];if(!e)return null;T.push([await blObre(F.d.slice(F.o+e.p,F.o+e.p+e.l)),...c.slice(1)])}return blMit(T.length>1||T[0][1]?blAj(T):T[0][0],blKC[n])}
+// la malla, null si encara ve, o 0 si no existeix
+function lgCpu(n,l){const k=n+'|'+l;let e=lgM.get(k);if(e){e.u=blAra;return e.m===undefined?null:e.m}const q=blR[n];if(q&&q.m[l]&&q.m[l].v){const m=q.m[l];lgM.set(k,e={m:lgCo(m),u:blAra});return e.m}
+ if(q&&(q.no||0)>>l&1)return 0;lgM.set(k,e={u:blAra});lgPorta(n,l).then(m=>{e.m=m?lgCo(m):0;e.u=blT()}).catch(er=>{say(er);e.m=0});return null}
+// el nivell demanat, o el que hi hagi
+function lgMalla(n,l){for(const k of l===2?[2,1]:[1,2]){const m=lgCpu(n,k);if(m===null)return null;if(m)return m}return 0}
+// ---------- colors ja fets: el mateix que pinta() ----------
+const lgDc=v=>[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255],lgCl=(v,a,b)=>v<a?a:v>b?b:v;
+// escriu el color i la classe del vèrtex i de m a la sortida. c: els quatre colors; ll: llum de nit
+function lgPinta(m,c,ll){const u=new Uint8Array(m.v),o=new Uint8Array(m.nv*4),r=m.ref,D=[0,1,2,3].map(i=>c[i]>=0?lgDc(c[i]):null);
+ for(let i=0;i<m.nv;i++){const j=i*16,K=u[j+11];let R=u[j+12],G=u[j+13],A=u[j+14],k=K;const t=K===1?0:K===2?1:K===4?2:K===10?3:-1;if(t>=0&&D[t]){const d=D[t],q=t*3;R=lgCl(R/255/r[q],.55,1.6)*d[0]*255;G=lgCl(G/255/r[q+1],.55,1.6)*d[1]*255;A=lgCl(A/255/r[q+2],.55,1.6)*d[2]*255}else if(K===5&&D[3]){R=D[3][0]*255;G=D[3][1]*255;A=D[3][2]*255}
+  if(K===5)k=ll>1.5?13:ll>.5?25:5;o[i*4]=k;o[i*4+1]=R>255?255:R+.5|0;o[i*4+2]=G>255?255:G+.5|0;o[i*4+3]=A>255?255:A+.5|0}return o}
+// ---------- programes ----------
+const lgU=`uniform mat4 uVP;uniform float uNeu,uT;
+`,lgC=`#version 300 es
+precision highp float;precision highp int;
+layout(location=0)in vec3 a;layout(location=1)in float w_;layout(location=2)in vec3 n;layout(location=3)in float k;layout(location=4)in vec3 c;layout(location=5)in float ao;layout(location=6)in float s0;
+`+lgU+`void lloc(out vec3 p,out vec3 m,out float h){p=a;m=n;h=s0;}
+`,lgS=`#version 300 es
+precision highp float;precision highp int;
+layout(location=0)in vec3 a;layout(location=1)in float w_;layout(location=2)in vec3 n;layout(location=3)in float k;layout(location=4)in vec3 c;layout(location=5)in float ao;layout(location=6)in float s0;
+uniform vec4 uFi[160];
+`+lgU+`void lloc(out vec3 p,out vec3 m,out float h){int r=int(s0+.5);vec4 i0=uFi[r*2],i1=uFi[r*2+1];p=a*.0125*i1.x;m=n;if(i1.w>2.5){float q=uT*1.35+i0.x*.031+i0.z*.043,h=max(0.,p.y-6.)*.022*i1.z;p.x+=(sin(q)+.45*sin(q*2.3+p.y*.06))*h;p.z+=.6*cos(q*.83+p.x*.04)*h;}else if(i1.w>1.5){float ct=cos(i1.y),st=sin(i1.y);p=vec3(p.x,p.y*ct-p.z*st,p.y*st+p.z*ct);m=vec3(m.x,m.y*ct-m.z*st,m.y*st+m.z*ct);}else if(i1.w>.5){float ct=cos(i1.y),st=sin(i1.y);p=vec3(p.x*ct+p.y*st,p.y*ct-p.x*st,p.z);m=vec3(m.x*ct+m.y*st,m.y*ct-m.x*st,m.z);}float c1=cos(i0.w),s1=sin(i0.w);m=vec3(m.x*c1-m.z*s1,m.y,m.x*s1+m.z*c1);p=vec3(p.x*c1-p.z*s1,p.y,p.x*s1+p.z*c1)+i0.xyz;h=floor(i0.x+i0.z);}
+`,lgB=`out vec3 vP,vN,vC;out float vA;flat out int vK;flat out float vL;void main(){vec3 m;float h;lloc(vP,m,h);vN=m;int K=int(k+.5);bool ap=K==13,al=K==25;vK=ap||al?5:K;vC=c*c;vA=ao;vL=ap?0.:al?1.:step(.42,fract(sin(dot(vec3(h,round(m.x*2.)+round(m.z*2.)*3.,floor(vP.y/45.)),vec3(12.71,31.17,7.47)))*437.585));gl_Position=uVP*vec4(vP,1.);}`,
+ lgV=`uniform vec2 uW;uniform sampler2D uX;flat out vec3 vC;void main(){float w=w_*.001;if(w<.05||int(k+.5)==6&&uNeu<.6){gl_Position=vec4(2.,2.,2.,1.);return;}vec3 m,p;float h;lloc(p,m,h);vec3 R=p/27.;float z=textureLod(uX,R.xy*1.7+R.z*1.3,0.).g;p+=m*27.*max(uW.x*step(.5,w),uW.y)*(.45+1.15*z)*w;vC=mix(c*c*.10,vec3(.070,.030,.014),.8);gl_Position=uVP*vec4(p,1.);gl_Position.z+=.00003;}`,
+ lgO=`void main(){vec3 m,p;float h;if(int(k+.5)==6&&uNeu<.6){gl_Position=vec4(2.,2.,2.,1.);return;}lloc(p,m,h);gl_Position=uVP*vec4(p,1.);}`;
+// les coses del 3D d'ara que no tenen model nou: els mateixos programes de sempre, amb la fila a la textura
+const lgFi=v=>v.replace('layout(location=5)in vec4 i0;layout(location=6)in vec4 i1;','uniform vec4 uFi[160];').replace('void main(){','void main(){int r_=int(e.w*255.+.5);vec4 i0=uFi[r_*2],i1=uFi[r_*2+1];');
+// sense res per foradar (en Quim no és darrere de res, i no hi ha neu damunt l'herba) els mateixos dibuixos van sense «discard»: la targeta es pot saltar tot el que queda tapat
+// en un aparell fluix, l'ombra es mira en dos punts i no en quatre (la targeta ja en suavitza els veïns)
+const lgOmb=f=>lgFluix()?f.replace('t+=texture(uSh,c+vec3(e*.8,-e,0.));t+=texture(uSh,c+vec3(-e*.7,e,0.));','').replace('return t*.25*(1.-moli(p).x)','return t*.5*(1.-moli(p).x)'):f;
+const lgNet=f=>lgOmb(f).replace('forat(gl_FragCoord.xy,gl_FragCoord.z);','').replace(/if\(vK==6&&uNeu<\.99\)\{.*?discard;.*?\*\/\}/,'');const lgF=()=>P3V.lgDi||(S.mk4&&Math.abs(S.mk4[3])>=.01)||(S.neu||0)>.1?'':'0';
+let lgG=null;function lgGl(){if(lgG===gl)return;lgG=gl;lgM.clear();lgQ.clear();lgA={};lgFT={};lgST.kb=0;lgB0=null;for(const [k,v,f] of [['lcb',lgC+lgB,blFB],['lcv',lgC+lgV,blFV],['lco',lgC+lgO,blFO],['lsb',lgS+lgB,blFB],['lsv',lgS+lgV,blFV],['lso',lgS+lgO,blFO],['lcb0',lgC+lgB,lgNet(blFB)],['lcv0',lgC+lgV,lgNet(blFV)],['lsb0',lgS+lgB,lgNet(blFB)],['lsv0',lgS+lgV,lgNet(blFV)],['lnb',lgFi(VS0),FS0],['lno',lgFi(VSO),FSO]])PR[k]=prog(v,f)}
+// ================= 1) ELS QUADRES =================
+const LGQ=760;let lgQ=new Map(),lgB0=null,lgN0=-1,lgU0=null,lgT0=0,lgFe=null;
+// el que no és a cap quadre: només això s'ha de mirar cosa per cosa a cada imatge
+let lgVe=0,lgRb=null,lgRn=0,lgRu=null,lgRv=-1,lgRx=null;S.lgR=B=>{if(!lgQ.size)return B;const u=B[B.length-1];if(lgRb!==B||lgRn!==B.length||lgRu!==u||lgRv!==lgVe){lgRb=B;lgRn=B.length;lgRu=u;lgRv=lgVe;lgRx=B.filter(q=>!(q.lc&&q.lc.va))}return lgRx};
+const lgCap=q=>!q.mou&&!(q.v[7]>2.5);// el que es mou o fa vent no hi va
+// reparteix la llista del poble en quadres. Un quadre que surt igual que abans es queda com està
+function lgRepart(){const B1=BLI,u=B1[B1.length-1];if(lgB0===B1&&lgN0===B1.length&&lgU0===u&&blAra-lgT0<3)return;lgB0=B1;lgN0=B1.length;lgU0=u;lgT0=blAra;const N=new Map();
+ for(const q of B1){if(!lgCap(q)){q.lc=null;continue}const i=Math.floor(q.x/LGQ),j=Math.floor(q.y/LGQ),k=i+','+j;let c=N.get(k);if(!c)N.set(k,c=[]);c.push(q)}
+ for(const [k,L] of N){let s=5381;for(const q of L){for(let i=0;i<q.n.length;i++)s=(s*33^q.n.charCodeAt(i))|0;const v=q.v;for(let i=0;i<12;i++)s=(s*33^Math.round(v[i]*64))|0}
+  let c=lgQ.get(k);if(!c||c.s!==s||c.L.length!==L.length){const o=c;c={k,s,L,g:[null,null],u:o?o.u:-99,d:0,va:0,bb:null};if(o)lgTreuQ(o);lgQ.set(k,c)}else c.L=L;
+  for(let i=0;i<L.length;i++)L[i].lc=c;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,R0=0;for(const q of L){q.r_=blRadi(q.n)*q.v[4]*1.05;x0=MIN(x0,q.x-q.r_);x1=MAX(x1,q.x+q.r_);y0=MIN(y0,q.y-q.r_);y1=MAX(y1,q.y+q.r_)}c.x=(x0+x1)/2;c.y=(y0+y1)/2;c.r=hyp(x1-x0,y1-y0)/2}
+ for(const [k,c] of lgQ)if(!N.has(k)){lgTreuQ(c);lgQ.delete(k)}lgVe++}
+const lgTreuG=g=>{if(!g)return;if(g.V){for(const v of g.va)gl.deleteVertexArray(v);gl.deleteBuffer(g.V);gl.deleteBuffer(g.I);gl.deleteBuffer(g.H);lgST.kb-=g.kb}g.mort=1};
+const lgTreuQ=c=>{for(const m of [0,1])lgTreuG(c.g[m]);c.g=[null,null];if(lgFe&&lgFe.c===c)lgFe=null};
+// el nivell de cada cosa dins d'un quadre: mode 0, de lluny (tot L2); mode 1, la resta
+const lgNi=(q,m)=>m===0?blMin(q.n):q.r_*2*(lgFx?1:1.15)<(lgFx?18:22)?blMin(q.n):1;
+const lgAtr=(V,I)=>{const v=gl.createVertexArray(),at=(i,s,t,z,o)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,t,z,28,o)};gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,V);at(0,3,gl.FLOAT,false,0);at(1,1,gl.SHORT,false,12);at(6,1,gl.SHORT,false,14);at(2,3,gl.BYTE,true,16);at(3,1,gl.UNSIGNED_BYTE,false,20);at(4,3,gl.UNSIGNED_BYTE,true,21);at(5,1,gl.UNSIGNED_BYTE,true,24);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,I);gl.bindVertexArray(null);return v};
+// una feina que es reparteix en moltes imatges: esperar les malles, omplir, pujar
+function* lgMunta(c,mode,neu){const L=c.L,M=new Array(L.length);const t0=blAra;for(let i=0;i<L.length;i++){for(;;){const m=lgMalla(L[i].n,lgNi(L[i],mode));if(m!==null){M[i]=m;break}if(blT()-t0>30)return null;yield 1}yield 0}
+ let nv=0,ni=0;for(const m of M)if(m){nv+=m.nv;ni+=m.I.length-(neu?0:m.nn)}if(!nv)return {buit:1,R:M.map(()=>[0,0,0,0]),va:[]};
+ const vb=new ArrayBuffer(nv*28),F=new Float32Array(vb),I16=new Int16Array(vb),I8=new Int8Array(vb),U8=new Uint8Array(vb),I=new Uint32Array(ni),H=new Uint32Array(ni),R0=[];let v0=0,i0=0,h0=0;yield 0;
+ for(let e=0;e<L.length;e++){const m=M[e];if(!m){R0.push([0,0,0,0]);continue}const v=L[e].v,P=new Int16Array(m.v),N=new Int8Array(m.v),A=new Uint8Array(m.v),C=lgPinta(m,[v[8],v[9],v[10],v[11]],blLu(L[e].n)),z=v[4]*.0125,mo=v[7],ct=COS(v[5]),st=SIN(v[5]),c1=COS(v[3]),s1=SIN(v[3]),s0=lgCl(Math.floor(v[0]+v[2]),-32768,32767);
+  yield 0;for(let i=0;i<m.nv;i++){if((i&511)===511)yield 0;const j=i*8,b=i*16;let x=P[j]*z,y=P[j+1]*z,w=P[j+2]*z,a=N[b+8],n=N[b+9],d=N[b+10];if(mo>1.5){let q=y*ct-w*st;w=y*st+w*ct;y=q;q=n*ct-d*st;d=n*st+d*ct;n=q}else if(mo>.5){let q=x*ct+y*st;y=y*ct-x*st;x=q;q=a*ct+n*st;n=n*ct-a*st;a=q}
+   const f=(v0+i)*7,o=(v0+i)*28;F[f]=x*c1-w*s1+v[0];F[f+1]=y+v[1];F[f+2]=x*s1+w*c1+v[2];I16[o/2+6]=P[j+3];I16[o/2+7]=s0;I8[o+16]=Math.round(a*c1-d*s1);I8[o+17]=Math.round(n);I8[o+18]=Math.round(a*s1+d*c1);U8[o+20]=C[i*4];U8[o+21]=C[i*4+1];U8[o+22]=C[i*4+2];U8[o+23]=C[i*4+3];U8[o+24]=A[b+15]}
+  const k=m.I.length-(neu?0:m.nn),a=i0,b=h0;for(let i=0;i<k;i+=3){const p=m.I[i],q=m.I[i+1],r=m.I[i+2];I[i0++]=p+v0;I[i0++]=q+v0;I[i0++]=r+v0;if(P[p*8+3]>=50){H[h0++]=p+v0;H[h0++]=q+v0;H[h0++]=r+v0}}R0.push([a,i0-a,b,h0-b]);v0+=m.nv;yield 0}
+ const V=gl.createBuffer(),Ib=gl.createBuffer(),Hb=gl.createBuffer(),g={V,I:Ib,H:Hb,va:[],R:R0,neu,kb:(nv*28+(ni+h0)*4)/1024,t:blAra,nv,ni};lgST.kb+=g.kb;gl.bindVertexArray(null);
+ for(const [t,b,u] of [[gl.ARRAY_BUFFER,V,U8],[gl.ELEMENT_ARRAY_BUFFER,Ib,I],[gl.ELEMENT_ARRAY_BUFFER,Hb,H.subarray(0,h0)]]){gl.bindVertexArray(null);gl.bindBuffer(t,b);gl.bufferData(t,u.byteLength,gl.STATIC_DRAW);const q=new Uint8Array(u.buffer,u.byteOffset,u.byteLength);for(let p=0;p<q.length;p+=524288){gl.bindVertexArray(null);gl.bindBuffer(t,b);gl.bufferSubData(t,p,q.subarray(p,MIN(q.length,p+524288)));yield 0}}
+ g.va=[lgAtr(V,Ib),lgAtr(V,Hb)];return g}
+// quins quadres es volen ara: els que es veuen o fan ombra, el més proper primer; el que ja no es veu fa estona se'n va
+function lgTick(){const t0=performance.now();lgFx=lgFluix();const mode=cam.s<(lgFx?.5:.42)?0:1,neu=S.neu>.02?1:0,prop=!lgFx&&cam.s>1.7&&(S.qk||1)>.8&&P3V.bl0!==0;lgRepart();let best=null,bd=1e18,bs=null,bq=1e18;const om2=lgFx&&mode===1;/* en un aparell fluix l'ombra es fa amb els models lleugers */lgST.q=lgST.qok=0;
+ for(const c of lgQ.values()){const d=hyp(c.x-cam.x,c.y-cam.y),vis=dinsV(c.x,c.y,c.r+20)?1:d<SHR*1.3+c.r?.5:0;c.vis=vis===1;if(vis)c.u=blAra;let g=c.g[mode];if(g&&!g.buit&&g.neu!==neu){if(!g.vell)g.vell=1}if(om2&&c.g[0]&&!c.g[0].buit&&c.g[0].neu!==neu)c.g[0].vell=1;const ok=c.g[mode]||c.g[1-mode];c.ara=ok||null;{const v=ok&&!(prop&&c.vis)?1:0;if(v!==c.va){c.va=v;lgVe++}}if(vis===1){lgST.q++;if(ok)lgST.qok++}
+  if(vis&&(!g||g.vell)&&!(lgFe&&lgFe.c===c)&&!(c.mal>blAra)){const e=d-c.r-(vis===1?1e5:0)-(ok?0:5e4);if(e<bd){bd=e;best=c}}else if(om2&&vis&&g&&(!c.g[0]||c.g[0].vell)&&!(lgFe&&lgFe.c===c)&&!(c.mal>blAra)&&d<bq){bq=d;bs=c}
+  if(blAra-c.u>25&&(c.g[0]||c.g[1])){lgTreuQ(c);c.va=0;lgVe++;c.ara=null}else if(!om2&&c.g[1-mode]&&c.g[mode]&&!c.g[mode].vell&&blAra-c.g[mode].t>12){lgTreuG(c.g[1-mode]);c.g[1-mode]=null}}
+ if(lgFe&&(lgFe.mode!==mode&&!(om2&&lgFe.mode===0)||lgFe.neu!==neu))lgFe=null;if(!lgFe&&(best||bs))lgFe=best?{c:best,mode,neu,f:lgMunta(best,mode,neu)}:{c:bs,mode:0,neu,f:lgMunta(bs,0,neu)};
+ if(lgFe){const ms=S.on?(S.k>=1?1.2:2.5):8;let r;do r=lgFe.f.next();while(!r.done&&r.value!==1&&performance.now()-t0<ms);gl.bindVertexArray(null);if(r.done){const {c,mode:m1}=lgFe,g=r.value;if(g){const g0=c.g[m1];c.g[m1]=g;if(c.ara===g0)c.ara=g;/* aquesta mateixa imatge ja dibuixa la nova */lgTreuG(g0);lgST.refets++;/* els models solts que ja no calen */}else c.mal=blAra+20;lgFe=null}}
+ if(!lgFe&&S.f%60===0)for(const [k,e] of lgM)if(e.m!==undefined&&blAra-e.u>6)lgM.delete(k);
+ if(S.f%600===0)for(const n in blB){const b=blB[n];for(const l of [0,1,2])if(b.g[l]&&blAra-b.u[l]>10)blTreu(b,l)}
+ lgST.ms=performance.now()-t0;lgST.max=MAX(lgST.max,lgST.ms)}
+// els trams que es veuen de cada quadre. Els forats petits es dibuixen igual: surt més a compte que un altre dibuix
+const lgTr=[],LGF=2400;function lgTria(){lgTr.length=0;const om=S.om,R3=SHR*1.3;for(const c of lgQ.values()){if(!c.va||!c.ara||c.ara.buit)continue;if(om?Math.abs(c.x-SHC[0])>R3+c.r||Math.abs(c.y-SHC[1])>R3+c.r:!c.vis)continue;const g=om&&lgFx&&c.g[0]&&!c.g[0].buit?c.g[0]:c.ara,T1=[];let a=-1,b=0,ha=0,hb=0;
+  const L=c.L,R1=g.R;for(let i=0;i<L.length;i++){const q=L[i],r=R1[i];if(!r[1])continue;const am=S.ofsBl&&S.ofsBl(q)||blAmaga(q.n);if(am){if(a>=0){T1.push(a,b-a,ha,hb-ha);a=-1}continue}
+   if(om?Math.abs(q.x-SHC[0])>R3+q.r_||Math.abs(q.y-SHC[1])>R3+q.r_:!dinsV(q.x,q.y,q.r_+20))continue;if(a>=0&&r[0]-b>(om?9000:LGF)){T1.push(a,b-a,ha,hb-ha);a=-1}if(a<0){a=r[0];ha=r[2]}b=r[0]+r[1];hb=r[2]+r[3]}if(a>=0)T1.push(a,b-a,ha,hb-ha);if(T1.length)lgTr.push([g,T1])}}
+function lgPassa(h,mal){for(const [g,T1] of lgTr){gl.bindVertexArray(g.va[h]);for(let i=0;i<T1.length;i+=4){const n=T1[i+(h?3:1)];if(!n)continue;gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,T1[i+(h?2:0)]*4);nD++;blST.dc++;if(!mal)blST.tri+=n/3}}}
+// ================= 2) PECES SOLTES I GENT: una malla per a tots =================
+// st: bytes per vèrtex · of: on va el número de fila (dos bytes) · at: els atributs
+class LgAr{constructor(st,of,at,n16,mx){this.mx=mx||0;this.st=st;this.of=of;this.at=at;this.n16=n16;this.S=new Map();this.V=gl.createBuffer();this.cap=0;this.us=0;this.I=[null,null];this.sig=['',''];this.n=[0,0];this.va=[null,null];this.li=[];this.f=0}
+ comenca(){this.D=[];this.f++;this.max=-1}
+ // demana una peça: k, clau; m={nv,ix}; vb: funció que en dona els vèrtexs (nv*st bytes)
+ posa(k,m,vb){this.D.push([k,m,vb])}
+ // en acabat, cada peça té fila (s.i)
+ tanca(){const S0=this.S;let cal=0;for(const [k,m] of this.D){const s=S0.get(k);if(s)s.f=this.f;else cal+=m.nv*this.st}if(this.us+cal>this.cap){S0.clear();this.li.length=0;this.us=0;let t=0;for(const [,m] of this.D)t+=m.nv*this.st;if(t*1.5>this.cap){this.cap=Math.ceil(t*2/65536)*65536;gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,this.V);gl.bufferData(gl.ARRAY_BUFFER,this.cap,gl.DYNAMIC_DRAW)}}
+  let b=0;const O=[];for(const [k,m,vb] of this.D){let s=S0.get(k);if(!s){let i=0;while(this.li[i]&&this.f-this.li[i].f<300)i++;if(this.mx&&i>=this.mx){i=0;while(this.li[i].f===this.f)i++}const o=this.li[i];if(o)S0.delete(o.k);const u=new Uint8Array(vb());for(let j=this.of;j<u.length;j+=this.st){u[j]=i&255;if(this.n16)u[j+1]=i>>8}const v0=this.us/this.st,ix=new Uint32Array(m.ix.length);for(let j=0;j<ix.length;j++)ix[j]=m.ix[j]+v0;if(!b){gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,this.V);b=1}gl.bufferSubData(gl.ARRAY_BUFFER,this.us,u);this.us+=u.length;s={k,i,ix,f:0,v0};S0.set(k,s);this.li[i]=s}s.f=this.f;if(s.i>this.max)this.max=s.i;O.push(s)}return O}
+ // la llista d'índexs del que es veu: només es refà quan canvia. q: 0 imatge, 1 ombra
+ lliga(O,q){O.sort((a,b)=>a.i-b.i);const G0=this.sig[q]||[];let ig=G0.length===O.length*2;for(let i=0;ig&&i<O.length;i++)if(G0[i*2]!==O[i].k||G0[i*2+1]!==O[i].v0)ig=false;if(!this.I[q]){this.I[q]=gl.createBuffer();const v=this.va[q]=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,this.V);this.at();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.I[q]);gl.bindVertexArray(null)}if(!ig){const g=this.sig[q]=[];for(const s of O)g.push(s.k,s.v0);let n=0;for(const s of O)n+=s.ix.length;const I=new Uint32Array(n);n=0;for(const s of O){I.set(s.ix,n);n+=s.ix.length}this.n[q]=n;gl.bindVertexArray(null);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.I[q]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.DYNAMIC_DRAW)}}}
+S.LgAr=LgAr;
+const LGN=80;let lgA={},lgFT={},lgL=[],lgNL=[],lgPr=0;const lgAt=()=>{const at=(i,s,t,z,o)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,t,z,20,o)};at(0,3,gl.SHORT,false,0);at(1,1,gl.SHORT,false,6);at(2,3,gl.BYTE,true,8);at(3,1,gl.UNSIGNED_BYTE,false,11);at(4,3,gl.UNSIGNED_BYTE,true,12);at(5,1,gl.UNSIGNED_BYTE,true,15);at(6,1,gl.UNSIGNED_SHORT,false,16)};
+// una cosa solta (com a molt 3 còpies): si la seva malla ja és a la pàgina, va a la malla comuna. F: les files, de k en k nombres
+const lgKm=new Map(),lgClau=(n,l,c,i)=>{let L=lgKm.get(n);if(!L)lgKm.set(n,L=[]);let e=null;for(const q of L)if(q.l===l&&q.a===c[0]&&q.b===c[1]&&q.c===c[2]&&q.d===c[3]){e=q;break}if(!e){if(L.length>60)L.length=0;L.push(e={l,a:c[0],b:c[1],c:c[2],d:c[3],k:[]})}return e.k[i]||(e.k[i]=n+'|'+l+'|'+c.join()+'#'+i)};
+function lgSolt(n,F,num,k,co){if(!lgPr||num>6||lgL.length+num>LGN)return false;const l0=MIN(blNiv(blRadi(n)),blMin(n));if(l0===0)return false;const m=lgCpu(n,l0);if(!m)return false;if(num>3&&m.I.length>900)return false;for(let i=0;i<num;i++){const o=i*k,c=k===12?[F[o+8],F[o+9],F[o+10],F[o+11]]:co?co.map(blCol):[-1,-1,-1,-1];lgL.push([lgClau(n,l0,c,i),m,c,F,o,blLu(n)])}return true}
+S.lgD=(n,L)=>lgSolt(n,L.a,L.n/12,12,null);S.lgO=(k,c)=>lgSolt(c.bl,flL(c,8).a,c.ni,8,blOC[k]);
+function lgSolts(){if(!lgL.length)return 0;const A=lgA.s||(lgA.s=new LgAr(20,16,lgAt,1,LGN));const seu=S.neu>.02?1:0;A.comenca();for(const [k,m,c,,,ll] of lgL){const nk=m.nn?k+(seu?'n':''):k;A.posa(nk,{nv:m.nv,ix:seu||!m.nn?m.I:m.I.subarray(0,m.I.length-m.nn)},()=>{const o=new Uint8Array(m.nv*20),u=new Uint8Array(m.v),C=lgPinta(m,c,ll);for(let i=0;i<m.nv;i++){const a=i*16,b=i*20;for(let j=0;j<11;j++)o[b+j]=u[a+j];for(let j=0;j<4;j++)o[b+11+j]=C[i*4+j];o[b+15]=u[a+15]}return o})}
+ const O=A.tanca();lgFiles('s',A,O,lgL,3);A.lliga(O.slice(),S.om?1:0);lgST.sol=lgL.length;return 1}
+// les files (lloc, gir, mida, angle) a la seva textura. j: on és la matriu dins de cada element; el lloc on comença, al costat
+function lgFiles(k,A,O,L,j){const F=lgFT[k]||(lgFT[k]={a:new Float32Array(LGN*8),n:0});F.n=(A.max+1)*8;for(let i=0;i<L.length;i++){const D=L[i][j],o=L[i][j+1],r=O[i].i*8;for(let q=0;q<8;q++)F.a[r+q]=D[o+q]}}
+const lgFu=(u,k)=>{const F=lgFT[k];gl.uniform4fv(u['uFi[0]'],F.a,0,F.n)};
+// una cosa del 3D d'ara, si va sola (com a molt 3 còpies) i la seva malla s'ha guardat (pk)
+S.lgN=(k,c)=>{if(!c.pk||c.ni>3||lgNL.length+c.ni>LGN||!lgOn())return false;const q=c.L;if(!q||!q.a)return false;for(let i=0;i<c.ni;i++)lgNL.push([(c.nk&&c.nk[i])||(c.nk||(c.nk=[]))[i]||(c.nk[i]=k+'#'+i+'~'+(c.pk.id||(c.pk.id=++lgPk))),c.pk,0,q.a,i*8]);return true};
+const lgT2=new Map();S.lgTe=n=>{if(!lgOn())return false;let K=lgT2.get(n);if(!K)lgT2.set(n,K=[n+'|1',n+'|2']);for(const l of K){const e=lgM.get(l);if(e&&e.m&&e.u>blAra-5)return true}return false};
+const lgAn=()=>{const at=(l,z,t,nn,o)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,t,nn,32,o)};at(0,3,gl.FLOAT,false,0);at(1,4,gl.BYTE,true,12);at(2,2,gl.FLOAT,false,16);at(3,4,gl.UNSIGNED_BYTE,true,24);at(4,4,gl.UNSIGNED_BYTE,true,28)};let lgPk=0;
+function lgNormals(){if(!lgNL.length)return;const A=lgA.n||(lgA.n=new LgAr(32,31,lgAn,0,LGN)),q=S.om?1:0;A.comenca();for(const e of lgNL){const p=e[1];A.posa(e[0],p.m_||(p.m_={nv:p.n,ix:p.I}),()=>p.b)}const O=A.tanca();lgFiles('n',A,O,lgNL,3);A.lliga(O.slice(),q);if(S.om)lgUo(PR.lno);else pUnif(PR.lnb);const u=(S.om?PR.lno:PR.lnb).u;lgFu(u,'n');if(u.uA)gl.uniform1i(u.uA,3);gl.bindVertexArray(A.va[q]);gl.drawElements(gl.TRIANGLES,A.n[q],gl.UNSIGNED_INT,0);nD++;lgNL.length=0}
+const lgPassaS=()=>{const A=lgA.s,q=S.om?1:0;gl.bindVertexArray(A.va[q]);gl.drawElements(gl.TRIANGLES,A.n[q],gl.UNSIGNED_INT,0);nD++;blST.dc++;if(!S.om)blST.tri+=A.n[q]/3};
+// ---------- el dibuix ----------
+const lgUs=P=>{blU(P);if(P.u['uFi[0]'])lgFu(P.u,'s')};
+const lgUo=P=>{const u=P.u;gl.useProgram(P.p);gl.uniformMatrix4fv(u.uVP,false,SM);if(u.uNeu)gl.uniform1f(u.uNeu,S.neu||0);if(u.uT)gl.uniform1f(u.uT,blAra%3600);if(u['uFi[0]']&&P!==PR.lno)lgFu(u,'s')};
+{const d0=blDibuixa;blDibuixa=()=>{if(!lgOn()){for(const c of lgQ.values())if(c.va){c.va=0;lgVe++}lgPr=0;lgNL.length=0;return d0()}if(!blGl())return;lgGl();lgNormals();blAra=blT();const f=S.f;if(!S.om&&lgTick.f!==f){lgTick.f=f;try{lgTick()}catch(e){say(e);lgMal=1;lgVe++;for(const c of lgQ.values())c.va=0}}
+ lgL.length=0;lgPr=1;blTria();lgPr=0;lgTria();const so=lgSolts();
+ if(S.om){if(blQ.length){lgUo(PR.blo);blPassa(PR.blo,1)}if(lgTr.length){lgUo(PR.lco);lgPassa(0,1)}if(so){lgUo(PR.lso);lgPassaS()}gl.useProgram(PR.so.p);gl.bindVertexArray(null);return}
+ // primer els cossos i després el contorn: el que queda amagat darrere d'un cos ja no es pinta
+ blST.dc=blST.tri=0;gl.disable(gl.CULL_FACE);const F=lgF();if(lgTr.length){lgUs(PR['lcb'+F]);lgPassa(0)}if(so){lgUs(PR['lsb'+F]);lgPassaS()}if(blQ.length){blU(PR.blb);blPassa(PR.blb)}
+ if(P3V.lgV!==0){gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);if(lgTr.length){lgUs(PR['lcv'+F]);lgPassa(1,1)}if(so){lgUs(PR['lsv'+F]);lgPassaS()}if(blQ.length){blU(PR.blv);blPassa(PR.blv,1)}}
+ gl.disable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.bindVertexArray(null);blST.n=BLI.length}}
+// apagats els models, la targeta queda neta
+{const f0=S.blender;S.blender=v=>{const a=blOn,r=f0(v);if(a&&!blOn){for(const c of lgQ.values()){if(lgG===gl&&gl)lgTreuQ(c)}lgQ.clear();lgVe++;lgB0=null;lgFe=null;lgM.clear()}return r}}
+S.lgInfo=()=>({...lgST,mal:lgMal,kb:Math.round(lgST.kb),fluix:lgFx,malles:lgM.size,feina:!!lgFe,trams:lgTr.map(q=>q[1].length/4),solts:lgL.map(q=>q[0])});
+
+}]);/*>LLEUGER*/
 // ================= DETALLS DEL 3D D'ARA: cantonades de pedra, careners de teula, ampits i xemeneia. Els mateixos que tenen els models de Blender =================
 // Va dins de P3 (l'hi posa pegat_ara_1.py). No canvia cap mida ni cap lloc: només hi afegeix relleu.
 // les cases fetes amb peces de Blender ja els porten
@@ -25123,7 +25271,7 @@ let POBB=null;
 // equipaments girats a l'admin (90, 180 o 270 graus): el rectangle del lloc ja és el girat (on xoca, on no hi ha arbres);
 // per dibuixar-lo, es torna un moment al rectangle original i es gira el llenç al voltant del centre
 let ZROT={},ROTON=false,LBLOFF={},LBLC=new Map(),SIGLOG=[];const ROTA=[],ROTS=new Set();
-function zArr(k){if(Array.isArray(k))return k;if(Array.isArray(VZ[k]))return VZ[k];try{return admXZ()[k]||null}catch(e){return null}}
+function zArr(k){if(Array.isArray(k))return k;if(Array.isArray(VZ[k]))return VZ[k];try{return admX1(k)||null}catch(e){return null}}
 function zDeg(k){if(!ROTON)return 0;if(typeof k==='string')return ZROT[k]||0;for(const q in ZROT)if(ZROT[q]&&zArr(q)===k)return ZROT[q];return 0}
 function zUnrot(R,a){if(Math.round(a/90)%2===0)return R.slice();const cx=(R[0]+R[2])/2,cy=(R[1]+R[3])/2,hw=(R[3]-R[1])/2,hh=(R[2]-R[0])/2;return [cx-hw,cy-hh,cx+hw,cy+hh]}
 const zTr=(v,A0,A1,B0,B1)=>v<A0?B0-(A0-v):v>A1?B1+(v-A1):B0+(v-A0)/((A1-A0)||1)*(B1-B0);
@@ -25132,7 +25280,7 @@ function zFromU(F,a,x,y){const U=zUnrot(F,a);return [zTr(x,U[0],U[2],F[0],F[2]),
 // un punt calculat amb el rectangle del lloc (una porta, on s'espera la gent) -> on és de debò, amb el lloc girat
 function zXf(F,a,x,y){const [ux,uy]=zToU(F,a,x,y),cx=(F[0]+F[2])/2,cy=(F[1]+F[3])/2,r=a*Math.PI/180,dx=ux-cx,dy=uy-cy;return [cx+dx*Math.cos(r)-dy*Math.sin(r),cy+dx*Math.sin(r)+dy*Math.cos(r)]}
 let ZWSKIP=false,ZWPL=false;// ZWPL: només quan en Quim va a un lloc amb nom; tots els altres punts ja són els de debò
-function zW(x,y,M){if(!ROTON||ZWSKIP)return [x,y];M=M==null?100:M;for(const k in ZROT){if(/^(PAV|BRG)/.test(k))continue;const R=zArr(k);if(!R||ROTS.has(R))continue;if(x>R[0]-M&&x<R[2]+M&&y>R[1]-M&&y<R[3]+M)return zXf(R,ZROT[k],x,y)}return [x,y]}
+function zW(x,y,M){if(!ROTON||ZWSKIP)return [x,y];M=M==null?100:M;for(const k in ZROT){const k0=k.charCodeAt(0);if((k0===80||k0===66)&&/^(PAV|BRG)/.test(k))continue;const R=zArr(k);if(!R||ROTS.has(R))continue;if(x>R[0]-M&&x<R[2]+M&&y>R[1]-M&&y<R[3]+M)return zXf(R,ZROT[k],x,y)}return [x,y]}
 let ZSOFF=false;// vSolids ja gira els seus blocs un per un: allà dins, zSol no hi torna
 function zSol(k,fn){const o=[],R=zArr(k),a=R&&!ZSOFF&&!ROTS.has(R)?zDeg(k):0;if(!a){fn(o);return o}
  const F=R.slice(),cx=(F[0]+F[2])/2,cy=(F[1]+F[3])/2,q90=Math.round(a/90)*90,r=(Math.abs(a-q90)<8?q90:a)*Math.PI/180,c=Math.cos(r),s=Math.sin(r),P=(x,y)=>[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c];
@@ -25222,6 +25370,7 @@ function admDoors(Z){const VS=VSEED||vSeedGet(),o={h:VHOUSES.map(v=>{const r=srn
   let x=Math.min(Math.max(p[1],z[0]),z[2]),y=Math.min(Math.max(p[2],z[1]),z[3]);const dl=x-z[0],dr=z[2]-x,dt=y-z[1],db=z[3]-y,m=Math.min(dl,dr,dt,db);
   if(m===dl)x=z[0];else if(m===dr)x=z[2];else if(m===dt)y=z[1];else y=z[3];o.z[k]=[+((x-z[0])/w).toFixed(3),+((y-z[1])/hh).toFixed(3)]}return o}
 function admXZ(){return {CHR,JARZ,PASTZ,PETZ,PISZ,RECZ,DUMP,TURZ,CONVR,BOSC0,BARZ0,PATIN,CASALL:LOTC[2],GLORL:LOTC[3],PARCL:LOTC[0],MONL:LOTC[1],NV0:LOTH[0],NV1:LOTH[1],NV2:LOTH[2],...Object.fromEntries(VPAVED.map((r,i)=>['PAV'+i,r]).filter((e,i)=>i!==2))}}
+function admX1(k){switch(k){case 'CHR':return CHR;case 'JARZ':return JARZ;case 'PASTZ':return PASTZ;case 'PETZ':return PETZ;case 'PISZ':return PISZ;case 'RECZ':return RECZ;case 'DUMP':return DUMP;case 'TURZ':return TURZ;case 'CONVR':return CONVR;case 'BOSC0':return BOSC0;case 'BARZ0':return BARZ0;case 'PATIN':return PATIN;case 'CASALL':return LOTC[2];case 'GLORL':return LOTC[3];case 'PARCL':return LOTC[0];case 'MONL':return LOTC[1];case 'NV0':return LOTH[0];case 'NV1':return LOTH[1];case 'NV2':return LOTH[2];}if(typeof k==='string'&&k.startsWith('PAV')&&k!=='PAV2'){const i=+k.slice(3);if('PAV'+i===k)return VPAVED[i]}}
 // l'admin fa una foto del poble sencer (de dia, a vista d'ocell) per editar-lo a sobre
 // tot el que pot arribar a existir al poble: l'admin ho encén i ho apaga per veure-ho
 const ADMIT=[['mx','Casa d\'en Max'],['granja','Granja i ramat gran'],['jar','Jardí de casa'],['hort','Hort'],['gal','Galliner'],['casal','Casal'],['glorieta','Glorieta de ball'],['amfi','Amfiteatre de les havaneres'],
