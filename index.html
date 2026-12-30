@@ -24458,7 +24458,7 @@ function entFi(){ENT.st=0;ENT.tf=ENT.log.fi=performance.now();const D=ENT.d;ENT.
 function entNet(){document.body.classList.remove('entr','entrf');if(ENT.el)ENT.el.className=''}
 // el que vol sortir mentre s'entra: espera el seu torn, sencer i d'un en un
 function entCua(k,f){if(!ENT.st)return false;if(!k||!ENT.q.some(q=>q[0]===k))ENT.q.push([k,f]);return true}
-function entBuida(n){clearTimeout(ENT.qt);if(!ENT.q.length||ENT.st)return;const i=Math.max(0,ENT.q.findIndex(q=>!q[0])),dl=!ENT.q[i][0];/* les converses, primer */let lliure=true;try{lliure=!DLG&&!uiBusy()&&(dl||hint.classList.contains('off')&&!$('toast').classList.contains('on'))}catch(e){}if(!lliure&&n<(dl?600:40)){ENT.qt=setTimeout(()=>entBuida(n+1),500);return}const q=ENT.q.splice(i,1)[0];entFes(q[1]);if(ENT.q.length)ENT.qt=setTimeout(()=>entBuida(0),900)}
+function entBuida(n){clearTimeout(ENT.qt);if(!ENT.q.length||ENT.st)return;const i=Math.max(0,ENT.q.findIndex(q=>!q[0])),dl=!ENT.q[i][0];/* les converses, primer */let lliure=true;try{lliure=!DLG&&!uiBusy()&&(dl||hint.classList.contains('off')&&!$('toast').classList.contains('on'))}catch(e){}let ocup=false;try{ocup=uiBusy()||jocDins()}catch(e){}if(!lliure&&(ocup||n<(dl?600:40))){ENT.qt=setTimeout(()=>entBuida(n+1),500);return}const q=ENT.q.splice(i,1)[0];entFes(q[1]);if(ENT.q.length)ENT.qt=setTimeout(()=>entBuida(0),900)}
 // el que ha de passar un cop ja s'ha vist el poble (i no a sota dels núvols)
 function entDesp(f,ms){if(ENT.st)ENT.d.push(f);else setTimeout(f,ms||0)}
 // el so s'ha d'encendre dins del toc, però pintar-lo encalla mig segon: aquí només s'obre, i la resta es fa ja sota els núvols
@@ -28190,16 +28190,16 @@ const tutKey=m=>{for(const k of TUTK){try{if(t(k)===m)return k}catch(e){}}return
 // cada explicació és del lloc on ha sortit: en canviar de paisatge o de joc, s'esborra (la que es veu i les que fan cua)
 const toastCtx=()=>{try{return HP&&HP.ph==='run'?'hip':CONC?'conc':L&&L.casa?'poble':'n'+LI}catch(e){return ''}};
 function toastMove(){const c=toastCtx();TQ=TQ.filter(q=>!tutKey(q[0])||q[4]===c);const e=$('toast');if(e.classList.contains('tut')&&e._ctx!==c)toastOff()}
-let TQ=[];const toastLong=(m,secs)=>String(m).length>72||(secs||0)>=5;
+let TQ=[];/*TQJ<*/const tqAra=()=>{const j=jocDins();return TQ.find(q=>!(j&&q[5]===false))};/*>TQJ*/const toastLong=(m,secs)=>String(m).length>72||(secs||0)>=5;
 function toastFree(lg){if(entUn())return false;if(BIL||POK)return false;const e=$('toast');if(e.classList.contains('on'))return false;if(typeof DLG!=='undefined'&&DLG)return false;
  if((lg||yardFull)&&!hint.classList.contains('off'))return false;if(dalt()||!toastFree.ara&&ygVist())return false;const lc=$('lendCard'),ig=$('igCard');if(lc&&lc.classList.contains('on'))return false;if(ig&&!ig.hidden)return false;
  try{if(typeof NFE!=='undefined'&&NFE&&NFE.world)return false}catch(x){}return true}
 // els avisos de llops d'un nivell no poden sortir al poble, encara que s'hagin quedat a la cua
 const wwTxt=m=>['wolf.alfaWarn','wolf.sneakWarn','wolf.alfaLent'].some(k=>t(k)===m);
-function toastPump(){clearTimeout(toastPump.t);toastMove();if(TQ.length&&(yardOn||yardFull||L&&L.casa||homeOn()))TQ=TQ.filter(q=>!wwTxt(q[0]));if(!TQ.length)return;toastPump.t=setTimeout(()=>{if(!TQ.length)return;const q=TQ[0];if(toastFree(toastLong(q[0],q[1]))||(q[3]=(q[3]||0)+1)>200){TQ.shift();toastShow(q[0],q[1],q[2])}toastPump()},700)}
+function toastPump(){clearTimeout(toastPump.t);toastMove();if(TQ.length&&(yardOn||yardFull||L&&L.casa||homeOn()))TQ=TQ.filter(q=>!wwTxt(q[0]));if(!TQ.length)return;toastPump.t=setTimeout(()=>{if(!TQ.length)return;const q=tqAra();if(!q){toastPump();return}if(toastFree(toastLong(q[0],q[1]))||(q[3]=(q[3]||0)+1)>200){TQ.splice(TQ.indexOf(q),1);toastShow(q[0],q[1],q[2])}toastPump()},700)}
 function toast(m,secs,vil){if(visgMute())return;if($('menu').classList.contains('on')&&phase==='play')return;const e=$('toast');{const tk=tutKey(m);if(tk&&tutNo().includes(tk))return}
  if(e.classList.contains('on')&&e._m===m&&!e.classList.contains('sticky')){toastT=secs||2.8;clearTimeout(e._t);e._t=setTimeout(()=>{if(e._m===m)toastOff()},(secs||2.8)*1000+150);return}
- toastFree.ara=performance.now()-BATQ.t<700;const tf=toastFree(toastLong(m,secs));toastFree.ara=false;if(!tf||TQ.length){if(!TQ.some(q=>q[0]===m)&&!(e._m===m&&e.classList.contains('on')))TQ.push([m,secs,vil,0,toastCtx()]);toastPump();return}toastShow(m,secs,vil)}
+ toastFree.ara=performance.now()-BATQ.t<700;const tf=toastFree(toastLong(m,secs));toastFree.ara=false;if(!tf||tqAra()){if(!TQ.some(q=>q[0]===m)&&!(e._m===m&&e.classList.contains('on')))TQ.push([m,secs,vil,0,toastCtx(),jocDins()]);toastPump();return}toastShow(m,secs,vil)}
 function toastOff(){const e=$('toast');e.classList.remove('on','sticky','tut');e._m=null;toastT=0;toastPump()}
 function toastShow(m,secs,vil){const e=$('toast'),lg=toastLong(m,secs);try{const s=tlTxt(m);tlAdd(tlKind(s,m),s)}catch(x){}e._m=m;e._ctx=toastCtx();e.classList.toggle('tut',!!tutKey(m));e.classList.toggle('sticky',lg);
  if(lg){e.innerHTML='';const s=document.createElement('span');s.textContent=m;const b=document.createElement('button');b.type='button';b.className='hint-ok';b.textContent=t('cg.ok');const row=document.createElement('div');row.className='t-row';row.append(b);
@@ -33303,7 +33303,7 @@ function dialogLines(lines,done,stage){if(entCua(0,()=>dialogLines(lines,done,st
  const vil=dlgVil();if(INT)stage=null;if(vil){stage=null;for(const id of ['concScr','ramat','kennel','hort','jar','toyshop','ecoScr','mapScr','setScr']){const e=$(id);if(e)e.classList.remove('on')}OBSCR=false;closeRadial()}
  gvStart(cast);if(cast.includes('quim'))cast.sort((a,b)=>(b==='quim')-(a==='quim'));
  // quan parlen dues persones o més, surten en gran per davant del poble i s'il·lumina qui parla
- DLG={lines,i:0,done,stage:stage&&cast.length?stage:null,over:!stage&&cast.length>1&&!FNL&&!FIN,cast,vil,cam:vil&&!CAMLOOK&&!FNL};hideHint();dlgStage();dlgShow()}
+ DLG={lines,i:0,done,stage:stage&&cast.length?stage:null,over:!stage&&cast.length>1&&!FNL&&!FIN,cast,vil,jo:jocDins(),cam:vil&&!CAMLOOK&&!FNL};hideHint();dlgStage();dlgShow()}
 // ningú no parla de casa a casa: qui és lluny ve caminant fins a en Quim, i quan s'acaba se'n torna
 let GVIS=[];
 const FACE=42;function gvStart(cast){try{if(!dlgVil()||!QM||CAMLOOK||BANQ||ASM||FNL||FIN||VIS||STSEQ)return;const P0=cast.filter(id=>id!=='quim').map(id=>vTalk&&vTalk.id===id?vTalk:NPCS.find(o=>o.id===id&&(!o.only||o.only())&&!o.hide&&!o._bq&&!(o.bye&&o.bye.gone))).filter(Boolean);if(!P0.length||!vTalk&&!cast.includes('quim')&&P0.every(n=>offP(n.x,n.y,-40)))return;QM.path=[];QM.v=0;
@@ -33339,6 +33339,12 @@ function dlgCast(){const st=$('dStage');for(const e of [...st.querySelectorAll('
 function dlgShow(){const [p,k,fx]=DLG.lines[DLG.i],el=$('dlg'),n=p==='narr';if(typeof fx==='function')try{fx()}catch(e){}try{dlgCast()}catch(e){if(frameErr++<5)console.error(e)}
  el.classList.toggle('narr',n);if(!n){$('dPic').src=portraitOf(p,0,caraMood(p,k));$('dPic').alt=npcName(p)}$('dName').textContent=n?'':npcName(p);if(k==='pk')$('dText').innerHTML='<span class="pk-d" role="img" aria-label="…"><i></i><i></i><i></i></span>';else $('dText').textContent=Array.isArray(k)?t(k[0],k[1]):t(k);el.classList.add('on');buzz(6);dlgCam(p);if(k==='pk')pkBlink()}
 // salir del pueblo (o volver al inicio) con un diálogo abierto: se cierra sin continuar la escena (se verá otra vez al volver)
+/*DLGJ<*/
+// un joc de pantalla pròpia obert (o el billar, el pòquer i la feina al bosc)
+function jocDins(){try{return !!(BIL||POK||BFM)||JOCS.concat('bar','vjScr').some(k=>{const e=$(k);return !!e&&e.classList.contains('on')})}catch(e){return false}}
+// si s'obre un joc amb una conversa del poble a mitges, la conversa s'aparta i segueix on era en tornar al poble
+setInterval(()=>{const D=DLG;if(!D||!D.vil||D.jo||!$('dlg').classList.contains('on')||!jocDins())return;const v=vTalk;dlgClose();const c=CAMLOOK;CAMLOOK=null;vTalk=null;whenFree(()=>{vTalk=v;CAMLOOK=c;if(c&&QM)QM.follow=false;DLG=D;hideHint();dlgStage();dlgShow()},900)},150);
+/*>DLGJ*/
 function dlgClose(){if(!DLG)return;dlgCamOff();DLG=null;$('dlg').classList.remove('on','stage','over');$('dStage').innerHTML=''}
 function dlgNext(){if(!DLG)return;DLG.i++;if(DLG.i<DLG.lines.length){dlgShow();return}const f=DLG.done;dlgCamOff();DLG=null;BEATQ=0;$('dlg').classList.remove('on','stage','over');if(f)f()}
 $('dlg').addEventListener('click',dlgNext);
@@ -35721,7 +35727,7 @@ function obClick(b){const a=b.dataset.ob;if(a==='open')openObres();else if(a==='
 // Cada cosa nova té el seu interruptor: posa-la a 0 i desapareix del joc sense tocar res més.
 // cap diàleg ni avís automàtic quan hi ha un menú o un joc obert: s'espera que tornis al poble
 // ocupat: un menú obert, o fent alguna cosa (drons, la granja, l'entrenament, la càmera mirant un lloc). Res que surti sol pot interrompre-ho
-const actBusy=()=>{try{return !!(DRH||PRAC||FARM||fsOn()||CAMLOOK||FNL||FIN||DSN)}catch(e){return false}};
+const actBusy=()=>{try{return !!(BFM||DRH||PRAC||FARM||fsOn()||CAMLOOK||FNL||FIN||DSN)}catch(e){return false}};
 // a casa vol dir dins del recinte de casa (el mur de pedra i el corral), no pas a prop: si la deixalleria o altres llocs es mouen a la vora, no compten
 const HOMEZ=[840,120,1660,1040],atHome=()=>{try{return !!QM&&inRect(QM,HOMEZ,0)&&!inRect(QM,[DUMP[0]-60,DUMP[1]-60,DUMP[2]+60,DUMP[3]+60],0)}catch(e){return true}};
 function uiBusy(){return ENT.st>0||!!VISG||!!OFSP||!!VIS||!!CX||!!MAN||!!SLEEPING||!!$('nit')||!!$('dawn')||!!INT||!!BIL||!!POK||!!document.querySelector('.ov.on')||!!(NFE&&NFE.world)||actBusy()}
@@ -51611,7 +51617,7 @@ function cdmCap(M,S,dt){const p=M.p,B=S.B,C=S.co,D=M.D,st=B.st,K=M.K,now=cdNow()
  if(CDV.mp>0&&!p.pm&&!(p.fr>0)&&n>=3&&st.ME&&st.MD&&B.L&&B.L.mx<.74&&mp<62){p.fr=2+(Math.random()*4|0);if(RKV.bh)B.hb=1;p.w=cdmA(.5,1.3)*(n===4?1:.6)*(1+M.K.c*.4)*CDV.mp/M.v;return}
  // el cos ja hi va: ara la mà, mentre el maluc encara empeny
  if(p.pm){const q=p.pm;p.pm=null;if(q.du||q.k!==cdmClau(S))B.hand=0;else p.hk=1;if(q.k===cdmClau(S)){if(q.du){p.w=cdmA(.3,.8)/M.v;return}cdmAgafa(M,S,q.l,q.h,df);return}}
- const z=cdmTec(M,S);if(z===undefined)return;if(z)p.tj.n=(p.tj.n|0)+1;let q=z||cdmPla(S,p)||rkPis(S);/* una mà no torna avall només perquè falta un peu: abans, el peu a l'última presa bona */if(!z&&q&&q.h&&CDV.mt>0&&p.no==null&&rkIsH(q.l)&&st[q.l]&&q.h.y>st[q.l].y+10){const f=!st.PE?'PE':!st.PD?'PD':null,u=f&&B.last&&B.last[f];if(u&&u!==st.PE&&u!==st.PD&&rkLen(B.x,B.y,f,u)<RKLEG&&!rkNo(B,f,u))q={l:f,h:u}}if(!q){p.w=.2;return}if(q.ck){if(!rkDipGo(q.ck))p.w=.5;return}let l=q.l,h=q.h;if(!h){const e=S.V.seq[Math.min(S.hp,S.V.seq.length-1)];l=e[0];h=e[1];p.w=.5;if((p.dn=(p.dn|0)+1)<2||st[l]===h||!rkCan(B,l,h))return}p.dn=0;
+ const z=cdmTec(M,S);if(z===undefined)return;if(z)p.tj.n=(p.tj.n|0)+1;let q=z||cdmPla(S,p)||rkPis(S);/* una mà no torna avall només perquè falta un peu: abans, el peu a l'última presa bona */if(!z&&q&&q.h&&CDV.mt>0&&p.no==null&&rkIsH(q.l)&&st[q.l]&&q.h.y>st[q.l].y+10){const f=!st.PE?'PE':!st.PD?'PD':null,u=f&&B.last&&B.last[f];if(u&&u!==st.PE&&u!==st.PD&&rkLen(B.x,B.y,f,u)<RKLEG&&!rkNo(B,f,u))q={l:f,h:u}}if(!q){p.w=.2;return}q=cdmPeuSol(M,S,q);if(q.ck){if(!rkDipGo(q.ck))p.w=.5;return}let l=q.l,h=q.h;if(!h){const e=S.V.seq[Math.min(S.hp,S.V.seq.length-1)];l=e[0];h=e[1];p.w=.5;if((p.dn=(p.dn|0)+1)<2||st[l]===h||!rkCan(B,l,h))return}p.dn=0;
  if(q.b&&rkIsH(l)&&n===4&&cdmBaixa(M,S,[q.b.x,q.b.y])){p.tj&&p.tj.n--;return}
  if(q.cf&&st[q.cf]){rkLift(q.cf);p.un=0}
  if(q.b){B.hand=1;B.tx=q.b.x;B.ty=Math.min(q.b.y,-34);B.rb=null;p.pm={l,h,k:cdmClau(S)};p.w=(CDV.mt>0?clamp(Math.hypot(B.tx-B.x,B.ty-B.y)/150,.1,.42):.5)/M.v;return}
@@ -51621,6 +51627,12 @@ function cdmCap(M,S,dt){const p=M.p,B=S.B,C=S.co,D=M.D,st=B.st,K=M.K,now=cdNow()
  cdmAgafa(M,S,l,h,df)}
 // si mans i peus són just en un punt de la via, el pas que ve ja se sap. Quan des d'aquí no hi arriba (b), primer porta el cos on tocarà ser
 function cdmPla(S,p){const V=S.V,B=S.B,st=B.st,q=V.seq,T=rkSq(V);if(rkCkH(S))return null;for(let k=T.length-2;k>=0;k--){const e=T[k];if(e.ME!==st.ME||e.MD!==st.MD||e.PE!==st.PE||e.PD!==st.PD)continue;const [l,h]=k<q.length?q[k]:[T[k].ME===V.top?'MD':'ME',V.top];if(st[l]===h)return null;const c=p.pc||(p.pc={});if((c[k]=(c[k]|0)+1)>3)return null;const ov=V.pv?rwOv(V,B.y):V.ov;if(rkPisOk(B,ov,l,h))return {l,h};const b=rkBest({...st,[l]:h},null,ov);return b?{l,h,b}:null}return null}
+/*RKPEU<*/
+// amb un sol peu a la paret, aquest no es mou si les mans no s'aguanten soles on és el cos ara: primer torna a posar l'altre
+function cdmPeuSol(M,S,q){const p=M.p,B=S.B,st=B.st,l=q&&q.l;if(!l||q.ck||!q.h||rkIsH(l)||!st[l])return q;const o=l==='PE'?'PD':'PE';if(st[o])return q;const ov=S.V.pv?rwOv(S.V,B.y):S.V.ov,w=rkLoad4({...st,[l]:null},B.x,B.y,ov);if(w&&w.mx<=.9&&w.tw<=2.2)return q;
+ const c=cdmClau(S),n=p.ps||(p.ps={});if((n[c]=(n[c]|0)+1)>2)return q;let b=null;for(const h of S.V.H){if(h.k==='inv'||h.k==='top'||h.k==='forat'&&(st.ME===h||st.MD===h)||h===st[l]||rkLen(B.x,B.y,o,h)>RKLEG+8||!rkCan(B,o,h)||rkNo(B,o,h))continue;const z=rkLoad4({...st,[o]:h},B.x,B.y,ov);if(!z||z.mx>.95||z.tw>2.4)continue;const v=z.mx-(h===q.h?.08:0)-(B.last&&B.last[o]===h?.05:0);if(!b||v<b.v)b={v,h}}
+ return b?{l:o,h:b.h}:q}
+/*>RKPEU*/
 const cdmClau=S=>RKL.map(l=>S.B.st[l]?S.V.H.indexOf(S.B.st[l]):-1).join();
 function cdmAgafa(M,S,l,h,df){const p=M.p,B=S.B,C=S.co;p.nf=1;if(rkIsH(l)&&B.st[l]&&!p.fk&&(p.nc|0)<2&&rxLast(C)&&(C.base&&B.y<C.base.y-40||rxM(B.y)>RXV.min+.8)&&Math.random()<CDV.mc*.006*Math.pow(1.5,clamp(df,-3,7))){p.sl=1;p.nc=(p.nc|0)+1}else if(rkIsH(l))cdmCama(M,S,l);cdmMou(M,S,l,h)}
 // penjat de la corda: reposa i torna a la paret. Si no hi arriba, es gronxa, i després l'ajuden una mica des de l'altra banda
