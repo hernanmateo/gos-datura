@@ -24323,8 +24323,8 @@ function entPunt(){if(!yardOn||!yardFull||!L||!L.casa||RYD||!QM)return false;con
  if(P3.vol()&&P3.pot()){if(!P3.on)return false;if(P3.k<1){P3.k=1;return false}
   // els models nous, si són els triats, i les teulades que es veuen
   if(P3.blender&&P3.blender()){const b=P3.blInfo();if(!b.on&&!b.mal||b.on&&P3._&&P3._.flJ&&P3._.flJ())return false}if(P3.raLlest&&!P3.raLlest(14,ENT.z))return false;
-  // la gent i els gossos que ja es demanen, que no surtin de cop un cop obert (com a molt, un segon més)
-  const X=P3._,q=performance.now();if(ENT.pz!==ENT.z){ENT.pz=ENT.z;ENT.pt=q}return !(X&&X.PREP&&X.PREP.size&&q-ENT.pt<1000)}
+  // la gent i els gossos que ja es demanen, que no surtin de cop un cop obert (com a molt, mig segon més)
+  const X=P3._,q=performance.now();if(ENT.pz!==ENT.z){ENT.pz=ENT.z;ENT.pt=q}return !(X&&X.PREP&&X.PREP.size&&q-ENT.pt<450)}
  return entRaj()}
 function entRaj(){if(TLOFF)return true;const S=TLS;if(S.l!==L||!S.z)return ENT.rf===S.f?true:(ENT.rf=S.f,false);const V=tlView(S.z);for(const l of [0,1])for(let j=V[1];j<=V[3];j++)for(let i=V[0];i<=V[2];i++)if(!S.m.has(l+'|'+S.z+'|'+i+'|'+j))return false;return true}
 function entSurt(tard){if(ENT.st!==2)return;ENT.st=3;const id=ENT.z,rd=entRM(),S=ENTV.obre,el=ENT.el;ENT.log.surt=performance.now();ENT.log.tard=tard?1:0;
@@ -24359,6 +24359,7 @@ function hideSplash(){const sp=$('splash');if(!sp||sp._fi)return;sp._fi=1;const 
  const fora=d=>{if(fet)return;fet=1;const o=+getComputedStyle(tot).opacity;if(o<.02){tot.style.animation='none';menu();return}const a=tot.animate([{opacity:o},{opacity:0}],{duration:d*1000,easing:'ease-in-out',fill:'both'});a.onfinish=menu;setTimeout(menu,d*1000+300)};
  if(curt||!tot){fet=1;menu();return}if(window.SPLTOC){fora(.45);return}sp.addEventListener('pointerdown',()=>fora(.45));setTimeout(()=>fora(SPLV.surt),Math.max(0,ple+SPLV.para*1000-ja))}
 const entAJ=A=>{const G='Entrada al poble',S='Pantalla d’inici';for(const [k,l,a,b,st,x] of [['on','Núvols en entrar al poble',0,1,1,'0 = s’entra de cop'],['tapa','Segons que triguen a tapar-ho tot',.2,1,.05,''],['min','Mínim tapat, des del toc',.5,3,.1,'segons'],['max','Màxim tapat',3,15,.5,'segons; llavors s’obren igualment'],['max3','Màxim tapat si el 3D no és a punt',3,60,.5,'segons; és una xarxa de seguretat: mentre es vagi fent, s’espera, i mai no es canvia a la vista de dalt perquè el mòbil vagi lent'],['deriva','Deriva dels núvols mentre tapen',0,3,.1,'0 = quiets'],['obre','Segons que triguen a obrir-se',.6,2.5,.05,''],['hud','Segons del fos del marcador',.1,1.5,.05,''],['calma','Silenci abans del primer avís',.2,3,.1,'segons, amb el poble ja a la vista']])A('ent.'+k,G,l,()=>[ENTV,k],a,b,st,x);
+ if(P3V.avan!=null)A('ent.avan',G,'Feina avançada a la pantalla d’inici',()=>[P3V,'avan'],0,12,1,'mil·lisegons per fotograma, si el poble va en 3D i no hi ha cap dit; 0 = no s’avança res');
  for(const [k,l,a,b,x] of [['negre','Negre del començament',0,2,'segons; val a partir de l’arrencada següent'],['entra','El dibuix apareix en',.3,3,'segons; val a partir de l’arrencada següent'],['para','S’hi queda',.5,6,'segons'],['surt','Torna al negre en',.3,3,'segons'],['menu','El menú apareix en',.2,2,'segons']])A('spl.'+k,S,l,()=>[SPLV,k],a,b,.05,x)};
 /*>ENT*/
 /*NUV<*/
@@ -85558,6 +85559,12 @@ const gtpVeh=(k,x,y)=>{if(yardOn&&!INT&&GTPV.on&&!gtpNo()&&!ROTA.length)for(cons
 // la porta corredissa de Can Riera ja s'obria per al cotxe; ara, també per a qui hi va a peu
 const GTPOC={u:0,t:0,d:-9};
 {const f0=octGate;octGate=function(){const c=f0();if(!GTPV.on||!L||!L.casa)return c;const n=performance.now(),dt=Math.min(.1,(n-GTPOC.t)/1000);if(dt>.004){GTPOC.t=n;const q=gtpRd(FERZ,'fer'),X=FERDOOR.x,Y=FERDOOR.y-14,on=o=>o&&!o._eh&&Math.hypot(o.x-X,o.y-Y)<48&&(o.path?o.path.length:o.mv!==0);if(on(QM)||NPCS.some(o=>o.id==='octavi'&&typeof OCTF!=='undefined'&&OCTF&&OCTF.run&&!OCTF.hid&&on(o)))GTPOC.d=n;GTPOC.u=clamp(GTPOC.u+(n-GTPOC.d<900?2.2:-1.4)*dt,0,1)}const e=GTPOC.u;return Math.max(c,e*e*(3-2*e))}}
+// un ramat parat al costat de la porta no l'aguanta oberta: només si alguna ovella s'hi mou o és al mig del pas
+{const f0=gtpRm;gtpRm=function(g,R){const a=f0(g,R),E=g.E,now=performance.now();if(a==null){E.rp=null;return a}
+ if(!E.rt||now-E.rt>150){const n=[],mi=L0=>{for(const o of L0){const dx=o.x-g.x,dy=o.y-g.y;if(dx<R+40&&dx>-R-40&&dy<R+40&&dy>-R-40){n.push(o.x,o.y);if(Math.abs(-dx*g.s+dy*g.c)<62&&Math.abs(dx*g.c+dy*g.s)<g.w+8)E.rm=now}}};mi(PASX);if(MXO&&MXO.on&&MXS)mi(MXS);for(const J of AD)if(J.ph==='out'||J.ph==='back')mi(J.grp);
+  if(E.rp)for(let i=0;i<n.length;i+=2){let b=1e9;for(let j=0;j<E.rp.length;j+=2)b=Math.min(b,Math.hypot(E.rp[j]-n[i],E.rp[j+1]-n[i+1]));if(b>1.2){E.rm=now;break}}
+  E.rp=n;E.rt=now}
+ return now-(E.rm||-1e9)<GTPV.tanca*1500?a:null}}
 // ---- el dibuix
 {const f0=gtpFulla;gtpFulla=function(g,l,q){if(q!=='w')return f0(g,l,q);g.fillStyle='rgba(14,14,4,.26)';g.fillRect(3,3,l,5);for(const o of [-3.2,1]){g.fillStyle='#f6f3ea';g.fillRect(0,o,l,2.6);g.fillStyle='rgba(60,50,30,.28)';g.fillRect(0,o+1.9,l,.7)}for(const x of [1,l-2])ixDisc(g,x,0,2.6,'#e2dcc8');g.fillStyle='#2e2a28';g.fillRect(l-6,-.9,5,1.8)}}
 // una porta d'edifici de dalt, com les de les cases: el forat fosc i la fulla que s'escurça
