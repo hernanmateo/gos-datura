@@ -28879,8 +28879,17 @@ $('mpList').addEventListener('click',e=>{const b=e.target.closest('[data-play]')
 // ---------- ajustes: idioma, tu progreso, la partida en la nube y empezar la historia de cero ----------
 let setConfirm=false,STAB='joc';/*STAB*/
 const stX={ca:['Ajustos del joc','Història i proves'],es:['Ajustes del juego','Historia y pruebas'],en:['Game settings','Story and tests'],fr:['Réglages du jeu','Histoire et essais'],de:['Spieleinstellungen','Geschichte und Tests'],it:['Impostazioni','Storia e prove']},stTabs=()=>{const T=stX[LANG]||stX.ca;return `<div class="st-tb" role="tablist">${['joc','prv'].map((k,i)=>`<button type="button" role="tab" data-stb="${k}" aria-selected="${STAB===k}">${T[i]}</button>`).join('')}</div>`};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stb]');if(!b||b.dataset.stb===STAB)return;STAB=b.dataset.stb;hap('tick');setRender();$('sList').scrollTop=0});
-function openSet(){setConfirm=false;STAB='joc';setRender();$('setScr').classList.add('on');$('sList').scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stb]');if(!b||b.dataset.stb===STAB)return;setGuarda();STAB=b.dataset.stb;hap('tick');setRender();setTorna()});
+/*SMEM*/
+// on eres a cada pestanya: grups oberts i alçada. Es guarda també per si la pàgina es torna a carregar
+let SMEM=null;const setKey=()=>STAB+'|'+(STAB==='prv'?DVT:'');
+// els grups, pel nom: segons el moment de la partida n'hi ha més o menys
+const setNoms=L=>{const n={};return [...L.querySelectorAll('details')].map(x=>{const q=x.querySelector('summary'),k=(q?q.textContent:'').replace(/[\d\s]+/g,'').slice(0,60);n[k]=(n[k]||0)+1;return [k+'#'+n[k],x]})},setObert=L=>setNoms(L).map(([k,x])=>(x.open?'+':'-')+k),setObre=(L,d)=>{const m=new Set(d);for(const [k,x] of setNoms(L)){if(m.has('+'+k))x.open=true;else if(m.has('-'+k))x.open=false}};
+function setLleg(){if(SMEM)return;SMEM={};try{const m=JSON.parse(sessionStorage.getItem('gos.setm')||'null');if(m&&m.m){SMEM=m.m;if(m.s==='prv'||m.s==='joc')STAB=m.s;if(['h','b','a','j','e'].includes(m.v))DVT=m.v}}catch(e){}}
+function setGuarda(){const L=$('sList');if(!SMEM||!L||!L.offsetWidth||!$('setScr').classList.contains('on'))return;SMEM[setKey()]={t:L.scrollTop|0,d:setObert(L)};clearTimeout(setGuarda.t);setGuarda.t=setTimeout(()=>{try{sessionStorage.setItem('gos.setm',JSON.stringify({s:STAB,v:DVT,m:SMEM}))}catch(e){}},150)}
+function setTorna(){const L=$('sList'),m=SMEM&&SMEM[setKey()];if(!m){L.scrollTop=0;return}setObre(L,m.d);L.scrollTop=m.t}
+{const L=$('sList');L.addEventListener('scroll',setGuarda,{passive:true});L.addEventListener('toggle',setGuarda,true)}
+function openSet(){const v=SMEM&&DVT;setLleg();if(v)DVT=v;setConfirm=false;const m=SMEM[setKey()];setRender();$('setScr').classList.add('on');if(m)SMEM[setKey()]=m;setTorna()}
 // quant de la història has completat: paisatges, història i aventures, peixos, bolets, converses i campionats (cada part pesa igual)
 function compParts(){const P=[],add=(k,d,n)=>{if(n>0)P.push({k,d:Math.min(d,n),n})};
  try{const R=storyRegions();add('hist',Math.min(HIST.r||0,R.length)+Math.min(HIST.s||0,5)+(HIST.banq?1:0)+(HIST.fin?1:0),R.length+7)}catch(e){}
@@ -29820,8 +29829,8 @@ function jgHTML(){let gi=-1;/* un joc mal posat no amaga els altres */const LL=j
 // tornar on eres: si des dels Ajustos obres un joc o una pantalla, en tancar-la hi tornes, amb la mateixa pestanya, les mateixes llistes obertes i a la mateixa alçada.
 // Les escenes que passen al poble no compten: allà t'hi quedes
 let SRET=null;const sretScr=()=>!!(BIL||POK||NFE||BFM||INT||phase==='load'||document.querySelector('.ov.on:not(#home):not(#setScr)'));
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sList [data-jg],#sList [data-dt],.mj-l [data-jg]');if(!b)return;const mj=!!b.closest('.mj-l'),L0=$(mj?'cList':'sList');SRET={mj,jg:b.dataset.jg!=null,top:L0.scrollTop,det:[...L0.querySelectorAll('details')].map(d=>d.open),tab:DVT,t:performance.now(),off:0}},true);
-function sretBack(){const R=SRET;SRET=null;if(!R)return;document.body.classList.add('nav-bk');clearTimeout(nvBack.t);nvBack.t=setTimeout(()=>document.body.classList.remove('nav-bk'),260);if(AMI)amiEnd();QNDEV=null;if(R.mj)(MJAM?openAm:openMj)();else{DVT=R.tab;openSet()}const L0=$(R.mj?'cList':'sList'),D=[...L0.querySelectorAll('details')];if(D.length===R.det.length)D.forEach((d,i)=>{d.open=R.det[i]});L0.scrollTop=R.top;requestAnimationFrame(()=>{L0.scrollTop=R.top})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sList [data-jg],#sList [data-dt],.mj-l [data-jg]');if(!b)return;const mj=!!b.closest('.mj-l'),L0=$(mj?'cList':'sList');SRET={mj,jg:b.dataset.jg!=null,top:L0.scrollTop,det:setObert(L0),tab:DVT,t:performance.now(),off:0}},true);
+function sretBack(){const R=SRET;SRET=null;if(!R)return;document.body.classList.add('nav-bk');clearTimeout(nvBack.t);nvBack.t=setTimeout(()=>document.body.classList.remove('nav-bk'),260);if(AMI)amiEnd();QNDEV=null;if(R.mj)(MJAM?openAm:openMj)();else{DVT=R.tab;openSet()}const L0=$(R.mj?'cList':'sList'),nop=setObre(L0,R.det);L0.scrollTop=R.top;requestAnimationFrame(()=>{L0.scrollTop=R.top})}
 setInterval(()=>{const R=SRET;if(!R)return;const n=performance.now(),on=sretScr();if($('setScr').classList.contains('on')){if(n-R.t>400)SRET=null;return}if(on){R.seen=1;R.off=0;if(!R.mn&&n-R.t>700)for(const k in NAVP){const e=$(k);if(e&&e.classList.contains('on')&&!NAVP[k][0]())R.mn=1}R.hp=document.querySelector('.ov.on:not(#home):not(#setScr)')?160:R.hp||160;return}if(!R.seen){if(DLG||n-R.t>(R.jg?5000:2600))SRET=null;return}if(DLG&&!R.jg){SRET=null;return}if(!R.off)R.off=n;else if(n-R.off>R.hp)sretBack()},90);
 // ---- «enrere» sempre fa UN pas: del joc al menú del joc, del menú allà on eres. I si has vingut directe a un nivell (Ajustos, Minijocs), torna directe a la llista
 const BKS='#gomX,#fasX,#malX,#av3X,#lliX,#nevX,#athX,.k-back,[data-bl="out"],[data-pk="out"],#bnX,#dauX,#pzX,#avtX,#somX',NVT=new Map();
