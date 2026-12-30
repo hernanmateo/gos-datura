@@ -33931,7 +33931,7 @@ function dialogLines(lines,done,stage){if(entCua(0,()=>dialogLines(lines,done,st
 let GVIS=[];
 const FACE=42;function gvStart(cast){try{if(!dlgVil()||!QM||CAMLOOK||BANQ||ASM||FNL||FIN||VIS||STSEQ)return;const P0=cast.filter(id=>id!=='quim').map(id=>vTalk&&vTalk.id===id?vTalk:NPCS.find(o=>o.id===id&&(!o.only||o.only())&&!o.hide&&!o._bq&&!(o.bye&&o.bye.gone))).filter(Boolean);if(!P0.length||!vTalk&&!cast.includes('quim')&&P0.every(n=>offP(n.x,n.y,-40)))return;QM.path=[];QM.v=0;
  // el primer es posa davant d'en Quim; els altres, fent rotllana al seu costat
- let a0=Math.atan2(P0[0].y-QM.y,P0[0].x-QM.x);const used=[];
+ let a0=Math.atan2(P0[0].y-QM.y,P0[0].x-QM.x);const used=GVIS.filter(V=>V.n._gv===V).map(V=>V.P[V.P.length-1]);
  P0.forEach((n,k)=>{if(n._gv){n._gv.ph='in';return}const dq=Math.hypot(n.x-QM.x,n.y-QM.y);let b=null;
   for(const da of k===0?[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,3]:[.85,-.85,1.5,-1.5,.6,-.6,2.1,-2.1,2.7,3.2]){const a=a0+da,x=QM.x+Math.cos(a)*(FACE+(k?6:0)),y=QM.y+Math.sin(a)*(FACE+(k?6:0));if(vHard(x,y)||npcBad(x,y)||used.some(u=>Math.hypot(u[0]-x,u[1]-y)<34))continue;b=[x,y];if(k===0)a0=a;break}
   if(!b)b=[QM.x+Math.cos(a0+k*.8)*FACE,QM.y+Math.sin(a0+k*.8)*FACE];used.push(b);n.er=null;n.tx=null;n._eh=false;
@@ -35404,7 +35404,7 @@ function erStep(n,dt){if(!FEAT.vida||!L||!L.casa)return false;if(VIURE.on&&tkAss
   // l'han mogut d'on era (l'escola, una festa): torna a buscar el camí
   if(d>300){const end=E.p[E.p.length-1];E.w=1;erCami(end.x,end.y,n,p=>{E.p=p;E.w=0});return true}
   if(E.p.length===1&&d<5){E.p=[];erArr(n);return true}
-  n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*5);const v=(E.ph==='mv'?50:42)*dt,s=Math.min(v,d);n.x+=Math.cos(n.h)*s;n.y+=Math.sin(n.h)*s;n.g+=dt*3;return true}
+  n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*5);const v=(E.ph==='mv'?50:42)*dt,k=d<30?clamp(Math.cos(adiff(n.h,Math.atan2(dy,dx)))*1.3-.2,0,1):1,s=Math.min(v,d)*k;n.x+=Math.cos(n.h)*s;n.y+=Math.sin(n.h)*s;n.g+=dt*3*k;return true}
  if(E.ph==='in'){n._eh=1;n.g=0;if((E.tf?T>=E.tf:gHourS()>=E.until)||gHour()<E.h0-.01){n._eh=0;if(E.tk){n.h=E.pt.f+Math.PI;tkFi(n);return true}E.ph='out';E.until=gHourS()+E.st*.45;if(E.tf)E.tf=T+2.5;if(E.pt.bag)n.bag=E.pt.bag}return true}
  if(E.ph==='stay'||E.ph==='out'){n.g=0;let m=null,md=80;for(const o of NPCS){if(o===n||o._eh||(o.only&&!o.only()))continue;const near=o.er&&(o.er.ph==='stay'||o.er.ph==='out')||E.pt.who===o.id;if(!near)continue;const dd=Math.hypot(o.x-n.x,o.y-n.y);if(dd<(E.pt.who===o.id?140:md)){md=dd;m=o}}
   if(E.pt.read||E.pt.ac&&E.pt.ac!=='parla'&&E.pt.ac!=='riu'){m=null}const fa=m&&E.k!=='pa'?Math.atan2(m.y-n.y,m.x-n.x):E.pt.f;n.h+=adiff(n.h,fa)*Math.min(1,dt*3);if(m)n.chat=1;if(E.pt.late&&!n.bag&&gHourS()>=E.until-E.st*.45)n.bag=E.pt.bag;
@@ -54723,7 +54723,7 @@ function drawJmShop(t){if(!(L&&L.casa))return;const Z=cvZ(),[x0,y0,x1,y1]=Z,g=ct
  const LX=x0+12,LW=YW*.38-22,MX=x0+YW*.38,MW=YW*.24;
  // el toro elevador va i ve dels palets a la furgoneta, i un operari amb casc carrega sacs (només en horari)
  const run=op&&!ADMSNAP,FKV=VEH.fk=VEH.fk||{p:0,t:t,x:1e9,y:0},ph=run?(()=>{const d=Math.min(.06,Math.max(0,t-FKV.t));FKV.t=t;if(!vehWho(o=>Math.hypot(o.x-FKV.x,o.y-FKV.y)<34))FKV.p=(FKV.p+d*.08)%1;return FKV.p})():.3,u=ph<.5?ph*2:2-ph*2;{const fx=LX+LW*.5+u*(MX+MW*.5-LX-LW*.5),fy=yy0+yh*.62;FKV.x=fx;FKV.y=fy;g.save();g.translate(fx,fy);g.rotate(ph<.5?0:Math.PI);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-8,-5,18,12);g.fillStyle='#f2a91e';g.fillRect(-9,-6,16,12);g.fillStyle='#333';g.fillRect(-5,-4,6,8);g.fillStyle='#888';g.fillRect(7,-5,7,2);g.fillRect(7,3,7,2);if(ph<.5){g.fillStyle='#8a6a42';g.fillRect(8,-6,10,12);g.fillStyle='#b5532e';g.fillRect(9,-5,8,10)}g.restore()}
- if(run){const p7=t*.7,k7=Math.floor(p7/Math.PI+.5),wy=yy0+34+Math.sin(p7)*26,wx=MX+MW*.75+(typeof reAp==='function'?reAp(MX+MW*.75,wy):0);drawPerson(wx,wy,clamp(Math.cos(p7)*4,-1,1)*Math.PI/2,{bg:'#f3d6a8',skin:'#d9a07a',cloth:'#e07a2f',hairS:'cap',hatC:'#f2c14e',hair:'#3a2a1a'},(2*k7+Math.sin(p7)*(k7%2?-1:1))*26*.075,false)}
+ if(run){const p7=typeof reP7==='function'?reP7(t):t*.7,k7=Math.floor(p7/Math.PI+.5),wy=yy0+34+Math.sin(p7)*26,wx=MX+MW*.75+(typeof reAp==='function'?reAp(MX+MW*.75,wy):0);drawPerson(wx,wy,(typeof reAh==='function'?reAh:q=>q)(clamp(Math.cos(p7)*4,-1,1)*Math.PI/2),{bg:'#f3d6a8',skin:'#d9a07a',cloth:'#e07a2f',hairS:'cap',hatC:'#f2c14e',hair:'#3a2a1a'},(2*k7+Math.sin(p7)*(k7%2?-1:1))*26*.075,false)}
  // la grua torre: el pal a la cantonada de la nau i la ploma que gira a poc a poc
  {const gx=fx1-10,gy=fy1-10,L1=Math.min(YW,y1-y0)*.42,a=(run?t*.05:0)+2.2;g.save();g.translate(gx+16,gy+16);g.rotate(a);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(-L1*.28,-3,L1*1.28,6);g.restore();
   g.save();g.translate(gx,gy);g.rotate(a);g.fillStyle='#e8b21e';g.fillRect(0,-3,L1,6);g.strokeStyle='#a87a10';g.lineWidth=1;for(let k=0;k<L1;k+=7){g.beginPath();g.moveTo(k,-3);g.lineTo(k+7,3);g.stroke()}g.fillStyle='#e8b21e';g.fillRect(-L1*.28,-3,L1*.28,6);g.fillStyle='#8a8a84';g.fillRect(-L1*.28,-5,12,10);
@@ -55382,9 +55382,9 @@ Object.assign(AV,{idris:{bg:'#d6e4dc',skin:'#6b4630',cloth:'#f4f6f6',hairS:'shor
 // l'aspecte de cadascú surt del seu retrat (cabells grisos els del poble de sempre, en Carles sense barba…)
 for(const id in CARES.by)if(AV[id])AV[id]=avDe(id);
 const mhq=(a,b)=>{const q=hLoc(MOHH,a,b);return {x:q.x,y:q.y}};
-function polPeople(){if(!polOn())return [];const P=polLoad(),hv=VHOUSES[MOHH],camp=polCamp(),Pz=VZ.plaza,cvq=ferFront(-14,16),jx=cvq.x,jy=cvq.y,cvw=(()=>{const a=ferFront(-24,4),b=ferFront(24,190);return [Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)]})(),cvp=(u,v)=>{const q=ferFront(u,v);return {x:q.x,y:q.y,wz:cvw}};
+function polPeople(){if(!polOn())return [];const P=polLoad(),hv=VHOUSES[MOHH],camp=polCamp(),Pz=VZ.plaza,cvq=ferFront(-14,16),jx=cvq.x,jy=cvq.y,cvw=(()=>{const a=ferFront(-24,60),b=ferFront(24,190);return [Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)]})(),cvp=(u,v)=>{const q=ferFront(u,v);return {x:q.x,y:q.y,wz:cvw}};
  const out=[{id:'mohamed',...mhq(10,40),wz:hWz(MOHH,150,100),only:()=>polHere('mohamed')&&!ramAway()},
-  camp?{id:'ferran',x:Pz[0]+70,y:Pz[1]+90,wz:[Pz[0]+40,Pz[1]+70,Pz[0]+200,Pz[1]+150],only:()=>polHere('ferran')}:{id:'ferran',...cvp(-14,16),only:()=>polHere('ferran')},
+  camp?{id:'ferran',x:Pz[0]+70,y:Pz[1]+90,wz:[Pz[0]+40,Pz[1]+70,Pz[0]+200,Pz[1]+150],only:()=>polHere('ferran')}:{id:'ferran',...cvp(-14,76),only:()=>polHere('ferran')},
   {id:'remei',...cvp(14,50),only:()=>FEAT.remei&&polHere('ferran')},
   {id:'octavi',x:FERDOOR.x+40,y:FERDOOR.y+60,wz:[FERDOOR.x-120,FERDOOR.y+30,FERDOOR.x+120,FERDOOR.y+150],only:()=>polHere('octavi')&&(!FEAT.metge||octOut()&&!(OCTF&&OCTF.d===gDay()&&OCTF.hid))},
   {id:'jmk0',...cvp(-14,150),sc:.66,only:()=>polFerHere()&&kidsOut()&&kidsHere()},{id:'jmk1',...cvp(14,176),sc:.6,only:()=>polFerHere()&&kidsOut()&&kidsHere()},
@@ -86029,7 +86029,9 @@ let REV0=-9;function revVeins(){const dt=T-REV0;REV0=T;if(dt<=0||dt>.2)return;le
   const mx=n.x-q[0],my=n.y-q[1],m=Math.hypot(mx,my);if(m>dt*15&&m<9)V.push([n,mx,my])
   else if(m<.05&&!n._pg&&!n._rvS&&S.length&&(n._reQ=(n._reQ||0)+dt)>.4){n._reQ=0;const o=S.find(o=>Math.abs(o.x-n.x)<15&&Math.abs(o.y-n.y)<15);/* aturat damunt d'algú del públic: fa un parell de passes */if(o)for(let k=0;k<12;k++){const a=n.h+Math.PI/2+k*Math.PI/6,x=n.x+Math.cos(a)*34,y=n.y+Math.sin(a)*34;if(vHard(x,y)||npcBad(x,y)||S.some(z=>Math.hypot(z.x-x,z.y-y)<20))continue;n._rvS={x,y,t:T+3};n.tx=null;break}}}
  for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){const [a,ax,ay]=V[i],[b,bx,by]=V[j];if(Math.abs(a.x-b.x)>14||Math.abs(a.y-b.y)>14||Math.hypot(a.x-b.x,a.y-b.y)>14||ax*bx+ay*by<=0)continue;const m=Math.hypot(ax,ay),l=((a.x-b.x)*-ay+(a.y-b.y)*ax)/m,g=l>=0?1:-1,w=Math.min(26*dt,m*.45);for(const [n,k] of [[a,g],[b,-g]]){const x=n.x-ay/m*k*w,y=n.y+ax/m*k*w;if(!vHard(x,y)){n.x=x;n.y=y}}}}
-{const f0=vDoors;vDoors=function(t){try{if(NPCS&&yardFull&&!INT&&!arPas())revVeins()}catch(e){if(frameErr++<5)console.error('reve',e)}return f0(t)}}
+// ---- en llocs estrets, dos que venen a parlar amb en Quim acabaven al mateix punt: el segon se'n busca un de lliure al costat
+{const f0=gvStart;gvStart=function(){const r=f0.apply(this,arguments);try{const F=[];for(const V of GVIS){if(V.n._gv!==V)continue;let e=V.P[V.P.length-1];if(!V._re){V._re=1;const lliure=(x,y)=>!F.some(q=>Math.hypot(q[0]-x,q[1]-y)<30)&&Math.hypot(QM.x-x,QM.y-y)>30;if(!lliure(e[0],e[1])){let b=null,bd=1e9;for(const R of [42,54,66])for(let i=0;i<24;i++){const a=i*TAU/24,x=QM.x+Math.cos(a)*R,y=QM.y+Math.sin(a)*R,d=Math.hypot(x-e[0],y-e[1])+R*.3;if(d<bd&&!vHard(x,y)&&lliure(x,y)&&arFree(QM.x,QM.y,x,y)){bd=d;b=[x,y]}}if(b){const p=arFree(e[0],e[1],b[0],b[1])?[...V.P.slice(0,-1),V.P.length>1&&arFree(...V.P[V.P.length-2],...b)?null:e,b].filter(Boolean):vPathA(b[0],b[1],V.P[0][0],V.P[0][1]).map(q=>[q.x,q.y]);if(p.length){const P=p.length>1?p:[V.P[0],...p],R=arLin(P);V.P=P;V.C=R.C;V.s=clamp(V.s+R.L-V.Ln,0,R.L);V.Ln=V.e=R.L;gvPut(V);e=P[P.length-1]}}}}F.push(e)}}catch(e){if(frameErr++<5)console.error('reve gv',e)}return r}}
+{const f0=vDoors;vDoors=function(t){try{if(NPCS&&yardFull&&!INT&&!arPas()){revVeins();reApM()}}catch(e){if(frameErr++<5)console.error('reve',e)}return f0(t)}}
 // ---- la cercavila, els grallers i qui els segueix miren cap on van, també quan la fila s'estreny de costat
 {const f0=arCerca;arCerca=function(k,q,v){const o=ARK[k],x=o&&o.x,y=o&&o.y,t=o&&o.t,r=f0(k,q,v),a=ARK[k];if(ARC||!a||a!==o||r===q)return r;const dt=T-t;if(!(dt>0&&dt<.2))return a.rh!=null&&dt===0?[r[0],r[1],a.rh]:r;const s=Math.hypot(a.x-x,a.y-y)/dt;if(a.rh==null||T-a.rt>.3||T<a.rt)a.rh=r[2];const w=s>20&&s<400?Math.atan2(a.y-y,a.x-x):r[2];a.rh+=clamp(adiff(a.rh,w),-6*dt,6*dt);a.rt=T;return [r[0],r[1],a.rh]}}
 // ---- en Max: si la línia recta cap a casa travessa taules o parets, pels carrers
@@ -86043,7 +86045,13 @@ let REMH=null;function reMax(n,dt){if(n._pg||n.walkTo)return true;if(MXO.on&&MXO
 // ---- els grups que vénen a un acte: si el camí s'ha trobat tard, no surten a mig carrer, sinó des de fora de la pantalla
 {const f0=arOn1;arOn1=function(A,g,m){if(A.ph!=='post'&&m.R&&g._re==null){g._re=1;const u=(A.C-g.t)*g.v/2;if(u>20&&u<m.R.L&&!A.nou){let p=arAt(m,u);if(!offP(p[0],p[1],10)){let s=u;while(s>0){s=Math.max(0,s-15);p=arAt(m,s);if(offP(p[0],p[1],40))break}g.t=A.C-s*2/g.v}}}return f0(A,g,m)}}
 // ---- a l'obra d'en Josep Maria: qui hi treballa no passa per dins de qui s'hi ha aturat
-let REAP={d:0,t:-9};function reAp(x,y){const o=REAP,dt=T-o.t;o.t=T;let w=0;for(const n of [QM,...NPCS]){if(!n||n._eh||n.hide||Math.abs(n.y-y)>44||Math.abs(n.x-x)>30||n.only&&!n.only())continue;const e=n.x>x?n.x-30-x:n.x+30-x;if(Math.abs(e)>Math.abs(w))w=e}if(dt<0||dt>.5)o.d=w;else o.d+=clamp(w-o.d,-34*dt,34*dt);return o.d}
+/* l'operari dels sacs: es dibuixa en coordenades del solar sense girar, i els veïns són en les del món. S'aparta cap al costat on ja és, sense travessar ningú ni sortir del pas */
+let REAP={p:0,pt:null,st:0,d:0,v:0,t:-9,m:null,q:-9};function reApM(){if(T-REAP.q<2&&T>=REAP.q)return;REAP.q=T;try{const f=ferFront(0,0),g=ferFront(0,1),Z=cvZ(),U=zUnrot(Z,ROTS.has(Z)?0:zDeg(Z));REAP.m=[(Z[0]+Z[2])/2,(Z[1]+Z[3])/2,Math.cos(f.a),Math.sin(f.a),U[2]-U[0]]}catch(e){REAP.m=null}}
+function reAp(x,y){const o=REAP,m=o.m,dt=T-o.t;o.t=T;if(!m)return o.d;const X=x+o.d,mx=m[4]*.03,mn=-m[4]*.15;let w=0,b=1e9;o.st=0;const sg=Math.cos(o.p)>=0?1:-1;for(const n of [QM,...NPCS]){if(!n||n._eh||n.hide||n.only&&!n.only())continue;const dx=n.x-m[0],dy=n.y-m[1];if(Math.abs(dx)>260||Math.abs(dy)>260)continue;const nx=m[0]+dx*m[2]+dy*m[3],ny=m[1]-dx*m[3]+dy*m[2],k=Math.abs(ny-y);if((ny-y)*sg>-4&&(ny-y)*sg<30&&Math.abs(nx-X)<19)o.st=1;if(k>64||k>b||Math.abs(nx-X)>40)continue;b=k;w=clamp(nx>X?Math.min(0,nx-30-x):Math.max(0,nx+30-x),mn,mx)}if(dt<0||dt>.5){o.d=w;o.v=0}else if(dt>0){const u=clamp((w-o.d)*5,-34,34);o.v+=(u-o.v)*Math.min(1,dt*7);o.d+=o.v*dt}return o.d}
+/* el pas de l'anada i tornada: s'atura si té algú al davant */
+function reP7(t){const o=REAP,dt=o.pt==null?9:t-o.pt;o.pt=t;if(dt<0||dt>.5)o.p=t*.7;else{o.sp=(o.sp==null?1:o.sp)+clamp((o.st?0:1)-(o.sp==null?1:o.sp),-5*dt,3*dt);o.p+=dt*.7*o.sp}return o.p}
+/* i mira cap on va mentre s'aparta */
+function reAh(a){return Math.atan2(Math.sin(a),Math.cos(a)+REAP.v/11)}
 
 // ---- el Mode proves: aquests botons no feien res, perquè el nom es llegia retallat de tres lletres
 {const f0=devTown,K=new Set('thgo evida edsn pasr pasn pley plen pler prjg prjf deco1 sqa mli vfa pes'.split(' '));devTown=function(k){return K.has(k)&&FEAT.cst?f0('cs:'+k):f0(k)}}
