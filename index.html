@@ -24653,6 +24653,8 @@ function rvNear(x,y){const R=RVG,p=river.pts;if(R.p!==p){R.p=p;R.g=new Map();R.x
 function riverD(x,y){const r=rvNear(x,y);return [r.m,r.qx,r.qy]}
 // arbres i pedres: només els de la quadrícula del costat
 let OBG={n:-1,v:-1,g:null};
+// els arbres que poden tapar un punt (la copa sencera), per caselles de 256
+const TREQ={};function treNear(x,y){const G=TREQ;if(G.n!==obs.length||G.v!==TLV||G.L!==L){G.n=obs.length;G.v=TLV;G.L=L;G.g=new Map()}const a=Math.floor(x/256),b=Math.floor(y/256),k=a*100003+b;let c=G.g.get(k);if(!c){c=[];const x0=a*256,y0=b*256;for(const o of obs){if(o.kind!=='tree')continue;const m=o.cr*1.25+12;if(o.x>x0-m&&o.x<x0+256+m&&o.y>y0-m&&o.y<y0+256+m)c.push(o)}if(G.g.size>3000)G.g.clear();G.g.set(k,c)}return c}
 function obsNear(x,y){const G=OBG;if(G.n!==obs.length||G.v!==TLV||G.L!==L){G.n=obs.length;G.v=TLV;G.L=L;G.g=new Map()}const a=Math.floor(x/128),b=Math.floor(y/128),k=a*100003+b;let c=G.g.get(k);if(!c){c=[];const x0=a*128,y0=b*128;for(const o of obs){const m=o.r+34;if(o.x>x0-m&&o.x<x0+128+m&&o.y>y0-m&&o.y<y0+128+m)c.push(o)}if(G.g.size>9000)G.g.clear();G.g.set(k,c)}return c}
 // por dónde se entra al puente desde (x,y): su extremo de este lado; ya en la entrada, el extremo de enfrente
 function bridgeAim(x,y){const b=river.bridge,ym=(b.y0+b.y1)/2,sd=riverSide(x,y),A=[b.x0,ym],B=[b.x1,ym],near=riverSide(A[0]-30,ym)===sd?A:B,far=near===A?B:A;
@@ -25327,9 +25329,12 @@ var HSPR=new Map();
 // les cases que toquen el tros que es pinta
 function housesIn(){const hw=vw/2/cam.s,hh=vh/2/cam.s,O=[];for(const h of HOUSES){if(MONU[h.kind]||h.kind==='font'||h.x===MASH.x&&h.y===MASH.y)continue;const R=Math.max(h.w,h.h)*.72+56;if(Math.abs(h.x-cam.x)>hw+R||Math.abs(h.y-cam.y)>hh+R)continue;O.push([h,R,[h.x,h.y,h.w,h.h,h.roof,h.a||0,L.season,hsHi()?1:hsLo()?2:0,snQ(h.x,h.y)].join()])}return O}
 const hsHi=()=>cam.s*dpr>1.9,hsLo=()=>cam.s*dpr<.78;
-function houseSpr(h,R,k){let c=HSPR.get(k);if(c){HSPR.delete(k);HSPR.set(k,c);return c}const Z=hsHi()?Math.min(2.8,Math.max(1.7,1150/(R*2))):hsLo()?.8:1.7;c=gaCv(Math.ceil(R*2*Z),Math.ceil(R*2*Z));const g=c.getContext('2d');g.scale(Z,Z);g.translate(R-h.x,R-h.y);houseArt(g,h,0);c.R=R;HSPR.set(k,c);if(HSPR.size>(hsHi()?6:hsLo()?56:8)){const q=HSPR.keys().next().value;cvFree(HSPR.get(q));HSPR.delete(q)}return c}
+function houseSpr(h,R,k){let c=HSPR.get(k);if(c){HSPR.delete(k);HSPR.set(k,c);return c}const Z=hsHi()?Math.min(2.8,Math.max(1.7,1150/(R*2))):hsLo()?.8:1.7;c=gaCv(Math.ceil(R*2*Z),Math.ceil(R*2*Z));const g=c.getContext('2d');g.scale(Z,Z);g.translate(R-h.x,R-h.y);houseArt(g,h,0);c.R=R;HSPR.set(k,c);if(HSPR.size>(hsHi()?6:hsLo()?56:16)){const q=HSPR.keys().next().value;cvFree(HSPR.get(q));HSPR.delete(q)}return c}
 // en prepara una i diu si encara en queden
-function houseNext(){if(cam.s<.72)return false;const O=housesIn();if(O.length>(hsHi()?5:7))return false;const M=O.filter(o=>!HSPR.has(o[2]));for(const o of O)if(HSPR.has(o[2]))houseSpr(...o);if(!M.length)return false;houseSpr(...M[0]);return M.length>1}
+var HNX='';function houseNext(){const O=housesIn();if(O.length>(hsHi()?5:hsLo()?50:15))return false;const M=O.filter(o=>!HSPR.has(o[2]));for(const o of O)if(HSPR.has(o[2]))houseSpr(...o);if(!M.length)return false;
+ // el cos de la casa, en un pas; les plantes, la neu i la resta, al següent
+ if(HNX!==M[0][2]){HNX=M[0][2];const h=M[0][0],P=cvOn()&&cvPlans().M.get(h);if(P){const s0=SNLV;SNLV=snQ(h.x,h.y);try{cvSpr(h,P,cvSn())}catch(e){}finally{SNLV=s0}return true}}
+ houseSpr(...M[0]);return M.length>1}
 function drawHousesHi(){if(!L.casa)return;for(const [h,R,k] of housesIn()){const c=houseSpr(h,R,k);ctx.drawImage(c,h.x-c.R,h.y-c.R,c.R*2,c.R*2)}}
 function houseArt(g,h,first){const s0=SNLV;SNLV=L.casa?snQ(h.x,h.y):null;{g.save();if(h.a){g.translate(h.x,h.y);g.rotate(h.a);g.translate(-h.x,-h.y)}try{
   if(MONU[h.kind]){MONU[h.kind](g,h);return}
@@ -28291,7 +28296,7 @@ function drawAll(t){LZF++;LZN=0;LZTH=Math.max(1,LZM1*.8);LZM1=0;if(LZF%240===0)f
  p3Bola(t);
  OMB.fi();if(TLN){tlPut(1);if(L.asfalto)try{ciuViu(t)}catch(e){if(frameErr++<5)console.error(e)}try{treesWind(t)}catch(e){if(frameErr++<5)console.error(e)}}else try{tlTop()}catch(e){}try{signTop()}catch(e){SGQ=null}if(L.casa){try{drawMtClouds(t)}catch(e){if(frameErr++<5)console.error(e)}molDraw.top=1;try{molDraw(t)}catch(e){}molDraw.top=0}
  // perros bajo un árbol: se ven a través de la copa (silueta tenue y aro en su color)
- for(const d of dogs){let u=0;for(const o of obs){if(o.kind!=='tree')continue;const dx=d.x-o.x,dy=d.y-o.y,R=o.cr*(L.trees.kind==='acacia'?1.25:1)+8;if(dx*dx+dy*dy<R*R){u=1;break}}
+ for(const d of dogs){let u=0;for(const o of treNear(d.x,d.y)){const dx=d.x-o.x,dy=d.y-o.y,R=o.cr*(L.trees.kind==='acacia'?1.25:1)+8;if(dx*dx+dy*dy<R*R){u=1;break}}
   d.under=(d.under||0)+((u?1:0)-(d.under||0))*.15;if(d.under<.02)continue;
   ctx.save();ctx.globalAlpha=.55*d.under;drawDog(d,t);ctx.restore()}
  drawNight(t);drawVNight(t);trvNight(t);T1(()=>bfAfterNight(t));if(VW)try{vwEyes()}catch(e){}if(L.casa){drawOwl(t);turBubbles();fanBub()}
@@ -32850,9 +32855,15 @@ function vSolids(){if(!L||!L.casa)return [];const k=(conVis()?'c':'')+(upLD('cas
  try{if(FEAT.jardi&&jarOn()){if(jarUp('jarF'))o.push({r:[900,1016,1144,1032]},{r:[1304,1016,1460,1032]});if(jarUp('jard'))o.push({r:[1008,752,1182,770]},{r:[1248,752,1422,770]});if(jarUp('parE'))o.push({r:[955,795,1170,988]});if(jarUp('parD'))o.push({r:[1276,795,1406,988]})}}catch(e){}
  try{vLampFix()}catch(e){}for(const [lx,ly,lk] of VLAMPS)o.push({c:[lx,ly,lk==='e'?10:7]});for(const f of farmFences())o.push({s:f});
  return VSOL=o}
+// mentre es busca un camí el poble no canvia: la llista de sòlids es fa un cop i s'endreça per caselles de 96
+let VSMEM=null,VSIX=null;const VSQ=96,VSB=[];function vsIndex(L0){const M=new Map();for(const q of L0){const b=q.c?[q.c[0]-q.c[2],q.c[1]-q.c[2],q.c[0]+q.c[2],q.c[1]+q.c[2]]:q.r?[Math.min(q.r[0],q.r[2]),Math.min(q.r[1],q.r[3]),Math.max(q.r[0],q.r[2]),Math.max(q.r[1],q.r[3])]:[Math.min(q.s[0],q.s[2])-8,Math.min(q.s[1],q.s[3])-8,Math.max(q.s[0],q.s[2])+8,Math.max(q.s[1],q.s[3])+8];if(!b.every(isFinite))return null;for(let i=Math.floor((b[0]-24)/VSQ);i<=Math.floor((b[2]+24)/VSQ);i++)for(let j=Math.floor((b[1]-24)/VSQ);j<=Math.floor((b[3]+24)/VSQ);j++){const k=i*4096+j,a=M.get(k);if(a)a.push(q);else M.set(k,[q])}}return M}
+const vsProp=(x,y,m)=>VSMEM&&VSMEM.M&&m<=24?VSMEM.M.get(Math.floor(x/VSQ)*4096+Math.floor(y/VSQ))||VSB:vSolids();
+// els camins dels veïns es busquen de mica en mica, com a molt 1,2 ms per imatge: qui el demana s'espera i fb(camí) l'avisa
+const ERQ=[];function erCami(tx,ty,n,fb){ERQ.push({a:[tx,ty,n.x,n.y],fb,L,g:null})}
+let VPW2=null;function erCamiTick(){if(!ERQ.length)return;const t0=performance.now();while(ERQ.length){const j=ERQ[0];if(j.L!==L){ERQ.shift();try{j.fb([])}catch(e){}continue}let r=null,fi=false;const z=ZWSKIP;ZWSKIP=true;VSMEM=vsMem();try{if(!j.g){vGrid();j.g=vPathG(...j.a,VPW2||(VPW2={}))}while(!fi){const q=j.g.next();if(q.done){r=q.value;fi=true}else if(performance.now()-t0>1.2)return}}catch(e){r=[];fi=true}finally{VSMEM=null;ZWSKIP=z}ERQ.shift();try{j.fb(r||[])}catch(e){}if(performance.now()-t0>1.2)return}}
 let VGB=0,VTHIN=0;// les fogueres cremen: ni en Quim ni els gossos hi entren
 function fireHit(x,y,m){try{if(!sjOn())return false;const c=SJC(),dx=(x-c.x)/(72+m),dy=(y-c.y)/(58+m);if(dx*dx+dy*dy<1)return true;if(sjDay()){const S=fyStagePos();if(S&&Math.hypot(x-S.x,y-S.y)<36+m)return true}}catch(e){}return false}
-function vSolid(x,y,m){if(PESR&&!LLB&&x>PESR[0]-m&&x<PESR[2]+m&&y>PESR[1]-m&&y<PESR[3]+m&&pesOn())return true;if(fireHit(x,y,m))return true;for(const q of vSolids()){if(q.c){if((VGB||VTHIN)&&q.c[2]<12)continue;if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+(q.c[2]<12?Math.min(m,5):m))return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m)return true}
+function vSolid(x,y,m){if(PESR&&!LLB&&x>PESR[0]-m&&x<PESR[2]+m&&y>PESR[1]-m&&y<PESR[3]+m&&pesOn())return true;if(fireHit(x,y,m))return true;for(const q of vsProp(x,y,m)){if(q.c){if((VGB||VTHIN)&&q.c[2]<12)continue;if(Math.hypot(x-q.c[0],y-q.c[1])<q.c[2]+(q.c[2]<12?Math.min(m,5):m))return true}else if(q.r){if(x>q.r[0]-m&&x<q.r[2]+m&&y>q.r[1]-m&&y<q.r[3]+m)return true}else if(segDist(x,y,q.s[0],q.s[1],q.s[2],q.s[3])[0]<8+m)return true}
  for(const o of m<24?obsNear(x,y):obs){const r=o.kind==='tree'?10:(o.r||o.cr*.4);if(Math.hypot(x-o.x,y-o.y)<r+m)return true}return false}
 const vHard=(x,y)=>vFont(x,y,-2)||vSolid(x,y,4)||wallsNear(x,y).some(w=>segDist(x,y,w[0],w[1],w[2],w[3])[0]<9)||(river&&riverD(x,y)[0]<river.w/2&&!inBr(x,y))||vBuildC().some(z=>x>z[0]&&x<z[2]&&y>z[1]&&y<z[3])||HOUSES.some(h=>h.kind!=='font'&&hIn(h,x,y,-4));
 function vBlocked(x,y){if(vFont(x,y,16)||vSolid(x,y,14))return true;for(const w of wallsNear(x,y))if(segDist(x,y,w[0],w[1],w[2],w[3])[0]<24)return true;
@@ -32891,9 +32902,11 @@ const vCell=(x,y)=>[clamp(Math.floor((x-VX0)/VG),0,VC-1),clamp(Math.floor((y-VY0
 const VNB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 // A*: por la hierba también se va, pero por los caminos cuesta menos (en Quim va por donde iría cualquiera)
 let VCUR=null,VCUR_K='';function vCurves(){const k=VPATHS.length+':'+VPATHS.reduce((a,v)=>a+v.length+(v[0]?v[0][0]+v[0][1]:0),0);if(VCUR&&VCUR_K===k)return VCUR;VCUR_K=k;VCUR=VPATHS.filter(v=>v.length>1).map(v=>{let p;try{p=pathSample(v,10)}catch(e){p=v}let b=[1e9,1e9,-1e9,-1e9];for(const q of p){b=[Math.min(b[0],q[0]-40),Math.min(b[1],q[1]-40),Math.max(b[2],q[0]+40),Math.max(b[3],q[1]+40)]}return {p,b}});return VCUR}
-function vPath(tx,ty,sx,sy){vGrid();if(ROTON&&ZWPL){const q=zW(tx,ty);tx=q[0];ty=q[1]}if(sx==null){sx=QM.x;sy=QM.y}const [si,sj]=vCell(sx,sy);let [ti,tj]=vCell(tx,ty);
+const vsMem=()=>{const S0=vSolids();if(!VSIX||VSIX.L!==S0)VSIX={L:S0,M:vsIndex(S0)};return VSIX};
+function vPath(tx,ty,sx,sy){const ja=VSMEM;if(!ja)VSMEM=vsMem();try{const g=vPathG(tx,ty,sx,sy,vPath);let q;do q=g.next();while(!q.done);return q.value}finally{if(!ja)VSMEM=null}}
+function* vPathG(tx,ty,sx,sy,MW){let nPas=0;vGrid();if(ROTON&&ZWPL){const q=zW(tx,ty);tx=q[0];ty=q[1]}if(sx==null){sx=QM.x;sy=QM.y}const [si,sj]=vCell(sx,sy);let [ti,tj]=vCell(tx,ty);
  if(VGRID[ti+tj*VC]===1){let best=null,bd=1e9;for(let j=Math.max(0,tj-8);j<Math.min(VR,tj+9);j++)for(let i=Math.max(0,ti-8);i<Math.min(VC,ti+9);i++)if(VGRID[i+j*VC]!==1){const d=(i-ti)**2+(j-tj)**2;if(d<bd){bd=d;best=[i,j]}}if(!best)return [];[ti,tj]=best;tx=VX0+ti*VG+VG/2;ty=VY0+tj*VG+VG/2}
- const NN=VC*VR,W0=vPath.w&&vPath.w.n===NN?vPath.w:(vPath.w={n:NN,d:new Float32Array(NN),p:new Int32Array(NN),k:new Float64Array(NN*4),c:new Int32Array(NN*4)}),dist=W0.d.fill(1e9),prev=W0.p.fill(-1),HK=W0.k,HC=W0.c,s0=si+sj*VC,goal=ti+tj*VC;let hn=0;
+ const NN=VC*VR,W0=MW.w&&MW.w.n===NN?MW.w:(MW.w={n:NN,d:new Float32Array(NN),p:new Int32Array(NN),k:new Float64Array(NN*4),c:new Int32Array(NN*4)}),dist=W0.d.fill(1e9),prev=W0.p.fill(-1),HK=W0.k,HC=W0.c,s0=si+sj*VC,goal=ti+tj*VC;let hn=0;
  const hh=c=>{const x=(c%VC)-ti,y=((c/VC)|0)-tj;return Math.sqrt(x*x+y*y)};
  const push=(c,k)=>{if(hn>=HK.length-1)return;let i=hn++;while(i>0){const p=(i-1)>>1;if(HK[p]<=k)break;HK[i]=HK[p];HC[i]=HC[p];i=p}HK[i]=k;HC[i]=c};
  const pop=()=>{const top=HC[0],k=HK[--hn],c=HC[hn];let i=0;for(;;){let l=2*i+1;if(l>=hn)break;if(l+1<hn&&HK[l+1]<HK[l])l++;if(HK[l]>=k)break;HK[i]=HK[l];HC[i]=HC[l];i=l}HK[i]=k;HC[i]=c;return top};
@@ -32901,10 +32914,10 @@ function vPath(tx,ty,sx,sy){vGrid();if(ROTON&&ZWPL){const q=zW(tx,ty);tx=q[0];ty
  const BK=VGRID.bk||(VGRID.bk=new Set()),OK=VGRID.oke||(VGRID.oke=new Set()),mig=(a,b)=>{const e=a*NN+b;if(OK.has(e))return false;if(!mig0(a,b)){OK.add(e);OK.add(b*NN+a);return false}return true},mig0=(a,b)=>{const ax=VX0+(a%VC)*VG+VG/2,ay=VY0+((a/VC)|0)*VG+VG/2,bx=VX0+(b%VC)*VG+VG/2,by=VY0+((b/VC)|0)*VG+VG/2;if(vHard(ax,ay)||vHard(bx,by))return false;const n=Math.ceil(Math.hypot(bx-ax,by-ay)/7);for(let i=1;i<n;i++)if(vHard(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return true;return false};
  for(let tr=0;tr<14;tr++){if(tr){dist.fill(1e9);prev.fill(-1);hn=0}
  dist[s0]=0;prev[s0]=s0;push(s0,hh(s0));
- while(hn){const c=pop();if(c===goal)break;const d=dist[c],ci=c%VC,cj=(c/VC)|0;
+ while(hn){if((++nPas&255)===0)yield;const c=pop();if(c===goal)break;const d=dist[c],ci=c%VC,cj=(c/VC)|0;
   for(let q=0;q<VNB.length;q++){const di=VNB[q][0],dj=VNB[q][1],l=VNB[q][2],ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=VC||nj>=VR)continue;const n=ni+nj*VC,v=VGRID[n];if(v===1||BK.size&&BK.has(c*NN+n))continue;
    if(di&&dj&&(VGRID[ci+di+cj*VC]===1||VGRID[ci+(cj+dj)*VC]===1))continue;const nd=d+l*(v===2?1:v===3?.75:1.8);if(nd<dist[n]){dist[n]=nd;prev[n]=c;push(n,nd+hh(n))}}}
- if(prev[goal]<0)break;let mal=0;const z=VTHIN;VTHIN=1;try{for(let c=goal;c!==s0;c=prev[c]){const a=prev[c];if(mig(a,c)){BK.add(a*NN+c);BK.add(c*NN+a);mal=1}}}finally{VTHIN=z}if(!mal)break}
+ if(prev[goal]<0)break;let mal=0;const z=VTHIN;VTHIN=1;try{for(let c=goal;c!==s0;c=prev[c]){if((++nPas&15)===0){VTHIN=z;yield;VTHIN=1}const a=prev[c];if(mig(a,c)){BK.add(a*NN+c);BK.add(c*NN+a);mal=1}}}finally{VTHIN=z}if(!mal)break}
  if(prev[goal]<0)return [{x:tx,y:ty}];
  let pts=[];for(let c=goal;c!==s0;c=prev[c])pts.unshift([VX0+(c%VC)*VG+VG/2,VY0+((c/VC)|0)*VG+VG/2]);pts.pop();pts.push([tx,ty]);pts.unshift([sx,sy]);
  // pel camí, se segueix la corba que es dibuixa (no l'escala de la quadrícula): cada punt sobre el camí s'enganxa a la seva línia central
@@ -32916,7 +32929,7 @@ function vPath(tx,ty,sx,sy){vGrid();if(ROTON&&ZWPL){const q=zW(tx,ty);tx=q[0];ty
  // en arrodonir, cap punt no pot quedar dins d'un objecte: es mou al lloc lliure més proper
  {const z=VTHIN;VTHIN=1;try{for(let k=1;k<pts.length;k++){const p=pts[k];if(!vHard(p[0],p[1]))continue;let ok=false;for(let r=8;r<=64&&!ok;r+=8)for(let a=0;a<16;a++){const x=p[0]+Math.cos(a*TAU/16)*r,y=p[1]+Math.sin(a*TAU/16)*r;if(!vHard(x,y)){pts[k]=[x,y];ok=true;break}}}}finally{VTHIN=z}}
  // els pals prims (fanals) no tallen el pas, però s'esquiven per un pam
- {const posts=vSolids().filter(q=>q.c&&q.c[2]<12);if(posts.length)for(const p of pts)for(const q of posts){const dx=p[0]-q.c[0],dy=p[1]-q.c[1],d=Math.hypot(dx,dy),R=q.c[2]+16;if(d<R){const k=d>.1?R/d:0;p[0]=q.c[0]+(k?dx*k:R);p[1]=q.c[1]+(k?dy*k:0)}}}
+ {const posts=(VSMEM?VSMEM.L:vSolids()).filter(q=>q.c&&q.c[2]<12);if(posts.length)for(const p of pts)for(const q of posts){const dx=p[0]-q.c[0],dy=p[1]-q.c[1],d=Math.hypot(dx,dy),R=q.c[2]+16;if(d<R){const k=d>.1?R/d:0;p[0]=q.c[0]+(k?dx*k:R);p[1]=q.c[1]+(k?dy*k:0)}}}
  return pts.slice(1).map(p=>({x:p[0],y:p[1]}))}
 // el mateix camí, però amb un punt que ja és el de debò (una porta, un veí): no es torna a girar amb el lloc
 const vPathA=(...a)=>{const z=ZWSKIP;ZWSKIP=true;try{return vPath(...a)}finally{ZWSKIP=z}};
@@ -32939,7 +32952,7 @@ function npcEnc(n,dt){const X=n._xr;if(X){const o=X.o;if(vTalk===n||n.bye||n.wal
  if(!(wg>.6&&mv<8)){E.k=0;return false}E.k++;n.g=0;E.g=0;
  if(n.er&&n.er.p&&n.er.p.length){const p=n.er.p,end=p[p.length-1];if(E.k===1&&p.length>1)p.splice(0,Math.min(2,p.length-1));else if(E.k===2){try{const q=vPathA(end.x,end.y,n.x,n.y);if(q&&q.length)n.er.p=q}catch(e){}}else{E.k=0;if(Math.hypot(end.x-n.x,end.y-n.y)<90){n.er.p=[];return false}for(let i=0;i<14;i++){const a=n.h+(i%2?1:-1)*(.5+i*.19),x=n.x+Math.cos(a)*44,y=n.y+Math.sin(a)*44;if(!vHard(x,y)&&!NPCS.some(o=>o!==n&&!o._eh&&Math.hypot(o.x-x,o.y-y)<24)){p.unshift({x,y});break}}}}
  else if(lliure){n.tx=null;n.tT=0;n.wt=rnd(1.5,5)}return false}
-function vUpd(dt){vGridTick();if(!QM)return;const q=QM;
+function vUpd(dt){vGridTick();erCamiTick();if(!QM)return;const q=QM;
  if(q.path.length){while(q.path.length>1&&Math.hypot(q.path[0].x-q.x,q.path[0].y-q.y)<30)q.path.shift();
   const p=q.path[0],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy),da=adiff(q.h,Math.atan2(dy,dx));q.h+=clamp(da,-dt*4.2,dt*4.2);
   const last=q.path.length===1,tv=salSpd()*qmSpd()*118*(1+Math.min(1.5,q.path.length/220))*(1-Math.min(.65,Math.abs(da)/2))*(last?Math.min(1,.35+d/70):1)*(1+.06*Math.sin(T*.9));q.v+=(tv-q.v)*Math.min(1,dt*3);
@@ -32953,7 +32966,7 @@ function vUpd(dt){vGridTick();if(!QM)return;const q=QM;
   else if(q.goal&&q.goal.npc){const n=q.goal.npc;if(Math.hypot(n.x-q.x,n.y-q.y)<FACE+4){q.path=[];q.v=0;q.g=0;vArrive()}}}
  // (durant la processó el porta la processó: dins el convent no l'ha de treure)
  if(!q.path.length&&!(NFE&&NFE.world)&&vHard(q.x,q.y)){q.inT=(q.inT||0)+dt;if(q.inT>.8){q.inT=0;for(let r=16;r<=440;r+=16){let ok=false;for(let a=0;a<TAU;a+=TAU/12){const x=q.x+Math.cos(a)*r,y=q.y+Math.sin(a)*r;if(!vHard(x,y)){q.x=x;q.y=y;ok=true;break}}if(ok)break}}}else q.inT=0;
-try{acteUpd()}catch(e){if(frameErr++<5)console.error(e)}try{npcStaUpd()}catch(e){}for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq||n._gv||n.id.startsWith('excb')||n.id.startsWith('jv')){if((n._bq||n._gv)&&!MAN&&!ACT)fontOut(n);continue}npcOut(n);fontOut(n);if(npcEnc(n,dt))continue;
+try{acteUpd()}catch(e){if(frameErr++<5)console.error(e)}try{npcStaUpd()}catch(e){}for(const n of NPCS){if(n.only&&!n.only())continue;if(ASM||n._bq||n._gv||n.id.startsWith('excb')||n.id.startsWith('jv')){const bs=BANQ&&n._bq&&BANQ.seat[n.id];if(bs&&bs.length){n.x=bs[0];n.y=bs[1];n.h=bs[2]}else if((n._bq||n._gv)&&!MAN&&!ACT)fontOut(n);continue}npcOut(n);fontOut(n);if(npcEnc(n,dt))continue;
   // la Vera baixa del 4x4 i camina fins al seu lloc
   if(n.walkTo&&vTalk!==n){const wk=Math.round(n.walkTo.x)+','+Math.round(n.walkTo.y);if(n._wk!==wk){n._wk=wk;n._wp=null;try{const L0=Math.hypot(n.walkTo.x-n.x,n.walkTo.y-n.y);let bad=false;for(let u=20;u<L0-14&&!bad;u+=8)bad=vHard(n.x+(n.walkTo.x-n.x)*u/L0,n.y+(n.walkTo.y-n.y)*u/L0);if(bad){const P=vPathA(n.walkTo.x,n.walkTo.y,n.x,n.y).map(q=>({x:q.x,y:q.y}));if(P.length)n._wp=P}}catch(e){}}while(n._wp&&n._wp.length&&Math.hypot(n._wp[0].x-n.x,n._wp[0].y-n.y)<8)n._wp.shift();const wq=n._wp&&n._wp.length?n._wp[0]:n.walkTo,dx=wq.x-n.x,dy=wq.y-n.y,d=Math.hypot(dx,dy);if(d<4&&wq===n.walkTo){n._wk=null;n.walkTo=null;n.g=0;n.wt=3;const cb=n.walkCb;n.walkCb=null;if(cb)cb()}else{n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*6);const s=Math.min(d,42*dt);n.x+=dx/d*s;n.y+=dy/d*s;n.g+=dt*4.2}continue}
   if(vTalk===n){n.h+=adiff(n.h,Math.atan2(q.y-n.y,q.x-n.x))*Math.min(1,dt*6);continue}if(n.bye){byeMove(n,dt);continue}if(byeVeins(n,dt))continue;if(mhFarewell(n,dt))continue;if(pregCrowd(n,dt))continue;if(tioCrowd(n,dt))continue;if(athJgCrowd(n,dt))continue;if(dsnCrowd(n,dt))continue;if(elVoteMove(n,dt))continue;if(escMove(n,dt))continue;if(cstHideNpc(n)){n._eh=1;continue}
@@ -33167,6 +33180,7 @@ function epArm(P){const k=P.k||0,b=epBr(k),s=P.s||1,N=[2.6,11.2,0,1];let r=N,l=N
  case 'escAssen':{const q=[9+b*.6,9,-.12,1.45];if(s>0)r=q;else l=q;h=b*.08;break}
  case 'escApl':{const c=.5-.5*Math.cos(T*(8.5+k%1)+k*6);r=l=[9,4+4.5*c,-.35,1];h=b*.1;break}
  case 'escBrinda':{const q=[9+2*epGe(k,.2,.3),7,-.1,1.2];if(s>0)r=q;else l=q;h=b*.15;break}
+ case 'escPet':{const u=P.u||0,w=u<.34?-u/.34:u<.5?-1+(u-.34)/.16*2:u<.75?1:1-(u-.75)*4;r=[7+7*w,8,-.1,1.15];l=[3,-9,0,1];h=0;break}
  case 'escSaluda':{const q=[4,14+3*Math.sin(T*7+k),.65+.2*Math.sin(T*7+k),1.15];if(s>0)r=q;else l=q;h=b*.06;break}
  case 'escRadio':{const q=[5,8.4,-1.1,1];if(s>0)r=q;else l=q;h=.18*s;break}
  case 'escMal':r=l=[1,12.6,0,.9];m=P.mal==null?3:P.mal;h=b*.05;f=.6;break;
@@ -33223,7 +33237,7 @@ function gsNom(id,k){const G=gsAra();if(!G)return '';const u=T-G.t,sp=epSay()===
 // en Quim, quan conversa i està dret
 const GSQ={n:'',k:.3,s:-1,mal:0};
 function gsQuim(){const D=DLG;if(!D||!D.vil||!D.cast.includes('quim')||BANQ||QM.v>6)return null;GSQ.n=epSay()==='quim'?'escParla':'';return GSQ.n?GSQ:null}
-function epNpc(n){if(n._eap&&T-n._eaq<.4)return n._eap;const D=DLG;if(!D||!D.vil||!D.cast.includes(n.id))return vTalk===n?null:tkPo(n);if(n._gv&&n._gv.ph==='in'&&n._gv.s<n._gv.e)return null;const k=n._ek??(n._ek=(npcHash(n.id)%97)/97),q=n._eq||(n._eq={n:'',k});q.n=gsNom(n.id,k);return q}
+function epNpc(n){if(n._eap&&Math.abs(T-n._eaq)<.4)return n._eap;const D=DLG;if(!D||!D.vil||!D.cast.includes(n.id))return vTalk===n?null:tkPo(n);if(n._gv&&n._gv.ph==='in'&&n._gv.s<n._gv.e)return null;const k=n._ek??(n._ek=(npcHash(n.id)%97)/97),q=n._eq||(n._eq={n:'',k});q.n=gsNom(n.id,k);return q}
 const epSet=(n,nm,o)=>{const k=n._ek??(n._ek=(npcHash(n.id)%97)/97);n._eap=Object.assign(n._eap||{},{n:nm,k,s:1,mal:null,d:0,u:0,pal:0},o);n._eaq=T};
 // ---- caminar de debò: camí que no travessa res, arrencada i frenada suaus, girs a poc a poc i la cama que va amb el terra
 let EASTR=0;const eaStr=()=>{if(!e3on())return 34;if(!EASTR)try{EASTR=ATLN.pas('camina',{am:.62})*27||34}catch(e){return 34}return EASTR};
@@ -33495,7 +33509,7 @@ function erPlan(n){const d=gDay();if(n._erD===d)return n._erP;if(n.id==='aniol')
  n._erD=d;n._erP=P;return P}
 function erMaybe(n){if(!erWho(n)||(typeof festaOn==='function'&&festaOn())||vTalk===n||(typeof BANQ!=='undefined'&&BANQ))return;const h=gHour();if(n.id==='montse'&&gWd()<5&&h>9&&h<14)return;
  if(/^fam/.test(n.id)){try{if(escPlan(n))return}catch(e){}if(h>8.3&&h<9.3||h>16.1&&h<17.2)return}
- for(const p of erPlan(n)){if(p.done||h<p.t0||h>p.t0+1.2)continue;p.done=1;const r=srnd(p.seed),k=p.k||erPick(r,erDests()),pt=k==='bosc'?ermBosc(r):k==='bar'&&polClosed()?null:erPt(k,r,n.id);if(!pt)return;let path=[];try{path=vPathA(pt.x,pt.y,n.x,n.y)}catch(e){}if(!path.length)return;n.er={ph:'go',k,pt,p:path,st:k==='brossa'?.15:k==='bib'&&pt.read?p.st*1.6:p.st};if(pt.carry)n.bag=pt.carry;n.tx=null;return}}
+ for(const p of erPlan(n)){if(p.done||h<p.t0||h>p.t0+1.2)continue;p.done=1;const r=srnd(p.seed),k=p.k||erPick(r,erDests()),pt=k==='bosc'?ermBosc(r):k==='bar'&&polClosed()?null:erPt(k,r,n.id);if(!pt)return;n.tx=null;erCami(pt.x,pt.y,n,path=>{if(!path.length||n.er||vTalk===n||n.bye)return;n.er={ph:'go',k,pt,p:path,st:k==='brossa'?.15:k==='bib'&&pt.read?p.st*1.6:p.st};if(pt.carry)n.bag=pt.carry;n.tx=null});return}}
 // ---------- cadascú fa la seva: obligacions de qui treballa, el jardí i la porta de casa, el bar, els equipaments i xerrar. Són feines dins de n.er (anar-hi, fer-la, la següent) ----------
 // valors: on (tot el sistema), ritme (multiplica el que dura cada feina), sort (com de sovint surten lluny), xerra (com de sovint van a parlar amb algú)
 const VIURE={on:(()=>{try{return localStorage.getItem('gos.vida')==='0'?0:1}catch(e){return 1}})(),ritme:1,sort:1,xerra:1,gos:1};
@@ -33526,23 +33540,26 @@ function tkGuia(n,dt){const E=n.er;if(!E||!E.p||!E.p.length||!/^(go|back|mv)$/.t
 // ningú plantat enmig del camí (davant de les botigues i a la plaça, sí, que és empedrat i ample)
 const tkCarrer=(x,y)=>{for(const q of VPATHS)for(let i=1;i<q.length;i++)if(segDist(x,y,q[i-1][0],q[i-1][1],q[i][0],q[i][1])[0]<17)return true;return false};
 // un punt bo per a la feina: porta i jardí de casa, davant de la botiga, la plaça, el bar o la zona de cadascú
-function tkPunt(n,on){const R=()=>Math.random(),ci=tkCasa(n);for(let k=0;k<14;k++){let q=null;
+function tkPunt(n,on){if(on==='pista')return T-TKB.t<6.5&&T>=TKB.t||NPCS.some(o=>o!==n&&o.er&&o.er.pt&&o.er.pt.ac==='petanca')?null:(p=>tkLliu(p.x,p.y,n)?p:null)(tkTir(n));if(on==='cartes')return tkSeu(n);const R=()=>Math.random(),ci=tkCasa(n);for(let k=0;k<14;k++){let q=null;
  if(on==='casa'||on==='jardi'){if(ci==null||!VHOUSES[ci])on='zona';else{const w=VHOUSES[ci][2]/2,s=R()<.5?-1:1,p=on==='casa'?hLoc(ci,(R()-.5)*56,20+R()*16):hLoc(ci,s*(w*.35+R()*(w*.65+34)),16+R()*22);if(p)q={x:p.x,y:p.y,f:p.a+(on==='casa'&&R()<.4?0:Math.PI)}}}
  if(on==='zona'){const z=n.wz||[n._tk0[0]-70,n._tk0[1]-46,n._tk0[0]+70,n._tk0[1]+46];q={x:z[0]+R()*(z[2]-z[0]),y:z[1]+R()*(z[3]-z[1]),f:R()*TAU}}
  else if(on==='placa'){const P=VZ.plaza;q={x:P[0]+80+R()*(P[2]-P[0]-160),y:P[1]+90+R()*(P[3]-P[1]-170),f:R()*TAU}}
  else if(on==='bar'){const B=barTables()[k%3],a=R()*TAU;q={x:B[0]+Math.cos(a)*32,y:B[1]+Math.sin(a)*32,f:a+Math.PI}}
  else if(on==='fanal'){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2,L1=VLAMPS.filter(l=>Math.hypot(l[0]-cx,l[1]-cy)<700),l=L1[Math.floor(R()*L1.length)];if(l){const a=R()*TAU;q={x:l[0]+Math.cos(a)*22,y:l[1]+Math.sin(a)*22,f:a+Math.PI}}}
  else if(on==='prat'){const Z=VZ.prado;if(Z)q={x:Z[0]+60+R()*140,y:Z[1]+(Z[3]-Z[1])*(.3+.5*R()),f:0}}
+ else if(on==='voral'){const S=tkPista(),b=S.hw+44+R()*12,p=S.P((R()-.5)*S.L*1.5,b),c=S.P(0,0);q={x:p.x,y:p.y,f:Math.atan2(c.y-p.y,c.x-p.x)}}
  else if(on==='volta'){const a=R()*TAU,d=110+R()*170;q={x:n.x+Math.cos(a)*d,y:n.y+Math.sin(a)*d,f:a}}
  else if(on==='obra'){const p=ferFront((R()-.5)*50,20+R()*30);q={x:p.x,y:p.y,f:-Math.PI/2+p.a+(R()<.4?Math.PI:0)}}
  else if(typeof on==='string'&&on.startsWith('b:')){const p=plPt(on.slice(2),(R()-.5)*88,20+R()*26);if(!p)return null;q={x:p.x,y:p.y,f:p.f+(R()<.45?Math.PI:0)}}
- if(q&&tkLliu(q.x,q.y,n)&&(k>9||!/^(casa|jardi|zona|volta)$/.test(on)||!tkCarrer(q.x,q.y)))return q}return null}
+ if(q&&tkLliu(q.x,q.y,n)&&(k>9||!/^(casa|jardi|zona|volta)$/.test(on)||!tkCarrer(q.x,q.y))&&(k>9||!tkTapat(q.x,q.y)))return q}return null}
 // què pot fer ara: [feina, on, pes]. Segons qui és, l'hora, l'estació i el temps
 function tkLlista(n){const A=tkLl0(n),h=gHour(),mal=tkMal(),fosc=h>=21.3||h<6.6||(L.season==='hivern'&&h>=18.5);if(n.id==='ramon'&&!mal||!mal&&!fosc)return A;
  // de nit o amb mal temps, a fora només el que és indispensable
- for(const q of A){const k=q[0];if(k==='dins'||k==='dinsb')q[2]*=fosc?5:1.6;else if(k==='dest')q[2]*=fosc?.5:1;else if(/^(rega|poda|cava|arregla|llegeix|foto|cistell)$/.test(k))q[2]=0;else q[2]*=k==='genere'&&!fosc?.6:.18}
+ for(const q of A){const k=q[0];if(k==='dins'||k==='dinsb')q[2]*=fosc?5:1.6;else if(k==='dest'||k==='cartes'||k==='petanca')q[2]*=fosc?.5:1;else if(/^(rega|poda|cava|arregla|llegeix|foto|cistell)$/.test(k))q[2]=0;else q[2]*=k==='genere'&&!fosc?.6:.18}
  return A.filter(q=>q[2]>0)}
 function tkLl0(n){const h=gHour(),id=n.id,mal=tkMal(),se=L.season||'',neu=se==='hivern'&&!!L.snow,A=[],a=(k,on,w)=>{if(w>0)A.push([k,on,w])};
+ if(!mal&&tkPet(n)){a('petanca','pista',4.5*VIURE.petanca);a('mira','voral',1);a('riu','voral',.9);a('parla','voral',1.2);a('respira','voral',.6);return A}
+ if(tkCarQ(n)&&tkCarH()){const c=tkCarN();a('cartes','cartes',(c&&c<4?7:c?0:1)*VIURE.cartes)}
  if(TKN.test(id)){a('juga','zona',3);a('balla','zona',1.5);a('riu','zona',2);a('mira','zona',1);if(mal)a('dins','casa',9);return A}
  const bot=STAK[id];
  if(bot&&h>=8&&h<20&&!shopShut(bot)){const b='b:'+bot;a(neu?'pala':'escombra',b,h<10||neu?4:1.6);a('genere',b,h<9.5?4:2.2);a('dinsb',b,mal?6:2.4);a('saluda',b,.8);a('respira',b,.6);if(se!=='hivern'&&!mal)a('rega',b,.9);return A}
@@ -33557,6 +33574,7 @@ function tkLl0(n){const h=gHour(),id=n.id,mal=tkMal(),se=L.season||'',neu=se==='
  const pl=(id==='dolors'||id==='jaume'||id==='montse')&&h>=9.5&&h<20.8;
  if(pl&&!mal){a('llegeix','placa',1.8);a('parla','placa',.8);a('mira','placa',.8);a('rega','placa',id==='dolors'&&se!=='hivern'?1.4:0);a('cafe','bar',polClosed()?0:1.6)}
  if(tkTeGos(n)&&!mal)a('gos','volta',h<10||h>=18&&h<21.3?3:.9);if(!mal&&(se==='hivern'||se==='tardor'))a('llenya','casa',1.8);
+ if(!mal){a('mira','volta',.35);a('mobil','volta',.35);a('foto','volta',.25)}
  const aig=se==='hivern'||mal?0:h<11||h>18?2.6:.7;
  a('rega','jardi',aig);a('poda','jardi',mal?0:se==='primavera'||se==='tardor'?1.8:.7);a('cava','jardi',mal||se==='hivern'?0:se==='primavera'?1.5:.6);
  a(neu?'pala':'escombra','casa',neu?3.4:se==='tardor'?2.6:1.2);a('llegeix','casa',mal?0:1);a('cafe','casa',h<10?1.6:.5);a('mobil','casa',.5);a('foto','jardi',.3);
@@ -33577,31 +33595,31 @@ const tkAmo=n=>tkRonda(n)||!!(ESCX&&ESCX.w===n.id);
 // la següent feina. Com a molt una per fotograma, perquè buscar camí costa
 function tkTria(n){if(!VIURE.on||n.er||n.walkTo||n.bye||n._xr||n._bq||TKX.test(n.id)||tkAmo(n)||vTalk===n||npcBeat(n.id))return false;if(n.id==='max'&&tkMax(n)>5)return false;if(!n._tk0)n._tk0=[n.x,n.y];
  if(n._tkT==null)n._tkT=T+Math.random()*2.5;if(T<n._tkT&&T>n._tkT-30||T-TKF<.3&&T>=TKF)return false;
- if(typeof festaOn==='function'&&festaOn()||BANQ||MAN||DSN||ASM||DLG)return false;TKF=T;n._tkT=T+1.6;
+ if(typeof festaOn==='function'&&festaOn()||BANQ&&n._bq||MAN||DSN||ASM||DLG)return false;TKF=T;n._tkT=T+1.6;
  try{if(n.id!=='max'&&erWho(n)){erMaybe(n);if(n.er)return true}}catch(e){}
  // xerrar una estona amb qui té a prop
  if(Math.random()<.13*VIURE.xerra&&!TKN.test(n.id)&&n.id!=='max'){let m=null,md=230;for(const o of NPCS){if(o===n||o._eh||o._xr||o.bye||o.walkTo||o._bq||TKX.test(o.id)||TKN.test(o.id)||o.only&&!o.only()||!(o.er&&o.er.tk&&o.er.ph==='stay'))continue;const d=Math.hypot(o.x-n.x,o.y-n.y);if(d<md){md=d;m=o}}
   if(m)for(let k=0;k<8;k++){const a=Math.atan2(n.y-m.y,n.x-m.x)+(k%2?1:-1)*k*.35,x=m.x+Math.cos(a)*38,y=m.y+Math.sin(a)*38;if(tkLliu(x,y,n)&&tkSeg(n.x,n.y,x,y)){n.er={ph:'go',tk:1,k:'tk',sec:.1,pt:{x,y,f:a+Math.PI,xr:m},p:[{x,y}],st:.1};return true}}}
  const A=tkLlista(n);let c=null;if(n._gv0>0&&!tkMal()&&gHour()<21.5)c=['gos','volta',1];for(let v=0;v<4&&!c;v++){const q=A.filter(o=>o[0]!==n._tkU||A.length<2);if(!q.length)return false;let s=0;for(const o of q)s+=o[2];let u=Math.random()*s;c=q[q.length-1];for(const o of q){u-=o[2];if(u<=0){c=o;break}}}
  const [k,on]=c;n._tkU=k;n._tkO=on;
- if(k==='dest'){const D=erDests().filter(o=>o[0]!=='brossa'&&o[0]!=='cem'),d=erPick(Math.random,D);if(d==='bar'&&polClosed())return false;const pt=erPt(d,Math.random,n.id);if(!pt||!pt.in&&!tkLliu(pt.x,pt.y,n))return false;const p=tkCami(n,pt.x,pt.y);if(!p)return false;const L1=TKD[d];if(!pt.in&&!pt.read&&L1)pt.ac=L1[Math.floor(Math.random()*L1.length)];n.er={ph:'go',k:d,pt,p,sec:(16+Math.random()*16+Math.min(22,p.length*.07))*VIURE.ritme,st:.4};n.tx=null;return true}
+ if(k==='dest'){const D=erDests().filter(o=>o[0]!=='brossa'&&o[0]!=='cem'),d=erPick(Math.random,D);if(d==='bar'&&polClosed())return false;const pt=erPt(d,Math.random,n.id);if(!pt||!pt.in&&!tkLliu(pt.x,pt.y,n))return false;const p=tkCami(n,pt.x,pt.y);if(!p||tkLluny(n,p))return false;const L1=TKD[d];if(!pt.in&&!pt.read&&L1)pt.ac=L1[Math.floor(Math.random()*L1.length)];n.er={ph:'go',k:d,pt,p,sec:(16+Math.random()*16+Math.min(22,p.length*.07))*VIURE.ritme,st:.4};n.tx=null;return true}
  let pt=null,sec=0;if(k==='dins'||k==='dinsb'){const ci=tkCasa(n),q=k==='dins'?(ci!=null?hLoc(ci,0,18):null):plPt(on.slice(2),0,18);if(!q)return false;pt={x:q.x,y:q.y,f:k==='dins'?q.a+Math.PI:q.f,in:1};sec=k==='dins'?18+Math.random()*22:6+Math.random()*7}
  else{pt=n.id==='max'?{x:n.x,y:n.y,f:n.h+(Math.random()-.5)*1.6}:tkPunt(n,on);if(!pt)return false;pt.ac=k==='brossa'?'genere':k;sec=TKA[pt.ac][2]*(.75+Math.random()*.6)}
- const p=tkCami(n,pt.x,pt.y);if(!p)return false;if(k==='gos'){n._gv0=n._gv0>0?n._gv0-1:3+Math.floor(Math.random()*3);if(!n._gd)n._gd=tkGosNou(n)}else n._gv0=0;n.er={ph:'go',tk:1,k:'tk',pt,p,sec:(sec+Math.min(16,p.length*.05))*VIURE.ritme,st:.2};if(k==='brossa')n._tkB=1;n.tx=null;return true}
+ const p=tkCami(n,pt.x,pt.y);if(!p||k!=='dinsb'&&tkLluny(n,p))return false;if(k==='cartes')TKNAI.s[pt.seu]=n;if(k==='gos'){n._gv0=n._gv0>0?n._gv0-1:3+Math.floor(Math.random()*3);if(!n._gd)n._gd=tkGosNou(n)}else n._gv0=0;n.er={ph:'go',tk:1,k:'tk',pt,p,sec:(sec+Math.min(16,p.length*.05))*VIURE.ritme,st:.2};if(k==='brossa')n._tkB=1;n.tx=null;return true}
 // en acabar: qui anava a xerrar, xerra; la resta tria una altra feina de seguida
 function tkFi(n){const E=n.er,m=E.pt.xr;if(n._tkB){n._tkB=0}n.er=null;n._tkF=T;n.g=0;n.chat=0;n.read=0;n._tkT=T+.4+Math.random()*1.4;
  if(m&&!m._xr&&!m._eh&&Math.hypot(m.x-n.x,m.y-n.y)<70){const t=T+9+Math.random()*9;n._xr={o:m,t};m._xr={o:n,t:t+.5};if(m.er&&m.er.tf)m.er.tf=Math.max(m.er.tf,t+1)}}
 // si en Quim ve a parlar-hi, s'espera i el mira
 function tkEsp(n,dt){if(n.er&&n.er.tk&&n.er.ph==='stay'&&tkPub(n.x,n.y)){n.er=null;n._tkF=T;n._tkT=0;n._tkO=null}if(ESCX&&ESCX.w===n.id&&typeof ESCX.id==='string'){if(!ESCX._z)try{const p=escSpot(ESCX.id);ESCX._z=[p.nx-7,p.ny-5,p.nx+7,p.ny+5]}catch(e){ESCX._z=n.wz}n.wz=ESCX._z}if(n.id==='max'&&n.er&&n.er.tk&&tkMax(n)>5){n.er=null;n._tkF=T;return false}if(n.er&&(ESCX&&ESCX.w===n.id||n.er.tk&&tkAmo(n))){const E=n.er,f=E.ph==='mv'&&E.p&&E.p[E.p.length-1],z=n.wz;if(!(f&&z&&f.x>z[0]-45&&f.x<z[2]+45&&f.y>z[1]-45&&f.y<z[3]+45)){n.er=null;n.g=0;n._tkF=E.tk?T:-99}}if(!n.er||!n.er.tk||n._eh||!(QM&&QM.goal&&QM.goal.npc===n)||Math.hypot(QM.x-n.x,QM.y-n.y)>260)return false;n.g=0;if(n.er.tf)n.er.tf+=dt;n.h+=adiff(n.h,Math.atan2(QM.y-n.y,QM.x-n.x))*Math.min(1,dt*4);return true}
 // què fa ara mateix (per a la postura i per a l'objecte)
-function tkAra(n){if(n._xr)return null;const E=n.er;if(E&&E.ph==='stay'&&E.pt){if(E.pt.ac)return E.pt.ac;if(E.pt.read)return 'llegeix'}
+function tkAra(n){if(n._xr)return null;const E=n.er;if(E&&E.pz&&E.pz.t)return E.pz.ac;if(E&&E.pt&&E.pt.seu!=null&&!E.as)return null;if(E&&E.ph==='stay'&&E.pt){if(E.pt.ac)return E.pt.ac;if(E.pt.read)return 'llegeix'}
  // qui t'espera per a l'escena del dia, al seu lloc però viu
  if(ESCX&&ESCX.w===n.id&&!n.er&&!n.tx)return ['respira','mira','mobil','saluda','respira','cafe','mira'][Math.floor((T+npcHash(n.id)%9)/6)%7];
  if((n.id==='mohamed'||n.id==='agent')&&n.st>0&&!n.er)return e3on()?'escombra':(L.season==='hivern'&&L.snow?['pala','arregla','genere']:['escombra','arregla','escombra','genere'])[((n.ri|0)+(n._rq|0))%(L.season==='hivern'&&L.snow?3:4)];
  if(/^jv/.test(n.id)&&n.jv&&!/^(home|bus|cap|ball)$/.test(n.jv)&&!(n.vv>4)){const k=npcHash(n.id)%7,s=Math.floor((T+k*2.3)/(5+k*.4));return ['mobil','parla','riu','mobil','respira','mira','balla','parla'][(s*5+k)%8]}return null}
 const TKPO={};
 function tkPo(n){let nm='';if(n._xr){const o=n._xr.o,a=npcHash(n.id)<npcHash(o.id)?0:1,s=Math.floor(T/3.4)%2===a;nm=s?'escParla':(Math.floor(T/3.4)%5===3?'escRiu':'escEscolta')}
- else{const k=tkAra(n);if(!k)return null;const A=TKA[k];nm=e3on()?A[0]:A[3]}if(!nm)return null;const q=TKPO[n.id]||(TKPO[n.id]={n:'',k:(npcHash(n.id)%97)/97,s:npcHash(n.id)&1?1:-1,mal:0});q.n=nm;return q}
+ else{const k=tkAra(n);if(!k)return null;const A=TKA[k];nm=e3on()?A[0]:A[3]}if(!nm)return null;const q=TKPO[n.id]||(TKPO[n.id]={n:'',k:(npcHash(n.id)%97)/97,s:npcHash(n.id)&1?1:-1,mal:0});q.n=nm;const E=n.er;if(nm==='escPet'&&E){if(!E.tb){E.tb=T;tkBola(n)}q.s=1;q.u=clamp((T-E.tb)/4.2,0,1)}else if(nm==='esc.seu.taula'){const m=tkCarN(),c=Math.floor(T/4.2+q.k*9);q.v=m<2?(c%3?5:4):[5,5,2,4,5,3,5,4,1][(c*5+Math.floor(q.k*9))%9]}return q}
 // el gos de casa: el segueix de costat, i quan s'atura, seu
 function tkGosNou(n){const v=npcHash(n.id)%4,b=['atura','border','kelpie','aussie'].filter(q=>BR[q])[v]||'border',D=dogDef({id:'tk'+n.id,b,c:0,n:'',xp:0,pj:lifeOf(b)*.5},0);return Object.assign(D,{own:null,x:n.x-Math.cos(n.h)*26,y:n.y-Math.sin(n.h)*26,h:n.h,cur:0,crouch:0,swim:false,hop:0,shake:0,pant:.4,sniff:0,lookA:0,yaw:0,press:130,ptr:null,key:false,inTun:false,noShadow:false,vx:0,vy:0,path:[],gait:0,lie:0,pose:null,wag:.6,_t:T})}
 function tkGos(n,t){const d=n._gd;if(!d)return;if(!(n._gv0>0||n.er&&n.er.pt&&n.er.pt.ac==='gos')){n._gd=null;return}
@@ -33635,23 +33653,55 @@ function tkEscL(q){if(!VIURE.on)return q;const key=[q.nx,q.ny,q.px,q.py].map(Mat
  TKEL[key]=v;return {...q,...v}}
 // per a la taula de proves: què fa cadascú ara
 const tkQue=n=>n._eh?(n.er&&n.er.ph==='in'?'dins':'amagat'):n._xr?'xerra amb '+n._xr.o.id:n.er?(n.er.ph==='stay'?(tkAra(n)||n.er.k):n.er.ph==='go'?'va a '+(n.er.pt.xr?'xerrar':n.er.pt.ac||n.er.k):n.er.ph==='back'||n.er.ph==='mv'?'torna':n.er.ph):tkAra(n)||(n.tx?'passeja':'quiet');
-function erStep(n,dt){if(!FEAT.vida||!L||!L.casa)return false;if(tkEsp(n,dt))return true;if(!n.er)tkTria(n);else tkGuia(n,dt);
+// ---------- vida dels veïns, segona part: petanca, cartes al bar, parades pel camí i llocs que un arbre no tapi ----------
+Object.assign(VIURE,{pausa:1,petanca:1,cartes:1});
+const VIU_AJ=()=>{const G='Vida dels veïns',N=(k,l,a,b,c,x)=>['viu.'+k,G,l,()=>[VIURE,k],a,b,c,x];return [N('on','Feines i aficions de tothom',0,1,1,'0 = com abans'),N('ritme','Quant dura cada cosa',.4,3,.1,'×; més alt = més calma'),N('sort','Ganes de sortir (bar, botigues, equipaments)',0,3,.1,'×'),N('xerra','Ganes de xerrar',0,4,.1,'×'),N('pausa','Parades pel camí',0,3,.1,'×; 0 = van de dret'),N('gos','Passejar el gos',0,1,1,'0 = ningú'),N('petanca','Partides de petanca',0,3,.1,'×'),N('cartes','Cartes al bar',0,3,.1,'×')]};
+Object.assign(TKA,{petanca:['escPet','',4.6,'escPet'],cartes:['esc.seu.taula','',55,'esc.seu.taula']});
+// un arbre entre la càmera del 3D (que mira des del sud-oest) i la persona
+const tkTapat=(x,y)=>obs.some(o=>{if(o.kind!=='tree')return false;const dx=o.x-x,dy=o.y-y;if(Math.abs(dx)>150||Math.abs(dy)>150)return false;const s=(dy-dx)*.707,l=Math.abs(dx+dy)*.707;return s>-10&&s<125&&l<(o.cr||40)*.85+8});
+// ---- la petanca: un tira, els altres s'ho miren
+const tkPet=n=>VIURE.petanca>0&&PQCLAIM.has(n.id)&&!!n.wz&&petOk()&&petOpen()&&n.wz[0]===PETZ[0]+20&&n.wz[1]===PETZ[1]+40;
+const TKB={q:null,t:-99,L:[],j:null};
+function tkPista(){const Z=PETZ,v=Z[3]-Z[1]>Z[2]-Z[0],w=v?Z[2]-Z[0]:Z[3]-Z[1],l=v?Z[3]-Z[1]:Z[2]-Z[0],hw=v?Math.max(38,w/2-58):38,cx=(Z[0]+Z[2])/2,cy=(Z[1]+Z[3])/2;return {L:l/2-40,hw,P:(a,b)=>v?{x:cx-b,y:cy+a}:{x:cx+a,y:cy+b},a:v?Math.PI/2:0}}
+function tkTir(n){const S=tkPista();if(!TKB.j||T-TKB.t>45||T<TKB.t||TKB.L.length>=6){const d=Math.random()<.5?-1:1;TKB.d=d;TKB.L=[];TKB.j=S.P(d*(S.L-46-Math.random()*40),(Math.random()-.5)*(S.hw-14))}const p=S.P(-TKB.d*(S.L-28),(Math.random()-.5)*14);return {x:p.x,y:p.y,f:Math.atan2(TKB.j.y-p.y,TKB.j.x-p.x)}}
+function tkBola(n){TKB.t=T;const j=TKB.j;if(!j)return;const a=Math.random()*TAU,r=7+Math.random()*22,h=n.er.pt.f;TKB.L.push({x0:n.x+Math.cos(h)*13,y0:n.y+Math.sin(h)*13,x1:j.x+Math.cos(a)*r,y1:j.y+Math.sin(a)*r,t:T+2.05,c:TKB.L.length%2,s:0})}
+function tkBoles(){if(!TKB.j||!TKB.L.length&&T-TKB.t>45)return;if(T-TKB.t>45||T<TKB.t-1){TKB.j=null;TKB.L=[];return}const d3=typeof P3!=='undefined'&&P3.rec;if(d3&&!P3.escVida)return;if(!d3&&typeof P3!=='undefined'&&(P3.bk||P3.ov))return;
+ const bo=(x,y,z,k)=>{if(d3){P3.escOb(k===2?'escjack':'escbola,'+k,x,y,0,z);return}const r=k===2?1.6:3.1;ctx.fillStyle='rgba(20,14,6,.28)';ctx.beginPath();ctx.arc(x+1+z*.3,y+1.4+z*.4,r,0,TAU);ctx.fill();ctx.fillStyle=['#c3c9cf','#9aa3ad','#d8402c'][k];ctx.beginPath();ctx.arc(x,y,r*(1+z*.012),0,TAU);ctx.fill();if(k<2){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(x-1,y-1,.9,0,TAU);ctx.fill()}};
+ bo(TKB.j.x,TKB.j.y,0,2);for(const b of TKB.L){const u=T-b.t;if(u<0)continue;let k,z=0;if(u<.85){k=u/.85*.74;z=14*(1-u/.85)+26*Math.sin(u/.85*Math.PI)}else{const v=Math.min(1,(u-.85)/1.3);k=.74+.26*(1-(1-v)*(1-v))}bo(b.x0+(b.x1-b.x0)*k,b.y0+(b.y1-b.y0)*k,z,b.c)}}
+// ---- les cartes: fins a quatre a la taula del mig de la terrassa
+const TKNAI={s:[null,null,null,null]};
+const tkCarN=()=>{let c=0;for(let i=0;i<4;i++){const n=TKNAI.s[i];if(!n)continue;if(!n.er||!n.er.pt||n.er.pt.seu!==i||n._eh)TKNAI.s[i]=null;else if(n.er.ph==='stay')c++}return c};
+const tkCarH=()=>{const h=gHour();return VIURE.cartes>0&&(h>=15.6&&h<20.6||gWd()===6&&h>=11&&h<13.4)&&!polClosed()&&!tkMal()&&!(L.season==='hivern'&&L.snow)};
+const tkCarQ=n=>n.id==='jaume'||n.id==='dolors'||/^fam\d/.test(n.id);
+function tkSeu(n){tkCarN();const B=barTables()[1],a0=(B[0]*7+B[1])%6,L1=[0,1,2,3].filter(i=>!TKNAI.s[i]);if(!L1.length)return null;let b=null,bd=1e9;for(const i of L1){const a=a0+i*Math.PI/2+.4,o={x:B[0]+Math.cos(a)*40,y:B[1]+Math.sin(a)*40},d=Math.hypot(o.x-n.x,o.y-n.y);if(vHard(o.x,o.y)||inHouse(o.x,o.y,5)||d>=bd)continue;bd=d;b={...o,f:a+Math.PI,seu:i,sx:B[0]+Math.cos(a)*19,sy:B[1]+Math.sin(a)*19}}return b}
+function tkAsseu(n,dt){const E=n.er,p=E&&E.pt;if(p&&p.seu!=null&&E.ph==='stay'){const d=Math.hypot(p.sx-n.x,p.sy-n.y),s=Math.min(d,30*dt);n._ju=1;n._seu=1;if(d>.1){n.x+=(p.sx-n.x)/d*s;n.y+=(p.sy-n.y)/d*s}n.h=n.h+adiff(n.h,p.f)*Math.min(1,dt*6);n.g=d>4?n.g+dt*3:0;E.as=d<=4}
+ else if(n._seu){const B=barTables()[1],a=Math.atan2(n.y-B[1],n.x-B[0]);if(Math.hypot(n.x-B[0],n.y-B[1])<34&&!n._bq&&!n._eh){n.x+=Math.cos(a)*34*dt;n.y+=Math.sin(a)*34*dt;n.h+=adiff(n.h,a)*Math.min(1,dt*8);n.g+=dt*3;return true}n._seu=0;n._ju=0}return false}
+function tkCartes3(){if(!(typeof P3!=='undefined'&&P3.rec&&P3.escVida))return;const c=tkCarN();if(!c)return;const B=barTables()[1],a0=(B[0]*7+B[1])%6;for(let i=0;i<4;i++){const n=TKNAI.s[i];if(!n||!n.er||!n.er.as)continue;const a=a0+i*Math.PI/2+.4;P3.escOb('escnaip,'+i,B[0]+Math.cos(a)*5.5,B[1]+Math.sin(a)*5.5,a,12.7)}P3.escOb('escnaip,9',B[0],B[1],.4,12.7)}
+// ---- pel camí: qui ha de travessar el poble s'atura de tant en tant, a un costat, a mirar, saludar o fer un missatge
+function tkPausa(n,dt){const E=n.er;if(!E||!E.p||E.ph!=='go'&&E.ph!=='back'&&E.ph!=='mv'){n._tkD=0;return false}
+ const z=E.pz;if(z&&z.t){if(T<z.t&&T>z.t-9){n.g=0;n.tx=null;if(z.o&&!z.o._eh)n.h+=adiff(n.h,Math.atan2(z.o.y-n.y,z.o.x-n.x))*Math.min(1,dt*4);return true}E.pz=null;E.gt=null;n._tkD=0;return false}
+ if(z){if(E.p[0]!==z.q||Math.hypot(z.q.x-n.x,z.q.y-n.y)<23){if(E.p[0]===z.q&&E.p.length>1)E.p.shift();z.t=T+3+Math.random()*3.5;z.ac=['mira','mobil','saluda','respira','foto'][Math.floor(Math.random()*5)];let b=95;for(const o of NPCS){if(o===n||o._eh||o.only&&!o.only()||tkPub(o.x,o.y))continue;const d=Math.hypot(o.x-n.x,o.y-n.y);if(d<b){b=d;z.o=o;z.ac='saluda'}}}return false}
+ if(!(VIURE.pausa>0)||E.p.length<28||n._gd)return false;n._tkD=(n._tkD||0)+dt;if(n._tkD<(7+npcHash(n.id)%6)/VIURE.pausa)return false;n._tkD-=1;
+ const h=Math.atan2(E.p[0].y-n.y,E.p[0].x-n.x);for(const s of npcHash(n.id)&1?[1,-1]:[-1,1])for(const r of [44,34]){const x=n.x+Math.cos(h+s*.9)*r,y=n.y+Math.sin(h+s*.9)*r;if(!eaLliure(x,y)||npcBad(x,y)||!tkSeg(n.x,n.y,x,y)||tkCarrer(x,y)&&r===44)continue;let k=0;while(k<E.p.length-2&&k<14&&Math.hypot(E.p[k].x-x,E.p[k].y-y)<30)k++;if(!tkSeg(x,y,E.p[k].x,E.p[k].y))continue;E.p.splice(0,k);const q={x,y};E.p.unshift(q);E.pz={q};return false}return false}
+// com a molt un viatge llarg cada dos minuts i mig: la resta, a prop d'on és
+const tkLluny=(n,p)=>{if(p.length<190)return false;if(n._tkL&&T<n._tkL&&T>n._tkL-200)return true;n._tkL=T+150;return false};
+function erStep(n,dt){if(!FEAT.vida||!L||!L.casa)return false;if(VIURE.on&&tkAsseu(n,dt))return true;if(tkEsp(n,dt))return true;if(VIURE.on&&tkPausa(n,dt))return true;if(!n.er)tkTria(n);else tkGuia(n,dt);
  if(!n.er){if(!n.wz)return false;const z=n.wz,M=n._sz?14:90;
   // fora de la seva zona (li han canviat el lloc): hi va caminant, no hi apareix de cop
-  if(!(VIURE.on&&T-(n._tkF==null?-99:n._tkF)<9)&&(n.x<z[0]-M||n.x>z[2]+M||n.y<z[1]-M||n.y>z[3]+M)){if((n.erT=(n.erT||0)-dt)>0)return false;n.erT=3;let p=[];try{p=vPathA((z[0]+z[2])/2,(z[1]+z[3])/2,n.x,n.y)}catch(e){}if(!p.length)return false;n.er={ph:'mv',p}}
+  if(!(VIURE.on&&T-(n._tkF==null?-99:n._tkF)<9)&&(n.x<z[0]-M||n.x>z[2]+M||n.y<z[1]-M||n.y>z[3]+M)){if((n.erT=(n.erT||0)-dt)>0)return false;n.erT=3;erCami((z[0]+z[2])/2,(z[1]+z[3])/2,n,p=>{if(p.length&&!n.er)n.er={ph:'mv',p}});return false}
   else{if((n.erC=(n.erC||0)-dt)<=0){n.erC=1.5+Math.random();erMaybe(n)}if(!n.er)return false}}
- const E=n.er;n.chat=0;
+ const E=n.er;n.chat=0;if(E.w){n.g=0;return true}
  if(E.ph==='go'||E.ph==='back'||E.ph==='mv'){if(!E.p.length){erArr(n);return true}
   while(E.p.length>1&&Math.hypot(E.p[0].x-n.x,E.p[0].y-n.y)<22)E.p.shift();
   const q=E.p[0],dx=q.x-n.x,dy=q.y-n.y,d=Math.hypot(dx,dy);
   // l'han mogut d'on era (l'escola, una festa): torna a buscar el camí
-  if(d>300){const end=E.p[E.p.length-1];try{E.p=vPathA(end.x,end.y,n.x,n.y)}catch(e){E.p=[]}return true}
+  if(d>300){const end=E.p[E.p.length-1];E.w=1;erCami(end.x,end.y,n,p=>{E.p=p;E.w=0});return true}
   if(E.p.length===1&&d<5){E.p=[];erArr(n);return true}
   n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*5);const v=(E.ph==='mv'?50:42)*dt,s=Math.min(v,d);n.x+=Math.cos(n.h)*s;n.y+=Math.sin(n.h)*s;n.g+=dt*3;return true}
  if(E.ph==='in'){n._eh=1;n.g=0;if((E.tf?T>=E.tf:gHourS()>=E.until)||gHour()<E.h0-.01){n._eh=0;if(E.tk){n.h=E.pt.f+Math.PI;tkFi(n);return true}E.ph='out';E.until=gHourS()+E.st*.45;if(E.tf)E.tf=T+2.5;if(E.pt.bag)n.bag=E.pt.bag}return true}
  if(E.ph==='stay'||E.ph==='out'){n.g=0;let m=null,md=80;for(const o of NPCS){if(o===n||o._eh||(o.only&&!o.only()))continue;const near=o.er&&(o.er.ph==='stay'||o.er.ph==='out')||E.pt.who===o.id;if(!near)continue;const dd=Math.hypot(o.x-n.x,o.y-n.y);if(dd<(E.pt.who===o.id?140:md)){md=dd;m=o}}
   if(E.pt.read||E.pt.ac&&E.pt.ac!=='parla'&&E.pt.ac!=='riu'){m=null}const fa=m&&E.k!=='pa'?Math.atan2(m.y-n.y,m.x-n.x):E.pt.f;n.h+=adiff(n.h,fa)*Math.min(1,dt*3);if(m)n.chat=1;if(E.pt.late&&!n.bag&&gHourS()>=E.until-E.st*.45)n.bag=E.pt.bag;
-  if((E.tf?T>=E.tf:gHourS()>=E.until)||gHour()<E.h0-.01){if(E.tk){tkFi(n);return true}const z=n.wz||[n.x-40,n.y-40,n.x+40,n.y+40];E.ph='back';n.read=0;try{E.p=vPathA((z[0]+z[2])/2,(z[1]+z[3])/2,n.x,n.y)}catch(e){E.p=[]}}return true}
+  if((E.tf?T>=E.tf:gHourS()>=E.until)||gHour()<E.h0-.01){if(E.tk){tkFi(n);return true}const z=n.wz||[n.x-40,n.y-40,n.x+40,n.y+40];E.ph='back';n.read=0;E.w=1;erCami((z[0]+z[2])/2,(z[1]+z[3])/2,n,p=>{E.p=p;E.w=0})}return true}
  n.er=null;return false}
 function erArr(n){const E=n.er;if(!E||E.ph==='mv'||E.ph==='back'){erDone(n);return}
  E.h0=gHour();if(E.sec)E.tf=T+E.sec;if(E.pt.drop)n.bag=0;if(E.pt.read)n.read=1;if(E.pt.in){E.ph='in';E.until=gHourS()+E.st*.55}else{E.ph='stay';E.until=gHourS()+E.st;if(E.pt.bag&&!E.pt.late)n.bag=E.pt.bag}}
@@ -34918,7 +34968,7 @@ function banqMid(){const S=banqSeats(),n=S.length/2;return (Math.floor(n/2))*2}
 function banqSeats(){const o=[],n=Math.floor((BQX1-BQX0-40)/40);for(let i=0;i<n;i++){const x=BQX0+30+i*40;o.push([x,BQROW-36,Math.PI/2],[x,BQROW+36,-Math.PI/2])}return o}
 function banqStart(){if(BANQ)return;acteEnd();banqOn3();BANQ={t0:T,seat:{}};const S=banqSeats();let k=0;
  const QI=banqMid(),used=new Set([QI]);
- for(const n of NPCS){if(!BQWHO.includes(n.id)||(n.only&&!n.only())||n.bye)continue;let j=(2+k*3)%S.length;while(used.has(j))j=(j+1)%S.length;used.add(j);const s=S[j];k++;n._bq=[n.x,n.y,n.h];n.x=s[0];n.y=s[1];n.h=s[2];BANQ.seat[n.id]=1}
+ for(const n of NPCS){if(!BQWHO.includes(n.id)||(n.only&&!n.only())||n.bye)continue;let j=(2+k*3)%S.length;while(used.has(j))j=(j+1)%S.length;used.add(j);const s=S[j];k++;n._bq=[n.x,n.y,n.h];n.x=s[0];n.y=s[1];n.h=s[2];n.er=null;n._seu=0;BANQ.seat[n.id]=s}
  // en Quim, l'homenatjat, al mig de la taula: hi va caminant quan la Montse li diu que segui (banqWalk)
  BANQ.q=S[QI];if(QM){QM.path=[];QM.goal=null}
  if(gHour()<20.5||gHour()>23)GCK.m=gDay()*GDAYM+20.5*60;VSOL=null}
@@ -44095,8 +44145,8 @@ function pqTick(tm){if(pqTick.k&&tm-pqTick.k<2)return;pqTick.k=tm;const on=petOk
  const pz=VZ.pup,gz=FEAT.jardi?[pz[0]+20,pz[1]+20,pz[2]-140,pz[3]-20]:[pz[0]+20,pz[3]+10,pz[2]-20,pz[3]+90];
  // la colla de la petanca: la Dolors i en Jaume, i cada dia dos o tres avis de les famílies del poble (no sempre els mateixos)
  let avis=[];try{if(polOn()){const r=srnd(gDay()*7+3);avis=famLoad().l.filter(f=>f.old&&famHere(f)).map(f=>[r(),famNpcId(f)]).sort((a,b)=>a[0]-b[0]).slice(0,2+Math.floor(r()*2)).map(a=>a[1])}}catch(e){}
- for(const id of ['dolors','jaume',...avis,...(pqTick.av||[]).filter(x=>!avis.includes(x))]){const n=NPCS.find(x=>x.id===id);if(!n||!n.wz)continue;if(!n._home)n._home=n.wz;
-  const want=id==='jaume'&&(h>=8&&h<12.5||FEAT.jardi&&h>=17&&h<19.5)&&!polClosed()?gz:on&&(id==='dolors'||h>=16||avis.includes(id))?wz:n._home;if(want!==n._home)PQCLAIM.add(id);else PQCLAIM.delete(id);if(n.wz!==want){n.wz=want;n.tx=null;n.wt=0;if(!n._bq&&!n.walkTo&&Math.hypot(n.x-(want[0]+want[2])/2,n.y-(want[1]+want[3])/2)>1500){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2}}}pqTick.av=avis}
+ for(const id of ['dolors','jaume',...avis,...(pqTick.av||[]).filter(x=>!avis.includes(x))]){const n=NPCS.find(x=>x.id===id);if(!n||!n.wz||n._bq)continue;if(!n._home)n._home=n.wz;
+  const want=id==='jaume'&&(h>=8&&h<12.5||FEAT.jardi&&h>=17&&h<19.5)&&!polClosed()?gz:on&&(id==='dolors'||h>=16||avis.includes(id))?wz:n._home;const cl0=PQCLAIM.has(id);if(want!==n._home)PQCLAIM.add(id);else{PQCLAIM.delete(id);if(!cl0)continue}if(n.wz!==want&&String(n.wz)!==String(want)){n.wz=want;n.tx=null;n.wt=0;if(!n._bq&&!n.walkTo&&Math.hypot(n.x-(want[0]+want[2])/2,n.y-(want[1]+want[3])/2)>1500){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2}}}pqTick.av=avis}
 function pqTap(w,r){if(!petOk()||!yardFull)return false;const Z=PETZ;if(w.x>Z[0]-r&&w.x<Z[2]+r&&w.y>Z[1]-r&&w.y<Z[3]+r){vGo((Z[0]+Z[2])/2,Z[3]+40,{ev:'pq'});buzz(8);return true}return false}
 function pqArrive(){if(polClosed()){toast(t('pq.closed'),4.5);return}
  if(!pqLoad().met){pqLoad().met=1;pqSave();DLG=null;dialogLines([['dolors','pq.intro.0'],['quim','pq.intro.1'],['dolors','pq.intro.2'],['jaume','pq.intro.3']],()=>{vTalk=null;pqOpen('prac')},'pueblo');return}
@@ -50636,7 +50686,7 @@ function lloSync(){const now=performance.now();if(LLOCS.t&&now-LLOCS.t<1500)retu
 function lloOcc(x,y){const a=Math.round(x/LLQ),b=Math.round(y/LLQ),k=(a+4096)*8192+b+4096;let v=LLOCC.get(k);if(v!=null)return v;x=a*LLQ;y=b*LLQ;const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2-10;LLB=1;try{if(pesOn()&&Math.hypot(x-cx,y-cy)<(fyNadalBig()?112:74)||Math.abs(y-cy-10)<46&&(Math.abs(x-P[0]-70)<46||Math.abs(x-P[2]+70)<46)||vHard(x,y))v=1;else if(obs.some(o=>o.kind==='tree'&&Math.abs(o.x-x)<o.cr&&Math.hypot(o.x-x,o.y-y)<o.cr*.92+5))v=.8;else v=vRoad(x,y)||vPlz(x,y)?0:.2}finally{LLB=0}LLOCC.set(k,v);return v}
 // fp: [x0,y0,x1,y1] al voltant del centre; cor: fins a quina alçada és escenari (el públic, més avall, ja s'espavila entre els forats)
 function actLloc(k,wx,wy,fp,evita,cor){lloSync();const c0=LLOCS.get(k);if(c0)return c0;const R=14,Q=LLQ,nx=Math.ceil((fp[2]-fp[0])/Q),ny=Math.ceil((fp[3]-fp[1])/Q),NX=nx+2*R+1,NY=ny+2*R+1,X0=wx+fp[0]-R*Q,Y0=wy+fp[1]-R*Q,O=new Float32Array(NX*NY);cor=cor==null?1e9:cor;
- for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=X0+i*Q,y=Y0+j*Q;O[i+j*NX]=(evita||[]).some(r=>x>r[0]-6&&x<r[2]+6&&y>r[1]-6&&y<r[3]+6)?1:lloOcc(x,y)}
+ const ja=VSMEM;if(!ja)VSMEM=vsMem();try{for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=X0+i*Q,y=Y0+j*Q;O[i+j*NX]=(evita||[]).some(r=>x>r[0]-6&&x<r[2]+6&&y>r[1]-6&&y<r[3]+6)?1:lloOcc(x,y)}}finally{if(!ja)VSMEM=null}
  let best=[wx,wy],bd=1e9;for(let b=0;b<=2*R;b++)for(let a=0;a<=2*R;a++){let z=Math.hypot(a-R,b-R)*Q;for(let j=0;j<=ny&&z<bd;j++){const w=fp[1]+j*Q>cor?28:85;for(let i=0;i<=nx;i++)z+=O[a+i+(b+j)*NX]*w}if(z<bd){bd=z;best=[wx+(a-R)*Q,wy+(b-R)*Q]}}
  LLOCS.set(k,best);return best}
 const fpAt=(p,f)=>[p[0]+f[0],p[1]+f[1],p[0]+f[2],p[1]+f[3]],NFEFP=[[-112,-56,112,112],[-122,-20,122,150],[-112,-118,112,104],[-112,-64,112,104],null,[-112,-84,112,104],[-112,-74,112,104]],NFECOR=[10,90,14,8,null,30,8];
@@ -51745,7 +51795,7 @@ function escSpot0(id){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2;if(id==
  if(id==='rellotge'){const d=plPt('ajunt',0,64);return {x:d.x,y:d.y-8,px:d.x-30,py:d.y+16,nx:d.x+26,ny:d.y+14}}if(id==='enquesta'){const d=plPt('roba',34,34);return {x:d.x,y:d.y,px:d.x-34,py:d.y+6,nx:d.x+4,ny:d.y}}
  const q={banc:[P[2]-120,P[1]+150],cartell:[P[0]+110,P[3]-150],fanal:[P[2]-110,P[3]-150],paperera:[P[0]+120,P[1]+150],drone:[cx+30,cy+120]}[id]||[cx,cy+60];return {x:q[0],y:q[1],px:q[0]-38,py:q[1]+26,nx:q[0]+36,ny:q[1]+22}}
 // el veí hi va caminant i s'hi queda fins que hi has passat
-setInterval(()=>{try{if(!(L&&L.casa&&yardFull)||VIS)return;const S=escOn(),id=S&&S.id,w=id&&ESCW[id];if(ESCX&&(!S||ESCX.id!==id)){const n=NPCS.find(q=>q.id===ESCX.w);if(n){n.wz=ESCX.wz;n.tx=null}ESCX=null}if(!S||!w)return;const n=NPCS.find(q=>q.id===w),p=escSpot(id);if(!n||n===vTalk)return;if(!ESCX){ESCX={id,w,wz:n.wz};if(n.er&&n.er.ph!=='in')n.er=null}n.wz=[p.nx-7,p.ny-5,p.nx+7,p.ny+5];const far=Math.hypot(n.x-p.nx,n.y-p.ny);if(n._eh&&n.er){n._eh=0;n.er=null}
+setInterval(()=>{try{if(!(L&&L.casa&&yardFull)||VIS)return;const S=escOn(),id=S&&S.id,w=id&&ESCW[id];if(ESCX&&(!S||ESCX.id!==id)){const n=NPCS.find(q=>q.id===ESCX.w);if(n){n.wz=ESCX.wz;n.tx=null}ESCX=null}if(!S||!w)return;const n=NPCS.find(q=>q.id===w),p=escSpot(id);if(!n||n===vTalk||n._bq)return;if(!ESCX){ESCX={id,w,wz:n.wz};if(n.er&&n.er.ph!=='in')n.er=null}n.wz=[p.nx-7,p.ny-5,p.nx+7,p.ny+5];const far=Math.hypot(n.x-p.nx,n.y-p.ny);if(n._eh&&n.er){n._eh=0;n.er=null}
   // si és molt lluny i no es veu ni ell ni el lloc, ja hi és
   const vis=(x,y)=>Math.abs(x-cam.x)<innerWidth/cam.s/2+60&&Math.abs(y-cam.y)<innerHeight/cam.s/2+60;if(far>70&&!vis(n.x,n.y)&&!vis(p.nx,p.ny)){n.x=p.nx;n.y=p.ny;n.tx=null;n.h=Math.atan2(p.y-n.y,p.x-n.x)}}catch(e){}},700);
 function escGo(){const S=escOn();if(!S)return false;const p=escSpot(S.id);closeInt();closeRadial();CAMLOOK=null;vGo(p.px,p.py,{ev:'esc'});return true}
@@ -52431,7 +52481,7 @@ function bibGarden(Z,bx,by,bw,bh,t){const [x0,y0,x1,y1]=Z,cx=(x0+x1)/2,yb=by+bh+
 // l'escola i la biblioteca
 function drawEqn(t){const P=polLoad();for(const k of ['escola','bib']){const e=P.eqn[k];if(!e)continue;const Z=EQN[k].z;
   const dr=()=>polBld(Z,ordR(k==='escola'?'#c0643a':'#7a4a2e',k),polT(k==='escola'?'esc.title':'pol.eq.bib'),t,k==='escola'?(bx,by,bw,bh)=>escFront(bx,by,bw,bh,t):(bx,by,bw,bh)=>{if(e.ok)bibGarden(Z,bx,by,bw,bh,t)},k==='escola'?14:null);
-  T1(()=>{if(!e.ok)obBuilding(Z,polProg(e.d0,EQN[k].d),dr,t);else dr()})}T1(()=>drawPet(t));T1(()=>rocDraw(t));T1(()=>atlDraw(t));T1(()=>clbDraw(t));T1(()=>drawHip(t));try{pqTick(performance.now()/1000)}catch(e){}}
+  T1(()=>{if(!e.ok)obBuilding(Z,polProg(e.d0,EQN[k].d),dr,t);else dr()})}T1(()=>drawPet(t));T1(()=>{tkBoles();tkCartes3()});T1(()=>rocDraw(t));T1(()=>atlDraw(t));T1(()=>clbDraw(t));T1(()=>drawHip(t));try{pqTick(performance.now()/1000)}catch(e){}}
 // l'escola: el gimnàs amb plaques solars, claraboies, l'espadanya amb la campana; davant, l'esplanada amb la marquesina de colors, el mural de mans, l'aparcament de bicis, la xarranca i jardineres
 function escFront(bx,by,bw,bh,t){const sn=L.season==='hivern';artDraw('escf',L.season||'',bx-30,by-14,bw+70,bh+84,g=>escFrontA(g,bx,by,bw,bh,sn))}
 function escFrontA(g,bx,by,bw,bh,sn){const gw=Math.min(bw*.3,90);
@@ -52608,7 +52658,7 @@ function npcSched(){const h=gHour(),pz=festaOn()||(h>11.5&&h<13.5)||(h>18.5&&h<2
  for(const id in NAMEDH){const n=NPCS.find(x=>x.id===id);if(!n||vTalk===n||PQCLAIM.has(id))continue;if(!n.wzP)n.wzP=n.wz||null;const q0=hLoc(NAMEDH[id],0,34),cx=q0.x,cy=q0.y,own=hWz(NAMEDH[id],90,60);
   const r=srnd(id.length*31+Math.floor(gDay()))(),here=pz&&r<.6;const want=here?(n.wzP||[Pz[0]+40,Pz[1]+60,Pz[2]-40,Pz[3]-40]):own;
   if(id==='montse'&&h>9&&h<14&&gWd()<5)continue;if(id==='ramon'||id==='rosa'||id==='pep'||id==='txell')continue;
-  if(n.wz!==want){n.wz=want;if(!FEAT.vida&&!inRect(n,[want[0]-200,want[1]-200,want[2]+200,want[3]+200],0)){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2;for(let k=0;k<30&&npcBad(n.x,n.y);k++){n.x=rnd(want[0],want[2]);n.y=rnd(want[1],want[3])}}n.tx=null;n.wt=.5}}}
+  if(n.wz!==want&&String(n.wz)!==String(want)){n.wz=want;if(!FEAT.vida&&!inRect(n,[want[0]-200,want[1]-200,want[2]+200,want[3]+200],0)){n.x=(want[0]+want[2])/2;n.y=(want[1]+want[3])/2;for(let k=0;k<30&&npcBad(n.x,n.y);k++){n.x=rnd(want[0],want[2]);n.y=rnd(want[1],want[3])}}n.tx=null;n.wt=.5}}}
 // parlar amb ells: cadascú diu el que toca segons com està el poble
 // quantes frases hi ha de cada mena: es compten soles al diccionari, així se'n poden afegir sense tocar el codi
 const NKC={};function NK(p){if(NKC[p]!=null)return NKC[p];let n=0;while(I18N_ES[p+n]!==undefined)n++;return NKC[p]=n}
@@ -66567,9 +66617,9 @@ function cap(B,X,TX,gGorra){const L=hi()&&GENTB.malla('cap_quim');if(!L)return 0
  for(const s of [-1,1]){B.g(()=>B.at(s*.0405,.0300,.0865).C('#d8956f').sc(1.1,.8,.75)&&B.t(0,'#d8956f',40).esf(.0225,16));B.g(()=>B.at(s*.0405,.0300,.0870).C('#6e3b2c').tub([[-.0205,-.0065,.0085],[-.011,-.0125,.0130],[0,-.0145,.0142],[.011,-.0125,.0130],[.0205,-.0065,.0085]],.0018,6,{n:12}))}
  if(X.ctx==='malalt'){B.t(0,'#f7f7fa',200).tub([[.016,-.056,.108],[.075,-.036,.165],[.12,-.026,.21]],.0075,8);B.C('#d8322a').g(()=>B.at(.016,-.056,.108).esf(.011,10));B.t(0,'#e2503f',60).g(()=>B.at(0,.0,.120).esf(.0315,16));B.t(TX.LLN,'#c9862e',14,0,1).g(()=>B.at(0,-.135,.0).r('x',.35).torn([[.095,-.03],[.138,-.015],[.138,.02],[.095,.035]],20,{d:2,ru:4}))}
  if(X.ctx==='aniol')gGorra(B,.119,.046);return 1}
-// la mà: surt del braç de «somnis_a.bin». d cap on van els dits, dl cap on mira el palmell; e=1 mà dreta
+// la mà, tallada al canell (queda dins del puny): surt del braç de «somnis_a.bin». d cap on van els dits, dl cap on mira el palmell; e=1 mà dreta
 function ma(B,o,d,dl,s,dreta,c){const P=SOMNM.dades();if(!P)return 0;const I=P.H[dreta?'q_brac2':'q_brac'];if(!I)return 0;const [a,nv,nt]=I,p=P.o+a,V=new Int16Array(P.d,p,nv*3),N=new Int8Array(P.d,p+nv*6,nv*3),K=new Uint8Array(P.d,p+nv*9,nv*6);let q=nv*15;q+=q%2;const T=new Uint16Array(P.d,p+q,nt*3),n=dreta?-1:1,cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],Y=[-d[0],-d[1],-d[2]],Z=[dl[0]*n,dl[1]*n,dl[2]*n],X=cr(Y,Z),R=(x,y,z)=>[X[0]*x+Y[0]*y+Z[0]*z,X[1]*x+Y[1]*y+Z[1]*z,X[2]*x+Y[2]*y+Z[2]*z],pell=P.H.rol.indexOf('skin'),id=new Int32Array(nv).fill(-1),k=hx3(c||'#e3a27c');B.t(0,null,40,0,1);
- for(let i=0;i<nt*3;i++){const v=T[i];if(K[nv*5+v]!==pell)continue;if(id[v]<0){const w=R(V[v]/16000*s,(V[nv+v]/16000+.206)*s,V[nv*2+v]/16000*s),m=R(N[v]/127,N[nv+v]/127,N[nv*2+v]/127),h=.5+.5*K[nv*3+v]/255;id[v]=B.v([o[0]+w[0],o[1]+w[1],o[2]+w[2]],m,[0,0],[k[0]*h,k[1]*h,k[2]*h])}B.i.push(id[v])}return 1}
+ for(let i=0;i<nt*3;i++){const v=T[i],t0=i-i%3;if(K[nv*5+v]!==pell||Math.min(V[nv+T[t0]],V[nv+T[t0+1]],V[nv+T[t0+2]])>-2850)continue;if(id[v]<0){const w=R(V[v]/16000*s,(V[nv+v]/16000+.206)*s,V[nv*2+v]/16000*s),m=R(N[v]/127,N[nv+v]/127,N[nv*2+v]/127),h=.5+.5*K[nv*3+v]/255;id[v]=B.v([o[0]+w[0],o[1]+w[1],o[2]+w[2]],m,[0,0],[k[0]*h,k[1]*h,k[2]*h])}B.i.push(id[v])}return 1}
 const porta=()=>SOMNM.mana()?Promise.all([GENTB.porta(),SOMNM.porta('somnis_a.bin',0x314D4E53)]):Promise.resolve();
 return{hi,cap,ma,porta}})();
 // ---- la gent nova a «Fas tard» i «La goma» (GENTB + somnis_g.bin). fig torna null si toca la d'ara (gossos, o si no hi ha el fitxer)
@@ -78028,12 +78078,11 @@ function clbCami(){const nw=performance.now();if(CLBC&&nw-CLBC.t<2000)return CLB
 function clbDraw(tm){if(!L||!L.casa||!clbOn())return;clbUpd(tm);const Z=VZ.clb,CM=clbCami(),sn0=L.season==='hivern'?1:0;if(CM.r&&!offR(CM.r,30))artDraw('clbC',CM.k+'|'+sn0,CM.r[0],CM.r[1],CM.r[2]-CM.r[0],CM.r[3]-CM.r[1],g=>atlCamiArt(g,CM,sn0));
  if(!offR(Z,170)){const st=clbVis(),ob=clbOb(),sn=snQ((Z[0]+Z[2])/2,(Z[1]+Z[3])/2)>=.5,S=clbLoad(),ps=s=>artDraw('clbG',[s,sn?1:0,S?S.eq.col.join():''].join(),Z[0]-14,Z[1]-20,Z[2]-Z[0]+34,Z[3]-Z[1]+44,g=>clbArt(g,s,sn));
   zr('clb',()=>{if(!st){obBuilding(Z,polProg(clbE('clb1').d0,EQN.clb1.d),()=>ps(1),tm);return}ps(st);if(ob>1){const B=clbB(ob),R=[B[0],B[1]-4,B[0]+B[2],B[1]+B[3]];obBuilding(R,polProg(clbE('clb'+ob).d0,EQN['clb'+ob].d),()=>{ctx.fillStyle='#cdbb98';ctx.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.fillStyle='#9a5238';ctx.fillRect(R[0]+5,R[1]+5,R[2]-R[0]-10,R[3]-R[1]-14)},tm)}});
-  if(!ADMSNAP&&st&&S)for(let i=0;i<7;i++){const r=CLBG&&CLBG.r[i];if(r&&(r.ph==='out'||r.ph==='away'||r.ph==='in'))continue;const k=clbRk(i);clbBici(k.x,k.y,k.a,S,0,null,0,r)}
+  if(!ADMSNAP&&st&&S)for(let i=0;i<7;i++){const r=CLBG&&CLBG.r[i];if(r&&(r.ph==='out'||r.ph==='away'||r.ph==='in'))continue;const k=clbRk(i);clbBici(k.x,k.y,k.a,S,0)}
   const G=[(Z[0]+Z[2])/2,Z[3]];if(!clbActe())drawSign(G[0],G[1]+22,t('clb.st.n'),!!(yardOn&&yardFull&&clbSt()),0,'')}
  if(!ADMSNAP&&CLBG)clbColla(tm)}
 // ---- la bici i qui la porta, amb els colors del club
-const clbRv=new WeakMap(),clbRg=(c,c1,c2)=>{let v=clbRv.get(c);if(!v||v.cloth!==c1||v.hatC!==c2)clbRv.set(c,v={...clbAv(c),cloth:c1,hairS:'casc',hatC:c2});return v};
-function clbBici(x,y,a,S,rd,c,ped,r){if(offP(x,y,40))return;const g=ctx,[c1,c2]=S.eq.col;if(P3.bici(x,y,a+(rd||!P3.rec?0:Math.PI*(1-(r&&r.gt||0))),1,c1,c2,rd?clbRg(c,c1,c2):null,{ped,s:r?r.s:0,vel:r?r.v:99,m:r&&(r.dn||r.up)||0}))return;g.save();g.translate(x,y);g.fillStyle='rgba(12,10,4,.24)';g.beginPath();g.ellipse(4,6,26,rd?8:4,a,0,TAU);g.fill();g.rotate(a);gaPut(g,gaSp('clbB'+c1+c2,q=>{q.scale(3.2,3.2);cicBikeP(q,c1,c2)}),0,0,31);
+function clbBici(x,y,a,S,rd,c,ped){if(offP(x,y,40))return;const g=ctx,[c1,c2]=S.eq.col;g.save();g.translate(x,y);g.fillStyle='rgba(12,10,4,.24)';g.beginPath();g.ellipse(4,6,26,rd?8:4,a,0,TAU);g.fill();g.rotate(a);gaPut(g,gaSp('clbB'+c1+c2,q=>{q.scale(3.2,3.2);cicBikeP(q,c1,c2)}),0,0,31);
  if(rd){const k=Math.sin(ped)*5,t0=c.ret||{},sk=t0.pell||'#e2b28f';g.lineCap='round';g.strokeStyle=sk;g.lineWidth=3.6;g.beginPath();g.moveTo(-3,-4.5);g.lineTo(2+k,-5);g.moveTo(-3,4.5);g.lineTo(2-k,5);g.stroke();
   gaPut(g,gaSp('clbR'+c1+c2+sk,q=>{q.scale(3.2,3.2);const m=thG(q,0,-7,0,7,ixS(c1,.3),c1,ixS(c1,-.35));q.lineCap='round';q.strokeStyle=ixS(c1,-.1);q.lineWidth=3.2;q.beginPath();q.moveTo(5,-5);q.quadraticCurveTo(13,-6,19,-3);q.moveTo(5,5);q.quadraticCurveTo(13,6,19,3);q.stroke();ixDisc(q,21,-3,2,sk);ixDisc(q,21,3,2,sk);q.fillStyle=m;q.beginPath();q.moveTo(12,0);q.bezierCurveTo(10,-8,-6,-8,-13,-4);q.quadraticCurveTo(-15,0,-13,4);q.bezierCurveTo(-6,8,10,8,12,0);q.fill();q.fillStyle=c2;q.fillRect(-7,-6.2,4,12.4);
    q.fillStyle='rgba(0,0,0,.25)';q.beginPath();q.ellipse(10,1.2,7,6,0,0,TAU);q.fill();q.fillStyle=thG(q,0,-6,0,6,ixS(c2,.2),c2,ixS(c2,-.3));q.beginPath();q.ellipse(10,0,7.4,5.8,0,0,TAU);q.fill();q.strokeStyle='rgba(40,30,20,.55)';q.lineWidth=1.2;for(const w of [-2.8,0,2.8]){q.beginPath();q.moveTo(4.6,w);q.lineTo(15,w*.6);q.stroke()}q.strokeStyle=c1;q.lineWidth=1;q.beginPath();q.ellipse(10,0,7.2,5.6,0,0,TAU);q.stroke()}),0,0,31)}g.restore()}
@@ -78049,14 +78098,14 @@ function clbSurt(tornen){const S=clbLoad(),E=outExits();if(!S||!E.length)return 
 function clbWalk(r,tx,ty,dt){const dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy);if(d<3)return 1;r.h+=adiff(r.h,Math.atan2(dy,dx))*Math.min(1,dt*8);const s=Math.min(d,56*dt);r.x+=dx/d*s;r.y+=dy/d*s;r.g+=dt*4.6;return 0}
 function clbUpd(){const n=performance.now()/1000,dt=Math.min(.05,n-CLBGT);CLBGT=n;const G=CLBG;if(!G||dt<=0||DLG||VIS)return;const h=gHour(),g=clbGate(8);G.t+=dt;let viu=0,anat=1;
  for(const r of G.r){if(r.ph==='nou'){if((r.w-=dt)<0){r.ph='va';r.x=g[0];r.y=g[1]}}else if(r.ph==='va'){if(clbPeu(r,dt,0)){r.ph='esp';r.g=0}}
-  else if(r.ph==='esp'){r.h+=adiff(r.h,r.k.a+Math.sin(n*.6+r.i*2)*.5)*Math.min(1,dt*3);if(G.r.every(q=>q.ph!=='nou'&&q.ph!=='va')&&(G.e=(G.e||0)+dt/7)>3.5)G.surt=1;if(G.surt){const h=r.k.a+Math.PI;if(clbWalk(r,r.k.x+Math.sin(h)*15,r.k.y-Math.cos(h)*15,dt)){r.g=0;r.h+=adiff(r.h,h)*Math.min(1,dt*8);if(Math.abs(adiff(r.h,h))<.08){r.ph='out';r.s=-r.i*46;r.v=30;r.x=r.k.x;r.y=r.k.y;r.h=h;r.up=1}}}}
-  else if(r.ph==='out'){if(r.up>0){r.up=Math.max(0,r.up-dt/1.5);viu=1;anat=0;continue}if(cicRide(G,r,r.i,dt,r.O,r.CO))r.ph='away'}
+  else if(r.ph==='esp'){r.h+=adiff(r.h,r.k.a+Math.sin(n*.6+r.i*2)*.5)*Math.min(1,dt*3);if(G.r.every(q=>q.ph!=='nou'&&q.ph!=='va')&&(G.e=(G.e||0)+dt/7)>3.5)G.surt=1;if(G.surt){r.ph='out';r.s=-r.i*46;r.v=30;r.x=r.k.x;r.y=r.k.y;r.h=r.k.a+Math.PI}}
+  else if(r.ph==='out'){if(cicRide(G,r,r.i,dt,r.O,r.CO))r.ph='away'}
   else if(r.ph==='away'){if(G.torna){r.ph='in';r.s=-r.i*46;r.v=150;r.x=r.P[0].x;r.y=r.P[0].y}}
-  else if(r.ph==='in'){if(r.dn!=null||cicRide(G,r,r.i,dt,r.P,r.C)){r.v=0;r.x=r.k.x;r.y=r.k.y;r.h+=adiff(r.h,r.k.a)*Math.min(1,dt*6);r.dn=(r.dn||0)+dt/1.5;if(r.dn<1){viu=1;anat=0;continue}r.dn=null;r.gt=1;r.h=r.k.a;r.ph='ent';r.x=r.k.x+Math.sin(r.h)*15;r.y=r.k.y-Math.cos(r.h)*15;r.w=.4+r.i*.9}}
-  else if(r.ph==='ent'){r.gt=Math.max(0,(r.gt||0)-dt);if((r.w-=dt)<0&&clbPeu(r,dt,1))r.ph='fi'}
+  else if(r.ph==='in'){if(cicRide(G,r,r.i,dt,r.P,r.C)){r.ph='ent';Object.assign(r,clbRl(r.i,r.i%2?9:-9,26));r.w=1+r.i*1.1}}
+  else if(r.ph==='ent'){if((r.w-=dt)<0&&clbPeu(r,dt,1))r.ph='fi'}
   if(r.ph!=='fi')viu=1;if(r.ph!=='away')anat=0}
  if(anat&&(h>=CLBV.htorn||h<CLBV.hsurt-1)){if(h>CLBV.htorn+1.5||h<CLBV.hsurt)CLBG=null;else G.torna=1}if(!viu)CLBG=null}
-function clbColla(){const S=clbLoad();if(!S)return;for(const r of CLBG.r){if(r.ph==='nou'||r.ph==='away'||r.ph==='fi'||r.ph==='in'&&r.s<0)continue;if(r.ph==='out'||r.ph==='in')clbBici(r.x,r.y,!P3.rec&&r.ph==='out'&&r.s<0?r.k.a:r.h,S,1,r.c,r.ped,r);else if(!offP(r.x,r.y,40))drawPerson(r.x,r.y,r.h,clbAv(r.c),r.g)}}
+function clbColla(){const S=clbLoad();if(!S)return;for(const r of CLBG.r){if(r.ph==='nou'||r.ph==='away'||r.ph==='fi'||r.ph==='in'&&r.s<0)continue;if(r.ph==='out'||r.ph==='in')clbBici(r.x,r.y,r.ph==='out'&&r.s<0?r.k.a:r.h,S,1,r.c,r.ped);else if(!offP(r.x,r.y,40))drawPerson(r.x,r.y,r.h,clbAv(r.c),r.g)}}
 // ---- el que no es travessa, el toc, i qui s'hi acosta
 // la inauguració: davant del club, al tros lliure entre el pati i la nau; mentre dura, el rètol s'aparta de la cinta
 function clbIna(){const Z=clbZ(),q=clbW(Z[2]-85,Z[3]+22);return{x:q[0],y:q[1]}}
@@ -80549,6 +80598,7 @@ for(const [k,l,a,b,st,x] of [['on','La vista en relleu hi és',0,1,1,'0 = només
  ofsAj(A);try{for(const q of avtAJ())A(...q)}catch(e){}
  try{for(const q of athAJ())A(...q)}catch(e){}try{for(const q of clbAJ())A(...q)}catch(e){}
  {const G='L’Aniol, alcalde',N=(k,l,a,b,c,x)=>A('an.'+k,G,l,()=>[ANV,k],a,b,c,x);N('on','Tota la línia de l’Aniol',0,1,1,'0 = apagada: res no canvia');N('camp','Dies de campanya',2,21,1);N('base','Intenció de vot de sortida',.1,.7,.01);N('skip','El que puja per cada acte que no es fa',0,.2,.005);N('act','El que baixa per cada acte que es fa',0,.2,.005);N('jm','Vot d’en Josep Maria, si té partit',0,.4,.01);N('retry','Si perd: dies fins que s’hi pot tornar',7,400,1);N('sou','Sou de jubilat',0,5000,10,'monedes cada període');N('per','Cada quants dies es cobra',1,112,1);N('preu','Preus de tot',.3,1,.01,'×els de sempre');N('caixa','El que entra de més a la caixa cada dia',0,1000,5,'×10, com tot el que és del poble');N('tick','Entrada del museu',0,50,1,'monedes per visitant, per a la caixa');N('vis','Visites al museu cada dia',0,10,1);N('obra','Dies entre una obra i la següent',1,30,1);N('ple','Dies que dura una assemblea',1,30,1,'les propostes d’en Quim; amb la Montse en són 5');N('uni','Dia que arriben els gorros',0,60,1);N('oct','Dia que torna l’Octavi',0,60,1);N('jm1','Josep Maria: dia de la indignació',0,60,1);N('jm2','Josep Maria: dia del desconcert',0,90,1);N('jm3','Josep Maria: dia de l’esquerda',0,120,1);N('cans','Dia que comença el cansament (i es pot fer la moció)',0,200,1);N('xerra','Quant parla la gent del tema',0,1,.05,'probabilitat a cada conversa')}
+ try{for(const q of VIU_AJ())A(...q)}catch(e){}
  if(typeof HJ_AJ==='function')try{for(const q of HJ_AJ())A(...q)}catch(e){}
  if(typeof SKMD_AJ==='function')try{for(const q of SKMD_AJ())A(...q)}catch(e){}
  if(typeof BFC_AJ==='function')try{for(const q of BFC_AJ())A(...q)}catch(e){}
