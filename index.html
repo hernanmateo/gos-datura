@@ -19943,6 +19943,93 @@ S.nvInfo=()=>({abocador:nvL.map(l=>l.length),trams:Object.keys(blPC).filter(k=>/
 
 }]);
 
+blTard.push(["motor_cases.js",()=>{
+// On va cada teula d'un vessant de qualsevol forma. Funció pura, sense dependències: serveix igual al joc i a les proves.
+//   teulesVessant(P, tapa, sol) -> [{n,p:[x,y,z],a,an,k,e}]   (sol=1: només teules soltes)
+// e: escala d'amplada (eix x propi). Les fileres van en trossos de tres teules, 'teules3_a|b' i 'teules3_rafec_a|b'; les vores, amb teules soltes.
+// P: els punts del vessant en 3D (3 o 4 o més), els dos primers són el ràfec, d'esquerra a dreta mirant-lo de fora.
+// tapa(p): true si la teula d'aquell punt queda dins d'un altre cos i no s'ha de posar.
+// Cada peça: n = 'teula' o 'teula_rafec', p = lloc, a = gir al voltant de la vertical, an = pendent (gir sobre l'eix x propi, primer an i després a), k = to (multiplica el color, prop d'1).
+const TEW=15.6,TEF=17.5;
+function teAtz(x,y,z){const s=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return s-Math.floor(s)}
+function teTo(p){const r=teAtz(p[0],p[1],p[2]),q=teAtz(p[2],p[0],p[1]);return r<.05?1.16:r<.10?.80:.94+.12*q}
+function teulesVessant(P,tapa,sol){const s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],m=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],x=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],u=m(s(P[1],P[0]),1/Math.sqrt(d(s(P[1],P[0]),s(P[1],P[0]))));let nr=x(u,s(P[2],P[0]));nr=m(nr,(nr[1]<0?-1:1)/Math.sqrt(d(nr,nr)));let up=x(nr,u);if(up[1]<0)up=m(up,-1);
+ const Q=P.map(p=>{const v=s(p,P[0]);return [d(v,u),d(v,up)]}),X=Q.map(q=>q[0]),x0=Math.min(...X),x1=Math.max(...X),S=Math.max(...Q.map(q=>q[1])),nc=Math.max(1,Math.ceil((x1-x0)/TEW-.15)),w=(x1-x0)/nc,nf=Math.max(1,Math.ceil(S/TEF-.12)),pas=S/nf,a=Math.atan2(-up[0],-up[2]),an=Math.asin(up[1]),R=[];
+ // l'amplada del vessant a l'alçada v
+ const tall=v=>{let a0=1e9,b0=-1e9;for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length];if((p[1]-v)*(q[1]-v)<=0&&p[1]!==q[1]){const t=p[0]+(q[0]-p[0])*(v-p[1])/(q[1]-p[1]);a0=Math.min(a0,t);b0=Math.max(b0,t)}}return [a0,b0]};
+ for(let j=0;j<nf;j++){const v=j*pas,[a0,b0]=tall(Math.min(S-.01,v+pas*.45));const F=[],punt=i=>[0,1,2].map(k=>P[0][k]+u[k]*(x0+(i+.5)*w)+up[k]*(v-(j?.9:1.6)));for(let i=0;i<nc;i++){const c=x0+(i+.5)*w;if(b0-a0<x1-x0-1?c<a0+w*.12||c>b0-w*.12:c<a0-1||c>b0+1)continue;const p=punt(i);if(tapa){const f=t=>[0,1,2].map(k=>p[k]+up[k]*pas*t);if(tapa(f(.5))&&tapa(f(.9)))continue}F.push(i)}const r=j?'':'_rafec';for(let q=0;q<F.length;){if(!sol&&F[q+2]===F[q]+2){const p=punt(F[q]+1);R.push({n:'teules3'+r+(teAtz(p[2],p[1],p[0])<.5?'_a':'_b'),p,a,an,k:teTo(p),e:w/TEW});q+=3}else{const p=punt(F[q]);R.push({n:'teula'+r,p,a,an,k:teTo(p),e:w/TEW});q++}}}return R}
+// el carener o un aiguafons sortit, de p a q (de baix a dalt)
+function teulesCarener(p,q,tapa){if(q[1]<p[1])[p,q]=[q,p];const v=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...v),n=Math.max(1,Math.ceil(L/24-.1)),a=Math.atan2(-v[0],-v[2]),an=Math.asin(v[1]/L),R=[];for(let i=0;i<n;i++){const c=[0,1,2].map(k=>p[k]+v[k]*i/n),e=[0,1,2].map(k=>p[k]+v[k]*(i+.5)/n);if(!(tapa&&tapa(e)))R.push({n:'carener',p:c,a,an,k:teTo(c),e:1})}return R}
+// ================= LES CASES DELS VEÏNS AMB PECES: la forma la continua dient el joc (casaPla, edifici, obertures), i aquí s'hi col·loquen les peces =================
+// Mentre es fa una casa, les parets llises, els ràfecs i les fustes passen a la malla pròpia de la casa, i les teules, finestres, portes i xemeneies són peces de Blender.
+// Cada casa acaba sent una sola malla per nivell: L0 i L1 amb teules de debò, L2 amb el vessant pla a tires. Es fa quan es veu i se'n va quan fa estona que no es veu.
+const cmN=['teula','teula_rafec','teules3_a','teules3_b','teules3_rafec_a','teules3_rafec_b','carener','finestra_oberta','finestra_clara','finestra_mitjana_clara','marc_porta','porta_fulla','cantonada','pedra','mur_pati','xemeneia_pedra','xemeneia_arrebossat','claraboia','llucana','antena','penell'],cmPot=()=>blOn&&cmN.every(n=>!!blD()[n]);
+const cmPZ={},cmHx=c=>{const h=typeof c==='string'?hex(c):c;return[h[0]*255,h[1]*255,h[2]*255]};let CM=null;
+// una peça oberta, amb el color mitjà de cada classe; es queda en memòria perquè en surten totes les cases
+function cmPeca(n,l){const k=n+l;return cmPZ[k]||(cmPZ[k]=(async()=>{let q=l;await blFit(l);if(!blF[q]||!blF[q].H[n])q=1;const F=blF[q],e=F.H[n],m=await blObre(F.d.slice(F.o+e.p,F.o+e.p+e.l)),u=new Uint8Array(m.v),s={};for(let i=0;i<m.nv;i++){const j=i*16,c=u[j+11];if(c!==1&&c!==2&&c!==4)continue;const a=s[c]||(s[c]=[0,0,0,0]);for(let t=0;t<3;t++)a[t]+=u[j+12+t];a[3]++}for(const c in s)s[c]=s[c].slice(0,3).map(t=>MAX(12,t/s[c][3]));m.mit=s;return m})().catch(e=>{delete cmPZ[k];throw e}))}
+// ---------- la recepta d'una casa: C.p peces [nom,x,y,z,gir,pendent,[ex,ey,ez],{classe:color},to] i C.c cares [[punts],normal,color,classe,contorn,ombres,nivells] ----------
+const cmGir=T=>{const a=T(0,0,0),b=T(1,0,0);return Math.atan2(b[2]-a[2],b[0]-a[0])};
+const cmPosa=(n,p,a,an,e,col,k)=>CM.p.push([n,p[0],p[1],p[2],a||0,an||0,e||null,col||null,k||1]);
+function cmCara(p,n,c,cl,o,ao,niv){CM.c.push([p,n,c,cl||0,o||0,ao||null,niv||7])}
+const cmNor=(p,o)=>{if(o.n){const l=hyp(...o.n)||1;return o.n.map(v=>v/l)}const a=p[0],e=p[2],q=p[3]||p[1],w=p[3]?p[1]:p[0],u=[e[0]-a[0],e[1]-a[1],e[2]-a[2]],v=[q[0]-w[0],q[1]-w[1],q[2]-w[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=hyp(...n)||1,f=o.fora,k=f&&(a[0]-f[0])*n[0]+(a[1]-f[1])*n[1]+(a[2]-f[2])*n[2]<0?-1:1;return n.map(x=>x/l*k)};
+const cmLis=new Set([LI.llis,LI.arrebossat,LI.fusta,LI.carreu,LI.teula]);
+// el que el joc dibuixa amb cares llises, mentre es fa el cos d'una casa
+{const q0=quad;quad=(M,p,uv,la,c,o)=>{o=o||{};if(!CM||!CM.ed||M!==CM.M||!cmLis.has(la)||o.em||o.pt||o.al!=null&&o.al!==1)return q0(M,p,uv,la,c,o);if(la===CM.no)return;
+  if(la===LI.teula&&o.sn===1){CM.v.push({p,b:CM.b,rc:CM.rc});return}
+  const n=cmNor(p,o),a=AVG[la],t=o.t||c||BLANC,co=[0,1,2].map(i=>MIN(1,t[i]*a[i])*255),h=p.map(q=>q[1]),y0=MIN(...h),y1=MAX(...h),par=la===CM.wl;
+  // una paret sencera: més fosca al peu i sota el ràfec
+  if(par&&p.length===4&&y0<1&&y1>30&&Math.abs(n[1])<.1){const Y=[0,8,y1-12,y1],A=[172,238,238,152],L=(i,y)=>[p[i][0],y,p[i][2]];for(let j=0;j<3;j++)cmCara([L(0,Y[j]),L(1,Y[j]),L(1,Y[j+1]),L(0,Y[j+1])],n,co,14,0,[A[j],A[j],A[j+1],A[j+1]]);return}
+  cmCara(p,n,co,par?14:la===LI.fusta?3:0,0,p.map(()=>n[1]<-.5?120:par?205:225))}}
+{const c0=cArt;cArt=(M,p,ar,o,rl,rt,uv)=>{if(!CM||!CM.ed||M!==CM.M||rl!==LI.teula)return c0(M,p,ar,o,rl,rt,uv);if(!o.sn)return quad(M,p,uv,rl,rt,o);const q=p[3]||p[2];if(hyp(q[0]-p[0][0],q[1]-p[0][1],q[2]-p[0][2])<6)return;CM.v.push({p,b:CM.b,rc:CM.rc})}}
+{const e0=edifici;edifici=(M,o)=>{if(!CM||M!==CM.M)return e0(M,o);const wl=o.wl==null?LI.arrebossat:o.wl,lis=wl!==LI.pedra,b={i:CM.B.length};CM.B.push(b);CM.ed=1;CM.b=b;CM.wl=wl;CM.rc=o.rc;let e;try{e=e0(M,lis?{...o,soc:0,can:0}:o)}finally{CM.ed=0}Object.assign(b,e,{x:o.x,y:o.y,a:o.a,lis,o});return e}}
+{const p0=porxo3;porxo3=(M,T,b,o,H)=>{if(!CM||M!==CM.M)return p0(M,T,b,o,H);CM.ed=1;CM.b=null;CM.wl=-1;CM.rc=o.rc;try{p0(M,T,b,o,H)}finally{CM.ed=0}}}
+{const p0=portaC;portaC=(M,T,o,p,...r)=>{if(!CM||!CM.ed||M!==CM.M||p.arc)return p0(M,T,o,p,...r);const pl=p.pl;p.pl=null;CM.pc=pl||(p.col?p.col:null)||CM.fus;CM.no=LI.carreu;try{p0(M,T,o,p,...r)}finally{p.pl=pl;CM.no=-1}}}
+{const p0=placa;placa=(M,T,ca,u,y,w,h,d,la,o)=>{if(!CM||!CM.ed||M!==CM.M||la!==LI.porta)return p0(M,T,ca,u,y,w,h,d,la,o);const s=CNZ[ca],q=CNX[ca],a=cmGir(T)-ca*PI/2,e=[w/27,h/41,1],D=d-1.1,P2=(v,k)=>T(q[0]*v+s[0]*(D+k),y,q[1]*v+s[1]*(D+k));cmPosa('marc_porta',P2(u,0),a,0,e);cmPosa('porta_fulla',P2(u-13*e[0],1.4),a,0,e,{4:CM.pc})}}
+{const f0=finC;finC=(M,T,o,c,d,u,y,w,h,pt,pc,r,rs,i)=>{if(!CM||!CM.ed||M!==CM.M)return f0(M,T,o,c,d,u,y,w,h,pt,pc,r,rs,i);const s=CNZ[c],q=CNX[c],D=d-.9,gr=w>14,n=pt?'finestra_oberta':gr?'finestra_clara':'finestra_mitjana_clara',e=pt||gr?[w/17,h/21,1]:[w/13,h/16,1];cmPosa(n,T(q[0]*u+s[0]*D,y,q[1]*u+s[1]*D),cmGir(T)-c*PI/2,0,e,pt?{4:pc}:null);if(o.f&&o.f.marcs)marc3(M,T,c,u,y,w,h,d,o.f.marcs);if(rs){/* la jardinera, la d'ara */const p1=placa,p2=porticons,mr=o.f&&o.f.marcs;try{placa=porticons=()=>{};if(mr)o.f.marcs=0;f0(M,T,o,c,d,u,y,w,h,pt,pc,r,rs,i)}finally{placa=p1;porticons=p2;if(mr)o.f.marcs=mr}}}}
+// els murs dels patis, a trams
+{const s0=sortint;sortint=(M,T,x0,z0,x1,z1,y0,y1,la,c,ar,tc)=>{if(!CM||M!==CM.M||CM.ed||la!==LI.arrebossat||y0!==0||y1!==15)return s0(M,T,x0,z0,x1,z1,y0,y1,la,c,ar,tc);const al=x1-x0>z1-z0,l=al?x1-x0:z1-z0,g=(al?z1-z0:x1-x0)/5,n=MAX(1,Math.round(l/20)),a=cmGir(T)+(al?0:PI/2);for(let i=0;i<n;i++){const t=(i+.5)*l/n;cmPosa('mur_pati',al?T(x0+t,0,(z0+z1)/2):T((x0+x1)/2,0,z0+t),a,0,[l/n/20,1,g],{2:c})}}}
+// el que surt de la teulada: true si ja hi ha la peça
+S.cm=(d,p,z,a)=>{if(!CM)return false;const q=[p[0],z,p[2]],pe=P3V.pend===.56,co={1:CM.teu,2:CM.par};
+ if(d.o==='xem'){cmPosa(CM.ped||CM.P.xem===2?'xemeneia_pedra':'xemeneia_arrebossat',q,a,0,0,co);XEM.push([p[0],z+27,p[2]]);return true}
+ if(d.o==='llu'&&pe){cmPosa('claraboia',q,a);return true}if(d.o==='dor'&&pe){const e=d.z||1;cmPosa('llucana',q,a,0,[e,e,e],co);return true}if(d.o==='ant'){cmPosa('antena',q,a);return true}return false};
+{const k0=penell;penell=(M,p,t,y)=>CM&&M===CM.M?cmPosa('penell',[p[0],y,p[2]],cmGir(t)):k0(M,p,t,y)}
+// ---------- quan ja hi són tots els cossos: les teules, els careners, les cantonades i les pedres ----------
+function cmTeules(P){const B=CM.B,dins=(b,x,z,m)=>{const c=COS(b.a),s=SIN(b.a),X=x-b.x,Z=z-b.y,u=X*c+Z*s,v=-X*s+Z*c;return Math.abs(u)<b.W+m&&Math.abs(v)<b.D+m?b.alt(u,v):-99},tapat=b=>p=>B.some(d=>d!==b&&dins(d,p[0],p[2],1)>p[1]+1.5),V=CM.v;
+ for(const v of V){const p=v.p.map(q=>[q[0],q[1]+.3,q[2]]),n=cmNor(p,{n:null}),s=n[1]<0?-1:1,N=n.map(x=>x*s),c=cmHx(v.rc||'#b5532e'),ta=tapat(v.b);v.N=N;cmCara(v.p,N,c.map(x=>x*.52),1,1,p.map(()=>150),3);
+  // de lluny: una tira per filera, amb el to que canvia, i la neu a sobre
+  const T4=p.length===4,f=T4?Math.max(1,Math.round(hyp(p[3][0]-p[0][0],p[3][1]-p[0][1],p[3][2]-p[0][2])/17.5)):1,L=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t);for(let j=0;j<f;j++){const g=1+(j%2?-.09:.05)+(teAtz(p[0][0],j,p[0][2])-.5)*.06,q=T4?[L(p[0],p[3],j/f),L(p[1],p[2],j/f),L(p[1],p[2],(j+1)/f),L(p[0],p[3],(j+1)/f)]:p;cmCara(q.map(x=>[x[0],x[1]+2.4,x[2]]),N,c.map(x=>x*g),1,j?0:1,T4?[205,205,250,250]:[215,215,250],4)}
+  cmCara(p.map(x=>[x[0]+N[0]*4,x[1]+N[1]*4+2,x[2]+N[2]*4]),N,[236,243,250],6,0,p.map(()=>245),4);
+  for(const t of teulesVessant(p,v.b?ta:q=>B.some(d=>dins(d,q[0],q[2],-1)>q[1]+1.5)))cmPosa(t.n,t.p,-t.a,t.an,[t.e,1,1],{1:v.rc||'#b5532e'},t.k)}
+ // l'aresta que comparteixen dos vessants del mateix cos és un carener
+ const ig=(a,b)=>hyp(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.6;for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){const a=V[i],b=V[j];if(!a.b||a.b!==b.b||a.N[0]*b.N[0]+a.N[1]*b.N[1]+a.N[2]*b.N[2]>.98)continue;for(let q=0;q<a.p.length;q++){const x=a.p[q],y=a.p[(q+1)%a.p.length];if(ig(x,y)||!b.p.some((w,k)=>{const z=b.p[(k+1)%b.p.length];return ig(w,x)&&ig(z,y)||ig(w,y)&&ig(z,x)}))continue;const ta=tapat(a.b),pj=v=>[v[0],v[1]+1.4,v[2]];for(const r of teulesCarener(pj(x),pj(y),ta))cmPosa(r.n,r.p,-r.a,r.an,null,{1:a.rc||'#b5532e'},r.k)}}
+ for(const b of B){if(!b.lis||!b.T||b.o.wl===LI.fusta)continue;const alt=(x,y,z)=>B.some(d=>d!==b&&dins(d,x,z,1)>y),ob=(CM.p),gi=cmGir(b.T);
+  [[1,1,0],[1,-1,1],[-1,-1,2],[-1,1,3]].forEach(([sx,sz,q])=>{const X=sx*b.W,Z=sz*b.D,p=b.T(X,0,Z),e=b.T(X+sx*3,0,Z-sz*4),f=b.T(X-sx*4,0,Z+sz*3),n=Math.max(1,Math.round((b.H-1)/18)),k=(b.H-1)/n/18;for(let i=0;i<n;i++){const y=1+i*18*k;if(!alt(e[0],y+9,e[2])&&!alt(f[0],y+9,f[2]))cmPosa('cantonada',[p[0],y,p[2]],gi-q*PI/2,0,[1,k,1])}});
+  for(let f=0;f<4;f++){const l=f%2?b.D:b.W,d=f%2?b.W:b.D,s=CNZ[f],q=CNX[f];for(let u=-l+16;u<l-22;u+=17){if(teAtz(u,f,b.x)<.45)continue;const p=b.T(q[0]*(u+8)+s[0]*d,0,q[1]*(u+8)+s[1]*d),o=b.T(q[0]*(u+8)+s[0]*(d+4),0,q[1]*(u+8)+s[1]*(d+4));if(alt(o[0],5,o[2])||ob.some(w=>w[0]==='marc_porta'&&hyp(w[1]-p[0],w[3]-p[2])<31))continue;cmPosa('pedra',p,gi-f*PI/2)}}}
+ // les plaques solars de l'ordenança, al vessant de sempre: el de baix o el de la dreta
+ let sol=0;try{sol=ordSun('h'+P.i)}catch(e){}if(sol){const al=P.main.al,m=CM.mb,c=COS(P.a),s=SIN(P.a),k=v=>al?-v.N[0]*s+v.N[2]*c:v.N[0]*c+v.N[2]*s,v=V.filter(v=>v.b===m).sort((a,b)=>k(b)-k(a))[0];if(v){const p=v.p,q=p[3]||p[2],me=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t),C=(u,w)=>me(me(p[0],p[1],u),me(q,p[2],u),w).map((x,i)=>x+v.N[i]*8.5),x=[.08,.42],ll=hyp(p[1][0]-p[0][0],p[1][2]-p[0][2]),n=MAX(1,MIN(4,Math.floor(ll*.4/15)));for(let i=0;i<n;i++)for(const w of [.22,.52]){const a=lp(x[0],x[1],i/n),b=lp(x[0],x[1],(i+.92)/n),r=[C(a,w),C(b,w),C(b,w+.27),C(a,w+.27)];cmCara(r,v.N,[36,62,104],0,1,[225,225,255,255]);cmCara(r.map(z=>z.map((t,i)=>t-v.N[i]*3)),v.N.map(t=>-t),[170,180,190],0,0,r.map(()=>120))}}}}
+// ---------- la casa ----------
+const cmHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=h*33^s.charCodeAt(i);return(h>>>0).toString(36)};
+{const c0=casaPla;casaPla=(M,h,P,q)=>{const F=q.F||{};if(!M||!M.bl||!cmPot()||blCasa(P,F))return c0(M,h,P,q);const C=CM={M,P,p:[],c:[],v:[],B:[],ed:0,no:-1,b:null,fus:P.fus,ped:P.ped,teu:F.teulada||h.roof||'#b5532e',par:F.paret||P.wall};let ok=0;try{c0(M,h,P,q);C.mb=C.B.find(b=>{const m=P.main,x=(m.x0+m.x1)/2,y=(m.y0+m.y1)/2,p=marc(h.x,h.y,P.a)(x,0,y);return hyp(b.x-p[0],b.y-p[2])<30})||C.B[0];CM.ed=0;cmTeules(P);ok=1}catch(e){blFalla('casa '+P.i,e)}finally{CM=null}
+  let r=20;for(const p of C.p)r=MAX(r,hyp(p[1]-h.x,p[2],p[3]-h.y)+12);for(const c of C.c)for(const p of c[0])r=MAX(r,hyp(p[0]-h.x,p[1],p[2]-h.y));const n='cm'+P.i+'_'+cmHash(JSON.stringify([C.p,C.c]));if(!blSY[n])blSY[n]={r,fes:l=>cmFes(C,h.x,h.y,l)};blPosa(n,h.x,0,h.y)}}
+{const r0=raCasa;raCasa=(h,ro)=>blOn&&h.kind==='casa'&&cmPot()?null:r0(h,ro)}
+// d'una en una, perquè no es noti
+let cmCua=Promise.resolve();const cmFes=(C,x,y,l)=>{const f=async()=>{const N=[...new Set(C.p.map(p=>p[0]))],m={};for(const n of N)m[n]=await cmPeca(n,l);await new Promise(r=>setTimeout(r));const t=performance.now(),r=cmMalla(C,x,y,l,m);blST.cm=MAX(blST.cm||0,performance.now()-t);return r};const p=cmCua.then(f);cmCua=p.catch(()=>{});return p};
+const cmLluny=/^(teul|carener|pedra$|cantonada)/;
+function cmMalla(C,hx,hy,l,PZ){const pes=C.p.filter(p=>l<2||!cmLluny.test(p[0])),car=C.c.filter(c=>c[6]>>l&1);let nv=0,ni=0,nn=0;for(const p of pes){const m=PZ[p[0]];nv+=m.nv;ni+=m.I.length;nn+=m.nn}for(const c of car){nv+=c[0].length;const k=(c[0].length-2)*3;ni+=k;if(c[3]===6)nn+=k}
+ const vb=new ArrayBuffer(nv*16),S1=new Int16Array(vb),B1=new Int8Array(vb),U=new Uint8Array(vb),I=new Uint32Array(ni);let a=0,i0=0,i1=ni-nn;const q8=v=>v<0?0:v>255?255:v;
+ for(const [n,px,py,pz,gi,an,es,col,to] of pes){const m=PZ[n],s=new Int16Array(m.v),b=new Int8Array(m.v),u=new Uint8Array(m.v),c=COS(an),f=SIN(an),k=COS(gi),g=SIN(gi),ex=es?es[0]:1,ey=es?es[1]:1,ez=es?es[2]:1,ox=(px-hx)*80,oy=py*80,oz=(pz-hy)*80,T={};if(col)for(const j in col)if(col[j]&&m.mit[j]){const h=cmHx(col[j]),r=m.mit[j];T[j]=[h[0]/r[0],h[1]/r[1],h[2]/r[2]]}
+  // de nit, cada finestra decideix si té el llum encès
+  const enc=teAtz(px*.13,py*.7,pz*.17)<.58;
+  for(let i=0;i<m.nv;i++){const e=i*8,d=(a+i)*8,x=s[e]*ex,y=s[e+1]*ey,z=s[e+2]*ez,y2=y*c-z*f,z2=y*f+z*c;S1[d]=ox+x*k-z2*g;S1[d+1]=oy+y2;S1[d+2]=oz+x*g+z2*k;S1[d+3]=s[e+3];const w=i*16+8,o=(a+i)*16+8;let nx=b[w]/ex,ny=b[w+1]/ey,nz=b[w+2]/ez;const L=127/(hyp(nx,ny,nz)||1);nx*=L;ny*=L;nz*=L;const n2=ny*c-nz*f,n3=ny*f+nz*c;B1[o]=Math.round(nx*k-n3*g);B1[o+1]=Math.round(n2);B1[o+2]=Math.round(nx*g+n3*k);const cl=u[w+3],t=T[cl];U[o+3]=cl===5&&!enc?13:cl;const kt=cl===1?to:1;for(let j=0;j<3;j++)U[o+4+j]=q8(u[w+4+j]*(t?t[j]:1)*kt);U[o+7]=u[w+7]}
+  const q=m.I.length-m.nn;for(let i=0;i<m.I.length;i++)if(i<q)I[i0++]=m.I[i]+a;else I[i1++]=m.I[i]+a;a+=m.nv}
+ for(const [p,n,co,cl,o,ao] of car){const A=p[0],b=p[1],d=p[2],u=[b[0]-A[0],b[1]-A[1],b[2]-A[2]],w=[d[0]-A[0],d[1]-A[1],d[2]-A[2]],gi=(u[1]*w[2]-u[2]*w[1])*n[0]+(u[2]*w[0]-u[0]*w[2])*n[1]+(u[0]*w[1]-u[1]*w[0])*n[2]<0;for(let i=0;i<p.length;i++){const e=(a+i)*8,j=(a+i)*16+8;S1[e]=(p[i][0]-hx)*80;S1[e+1]=p[i][1]*80;S1[e+2]=(p[i][2]-hy)*80;S1[e+3]=o*1000;for(let t=0;t<3;t++){B1[j+t]=Math.round(n[t]*127);U[j+4+t]=q8(co[t])}U[j+3]=cl;U[j+7]=ao?ao[i]:230}
+  for(let i=1;i<p.length-1;i++){const t=gi?[a,a+i+1,a+i]:[a,a+i,a+i+1];for(const x of t)if(cl===6)I[i1++]=x;else I[i0++]=x}a+=p.length}
+ return{v:vb,I,nv,nn}}
+// ---------- cap arbre no travessa un edifici: la capçada s'aparta fins a 14 i, si encara toca, s'encongeix fins a un cinquè. Només es mou el dibuix; el mapa no es toca ----------
+{const a0=arbres;arbres=()=>{a0();if(!blOn)return;let n=0;for(const t of ARB){if(t.lj||t.kd==='nu')continue;const R=t.R*.86;for(const b of BX){if(!(b.H>40))continue;const c=COS(b.a),s=SIN(b.a),X=t.x-b.x,Y=t.y-b.y,u=X*c+Y*s,v=-X*s+Y*c,W=b.w/2+4,D=b.h/2+4,du=Math.abs(u)-W,dv=Math.abs(v)-D;if(du<=0&&dv<=0)continue;const ex=MAX(0,du),ey=MAX(0,dv),d=hyp(ex,ey),f=R-d;if(f<=0)continue;const m=MIN(14,f),qu=ex/d*Math.sign(u)*m,qv=ey/d*Math.sign(v)*m;t.x+=qu*c-qv*s;t.y+=qu*s+qv*c;if(f>m)t.R=MAX(t.R*.8,t.R-(f-m)/.86);n++}}STAT.arbMog=n}}
+
+}]);
+
 blTard.push(["poble3d_llocs.js",()=>{
 // ================= ELS EDIFICIS PÚBLICS DE BLENDER, cadascun al seu lloc =================
 // Va darrere de motor_blender.js, dins de P3 (prefix ll). Fa servir el seu interruptor (blOn): apagat, tot passa de llarg i el poble és el de sempre.
@@ -22800,7 +22887,7 @@ BDEF.push([/^escpanc,(\d+),(\d),(.*)$/,(M,m)=>{const k=MAX(1,+m[1])/10,f=+m[2]/8
  for(const s of [-1,1])bast(M,V(3,s*w),V(73,s*w),.75,.75,6,LI.fusta,'#8a6038',{})}]);
 
 // en Quim, quan s'asseu al sopar del poble
-{const g0=gentTick;gentTick=dt=>{const q=typeof sopQuim==='function'?sopQuim():null;if(q)for(const p of GN)if(p.q){p.nm='esc.seu.taula';p.e=q;p.h=BANQ.q[2]}return g0(dt)}}
+{const g0=gentTick;gentTick=dt=>{const q=typeof eaQuim==='function'?eaQuim():typeof sopQuim==='function'?sopQuim():null;if(q){if(!escOk)try{escPostures()}catch(e){escOk=1;say(e)}for(const p of GN)if(p.q){p.nm=q.n;p.e=q;if(q.n==='esc.seu.taula')p.h=BANQ.q[2]}}return g0(dt)}}
 /*>LOTESC*/
 /*MANS<*/
 // ================= LES MANS: tot el que la gent porta o toca, agafat de debò =================
@@ -22867,7 +22954,7 @@ const mnTub=(M,L)=>{for(let i=0;i<L.length-1;i++)mnB(M,[0,0,L[i][0]],[0,0,L[i+1]
 const mnClaus=(M,a,b,n,r,c)=>{for(let i=0;i<n;i++)mnR(M,0,r,a+(b-a)*i/(n-1),.0085,c||mnFerro)};
 const mnCos=(M,k,prof,c,cv,zz)=>{zz=zz||0;// la caixa d'una guitarra o d'un contrabaix, vista de cara a +y
  const P=[[-.50,.02],[-.485,.19],[-.42,.31],[-.30,.365],[-.17,.335],[-.05,.255],[.04,.235],[.13,.265],[.24,.275],[.33,.225],[.375,.12],[.385,.02]],h=prof/2,n=P.length;for(const s of [1,-1])for(let i=0;i<n-1;i++){const [z0,x0]=P[i],[z1,x1]=P[i+1],A=[s*x0*k,zz+z0*k],B=[s*x1*k,zz+z1*k],u=[[0,0],[.1,0],[.1,.1],[0,.1]];
-  quad(M,[[0,h*1.12,A[1]],[A[0],h,A[1]],[B[0],h,B[1]],[0,h*1.12,B[1]]],u,LI.llis,tint(LI.llis,c),{n:[0,1,0],sn:0});quad(M,[[0,-h*1.15,A[1]],[A[0],-h,A[1]],[B[0],-h,B[1]],[0,-h*1.15,B[1]]],u,LI.llis,tint(LI.llis,cv),{n:[0,-1,0],sn:0});quad(M,[[A[0],-h,A[1]],[B[0],-h,B[1]],[B[0],h,B[1]],[A[0],h,A[1]]],u,LI.llis,tint(LI.llis,cv),{fora:[0,0,zz],sn:0});mnB(M,[A[0],h,A[1]],[B[0],h,B[1]],k*.012,k*.012,'#f0dcae',5)}};
+  quad(M,[[0,h*1.12,A[1]],[A[0],h,A[1]],[B[0],h,B[1]],[0,h*1.12,B[1]]],u,LI.llis,tint(LI.llis,c),{n:[0,1,0],sn:0});quad(M,[[0,-h*1.15,A[1]],[A[0],-h,A[1]],[B[0],-h,B[1]],[0,-h*1.15,B[1]]],u,LI.llis,tint(LI.llis,cv),{n:[0,-1,0],sn:0});quad(M,[[A[0],-h,A[1]],[B[0],-h,B[1]],[B[0],h,B[1]],[A[0],h,A[1]]],u,LI.llis,tint(LI.llis,cv),{fora:[0,0,zz],sn:0});mnB(M,[A[0],h,A[1]],[B[0],h,B[1]],k>1?.008:.006,k>1?.008:.006,k>1?'#3a1a0c':'#f0dcae',5)}};
 Object.assign(MNP,{
  gral(M){mnTub(M,[[0,.004,'#e6cf9a'],[.03,.006,mnFerro],[.045,.011,'#5a3018'],[.16,.014,'#6e3c1e'],[.27,.019,'#6e3c1e'],[.335,.034,'#5a3018'],[.35,.036,'#5a3018']]);mnClaus(M,.09,.24,6,.012,'#1c120c');for(const z of [.06,.30])mnB(M,[0,0,z],[0,0,z+.012],.026,.026,mnFerro,10)},
  tenora(M){mnTub(M,[[0,.004,'#e6cf9a'],[.05,.006,mnFerro],[.07,.012,'#2a1a14'],[.30,.015,'#2a1a14'],[.52,.019,'#2a1a14'],[.525,.024,mnFerro],[.64,.040,mnFerro],[.70,.066,'#dfe5ea'],[.705,.066,mnFerro]]);mnClaus(M,.12,.50,10,.015);mnB(M,[.014,.004,.10],[.014,.004,.50],.0035,.0035,mnFerro,5)},
@@ -22879,7 +22966,7 @@ Object.assign(MNP,{
  tromp(M){mnTub(M,[[0,.017,mnOr],[.018,.008,mnOr],[.05,.009,mnOr],[.34,.010,mnOr],[.42,.022,mnOr],[.475,.048,mnOr],[.50,.070,'#f0cf6a']]);const Q=[[.36,0],[.40,-.03],[.36,-.065],[.14,-.065],[.10,-.035],[.14,-.004]];for(let i=0;i<5;i++)mnB(M,[0,Q[i][1],Q[i][0]],[0,Q[i+1][1],Q[i+1][0]],.0088,.0088,mnOr,7);for(const z of [.19,.222,.254]){mnB(M,[0,-.085,z],[0,.035,z],.014,.014,'#f0cf6a',8);mnB(M,[0,.035,z],[0,.055,z],.005,.005,mnFerro,6);mnR(M,0,.058,z,.011,'#fff6e0',{sy:.5})}},
  timb(M){mnB(M,[0,-.15,0],[0,.10,0],.165,.165,'#b8323a',18);for(let i=0;i<10;i++){const a=i*TAU/10,b=a+TAU/20;mnB(M,[COS(a)*.170,-.14,SIN(a)*.170],[COS(b)*.170,.09,SIN(b)*.170],.0045,.0045,'#f2ede4',4);mnB(M,[COS(b)*.170,.09,SIN(b)*.170],[COS(a+TAU/10)*.170,-.14,SIN(a+TAU/10)*.170],.0045,.0045,'#f2ede4',4)}for(const y of [-.165,.095])mnB(M,[0,y,0],[0,y+.026,0],.176,.176,mnOr,18);mnB(M,[0,.118,0],[0,.126,0],.160,.160,'#f6f0e2',18)},
  guit(M){mnCos(M,.50,.10,'#e0a85a','#7a4420');mnB(M,[0,.052,-.02],[0,.060,-.02],.052,.052,'#3a1c0e',14);mnCx(M,-.022,.046,.0,.022,.066,.50,'#3a2014');mnCx(M,-.032,.030,.50,.032,.056,.62,'#5a3018');mnCx(M,-.07,.056,-.155,.07,.068,-.135,'#3a1c0e');for(const s of [-1,1])for(const z of [.525,.56,.595])mnR(M,s*.040,.044,z,.010,'#f2ede4');for(let i=0;i<4;i++)mnB(M,[-.012+i*.008,.070,-.14],[-.012+i*.008,.070,.50],.0016,.0016,'#f6efdc',4)},
- cbaix(M){mnCos(M,1.18,.20,'#a8612a','#5a2c12',.70);mnB(M,[0,0,0],[0,0,.16],.008,.011,mnFerro,6);mnCx(M,-.028,.095,.72,.028,.128,1.62,'#1e120c');mnCx(M,-.032,.045,1.10,.032,.098,1.66,'#6a3416');mnCx(M,-.034,.040,1.64,.034,.10,1.80,'#5a2c12');mnR(M,0,.055,1.83,.050,'#5a2c12');mnCx(M,-.085,.105,.565,.085,.165,.585,'#d8b070');for(const s of [-1,1]){for(const z of [1.67,1.74])mnB(M,[s*.03,.07,z],[s*.095,.07,z],.008,.011,mnOr,6);mnB(M,[s*.13,.121,.50],[s*.10,.121,.68],.007,.007,'#1e120c',5)}for(let i=0;i<4;i++)mnB(M,[-.018+i*.012,.168,.575],[-.018+i*.012,.134,1.62],.0028,.0028,'#e8dcc0',4)},
+ cbaix(M){mnCos(M,1.10,.20,'#8c4a20','#4a2210',.68);mnB(M,[0,0,0],[0,0,.16],.008,.011,mnFerro,6);mnCx(M,-.028,.095,.72,.028,.128,1.62,'#1e120c');mnCx(M,-.032,.045,1.10,.032,.098,1.66,'#6a3416');mnCx(M,-.034,.040,1.64,.034,.10,1.80,'#5a2c12');mnR(M,0,.055,1.83,.050,'#5a2c12');mnCx(M,-.085,.105,.565,.085,.165,.585,'#d8b070');for(const s of [-1,1]){for(const z of [1.67,1.74])mnB(M,[s*.03,.07,z],[s*.095,.07,z],.008,.011,mnOr,6);mnB(M,[s*.13,.121,.50],[s*.10,.121,.68],.007,.007,'#1e120c',5)}for(let i=0;i<4;i++)mnB(M,[-.018+i*.012,.168,.575],[-.018+i*.012,.134,1.62],.0028,.0028,'#e8dcc0',4)},
  // bosses i coses que pengen de la mà
  bossa(M,k){const c=k==='roba'?'#c9965a':k==='shop'?'#b98a52':'#e6d5b0';mnCx(M,-.065,-.40,-.135,.065,-.11,.135,c);mnCx(M,-.067,-.27,-.137,.067,-.245,.137,k==='roba'?'#8a3a4a':'#5f8a3f');for(const s of [-1,1]){const x=s*.055;mnB(M,[x,-.115,-.07],[x*.25,-.005,-.030],.007,.007,'#7a5a32',5);mnB(M,[x*.25,-.005,-.030],[x*.25,-.005,.030],.007,.007,'#7a5a32',5);mnB(M,[x*.25,-.005,.030],[x,-.115,.07],.007,.007,'#7a5a32',5)}
   if(k==='pa'){mnB(M,[0,-.24,.055],[.015,.02,.135],.030,.026,'#d29a4c',8);mnR(M,.015,.02,.135,.026,'#d29a4c');for(let i=0;i<3;i++)mnB(M,[-.02,-.10+i*.045,.088+i*.014],[.045,-.08+i*.045,.115+i*.014],.007,.007,'#f0cf92',4);mnR(M,-.01,-.09,-.07,.045,'#4f8a33')}else if(k==='shop'){mnR(M,.01,-.095,-.075,.050,'#4f8a33');mnR(M,-.015,-.085,-.02,.042,'#5f9a3f');mnR(M,.015,-.09,.055,.040,'#e0533f')}else if(k==='roba')mnCx(M,-.03,-.14,-.10,.03,-.09,.09,'#d98ab0')},
