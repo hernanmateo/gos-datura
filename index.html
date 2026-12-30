@@ -25025,9 +25025,12 @@ var HSPR=new Map();
 // les cases que toquen el tros que es pinta
 function housesIn(){const hw=vw/2/cam.s,hh=vh/2/cam.s,O=[];for(const h of HOUSES){if(MONU[h.kind]||h.kind==='font'||h.x===MASH.x&&h.y===MASH.y)continue;const R=Math.max(h.w,h.h)*.72+56;if(Math.abs(h.x-cam.x)>hw+R||Math.abs(h.y-cam.y)>hh+R)continue;O.push([h,R,[h.x,h.y,h.w,h.h,h.roof,h.a||0,L.season,hsHi()?1:hsLo()?2:0,snQ(h.x,h.y)].join()])}return O}
 const hsHi=()=>cam.s*dpr>1.9,hsLo=()=>cam.s*dpr<.78;
-function houseSpr(h,R,k){let c=HSPR.get(k);if(c){HSPR.delete(k);HSPR.set(k,c);return c}const Z=hsHi()?Math.min(2.8,Math.max(1.7,1150/(R*2))):hsLo()?.8:1.7;c=gaCv(Math.ceil(R*2*Z),Math.ceil(R*2*Z));const g=c.getContext('2d');g.scale(Z,Z);g.translate(R-h.x,R-h.y);houseArt(g,h,0);c.R=R;HSPR.set(k,c);if(HSPR.size>(hsHi()?6:hsLo()?56:8)){const q=HSPR.keys().next().value;cvFree(HSPR.get(q));HSPR.delete(q)}return c}
+function houseSpr(h,R,k){let c=HSPR.get(k);if(c){HSPR.delete(k);HSPR.set(k,c);return c}const Z=hsHi()?Math.min(2.8,Math.max(1.7,1150/(R*2))):hsLo()?.8:1.7;c=gaCv(Math.ceil(R*2*Z),Math.ceil(R*2*Z));const g=c.getContext('2d');g.scale(Z,Z);g.translate(R-h.x,R-h.y);houseArt(g,h,0);c.R=R;HSPR.set(k,c);if(HSPR.size>(hsHi()?6:hsLo()?56:16)){const q=HSPR.keys().next().value;cvFree(HSPR.get(q));HSPR.delete(q)}return c}
 // en prepara una i diu si encara en queden
-function houseNext(){if(cam.s<.72)return false;const O=housesIn();if(O.length>(hsHi()?5:7))return false;const M=O.filter(o=>!HSPR.has(o[2]));for(const o of O)if(HSPR.has(o[2]))houseSpr(...o);if(!M.length)return false;houseSpr(...M[0]);return M.length>1}
+var HNX='';function houseNext(){const O=housesIn();if(O.length>(hsHi()?5:hsLo()?50:15))return false;const M=O.filter(o=>!HSPR.has(o[2]));for(const o of O)if(HSPR.has(o[2]))houseSpr(...o);if(!M.length)return false;
+ // el cos de la casa, en un pas; les plantes, la neu i la resta, al següent
+ if(HNX!==M[0][2]){HNX=M[0][2];const h=M[0][0],P=cvOn()&&cvPlans().M.get(h);if(P){const s0=SNLV;SNLV=snQ(h.x,h.y);try{cvSpr(h,P,cvSn())}catch(e){}finally{SNLV=s0}return true}}
+ houseSpr(...M[0]);return M.length>1}
 function drawHousesHi(){if(!L.casa)return;for(const [h,R,k] of housesIn()){const c=houseSpr(h,R,k);ctx.drawImage(c,h.x-c.R,h.y-c.R,c.R*2,c.R*2)}}
 function houseArt(g,h,first){const s0=SNLV;SNLV=L.casa?snQ(h.x,h.y):null;{g.save();if(h.a){g.translate(h.x,h.y);g.rotate(h.a);g.translate(-h.x,-h.y)}try{
   if(MONU[h.kind]){MONU[h.kind](g,h);return}
@@ -38355,14 +38358,14 @@ function cgStep(S,dt){if(S.res&&S.ph==='fall'){S.el+=dt;cgFallStep(S,S.E&&S.fa<.
  if(S.ph==='aleta'){S.ale+=dt;if(S.ale>1){S.ph='down'}}
  for(const f of S.fx)f.a-=dt;S.fx=S.fx.filter(f=>f.a>0);if(S.sh)S.sh.a-=dt}
 // a quin pis entren les gralles: als segons si és un pilar, als terços als castells de sis i set, i als quarts als de vuit amunt
-const cgToc=S=>Math.min(S.L.length-1,S.c.P?2:S.c.pis>=8?4:3);
+const cgToc=S=>Math.min(S.L.length-2,TOCAST.entrada(S.c.pis,S.c.P?1:S.c.w));
 function cgDone(S,k){const c=S.c;S.hold=S.desm?.12:k==='down'?.3:.45;
  if(k==='pinya'){S.fill=1;cgSnd('pinya')}
  else if(k==='folre'||k==='manilles'||k==='puntals')S.bases++;
  else if(k==='agulla')S.ag=1;
  else if(k==='down'){if(S.ag&&S.fill===S.L.length-3){S.ag=0}else S.fill--;if(S.fill<=1){S.res=S.desm?'desm':'d';S.ph='end'}}
  else{S.fill++;hap(S.fill===S.L.length?'good':'tick');const z=S.Z.find(z=>z.id==='lv'+(S.fill-2))||S.Z[S.r()<.5?0:1];z.T+=.12*(.6+c.dif)/S.ratio;S.om+=(S.r()-.5)*.24*(.5+c.dif);if(S.E)ceKick(S,.35);
-  if(CGM&&CGM.mode==='wait'&&S.fill>=cgToc(S)){drumHit(AC.currentTime+.02,.4,CGM.out,true);CGM.mode='up'}
+  if(CGM&&CGM.mode==='wait'&&S.fill>=cgToc(S))CGM.mode='up'
   if(S.fill===S.L.length){S.ph='aleta';S.ale=0;S.top=1;cgSnd('aleta')}}
  S.si++}
 // el botó gran: l'ordre següent
@@ -38551,30 +38554,124 @@ function drumHit(t0,v,out,lo){const n=AC.createBufferSource(),b=AC.createBuffer(
  if(lo){const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(110,t0);o.frequency.exponentialRampToValueAtTime(55,t0+.2);og.gain.setValueAtTime(v*.9,t0);og.gain.exponentialRampToValueAtTime(.001,t0+.25);o.connect(og).connect(out);o.start(t0);o.stop(t0+.3)}}
 // la melodia: frases de vuit corxeres en mode de re, que es repeteixen i varien; quan corona l'enxaneta, una floritura que puja
 const CGSC=[62,64,66,67,69,71,72,74,76,79];
-function cgMusStart(){if(!AC||!soundOn)return;cgMusStop();const out=AC.createGain();out.gain.value=.0001;out.connect(master);try{out.connect(revIn)}catch(e){}out.gain.setTargetAtTime(.9,AC.currentTime,.3);
- cgFiStop();CGM={out,nt:AC.currentTime+.1,q:[],b:0,mode:'wait'};if(musBus)musBus.gain.setTargetAtTime(0,AC.currentTime,.5)}
-function cgMusStop(){if(!CGM)return;try{CGM.out.gain.setTargetAtTime(0,AC.currentTime,.25);const o=CGM.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},1500)}catch(e){}CGM=null;if(musBus&&musicOn)musBus.gain.setTargetAtTime(MUSV,AC.currentTime,1.5)}
-// EL TOC DE CASTELLS: tradicional catalana, nota a nota (de la transcripció de l'Escola de Grallers de Molins de Rei). La unitat és la semicorxera; * és un calderó
-// crida → A i B, que es repeteixen fins a l'aleta → refilet i «sol, fa, mi» → baixada i B, fins a la sortida (llarga als castells grossos, curta a la resta)
-const CGNT={g:67,a:69,b:71,C:72,D:74,E:76,F:77,G:79},cgSeq=q=>q.split(' ').map(x=>{const m=/^([gabCDEFGz])([\d.]+)(\*?)$/.exec(x);return [m[1]==='z'?0:CGNT[m[1]],+m[2]*(m[3]?1.9:1)]}),CGTOC=(()=>{
- const A='D3 C1 b1 D1 G1 D1 b3 D1 C1 b1 C1 E1 D1 E1 C1 D1 b2 b1 D1 G2 G1 D1',B='b1 C1 b1 C1 D2 b2 E1 D1 E1 C1 D2 b2 C2 D1 z1 b1 C1 D1 E1 D28 z8 z12 z8 G2 E1 D1 E28 z8 z9 G1 F1 E1',
-  D='D2 E1 F1 G2 F1 E1 D2 E1 F1 E2 D1 C1 b1 C1 D1 E1 D3 b1 E1 D1 E1 G1 F1 G1 F1 E1 D1 E1 C1 D1 b1 D1 G1 D1 b3 D1 C1 b1 C1 D1 b2 b1 D1 G2 G1 D1';
- return {crida:cgSeq('G1 G1 G2* D1* E1* F1 E1 D1 C1'),up:cgSeq(A+' '+B),down:cgSeq(D+' '+B),llarga:cgSeq('g4* a2 b2 C2 D2 G2 F2 E2 D2 F1.3333 E1.3333 D1.3334 F1.3333 E1.3333 D1.3334 E4* b4 C2 D2 E2 E1 E1 E0.6667 E0.6667 E0.6666 E10*'),curta:cgSeq('g4* a1.8 b1.7 C1.5 D1.4 E1.3 F1.2 G8*')}})(),CGU=.148;
-// la colla de grallers: dues gralles a l'uníson, un pèl desafinades entre elles, com a plaça
-const cgGr=(t,m,d,v,o)=>{grallaNote(t,m,d,v,o);grallaNote(t+.011,m+.055,d,v*.6,o)};
-// el canal de la melodia: en canviar de part, la nota llarga que sonava calla de seguida
-function cgMel(M,at){const n=at||AC.currentTime;if(M.mel){try{M.mel.gain.cancelScheduledValues(n);M.mel.gain.setTargetAtTime(0,n,.02)}catch(e){}}M.mel=AC.createGain();M.mel.connect(M.out);return M.mel}
-let CGFI=null;const cgFiStop=()=>{if(CGFI){try{CGFI.gain.setTargetAtTime(0,AC.currentTime,.1)}catch(e){}CGFI=null}};
-function cgMusTick(){if(!CGM||!AC)return;const M=CGM,e=CGU;if(M.mode==='quiet'&&M.mel){cgMel(M);M.mel=null}if(M.mode==='wait'||M.mode==='quiet'||M.mode==='aleta'){if(M.nt<AC.currentTime+.06)M.nt=AC.currentTime+.06;M.q=[];return}
- if(M.was!==M.mode){M.was=M.mode;M.b=0;M.q=(M.mode==='up'?CGTOC.crida.concat(CGTOC.up):CGTOC.down).slice();if(!M.mel)cgMel(M)}
- while(M.nt<AC.currentTime+.45){if(!M.q.length)M.q=CGTOC[M.mode].slice();const [n,l]=M.q.shift();if(n)cgGr(M.nt,n,l*e*(l>3?.985:.93),.075,M.mel);
-  // el timbal no para mai: el pols, el contratemps i un repicó abans de cada pols fort
-  const k0=Math.ceil(M.b-1e-6),k1=M.b+l;for(let k=k0;k<k1-1e-6;k++){const t=M.nt+(k-M.b)*e,q=k%8;if(q===0)drumHit(t,.36,M.out,true);else if(q===4)drumHit(t,.26,M.out,true);else if(q===2||q===6)drumHit(t,.13,M.out,false);else if(q===7||q===3)drumHit(t,.08,M.out,false)}M.b+=l;M.nt+=l*e}}
-function cgSnd(k){if(!AC||!soundOn)return;if(k==='aleta'&&CGM){const M=CGM,t0=AC.currentTime+.05;M.mode='aleta';const o=cgMel(M,t0-.02),n=15;for(let i=0;i<n;i++){cgGr(t0+i*.072,i%2?76:74,.072,.075,o);drumHit(t0+i*.072,.07+i*.014,M.out,false)}
-  // l'enxaneta aixeca el braç: sol, i «sol, fa, mi» ben cantat; després, a tempo, la baixada
-  let tz=t0+n*.072;const tb=tz;for(const [m,d] of [[79,.95],[77,.36],[76,.36]]){cgGr(tz,m,d*.96,.09,o);tz+=d}drumHit(tb,.45,M.out,true);M.nt=tz;setTimeout(()=>{if(CGM===M&&M.mode==='aleta')M.mode='down'},Math.max(0,(tz-.2-AC.currentTime)*1000));setTimeout(()=>clapSnd(2.2,.5),Math.max(0,(tb-AC.currentTime)*1000))}
- if(k==='fi'&&CGM&&CGM.mode!=='wait'&&CGM.mode!=='quiet'){cgFiStop();const c=CG&&CG.S&&CG.S.c,t7=cstDef('2de7'),o=CGFI=AC.createGain();o.connect(out(0,.5));let t=AC.currentTime+.18;for(const [n,l] of CGTOC[c&&t7&&c.pd>=t7.pd?'llarga':'curta']){cgGr(t,n,l*CGU*1.08*.95,.08,o);if(l>=2)drumHit(t,.24,o,true);t+=l*CGU*1.08}drumHit(t-.06,.42,o,true)}
- if(k==='fall'){if(CGM)CGM.mode='quiet';const t0=AC.currentTime,n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*1.4,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*Math.exp(-i/(AC.sampleRate*.5));n.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(900,t0);f.frequency.exponentialRampToValueAtTime(300,t0+1.2);const g=AC.createGain();g.gain.value=.35;n.connect(f).connect(g).connect(master);n.start(t0)}}
+function cgMusStart(){if(!AC||!soundOn)return;cgMusStop();const out=AC.createGain();out.gain.value=.9;out.connect(cgOut());TOCAST.prepara();
+ cgFiStop();CGM={out,tc:TOCAST.nou(AC,out),mode:'wait'};if(musBus)musBus.gain.setTargetAtTime(0,AC.currentTime,.5)}
+function cgMusStop(){const M=CGM;if(!M)return;CGM=null;const w=M.fi?7:0;if(!w)try{M.out.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{M.tc.fi();M.out.disconnect()},900)}catch(e){}if(musBus&&musicOn)musBus.gain.setTargetAtTime(MUSV,AC.currentTime+w,1.5)}
+/*TOCAST<*/
+// ================= EL TOC DE CASTELLS (música tradicional catalana, sense autor). Mòdul sol, sense dependències =================
+// FONTS ESCRITES (la taula per compassos és a taula.md):
+//  [M] melodia: transcripció de l'Escola de Grallers de Molins de Rei (la partitura de l'usuari)
+//  [T] timbal, tempo (negra = 120) i silencis: «Tocs tradicionals», full de timbal i de gralla 1 (blog passagralles)
+//  [S] segona veu i valors dels calderons: Castellers de Sant Feliu de Llobregat, gralles 1 i 2 (negra = 112)
+//  [C] quan entra cada part: manual de grallers i timbalers de la Coordinadora de Colles Castelleres (2023)
+// Cada part es fabrica un sol cop en un AudioBuffer i s'encadena amb l'hora exacta de l'AudioContext: no depèn dels fotogrames.
+// Unitat: la semicorxera. z = silenci. Al timbal, r = redoble d'aquella llargada, > = accent, ' = fluix
+const TOCAST=globalThis.TOCAST_||(globalThis.TOCAST_=(()=>{
+const CFG={bpm:120,rep:0,gr:1,tb:1,v2:1};// rep: 0 = silencis de [T] i [S], curts; 1 = els de [M], llargs, amb el timbal que continua
+const NT={g:67,a:69,b:71,C:72,D:74,E:76,F:77,G:79},SR=32000,CUA=.9;
+const R3="r2 1 1 r2 1 1 2 2 ";
+const P={
+ crida:{a:'G1 G1 G6 D6 E2 F1 E1 D1 C1',b:'G1 G1 G6 D6 E2 F1 E1 D1 C1',t:'z20'},
+ A:{a:'D3 C1 b1 D1 G1 D1 b3 D1 C1 b1 C1 E1 D1 E1 C1 D1 b2 b1 D1 G2 G1 D1',
+    b:'b3 a1 g1 b1 D1 b1 g3 b1 a1 g1 a1 C1 b1 C1 a1 b1 g2 g1 b1 D2 D1 b1',
+    t:"r3 1 >1 1 1 1 r3 1 r2 1 1 r2 1 1 >2 1 1 >2 1 1"},
+ B:{a:'b1 C1 b1 C1 D2 b2 E1 D1 E1 C1 D2 b2 C2 D1 z1 b1 C1 D1 E1 D28 z4 G2 E1 D1 E16 z4 z1 G1 F1 E1',
+    b:'g1 a1 g1 a1 b2 g2 C1 b1 C1 a1 b2 g2 a2 b1 z1 g1 a1 b1 C1 b28 z4 g2 a1 b1 C16 z4 z1 E1 D1 C1',
+    t:"r2 1 1 >3 1 r4 >2 2 2 2 r4 "+R3+R3+"r2 1 1 >4 z4 "+R3+"r2 1 1 r2 1 1 >2 z2"},
+ Bl:{a:'b1 C1 b1 C1 D2 b2 E1 D1 E1 C1 D2 b2 C2 D1 z1 b1 C1 D1 E1 D28 z8 z12 z8 G2 E1 D1 E28 z8 z4 z4 z1 G1 F1 E1',
+    b:'g1 a1 g1 a1 b2 g2 C1 b1 C1 a1 b2 g2 a2 b1 z1 g1 a1 b1 C1 b28 z8 z12 z8 g2 a1 b1 C28 z8 z4 z4 z1 E1 D1 C1',
+    t:"r2 1 1 >3 1 r4 >2 2 2 2 r4 "+R3+R3+R3+R3+"r2 1 1 >4 z4 "+R3+R3+R3+"r2 1 1 r2 1 1 >2 z2"},
+ // el refilet sobre el re, que dura tant com l'enxaneta tarda a alçar la mà: tr0 l'obre i tr1 es repeteix
+ tr0:{a:'D1 E1 D1 E1 '+'D.5 E.5 '.repeat(8),b:'D1 E1 D1 E1 '+'D.5 E.5 '.repeat(8),t:'r12'},
+ tr1:{a:'D.5 E.5 '.repeat(12),b:'D.5 E.5 '.repeat(12),t:'r12'},
+ // la mà amunt: sol, fa, mi; i a tempo, els compassos de la baixada, que es toquen un sol cop
+ D:{a:'G4 F4 E4 D2 E1 F1 G2 F1 E1 D2 E1 F1 E2 D1 C1 b1 C1 D1 E1 D3 b1 E1 D1 E1 G1 F1 G1 F1 E1 D1 E1 C1 D1 b1 D1 G1 D1 b3 D1 C1 b1 C1 D1 b2 b1 D1 G2 G1 D1',
+    b:'G4 F4 E4 b2 C1 D1 E2 D1 C1 b2 C1 D1 C2 b1 a1 g1 a1 b1 C1 b3 g1 C1 b1 C1 E1 D1 E1 D1 C1 b1 C1 a1 b1 g1 b1 D1 b1 g3 b1 a1 g1 a1 b1 g2 g1 b1 D2 D1 b1',
+    t:"r12 >2 1 1 >2 1 1 >2 1 1 >2 1 1 r2 1 1 >2 z1 1 1 r3 1 r3 >1 1 1 1 >1 1 1 1 r4 >1 1 1 1 >2 1 1 >2 1 1"},
+ llarga:{a:'g6 a2 b2 C2 D2 G2 F2 E2 D2 F1.33333 E1.33333 D1.33334 F1.33333 E1.33333 D1.33334 E6 b4 C2 D2 E2 E1 E1 E.66667 E.66667 E.66666 E12',t:'r6 z56'},
+ curta:{a:'g6 a2 b1.9 C1.8 D1.7 E1.6 F1.5 G9',t:'r16.5 r2 >2 >2 >3'}};
+for(const k in P)if(!P[k].b)P[k].b=P[k].a;
+const nts=q=>q.trim().split(/\s+/).map(x=>{const m=/^([gabCDEFGz])([\d.]+)$/.exec(x);if(!m)throw Error('toc: '+x);return [m[1]==='z'?0:NT[m[1]],+m[2]]}),
+ cops=q=>q.trim().split(/\s+/).map(x=>{const m=/^([rz>]?)([\d.]+)$/.exec(x);if(!m)throw Error('toc: '+x);return [m[1],+m[2]]}),
+ llarg=q=>q.reduce((s,x)=>s+x[1],0),U=()=>15/CFG.bpm;
+for(const k in P){const p=P[k];p.na=nts(p.a);p.nb=nts(p.b);p.nt=cops(p.t);p.n=llarg(p.na);
+ // on es pot passar a una altra part: a temps, on comença una nota; o a mig d'una nota llarga o d'un silenci, també a temps
+ p.c=[];let t=0;const s=new Set();for(const [n,l] of p.na){s.add(+t.toFixed(3));if(l>=8||!n)for(let i=Math.ceil(t/4)*4;i<t+l;i+=4)s.add(i);t+=l}for(let i=0;i<p.n;i++)if(s.has(i)&&(i%4===0||k==='tr1'&&i%1===0||k==='tr0'&&i>=4))p.c.push(i)}
+// ---------- el timbal: tabal de fusta, amb pell i baquetes. Es fabrica a mà ----------
+let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+function pell(f,d,cl){const n=SR*d*4.5|0,o=new Float32Array(n);let l=0,l2=0;for(let i=0;i<n;i++){const t=i/SR,e=Math.exp(-t/d),w=2*Math.PI*f*(t+.012*(1-Math.exp(-t/.02)));l+=(rn()*2-1-l)*.34;l2+=(l-l2)*.08;const at=Math.min(1,i/40);
+ o[i]=at*(.8*Math.sin(w)*e+.34*Math.sin(w*1.593)*Math.exp(-t/(d*.55))+.20*Math.sin(w*2.136)*Math.exp(-t/(d*.4))+cl*(l-l2)*Math.exp(-t/.016)+cl*.24*(l-l2)*Math.exp(-t/.075))}return o}
+let PL=null;
+function timbal(o,p,u){PL=PL||[pell(118,.095,.75),pell(121,.080,.85),pell(126,.055,.95)];
+ const hit=(t,v,k)=>{const b=PL[k],i0=Math.max(0,(t+(rn()-.5)*.005)*SR|0),n=Math.min(b.length,o.length-i0);v*=.93+rn()*.14;for(let i=0;i<n;i++)o[i0+i]+=b[i]*v};
+ let t=0,m=0;for(const [k,l] of p.nt){if(k==='r'){const n=Math.max(2,Math.round(l*u/.0625)),d=l*u/n,g=l>=6;for(let i=0;i<n;i++)hit(t*u+i*d,i===0?.60:(g?.26+.14*Math.min(1,i/n):.24)*(i%2?.88:1),i===0?1:2)}else if(k!=='z')hit(t*u,k==='>'?.86:Math.abs(t%4)<.01?.60:Math.abs(t%2)<.01?.44:.36,k==='>'?0:1);t+=l}}
+// ---------- la gralla: canya doble, tub cònic. Un sol oscil·lador que lliga les notes, amb llengua, vibrat tardà i un fil d'aire ----------
+function gralla(X,out,q,u,cent,dt,vol,ona,aire){const o=X.createOscillator(),g=X.createGain(),f1=X.createBiquadFilter(),f2=X.createBiquadFilter(),lp=X.createBiquadFilter(),hp=X.createBiquadFilter(),vb=X.createOscillator(),vg=X.createGain();
+ o.setPeriodicWave(ona);o.detune.value=cent;vb.frequency.value=5.1+cent*.03;vb.connect(vg).connect(o.detune);vg.gain.value=0;hp.type='highpass';hp.frequency.value=330;f1.type='peaking';f1.frequency.value=1150;f1.Q.value=1.1;f1.gain.value=5;f2.type='peaking';f2.frequency.value=2500;f2.Q.value=1.3;f2.gain.value=1.5;lp.type='lowpass';lp.frequency.value=3700;lp.Q.value=.4;
+ o.connect(hp).connect(f1).connect(f2).connect(lp).connect(g).connect(out);g.gain.value=0;const an=X.createGain(),af=X.createBiquadFilter();af.type='bandpass';af.frequency.value=2100;af.Q.value=.8;an.gain.value=.030;aire.connect(af).connect(an).connect(g);
+ let t=0,ant=0;for(let i=0;i<q.length;i++){const [n,l]=q[i],a=t*u+dt,d=l*u;if(n){const hz=440*Math.pow(2,(n-69)/12),v=vol*(n>76?.90:n<70?1.06:1)*(l<=1?.93:1),nou=!ant||l>=2||n===ant,ff=Math.min(.012,d*.2);
+   o.frequency.setTargetAtTime(hz,Math.max(0,a-.003),ant?.0045:.001);if(!ant&&i===0)o.frequency.setValueAtTime(hz,0);
+   // l'atac: amb llengua a les notes llargues i a les repetides; lligat a les curtes
+   if(!ant){g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.022)}else{g.gain.setValueAtTime(v*.94,a-ff);g.gain.linearRampToValueAtTime(v*(n===ant?.10:nou?.45:.78),a);g.gain.linearRampToValueAtTime(v,a+Math.min(.020,d*.3))}
+   if(d>.34){g.gain.setTargetAtTime(v*.86,a+.12,.35);vg.gain.setValueAtTime(0,a+.18);vg.gain.linearRampToValueAtTime(11,a+.55);vg.gain.setValueAtTime(11,Math.max(a+.55,a+d-.05));vg.gain.linearRampToValueAtTime(0,Math.max(a+.56,a+d))}
+   // abans d'un silenci o al final, la nota acaba rodona
+   const s=q[i+1];if(!s||!s[0]){g.gain.setTargetAtTime(0,a+d-Math.min(.05,d*.25),.018);ant=0}else ant=n}else ant=0;t+=l}
+ for(const x of [o,vb]){x.start(0);x.stop(t*u+dt+CUA)}}
+// ---------- fabricar les parts, una rere l'altra; la màquina de so ho fa fora del fil de la imatge ----------
+let MEM={},clau='',prom=null;const kk=()=>[CFG.bpm,CFG.rep,CFG.gr,CFG.tb,CFG.v2].join();
+async function fabrica(k){const p=P[k],u=U(),n=Math.ceil((p.n*u+CUA)*SR),OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,X=new OC(1,n,SR),out=X.createGain(),sec=X.createGain(),rv=X.createConvolver(),w=X.createGain();
+ const ir=X.createBuffer(1,SR*.8|0,SR),d=ir.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){y+=(rn()*2-1-y)*.45;d[i]=y*Math.pow(1-i/d.length,3)*(i<SR*.011?0:1)}rv.buffer=ir;w.gain.value=.16;out.connect(sec).connect(X.destination);out.connect(rv).connect(w).connect(X.destination);
+ const tb=X.createBuffer(1,n,SR);timbal(tb.getChannelData(0),p,u);const ts=X.createBufferSource(),tg=X.createGain();ts.buffer=tb;tg.gain.value=.40*CFG.tb;ts.connect(tg).connect(out);ts.start(0);
+ const H=[0,.62,1,.74,.50,.36,.24,.17,.11,.07,.045,.03],ona=X.createPeriodicWave(new Float32Array(H.length),new Float32Array(H)),ab=X.createBuffer(1,SR*2,SR),ad=ab.getChannelData(0);for(let i=0;i<ad.length;i++)ad[i]=rn()*2-1;const as=X.createBufferSource();as.buffer=ab;as.loop=true;as.start(0);
+ gralla(X,out,p.na,u,-3,0,.135*CFG.gr,ona,as);gralla(X,out,p.na,u,4,.009,.090*CFG.gr,ona,as);if(CFG.v2)gralla(X,out,p.nb,u,1,.005,.088*CFG.gr*CFG.v2,ona,as);
+ const b=await new Promise((r,x)=>{X.oncomplete=e=>r(e.renderedBuffer);const q=X.startRendering();if(q&&q.then)q.then(r,x)});return b}
+function prepara(){const c=kk();if(prom&&clau===c)return prom;clau=c;MEM={};const M=MEM;return prom=(async()=>{for(const k of ['crida','A',CFG.rep?'Bl':'B','tr0','tr1','D','curta','llarga']){const b=await fabrica(k);if(clau!==c)return;M[k]=b;for(const s of VIU)s.tick();await new Promise(r=>setTimeout(r,0))}})().catch(e=>{prom=null;clau='';throw e})}
+// ---------- la cadena: sempre hi ha música encarregada per endavant ----------
+const VIU=new Set(),MARGE=16;
+function nou(ac,dest){const g=ac.createGain();g.connect(dest);let Q=[],nt=0,seg=null,md='',vol=null;
+ const B=()=>CFG.rep?'Bl':'B',ara=()=>ac.currentTime,u=()=>U();
+ function posa(k,t,d=0){const b=MEM[k];if(!b)return false;const s=ac.createBufferSource(),q=ac.createGain();s.buffer=b;s.connect(q).connect(g);const w=ara();if(t>=w)s.start(t,d);else s.start(w,w-t+d);t-=d;const o={k,t,f:t+P[k].n*u(),s,q};s.onended=()=>{try{q.disconnect()}catch(e){}Q=Q.filter(x=>x!==o)};Q.push(o);nt=o.f;return true}
+ // talla-ho tot a l'hora t: el que havia de sonar després s'anul·la, i el que sona acaba sense petar
+ function talla(t,r=.012){const w=ara();for(const o of Q)try{if(o.t>=t-1e-4)o.s.stop(),o.q.disconnect();else if(o.f>t-1e-4||r>.02){o.q.gain.cancelScheduledValues(w);o.q.gain.setValueAtTime(1,Math.max(w,t-r));o.q.gain.linearRampToValueAtTime(0,Math.max(w+.004,t+.004));o.s.stop(Math.max(w,t)+.03)}}catch(e){}Q=Q.filter(o=>o.t<t-1e-4)}
+ // el primer temps musical on es pot canviar de part
+ function temps(d=.05){const w=ara()+d;let m=Infinity;for(const o of Q){if(o.f<w)continue;for(const c of P[o.k].c){const x=o.t+c*u();if(x>=w){m=Math.min(m,x);break}}m=Math.min(m,Math.max(w,o.f))}return m===Infinity?w:m}
+ const seguent=()=>{const k=seg[0];if(seg.length>1)seg=seg.slice(1);return k};
+ // seg: el que ve ara. L'últim element pot ser un bucle ('*AB', '*BA', '*tr') o '.' (s'acaba)
+ function tick(){if(!seg||!md)return;if(ac.state==='closed')return;if(nt<ara()+.02)nt=ara()+.08;let n=0;
+  while(seg&&nt<ara()+MARGE&&n++<40){let k=seg[0];if(k==='.'){seg=null;md=md==='fi'?'fi':'';break}
+   if(k==='*A'){k='A';if(!posa(k,nt))break;seg=['*B'];continue}if(k==='*B'){k=B();if(!posa(k,nt))break;seg=['*A'];continue}if(k==='*tr'){if(!posa('tr1',nt))break;continue}
+   if(!posa(k,nt))break;seg.shift()}}
+ function va(m,s,t){md=m;seg=s;if(t!=null)nt=t;prepara();tick()}
+ const S={
+  entra(){if(md==='puja'||md==='tr')return;talla(ara(),.03);va('puja',['crida','A','*B'],ara()+.06)},
+  refilet(){if(md!=='puja'||!MEM.tr0)return;const t=temps();talla(t);S.tT=t;va('tr',['tr0','*tr'],t)},
+  enrere(){if(md!=='tr')return;const t=temps();talla(t);va('puja',['*A'],t)},
+  corona(){if(md==='baixa')return;let t;if(md==='tr'){t=Math.max(temps(.03),S.tT+4*u())}else{const e=temps();talla(e);va('tr',['tr0','*tr'],e);S.tT=e;t=e+4*u()}talla(t);va('baixa',['D','*B'],t);S.tS=t;return t},
+  sortida(q){if(!md||md==='fi')return;const t=temps();talla(t);va('fi',[q||'curta','.'],t);S.tF=t;return t},
+  // el joc pot tancar l'AudioContext i fer-ne un altre a mig toc: desa on era, i el nou continua des de l'últim temps
+  desa(){if(!md)return null;const w=ara(),L=Q.filter(o=>o.f>w).sort((a,b)=>a.t-b.t);if(!L.length&&!seg)return null;const o=L[0],n=o?Math.max(0,(w-o.t)/u()):0;return {md,L:L.map(o=>o.k),d:o?Math.max(0,...P[o.k].c.filter(c=>c<=n)):0,seg:seg&&seg.slice()}},
+  repren(r){if(!r)return;S.calla();md=r.md;seg=r.seg&&r.seg.slice();nt=ara()+.08;S.tT=nt;r.L.forEach((k,i)=>posa(k,nt,i?0:r.d*u()));tick()},
+  calla(){talla(ara(),.05);md='';seg=null},
+  fi(){S.calla();VIU.delete(S);clearInterval(vol);setTimeout(()=>{try{g.disconnect()}catch(e){}},300)},
+  tick,get mode(){return md},get sona(){const w=ara(),o=Q.find(o=>o.t<=w&&o.f>w);return o?o.k:null},get cua(){return nt-ara()},Q:()=>Q.map(o=>[o.k,o.t,o.f]),g};
+ // la cadena s'omple amb un rellotge propi, i cada vegada que el joc en demana. Amb 16 s encarregats, cap estrebada no s'hi nota
+ vol=setInterval(tick,400);VIU.add(S);return S}
+// la sortida que toca: curta fins als castells de 7; llarga als de 8 amunt, a la torre de 7 i als pilars de 6 amunt [C, i Baròmetre Casteller]
+const gros=(pis,w)=>pis>=8||w===2&&pis>=7||w===1&&pis>=6;
+// el pis que fa començar el toc: terços (2, comptant des de zero) fins als de 7; quarts als de 8, a la torre de 7 i al pilar de 6; quints als de 9 i a la torre de 8; sisens als de 10 i a la torre de 9 [C]
+const entrada=(pis,w)=>Math.max(2,Math.min(5,pis-5+(w===1?2:w===2?1:0)));
+const adm=A=>{const G='Castells: el toc';A('toc.bpm',G,'Tempo (negra per minut)',()=>[CFG,'bpm'],96,132,1,'120 segons la partitura de timbal; 112 segons Sant Feliu');A('toc.rep',G,'Silencis llargs de la partitura de Molins de Rei',()=>[CFG,'rep'],0,1,1,'0 = curts, com a les altres dues fonts');A('toc.gr',G,'Gralles: volum',()=>[CFG,'gr'],0,2,.05,'1 = el normal');A('toc.tb',G,'Timbal: volum',()=>[CFG,'tb'],0,2,.05,'1 = el normal');A('toc.v2',G,'Segona veu',()=>[CFG,'v2'],0,1.5,.05,'0 = una veu sola')};
+return {CFG,P,U,prepara,nou,gros,entrada,adm,MEM:()=>MEM}})());
+// ================= FI DEL TOC DE CASTELLS =================
+/*TOCAST>*/
+// el toc segueix el castell: entra al pis que toca, refila quan l'enxaneta posa el peu als dosos, i la sortida continua quan el castell ja és a terra
+// el canal que obeeix el botó de silenciar la música
+function cgOut(){const q=typeof soMfx==='function'?soMfx():master;return q.context===AC?q:master}
+let CGFI=null;const cgFiStop=()=>{if(CGFI){try{CGFI.tc.fi()}catch(e){}CGFI=null}};
+function cgMusTick(){const M=CGM;if(!M||!AC)return;if(M.out.context!==AC){const r=M.tc.desa();M.tc.fi();M.out=AC.createGain();M.out.gain.value=.9;M.out.connect(cgOut());M.tc=TOCAST.nou(AC,M.out);M.tc.repren(r)}const S=CG&&CG.S,q=S&&S.cl&&/^lv/.test(S.cl.k)?S.cl:null;if(q&&S.fill>=cgToc(S)&&M.mode==='wait')M.mode='up';if(M.mode==='up')M.tc.entra();if(q&&S.fill===S.L.length-1&&q.u>.72)M.tc.refilet();M.tc.tick()}
+function cgSnd(k){if(!AC||!soundOn)return;if(k==='aleta'&&CGM){const M=CGM;M.mode='down';const tb=M.tc.corona();setTimeout(()=>clapSnd(2.2,.5),Math.max(0,((tb||0)-AC.currentTime)*1000))}
+ if(k==='fi'&&CGM&&CGM.mode!=='wait'&&CGM.mode!=='quiet'){cgFiStop();const M=CGFI=CGM,c=CG&&CG.S&&CG.S.c;M.fi=1;M.tc.sortida(c&&TOCAST.gros(c.pis,c.P?1:c.w)?'llarga':'curta');setTimeout(()=>{if(CGFI===M)cgFiStop()},12000)}
+ if(k==='fall'){if(CGM){CGM.mode='quiet';CGM.tc.calla()}const t0=AC.currentTime,n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*1.4,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*Math.exp(-i/(AC.sampleRate*.5));n.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(900,t0);f.frequency.exponentialRampToValueAtTime(300,t0+1.2);const g=AC.createGain();g.gain.value=.35;n.connect(f).connect(g).connect(master);n.start(t0)}}
 function ovacio(q){try{clapSnd(1.6+q*3.4,.2+.42*q);if(q>.45)setTimeout(()=>clapSnd(2+q*3,.16+.34*q),1500);if(q>.6){hap('good');bravo(q);setTimeout(()=>bravo(q*.8),1300)}if(q>.85)for(let i=0;i<6;i++)setTimeout(()=>buzz(14),i*160)}catch(e){}}
 // un «ooh» de plaça plena: moltes veus suaus a l'hora
 function bravo(q){if(!AC||!soundOn)return;const n=AC.currentTime,g=AC.createGain(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=.7;g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(.05*q,n+.35);g.gain.exponentialRampToValueAtTime(.0008,n+1.7);f.connect(g);g.connect(master);for(let i=0;i<9;i++){const o=AC.createOscillator(),w=130+Math.random()*190;o.type='sawtooth';o.frequency.setValueAtTime(w,n);o.frequency.linearRampToValueAtTime(w*1.22,n+.5);o.frequency.linearRampToValueAtTime(w*.9,n+1.6);const a=AC.createGain();a.gain.value=.12;o.connect(a);a.connect(f);o.start(n+Math.random()*.12);o.stop(n+1.8)}}
@@ -38866,7 +38963,6 @@ const PECES={
  pantalo(){return PECES.carrer().slice(1)},
  // màniga curta (o arremangada), pantaló ample que deixa pujar la cama, i peus de gat
  samarreta(o){const b=body({m:.6,e:.006,kS:.06,t:o&&o.arnes?[[.775,.034],[.90,.031],[.955,.015],[1.0,.013],[1.045,.023],[1.10,.021],[1.2,.012],[1.45,.007],[1.6,.007]]:[[.775,.034],[.95,.030],[1.05,.022],[1.2,.012],[1.45,.007],[1.6,.007]],l:[[.96,.032],[.84,.034],[.08,.03]],b:[[-.05,.008],[.1,.012],[.2,.016],[.575,.018]]});return [{k:0,m:MT.cloth,o:1,h:.0165,bb:[-.01,.82,-.23,.46,1.53,.23],f:(x,y,z)=>smax(smax(cutArm(b(x,y,z),x,y,SB(.265),.004),.86-y,.004),y-1.50-z*.3,.006),fa:(x,y,z)=>{const s=(ABS(x)-SH[0])*AD[0]+(y-SH[1])*AD[1];return MAX(ABS(x)>.2?s-SB(.215):-1,.90-y)}}]},
- samarretaR(o){return PECES.samarreta(o).map(p=>({...p,m:/^cap1/.test(o&&o.rb||'')?MT.rS:MT.rA,q:'smR'}))},
  escalada(){const c=body({m:.2,e:.006,kH:.07,t:[[.775,.016],[1.6,.012]],l:[[.96,.016],[.80,.021],[.66,.022],[.56,.021],[.475,.020],[.40,.022],[.34,.018],[.28,.019],[.22,.023],[.17,.025],[.10,.026],[.08,.026]]});return [{k:0,m:MT.cloth2,h:.0165,bb:[-.01,.08,-.23,.28,1.05,.22],f:(x,y,z)=>smax(smax(c(x,y,z),y-.955,.006),.118-y,.008)}]},
  avantbrac(){const b=body({});return [{k:0,m:MT.skin,h:.0125,bb:[.20,.93,-.09,.62,1.36,.08],f:(x,y,z)=>{const s=(ABS(x)-SH[0])*AD[0]+(y-SH[1])*AD[1];return smax(cutArm(b(x,y,z),x,y,UA+FA+.004,.004),.15-s,.004)}},{k:0,m:MT.skin,h:.0165,bb:[-.01,1.32,-.2,.19,1.55,.2],f:(x,y,z)=>smax(b(x,y,z),MAX(1.36-y,y-1.52,ABS(x)-.155),.004)},{k:0,m:MT.skin,h:.0125,bb:[-.01,.05,-.09,.2,.20,.07],f:(x,y,z)=>smax(b(x,y,z),MAX(y-.17,.07-y),.004)}]},
  gats(){const F=foot({e:-.002,so:.006,al:.098,ce:.005});return [{k:3,m:MT.shoe,h:.0105,bb:[.04,-.02,-.12,.22,.12,.24],f:(x,y,z)=>{const [u,v,w]=fq(x,y,z,.10);return smax(F(x,y+0,z),(ABS(u-.003)-.041+MAX(0,w-.11)*.17),.012)}}]},
@@ -38875,12 +38971,12 @@ const PECES={
  // arnès d'escalar: cinturó, cames i l'anella de davant
  arnes(){const b=body({m:.6,e:.006,kS:.06,t:[[.775,.024],[1.6,.024]],l:[[.96,.036],[.08,.036]]}),c=body({m:.2,e:.006,kH:.03,t:[[.775,.026],[1.6,.026]],l:[[.96,.030],[.80,.040],[.66,.042],[.08,.04]]});return [{k:0,m:MT.glove,h:.0095,bb:[-.01,.93,-.21,.22,1.04,.21],f:(x,y,z)=>smax(b(x,y,z),ABS(y-.982-z*.06)-.024,.008)},{k:0,m:MT.glove,h:.0095,bb:[-.01,.72,-.2,.24,.92,.2],f:(x,y,z)=>{const X=ABS(x);return smax(c(x,y,z),MAX(ABS(y-.782-X*.32+z*.12)-.019,.012-X),.007)}},{k:0,m:MT.glove,h:.0058,bb:[-.01,.86,.08,.03,1.0,.20],f:(x,y,z)=>Math.hypot(Math.hypot(y-.945,(z-.132)*1.5)-.030,x)-.0055}]},
  // cara: barba (completa, curta, llarga, recta, pera), ulleres i pentinats
- barba(o){const f=head({vell:0}),k=o.bd||'',pe=k==='pera',cu=k==='curta',e=cu?.008:.018;return [{k:1,m:MT.barba,lt:100,h:.0078,bb:[-.01,k==='llarga'||k==='recta'?1.35:1.395,-.03,.12,1.64,.165],f:(x,y,z)=>{const X=ABS(x),on=.0022*SIN(X*150+z*70)+.0016*SIN(X*310-y*120);
+ barba(o){const f=head({vell:0}),k=o.bd||'',pe=k==='pera'||k==='recta',cu=k==='curta',e=cu?.008:.018;return [{k:1,m:MT.barba,lt:100,h:.0078,bb:[-.01,k==='llarga'?1.35:1.395,-.03,.12,1.64,.165],f:(x,y,z)=>{const X=ABS(x),on=.0022*SIN(X*150+z*70)+.0016*SIN(X*310-y*120);
   const yu=lp(1.618,1.566,ss(.0,.082,z))+on,w=MIN(yu-y,z+.004+on);// cap endins de la barba, en metres
   let d=f(x,y,z)-(w>0?e*ss(-.004,.016,w):MAX(-.010,w*1.4));
-  if(!cu){let v=pe?ell(X,y,z,[0,1.506,.080],[.022,.036,.030]):smin(ell(X,y,z,[0,1.532,.060],[.081,.050,.058]),ell(X,y,z,[0,1.474,.070],[.064,.058,.050]),.045);if(k==='llarga')v=smin(v,ell(X,y,z,[0,1.425,.070],[.046,.062,.036]),.04);if(k==='recta')v=smax(smin(v,ell(X,y,z,[0,1.440,.064],[.076,.085,.050]),.03),1.418-y+on,.008);v=smax(v,y-yu+.004,.012);d=smin(d,v+.0016*SIN(X*170+z*60),.018)}
+  if(!cu){let v=pe?ell(X,y,z,[0,1.506,.080],[.022,.036,.030]):smin(ell(X,y,z,[0,1.532,.060],[.081,.050,.058]),ell(X,y,z,[0,1.474,.070],[.064,.058,.050]),.045);if(k==='llarga')v=smin(v,ell(X,y,z,[0,1.425,.070],[.046,.062,.036]),.04);if(k==='recta')v=smin(v,ell(X,y,z,[0,1.476,.082],[.020,.048,.020]),.012);v=smax(v,y-yu+.004,.012);d=smin(d,v+.0016*SIN(X*170+z*60),.018)}
   d=smax(d,-ell(X,y,z,[.098,1.615,-.004],[.032,.054,.036]),.008);return pe?smax(d,X-.028,.006):d}}]},
- ulleres(o){const g=o.gl||'rod',R={rod:[.0205,.0205,2],pet:[.0165,.0155,2],gran:[.0255,.0245,2],sq:[.0215,.0165,5],sqg:[.0265,.0215,5],sol:[.0255,.0205,2.6]}[g]||[.0205,.0205,2],zp=x=>.1015-x*x*3.2,rm=[.0028,.0034,.0046,.0058][V.l]||.0028,hm=[.0029,.0030,.0034,.0034][V.l]||.0029,d2=(x,y)=>sec(x-.0335,y-1.6205,R[0],R[0],R[1],R[1],R[2]);const L=[{k:1,m:MT.ulleres,h:hm,bb:[-.01,1.582,-.03,.095,1.660,.118],f:(x,y,z)=>{const X=ABS(x);let d=SQ(d2(X,y)**2+(z-zp(X))**2)-rm;d=MIN(d,cone(X,y,z,[0,1.6275,.1030],[.0335-R[0],1.6245,zp(.012)],rm,rm));const q=.0335+R[0];return MIN(d,cone(X,y,z,[q,1.6260,zp(q)],[.0785,1.6240,.022],rm,rm),cone(X,y,z,[.0785,1.6240,.022],[.0800,1.6140,-.012],rm,rm))}}];if(g==='sol')L.push({k:1,m:MT.vidre,h:.0036,bb:[-.01,1.59,.05,.09,1.655,.118],f:(x,y,z)=>{const X=ABS(x);return smax(d2(X,y),ABS(z-zp(X))-.0046,.002)}});return L},
+ ulleres(o){const g=o.gl||'rod',R={rod:[.0205,.0205,2],pet:[.0165,.0155,2],gran:[.0255,.0245,2],sq:[.0215,.0165,5],sqg:[.0265,.0215,5],sol:[.0255,.0205,2.6]}[g]||[.0205,.0205,2],zp=x=>.1015-x*x*3.2,d2=(x,y)=>sec(x-.0335,y-1.6205,R[0],R[0],R[1],R[1],R[2]);const L=[{k:1,m:MT.ulleres,h:.0036,bb:[-.01,1.585,-.03,.09,1.655,.115],f:(x,y,z)=>{const X=ABS(x);let d=SQ(d2(X,y)**2+(z-zp(X))**2)-.0022;d=MIN(d,cone(X,y,z,[0,1.6275,.1030],[.0335-R[0],1.6245,zp(.012)],.0021,.0021));const q=.0335+R[0];return MIN(d,cone(X,y,z,[q,1.6260,zp(q)],[.0785,1.6240,.022],.0021,.0021),cone(X,y,z,[.0785,1.6240,.022],[.0800,1.6140,-.012],.0021,.0021))}}];if(g==='sol')L.push({k:1,m:MT.vidre,h:.0050,bb:[-.01,1.59,.05,.09,1.65,.115],f:(x,y,z)=>{const X=ABS(x);return smax(d2(X,y),ABS(z-zp(X))-.0034,.002)}});return L},
  tupe(){return [{k:1,m:MT.hair2,h:.0085,bb:[-.01,1.68,-.04,.08,1.80,.13],f:(x,y,z)=>smin(ell(ABS(x),y,z,[0,1.722,.042],[.056,.022,.034]),ell(ABS(x),y,z,[.012,1.740,.006],[.054,.018,.062]),.035)}]},
  monyo(){return [{k:1,m:MT.hair2,h:.0085,bb:[-.01,1.68,-.16,.05,1.79,-.03],f:(x,y,z)=>ell(ABS(x),y,z,[0,1.735,-.092],[.036,.032,.036])}]},
  celles(o){const k=o.bw==='fi'?.6:o.bw==='gros'?1.35:o.bw==='bosc'?2.1:1.6;return [{k:1,m:MT.barba,lt:0,h:.0058,bb:[-.01,1.63,.05,.07,1.69,.115],f:(x,y,z)=>{const X=ABS(x);return smin(cone(X,y,z,[.013,1.6575,.0960],[.033,1.6560,.0920],.0042*k,.0060*k),cone(X,y,z,[.033,1.6560,.0920],[.058,1.6420,.0740],.0060*k,.0030*k),.008)+.0008*SIN(X*560+y*300)}}]},
@@ -38896,12 +38992,6 @@ const PECES={
  // cua (dones), gorra amb visera, bufanda
  cua(){return [{k:1,m:MT.hair2,h:.0085,bb:[-.01,1.44,-.20,.06,1.72,-.04],f:(x,y,z)=>{const X=ABS(x);return smin(ell(X,y,z,[0,1.665,-.122],[.026,.024,.024]),smin(cone(X,y,z,[0,1.655,-.140],[0,1.585,-.158],.018,.024),cone(X,y,z,[0,1.585,-.158],[0,1.490,-.140],.024,.006),.01),.012)}}]},
  mitjana(o){const f=head({vell:0}),ll=o.llarg?1.40:1.488;return [{k:1,m:MT.hair2,h:.0095,bb:[-.01,1.38,-.17,.13,1.70,.05],f:(x,y,z)=>{const X=ABS(x);let d=ell(X,y,z,[0,1.605,-.040],[.098,o.llarg?.20:.125,.092]);d=smax(d,z-.028+ss(1.60,1.50,y)*.02,.010);d=smax(d,ll-y,.012);if(o.casc)d=smax(d,y-1.585,.006);return smax(d,-(f(x,y,z)-.001),.004)}}]},
- cabellera(o){const f=head({vell:0}),L=o.llarg,ll=L?1.375:1.520;return [{k:1,m:MT.hair2,h:.0088,q:'vca'+(L?1:0),bb:[-.01,1.34,-.18,.16,1.70,.13],f:(x,y,z)=>{const X=ABS(x);let d=smin(f(x,y,z)-.024,ell(X,y,z,[0,1.590,-.030],[.112,L?.24:.135,.098]),.012);d=smin(d,L?cone(X,y,z,[.097,1.640,.005],[.108,ll+.02,.060],.024,.026):cone(X,y,z,[.094,1.640,.020],[.094,ll+.02,.030],.024,.022),.014);if(L)d=smin(d,ell(X,y,z,[.092,1.500,-.030],[.036,.165,.078]),.024);d=smax(d,-ell(X,y,z,[0,1.590,.125],[.080,.150,.105]),.010);if(L)d=smax(d,-ell(X,y,z,[0,1.470,.130],[.078,.170,.125]),.010);return smax(d,MAX(ll+.004*SIN(X*160)-y,y-1.690),.010)}}]},
- bigotiV(o){const dr=o.ms==='droop';return [{k:1,m:MT.barba,lt:0,h:.0068,q:'vbg'+(dr?1:0),bb:[-.01,1.48,.04,.12,1.60,.170],f:(x,y,z)=>{const X=ABS(x);return smin(cone(X,y,z,[.010,1.5600,.1190],[.042,1.5500,.1090],.0150,.0165),cone(X,y,z,[.042,1.5500,.1090],dr?[.066,1.5100,.0900]:[.082,1.5360,.0800],.0165,.0075),.010)+.0012*SIN(X*520+y*180)}}]},
- laterals(){return [{k:1,m:MT.hair2,h:.0088,q:'vla',bb:[.05,1.57,-.10,.13,1.70,.05],f:(x,y,z)=>ell(ABS(x),y,z,[.086,1.640,-.022],[.024,.042,.050])+.0025*SIN(y*190+z*120)},{k:1,m:MT.hair2,h:.0095,q:'vlb',bb:[-.01,1.57,-.16,.10,1.70,-.05],f:(x,y,z)=>ell(ABS(x),y,z,[0,1.635,-.075],[.080,.040,.058])}]},
- ulleresCap(){return PECES.ulleres({gl:'sol'}).map(p=>({...p,q:'vuc'+p.m,bb:[-.01,1.66,-.10,.10,1.80,.13],f:(x,y,z)=>{const c=.72,s=.69,Y=y-1.735,Z=z-.058;return p.f(x*.86,1.6205+Y*c-Z*s,.0985+Y*s+Z*c)}}))},
- davantal(){const f=PECES.carrer0()[0].f;return [{k:0,m:MT.rZ,h:.0092,q:'vdv',bb:[-.01,.60,-.01,.19,1.36,.30],f:(x,y,z)=>{const X=ABS(x),e=MAX(0,.95-y),a=(hyp(X/(.190+e*.10),z/(.158+e*.16))-1)*.150,d=y>.93?f(x,y,z)-.0085:MIN(y>.86?f(x,y,z)-.0085:9,a),w=y>1.03?.120-(y-1.03)*.12:.158;return smax(smax(d,MAX(X-w,.64-y,y-1.325),.006),.055-z,.006)}},{k:0,m:MT.rZ,h:.0072,q:'vdt',bb:[.02,1.28,-.02,.12,1.55,.22],f:(x,y,z)=>smax(smax(f(x,y,z)-.0085,ABS(ABS(x)-.078)-.0150,.004),MAX(1.30-y,-.01-z),.004)}]},
- armilla(){const f=PECES.carrer0()[0].f;return [{k:0,m:MT.rZ,h:.0105,q:'var',bb:[-.01,.84,-.25,.24,1.50,.26],f:(x,y,z)=>{const X=ABS(x);return smax(smax(f(x,y,z)-.0095,MAX(.875-y,y-1.455,X-(.215-.050*ss(1.12,1.36,y))),.008),MIN(.040+.045*ss(1.05,1.42,y)-X,z),.007)}}]},
  gorra(){return [{k:1,m:MT.shell,h:.0098,bb:[-.01,1.62,-.13,.11,1.78,.20],f:(x,y,z)=>{const X=ABS(x);let d=ell(X,y,z,[0,1.672,-.014],[.086,.086,.108]);d=smax(d,1.668-y,.006);return smin(d,smax(ell(X,y,z,[0,1.668,.090],[.070,.014,.082]),.05-z,.006),.008)}}]},
  bufanda(){return [{k:0,m:MT.band,h:.012,bb:[-.01,1.40,-.16,.13,1.55,.13],f:(x,y,z)=>{const X=ABS(x),r=Math.hypot(X,(z+.030)*.92)-.078,t=y-1.485+z*.16;return Math.hypot(r,t*.75)-.024+.004*SIN(y*160+X*60)}}]},
  // esquís de salt: 2,42 m i 10,5 cm, espàtula girada amunt, fixació i taló
@@ -39007,15 +39097,14 @@ const ROBH={
  ushanka(o){const O=PECES.orelleres0(o)[0],f=head({vell:0});return [{...O,m:MT.rH,q:'hus',lt:0},{k:1,m:MT.rI,h:.0088,q:'huf',bb:[-.01,1.63,.0,.10,1.76,.16],f:(x,y,z)=>{const X=ABS(x);return smax(smax(f(X,MIN(y,1.70+(y-1.70)*.72),z)-.030+.0045*SIN(X*130+y*70)*SIN(y*120+z*90),MAX(1.668-y,y-1.728),.012),MAX(.01-z,X-.066),.012)}},{k:1,m:MT.rI,h:.0088,q:'huo',bb:[.04,1.52,-.07,.13,1.67,.06],f:(x,y,z)=>smax(f(x,y,z)-.026+.004*SIN(y*130+z*60)*SIN(z*130),MAX(1.548-y,y-1.655,ABS(z+.004)-.038),.012)}]},
  chullo(o){const O=PECES.orelleres0(o)[0];return [{...O,m:MT.rH,lt:0,q:'hch'},{k:1,m:MT.rI,h:.0062,q:'hcb',bb:[-.01,1.40,-.06,.13,1.85,.05],f:(x,y,z)=>{const X=ABS(x);return MIN(hyp(X,y-1.800,z+.018)-.022+.0025*SIN(y*300+X*260),cone(X,y,z,[.086,1.560,-.004],[.092,1.455,.010],.0055,.0050),hyp(X-.092,y-1.442,z-.010)-.0125)}}]},
  barret(o){const st=o.rh==='stetson',pa=o.rh==='palla',al=o.ala??.7,cop=(x,y,z,e)=>{const X=ABS(x);let c=ell(X,y,z,[0,1.690,-.012],[.090+e,.112+e,.110+e]);c=smax(c,MAX(1.672-y,y-(st?1.800:1.785)-e+(.020*Math.exp(-X*X/.0007)+(st?.010:.004)*ss(.02,.09,z))),.016);return c};
-  return [{k:1,m:MT.rH,h:.0084,q:'hb'+o.rh,bb:[-.01,1.60,-.24,.21,1.84,.22],f:(x,y,z)=>{const X=ABS(x),r=pa?.182:.166,up=1.674+al*X*X*(st?1.5:1.1)-z*z*(st?.80:.45),b=smax(sec(X,z+.010,r,r,r+.018,r+.018,2),ABS(y-up)/Math.sqrt(1+4*(al*al*X*X*(st?3.6:1.2)+z*z*(st?.30:.10)))-.0088,.007);return smin(cop(x,y,z,0),b,.009)}},
+  return [{k:1,m:MT.rH,h:.0084,q:'hb'+o.rh,bb:[-.01,1.60,-.24,.21,1.84,.22],f:(x,y,z)=>{const X=ABS(x),r=pa?.182:.166,up=1.674+al*X*X*(st?1.9:1.1)-z*z*(st?.55:.32),b=smax(sec(X,z+.010,r,r,r+.018,r+.018,2),ABS(y-up)/Math.sqrt(1+4*(al*al*X*X*(st?3.6:1.2)+z*z*(st?.30:.10)))-.0088,.007);return smin(cop(x,y,z,0),b,.009)}},
    {k:1,m:MT.rI,h:.0078,q:'hbc'+o.rh,bb:[-.01,1.66,-.15,.12,1.73,.13],f:(x,y,z)=>smax(cop(x,y,z,.0042),ABS(y-1.694)-.011,.004)}]},
  barretina(){const L=PECES.llana0({pompo:0})[0];return [{...L,m:MT.rH,lt:0,asy:1,q:'hbt',bb:[-.15,1.59,-.15,.19,1.88,.13],f:(x,y,z)=>smin(smin(L.f(x,y,z),cone(x,y,z,[.010,1.775,-.012],[.100,1.785,.006],.056,.040),.035),cone(x,y,z,[.100,1.785,.006],[.142,1.690,.024],.040,.022),.022)},{k:1,m:MT.rI,h:.0085,q:'hbv',bb:[-.01,1.61,-.15,.12,1.73,.13],f:(x,y,z)=>smax(L.f(x,y,z)-.0052,ABS(y-1.676+ss(.03,-.04,z)*.022)-.019,.006)}]},
- turbant(){return [{k:1,m:MT.rH,h:.0082,q:'htu',bb:[-.01,1.60,-.18,.15,1.83,.15],f:(x,y,z)=>{const X=ABS(x),v=.0050*SIN((y-z*.30)*190+X*30);let d=smax(ell(X,y,z,[0,1.704,-.014],[.108,.070,.126]),1.650-y-z*.16,.014)-v*.8;return smin(d,ell(X,y,z,[0,1.760,-.020],[.066,.036,.078]),.02)}}]},
- llana(){return [{...PECES.llana0({pompo:0})[0],m:MT.rH,lt:0,q:'hll'}]},
+ turbant(){return [{k:1,m:MT.rH,h:.0082,q:'htu',bb:[-.01,1.60,-.18,.15,1.83,.15],f:(x,y,z)=>{const X=ABS(x),v=.0050*SIN((y-z*.30)*190+X*30);let d=smax(ell(X,y,z,[0,1.704,-.014],[.108,.070,.126]),1.650-y-z*.16,.014)-v*.8;return smin(d,ell(X,y,z,[0,1.760,-.020],[.066,.036,.078]),.02)}},{k:1,m:MT.rI,h:.0075,q:'htj',bb:[-.01,1.69,.07,.03,1.76,.16],f:(x,y,z)=>ell(ABS(x),y,z,[0,1.722,.112],[.012,.016,.009])}]},
  conic(){const C=PECES.conic0()[0];return [{...C,m:MT.rH,q:'hcn',h:.0082,bb:[-.01,1.61,-.25,.24,1.85,.23],f:(x,y,z)=>{const r=hyp(x,z+.012),d=(r-.215*(1-(y-1.655)/.155))*.585;return smax(ABS(d+.009)-.0105,1.650-y,.006)}}]}};
-const ROBQ={llana:'llana',txapela:'txapela',tam:'tam',pell:'pell',ushanka:'ushanka',trapper:'ushanka',chullo:'chullo',palla:'barret',stetson:'barret',akubra:'barret',barretina:'barretina',turbant:'turbant',turbantb:'turbant',pagri:'turbant',conic:'conic'};
+const ROBQ={txapela:'txapela',tam:'tam',pell:'pell',ushanka:'ushanka',trapper:'ushanka',chullo:'chullo',palla:'barret',stetson:'barret',akubra:'barret',barretina:'barretina',turbant:'turbant',turbantb:'turbant',pagri:'turbant',conic:'conic'};
 {for(const n of ['carrer','llana','orelleres','conic'])PECES[n+'0']=PECES[n];const emb=(n,f)=>{const v=PECES[n];PECES[n]=o=>o&&o.rb&&f(o)||v(o)};emb('carrer',robPeces);emb('sabates',robSabates);emb('mans',robMans);
- for(const n of ['boina','llana','orelleres','barret','barretina','turbant','conic']){const v=PECES[n];PECES[n]=o=>o&&o.rh&&ROBQ[o.rh]?ROBH[ROBQ[o.rh]](o):v(o)}}
+ for(const n of ['boina','orelleres','barret','barretina','turbant','conic']){const v=PECES[n];PECES[n]=o=>o&&o.rh&&ROBQ[o.rh]?ROBH[ROBQ[o.rh]](o):v(o)}}
 {const v=PECES.celles;PECES.celles=o=>{if(!o||!o.som)return v(o);const L=v(o),k=o.bw==='fi'?.6:o.bw==='gros'?1.35:o.bw==='bosc'?2.1:1.6;return [{...L[0],bb:[-.01,1.63,.04,.075,1.70,.12],f:(x,y,z)=>{const X=ABS(x);return smin(cone(X,y,z,[.014,1.6585,.0960],[.036,1.6635,.0915],.0042*k,.0060*k),cone(X,y,z,[.036,1.6625,.0915],[.059,1.6525,.0735],.0060*k,.0030*k),.008)+.0008*SIN(X*560+y*300)}}]}}
 // el gaiato, dret i amb la punta a terra; es dibuixa com una figura a part, a la mà
 PECES.gaiato=o=>{const k=o.rk||'avellana',r=k==='castanyer'?.0145:.0115,H=1.075,tub=(x,y,z)=>cone(x,y,z,[0,.012,0],[0,H,0],r*.82,r)+.0010*SIN(y*37)*SIN(y*11+x*90),ganxo=(x,y,z,R,g)=>{const Y=y-H,Z=z-R;const a=hyp(Y,Z),arc=Y>-.004?hyp(a-R,x)-g:9,p=cone(x,y,z,[0,H,2*R],[0,H-.045,2*R+.012],g,g*.85);return smin(arc,p,.004)};
@@ -39024,20 +39113,20 @@ PECES.gaiato=o=>{const k=o.rk||'avellana',r=k==='castanyer'?.0145:.0115,H=1.075,
  if(k==='banya')return [m(MT.rK,1,tub,[-.03,-.01,-.03,.03,H+.03,.03]),m(MT.rL,2,(x,y,z)=>MIN(ganxo(x,y,z,.052,.0165),cone(x,y,z,[0,H-.03,0],[0,H+.004,0],.0165,.0165)),[-.04,H-.09,-.04,.04,H+.10,.16])];
  return [m(MT.rK,1,(x,y,z)=>{let d=smin(tub(x,y,z),ganxo(x,y,z,.050,r),.004);if(k==='tallat'){const a=Math.atan2(x,z);d+=.0024*ss(.62,.66,y)*ss(.93,.89,y)*SIN(y*150+a*2)}return d},[-.04,-.01,-.04,.04,H+.10,.15])]};
 // colors i dibuix de cada material: [clau de GEAR, material, dibuix 1, material 2, dibuix 2]. b: botons · e: escala
-const DIB={llis:1,pana:2,vellut:3,texa:4,quadre:5,llenyat:6,tarta:7,ratlla:8,punt:9,romb:10,canale:11,pel:12,cuir:13,ponxo:14,chil:15,corda:16,goma:17,fusta:18,palla:19,coixi:20,topos:21,bicolor:22,armilla:23,lli:24,bchul:25,bpom:26,bpell:27,bllan:28,bturb:29};
+const DIB={llis:1,pana:2,vellut:3,texa:4,quadre:5,llenyat:6,tarta:7,ratlla:8,punt:9,romb:10,canale:11,pel:12,cuir:13,ponxo:14,chil:15,corda:16,goma:17,fusta:18,palla:19,coixi:20,topos:21,bicolor:22,armilla:23,lli:24};
 const ROBM={marro:['llis','llis',1],verd:['llis','llis',1],blau:['llis','llis',1],capa:['punt','punt'],samarra:['cuir','pel'],tartan:['tarta','tarta',1],chilaba:['chil','chil'],deel:['llis','llis'],pells:['pel','pel'],quadres:['llenyat','llenyat',1],poncho:['ponxo','ponxo'],drover:['cuir','cuir',1],
  pana:['pana','pana'],vellut:['vellut','vellut'],texans:['texa','texa'],curts:['llis','canale'],munt:['llis','llis'],bomb:['llis','romb'],peto:['texa','texa'],botes:['cuir','canale'],esp:['lli','lli'],mudar:['bicolor','cuir'],neu:['coixi','pel'],catiu:['goma','goma'],escl:['fusta','punt'],
  flan:['quadre','quadre',1],jers:['punt','canale'],coll:['canale','canale'],ratl:['ratlla','llis'],armi:['lli','lli',1],romb:['romb','canale'],buf:['ratlla','ratlla'],moc:['topos','topos'],gua:['canale','canale'],many:['punt','punt'],tir:['llis','llis'],faix:['llis','llis'],sarr:['cuir','cuir']};
 const ROBS={s0:{c:'#d8cdb6',c2:'#a89a80'},p0:{c:'#5a4d40',c2:'#6b5c4c'},c0:{c:'#4b3425'}},ROBX=(m,i)=>TW*4+(i===2?80+m:i===1?60+m:40+m)*4;
 // escriu a la fila de la persona els colors i dibuixos de les peces que porta
-function robFila(look,C,R){R[ROBX(20,2)+1]=look.som?1:0;if(look.dv){let o=ROBX(MT.rZ,0);hex(look.dv,R,o);R[o+3]=1;o=ROBX(MT.rZ,1);hex(fosc(look.dv,.8),R,o);R[o+3]=DIB.lli}if(!look.rb&&!look.rh&&!look.rk)return;const Q=rbLlegeix(look.rb),G=typeof GBY!=='undefined'?GBY:{},sob=o=>{const l=(R[o]*.35+R[o+1]*.5+R[o+2]*.15);for(let i=0;i<3;i++)R[o+i]=(R[o+i]*.70+l*.30)*.80},put=(m,c,c2,pt,b,e)=>{let o=ROBX(m,0);hex(c,R,o);if(m<32&&m>21)sob(o);R[o+3]=e||1;o=ROBX(m,1);hex(c2||c,R,o);if(m<32&&m>21)sob(o);R[o+3]=DIB[pt]||1;R[ROBX(m,2)]=b||0},it=k=>G[k]||{},clar=(h,k)=>fosc(h,k);
+function robFila(look,C,R){R[ROBX(20,2)+1]=look.som?1:0;if(!look.rb&&!look.rh&&!look.rk)return;const Q=rbLlegeix(look.rb),G=typeof GBY!=='undefined'?GBY:{},sob=o=>{const l=(R[o]*.35+R[o+1]*.5+R[o+2]*.15);for(let i=0;i<3;i++)R[o+i]=(R[o+i]*.70+l*.30)*.80},put=(m,c,c2,pt,b,e)=>{let o=ROBX(m,0);hex(c,R,o);if(m<34&&m>21)sob(o);R[o+3]=e||1;o=ROBX(m,1);hex(c2||c,R,o);if(m<34&&m>21)sob(o);R[o+3]=DIB[pt]||1;R[ROBX(m,2)]=b||0},it=k=>G[k]||{},clar=(h,k)=>fosc(h,k);
  if(look.rb){const a=Q.a&&Q.a!=='cap1'?Q.a:'marro',A=it(a),M=ROBM[a]||ROBM.marro,s2=A.s||A.c2||clar(C.cloth,.72);put(MT.rA,C.cloth,s2,M[0],M[2]);put(MT.rB,/^(samarra|pells)$/.test(a)?A.c2||'#efe7d6':a==='deel'?A.s:a==='drover'?clar(C.cloth,.62):clar(C.cloth,.86),s2,M[1]);
   const sv=(k,d,m1,m2)=>{const I=k?it(k):d,N=ROBM[k]||['llis','llis'];put(m1,I.c||d.c,I.c2,N[0],N[2]);if(m2!=null)put(m2,I.c3||I.c2||I.c||d.c,I.c4||I.c,N[1])};
   sv(Q.s,ROBS.s0,MT.rS,MT.rT);if(!Q.s)R[ROBX(MT.rS,2)]=1;if(Q.s==='armi'){const I=it('armi');put(MT.rS,I.c2,'#b8ab94','lli',1);put(MT.rT,I.c2,I.c2,'lli')}
   sv(Q.p,ROBS.p0,MT.rP,MT.rQ);if(!Q.p){const o=ROBX(MT.rP,0);hex(C.cloth2,R,o)}
   sv(Q.c,ROBS.c0,MT.rC,MT.rD);if(Q.k)sv(Q.k,ROBS.c0,MT.rX);if(Q.m)sv(Q.m,ROBS.c0,MT.rY);
   if(Q.t){const I=it(Q.t);put(MT.rZ,I.c,I.c2,(ROBM[Q.t]||[])[0]);if(Q.t==='sarr'){put(MT.rW,I.c2,I.c,'cuir')}}if(Q.s==='armi'){const I=it('armi');if(Q.t!=='sarr')put(MT.rW,I.c,I.c3,'armilla')}}
- if(look.rh){const H=it(look.rh),c=C.shell,T={txapela:['llis','llis'],tam:['llis','tarta'],pell:['bpell','pel'],ushanka:['cuir','pel'],trapper:['llenyat','pel'],chullo:['bchul','bpom'],llana:['bllan','llis'],palla:['palla','llis'],conic:['palla','llis'],stetson:['llis','llis'],akubra:['llis','llis'],barretina:['punt','punt'],turbant:['bturb','lli'],turbantb:['bturb','lli'],pagri:['bturb','lli']}[look.rh]||['llis','llis'],P=look.rh==='pell',c2={tam:'#c0392b',pell:c,ushanka:clar(c,1.18),trapper:'#c9b49a',chullo:'#f2c14e',palla:'#a8352b',barretina:'#241c1c',stetson:'#2a1d12',akubra:'#2a1d12',turbant:'#d9b24a',turbantb:'#2f8a8a',pagri:'#c0392b'}[look.rh]||c;put(MT.rH,P?'#b8322a':/^(stetson|akubra)$/.test(look.rh)?clar(c,.84):c,clar(c,look.rh==='llana'?.86:.62),T[0]);put(MT.rI,c2,look.rh==='tam'?c:clar(c2,.8),T[1])}
+ if(look.rh){const H=it(look.rh),c=C.shell,T={txapela:['llis','llis'],tam:['llis','tarta'],pell:['cuir','pel'],ushanka:['cuir','pel'],trapper:['llenyat','pel'],chullo:['romb','punt'],palla:['palla','llis'],conic:['palla','llis'],stetson:['llis','cuir'],akubra:['cuir','cuir'],barretina:['punt','punt'],turbant:['lli','goma'],turbantb:['lli','goma'],pagri:['lli','goma']}[look.rh]||['llis','llis'],c2={tam:'#b3302a',pell:'#c9b496',ushanka:'#a8957c',trapper:'#efe6d6',chullo:'#f2d27a',palla:'#8a2f2a',barretina:'#1f1b1c',stetson:'#3a2618',akubra:'#4a3020',turbant:'#d9b24a',turbantb:'#2f8a8a',pagri:'#c0392b'}[look.rh]||c;put(MT.rH,c,clar(c,.62),T[0]);put(MT.rI,c2,look.rh==='tam'?c:clar(c2,.8),T[1])}
  if(look.rk){const K=it(look.rk),c=K.c||'#8a6a42';put(MT.rK,c,clar(c,.6),'fusta');put(MT.rL,look.rk==='ferro'?'#aeb4ba':'#d9c9a4',look.rk==='ferro'?'#7b8288':'#9a835c',look.rk==='ferro'?'goma':'cuir')}}
 // memòria de l'emprovador: cada peça es calcula un sol cop mentre la botiga és oberta
 let RMEM=null;const roba={mem(on){if(on){if(!RMEM)RMEM={g:new Map(),v:new Map(),k:new Set()}}else if(RMEM){for(const k of RMEM.k)MEM.delete(k);RMEM=null}},guarda(l,lod){if(RMEM)RMEM.k.delete(clau(l,lod||0))},apunta(l,lod){const k=clau(l,lod||0);if(RMEM&&!MEM.has(k))RMEM.k.add(k);return k},llegeix:rbLlegeix,te:(l,lod)=>MEM.has(clau(l,lod||0)),ABRI,M:ROBM};
@@ -39212,11 +39301,6 @@ void main(){vec3 N=normalize(vN),V=normalize(uE-vP),R=vR;if(!gl_FrontFacing)N=-N
   else if(pt==6){float s1=step(.5,fract(an*floor(L0*9.))),s2=step(.5,fract(v*9.));A=mix(A,A2,(s1+s2)*.5);A*=.94+.12*sin((u-v)*700.)*gq;}
   else if(pt==7){float a1=fract(an*floor(L0*8.)),a2=fract(v*8.),q1=abs(a1-.5),q2=abs(a2-.5);vec3 Bl=vec3(.018,.030,.075);A=mix(A,Bl,.62*(1.-aa(.17,q1)));A=mix(A,Bl,.62*(1.-aa(.17,q2)));vec3 Y=vec3(.80,.56,.14),Rd=vec3(.42,.035,.03);A=mix(A,Y,.70*(1.-aa(.014,abs(q1-.30))));A=mix(A,Y,.70*(1.-aa(.014,abs(q2-.30))));A=mix(A,Rd,.78*(1.-aa(.020,abs(q1-.44))));A=mix(A,Rd,.78*(1.-aa(.020,abs(q2-.44))));}
   else if(pt==8){float q=abs(fract((vM==28&&R.y<1.40?R.y*1.2:vM==28?an*3.:v)*22.*r1.w)-.5)*2.;A=mix(A,A2,aa(.50,q));}
-  else if(pt==25){float zz=abs(fract(an*12.)-.5)*.034-.0085,y=v+zz;A*=.90+.16*n3;A=mix(A,vec3(.028,.16,.25),1.-aa(.0062,abs(y-1.752)));A=mix(A,vec3(.89,.86,.79),1.-aa(.0062,abs(y-1.722)));A=mix(A,vec3(.89,.53,.076),1.-aa(.0062,abs(y-1.692)));fz=.40;}
-  else if(pt==26){A=mix(A,vec3(.89,.86,.79),step(1.72,R.y));fz=.40;}
-  else if(pt==27){A*=.92+.12*n1;A=mix(A,vec3(.80,.45,.05),(1.-aa(.016,length(vec2(R.x,R.z+.018))))*step(1.70,R.y));fz=.35;}
-  else if(pt==28){float q=an*40.,r=abs(fract(q)-.5)*2.,w=1.-smoothstep(.3,.8,fwidth(q));A*=mix(.95,.84+.20*smoothstep(.0,.6,r),w);b+=r*.0008*w;float y=v+smoothstep(.03,-.04,R.z)*.022;A=mix(A2,A,aa(1.697,y));vec2 z=vec2((fract(an*20.)-.5)*.0315,y-1.714);A=mix(A,vec3(.069,.051,.040),1.-aa(.0066,length(z)));fz=.40;}
-  else if(pt==29){float q=sin((R.y-R.z*.30)*190.+ax*30.);A=mix(A*.62,mix(A,vec3(1.),.10)*1.12,smoothstep(-.7,.7,q));fz=.30;}
   else if(pt==9){float c=an*floor(L0*64.),r=v*78.+abs(fract(c)-.5)*1.3,g=abs(fract(r)-.5)*2.,h=abs(fract(c)-.5)*2.;float w=1.-smoothstep(.3,.9,fwidth(r));A*=mix(.92,.68+.42*smoothstep(.0,.55,g)*smoothstep(.0,.3,h),w);b+=g*.0012*w;
    if(vM==22&&arm<.5&&R.z>0.){float x1=abs(ax-.045)-.0,t1=sin(v*88.),k1=1.-aa(.012,abs(ax-.045-.008*t1)),k2=1.-aa(.012,abs(ax-.045+.008*t1));b+=max(k1,k2)*.0035;A*=.86+.26*max(k1,k2);A*=1.-.35*ln(ax-.074,.003)-.35*ln(ax-.018,.003);}fz=.40;}
   else if(pt==10){float c=an*floor(L0*9.),r=v*7.;vec2 q=abs(fract(vec2(c+r,c-r))-.5);float ck=step(.5,fract(c+r))+step(.5,fract(c-r));float z=mod(ck,2.);float dm=abs(fract(c)-.5)*2.+abs(fract(r)-.5)*2.;A=mix(A,A2,1.-aa(.92,dm));A=mix(A,mix(A2,vec3(.85,.80,.68),.65),.8*(1.-aa(.022,min(abs(fract(c+r+.5)-.5),abs(fract(c-r+.5)-.5)))));A*=.92+.12*n3;fz=.35;}
@@ -39586,7 +39670,7 @@ function lookQuim(kit='carrer'){kit=KITS[kit]||kit;let A={},Y={},G={hat:'boina',
  // l'abric del jugador mana si l'ha triat; el marró de sempre deixa els colors de l'equip
  const cc=Y.cc||A.cloth||(B?B.c:'#5b4636'),col={...base.col,skin:A.skin||'#dda47c',hair,barba,ulleres:A.glasses||Y.gc||'#1f1d22'};const nou=Y.cc||G.coat&&G.coat!=='marro';col.cloth=kit==='carrer'?cc:fosc(cc,1.22);if(kit==='salt'){// vermell de sempre; si el jugador s'ha canviat l'abric, el seu color
   if(!nou)col.cloth='#a23d2f';col.cloth2=nou?fosc(cc,.74):'#6d2430';col.shell=A.hatC||'#2e2925'}if(gorroHat&&hat){col.shell=A.hatC||(H?H.c:'#2e2925');col.gorro=col.shell}
- L={...base,peces:P,calb:hs==='bald'?1:0,bd:bd==='tres'||bd==='cap'?'':bd,ms:ms==='cap'?'':ms,stub:bd==='tres'?.9:0,gl:Y.gl||'',llarg:hs==='long'?1:0,ala:H&&H.k==='stetson'?1.6:.7,ull:Y.iris||A.iris||'#5f8aa6',vell:1,nas:1,pes:.75,cg:1.24,bw:Y.bw||'',col};if(typeof rbOn==='function'&&rbOn()){if(kit==='carrer'){const q=rbLook(G);if(q){L.rb=q;if(L.peces.length&&G.coat==='tartan')L.pes=.75}}if(gorroHat&&hat&&ROBQ[G.hat])L.rh=G.hat;if(kit==='escalada'&&(G.coat==='cap1'&&/^(flan|jers|coll|ratl|romb)$/.test(G.sot)||/^(tartan|quadres)$/.test(G.coat))){L.peces=P.map(n=>n==='samarreta'?'samarretaR':n);L.rb=[G.coat,'','',G.coat==='cap1'?G.sot:'','','',''].join()}}LQ.set(key,L);return L}
+ L={...base,peces:P,calb:hs==='bald'?1:0,bd:bd==='tres'||bd==='cap'?'':bd,ms:ms==='cap'?'':ms,stub:bd==='tres'?.9:0,gl:Y.gl||'',llarg:hs==='long'?1:0,ala:H&&H.k==='stetson'?1.6:.7,ull:Y.iris||A.iris||'#5f8aa6',vell:1,nas:1,pes:.75,cg:1.24,bw:Y.bw||'',col};if(typeof rbOn==='function'&&rbOn()){if(kit==='carrer'){const q=rbLook(G);if(q){L.rb=q;if(L.peces.length&&G.coat==='tartan')L.pes=.75}}if(gorroHat&&hat&&ROBQ[G.hat])L.rh=G.hat}LQ.set(key,L);return L}
 const CARA_=new Set(['cap','celles','clatell','barba','bigoti','ulleres','cabells','cua','monyo','mitjana','tupe','boina','gorra','llana','orelleres','barretina','turbant','conic','barret','bufanda']);
 const fosc=(h,k)=>{const v=parseInt(h.slice(1),16),f=n=>MIN(255,Math.round(n*k)).toString(16).padStart(2,'0');return '#'+f(v>>16)+f(v>>8&255)+f(v&255)};
 // ================= córrer de debò: caminar, trotar, córrer i esprintar surten del mateix cos segons la velocitat (o.v, m/s) =================
@@ -40634,7 +40718,7 @@ const VSA=CAP+`layout(location=0)in vec2 a;uniform mat4 uVP;uniform vec4 uQ;unif
 const FSA=CAP+`in vec2 v;out vec4 o;uniform vec4 uC;uniform float uT;void main(){float a=(1.-v.x*v.x);a*=a;float r=smoothstep(0.,.25,v.y)*smoothstep(1.,.45,v.y);float w=.72+.28*sin(v.y*16.+uT*7.*sign(uC.a));a*=r*w*abs(uC.a);o=vec4(uC.rgb*a,a*.30);}`;
 function engega(cv,o={}){
  const gl=cv.getContext('webgl2',{antialias:o.aa??true,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
- const E=A().engine(gl,{shadow:16,cares:0}),W={gl,E,cv,bad:E.bad,figs:[],t:0,cam:{yaw:.7,pit:.42,d:7,ty:1.6,x:0,z:0},pu:[0,0,0,0],inc:[0,0,0,0],halos:[],arc:null,nt:0};
+ const E=A().engine(gl,{shadow:16}),W={gl,E,cv,bad:E.bad,figs:[],t:0,cam:{yaw:.7,pit:.42,d:7,ty:1.6,x:0,z:0},pu:[0,0,0,0],inc:[0,0,0,0],halos:[],arc:null,nt:0};
  const OM=ombrejadors(gl,W.bad),prog=OM.prog;
  const PR={m:prog(VSM,FSM),c:prog(VSC,FSC),co:prog(VSC,FSO),cv:prog(VSC,FSV),mo:prog(VMO,FMO),mv:prog(VMO,FMV),ms:prog(VMO,FSO),k:prog(VSK,FSK),h:prog(VSH,FSH),a:prog(VSA,FSA)};W.llest=Promise.all([E.OM.llest(),OM.llest()]);
  // ---- les ombres
@@ -40702,23 +40786,131 @@ function engega(cv,o={}){
  W.fi=()=>{W.mort=1;try{E.free()}catch(e){}const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()};
  W.tris=()=>{let n=EST.n/3;for(const q of LLOC)if(MOD[q.m])n+=MOD[q.m].n/3;for(const c of CU)n+=c.n/3*(c.k||0)*2;return Math.round(n)};W.CU=CU;return W}
 return {engega,h3,LLUM}})();
+// ================= EL TOC DE CASTELLS (música tradicional catalana, sense autor). Mòdul sol, sense dependències =================
+// FONTS ESCRITES (la taula per compassos és a taula.md):
+//  [M] melodia: transcripció de l'Escola de Grallers de Molins de Rei (la partitura de l'usuari)
+//  [T] timbal, tempo (negra = 120) i silencis: «Tocs tradicionals», full de timbal i de gralla 1 (blog passagralles)
+//  [S] segona veu i valors dels calderons: Castellers de Sant Feliu de Llobregat, gralles 1 i 2 (negra = 112)
+//  [C] quan entra cada part: manual de grallers i timbalers de la Coordinadora de Colles Castelleres (2023)
+// Cada part es fabrica un sol cop en un AudioBuffer i s'encadena amb l'hora exacta de l'AudioContext: no depèn dels fotogrames.
+// Unitat: la semicorxera. z = silenci. Al timbal, r = redoble d'aquella llargada, > = accent, ' = fluix
+const TOCAST=globalThis.TOCAST_||(globalThis.TOCAST_=(()=>{
+const CFG={bpm:120,rep:0,gr:1,tb:1,v2:1};// rep: 0 = silencis de [T] i [S], curts; 1 = els de [M], llargs, amb el timbal que continua
+const NT={g:67,a:69,b:71,C:72,D:74,E:76,F:77,G:79},SR=32000,CUA=.9;
+const R3="r2 1 1 r2 1 1 2 2 ";
+const P={
+ crida:{a:'G1 G1 G6 D6 E2 F1 E1 D1 C1',b:'G1 G1 G6 D6 E2 F1 E1 D1 C1',t:'z20'},
+ A:{a:'D3 C1 b1 D1 G1 D1 b3 D1 C1 b1 C1 E1 D1 E1 C1 D1 b2 b1 D1 G2 G1 D1',
+    b:'b3 a1 g1 b1 D1 b1 g3 b1 a1 g1 a1 C1 b1 C1 a1 b1 g2 g1 b1 D2 D1 b1',
+    t:"r3 1 >1 1 1 1 r3 1 r2 1 1 r2 1 1 >2 1 1 >2 1 1"},
+ B:{a:'b1 C1 b1 C1 D2 b2 E1 D1 E1 C1 D2 b2 C2 D1 z1 b1 C1 D1 E1 D28 z4 G2 E1 D1 E16 z4 z1 G1 F1 E1',
+    b:'g1 a1 g1 a1 b2 g2 C1 b1 C1 a1 b2 g2 a2 b1 z1 g1 a1 b1 C1 b28 z4 g2 a1 b1 C16 z4 z1 E1 D1 C1',
+    t:"r2 1 1 >3 1 r4 >2 2 2 2 r4 "+R3+R3+"r2 1 1 >4 z4 "+R3+"r2 1 1 r2 1 1 >2 z2"},
+ Bl:{a:'b1 C1 b1 C1 D2 b2 E1 D1 E1 C1 D2 b2 C2 D1 z1 b1 C1 D1 E1 D28 z8 z12 z8 G2 E1 D1 E28 z8 z4 z4 z1 G1 F1 E1',
+    b:'g1 a1 g1 a1 b2 g2 C1 b1 C1 a1 b2 g2 a2 b1 z1 g1 a1 b1 C1 b28 z8 z12 z8 g2 a1 b1 C28 z8 z4 z4 z1 E1 D1 C1',
+    t:"r2 1 1 >3 1 r4 >2 2 2 2 r4 "+R3+R3+R3+R3+"r2 1 1 >4 z4 "+R3+R3+R3+"r2 1 1 r2 1 1 >2 z2"},
+ // el refilet sobre el re, que dura tant com l'enxaneta tarda a alçar la mà: tr0 l'obre i tr1 es repeteix
+ tr0:{a:'D1 E1 D1 E1 '+'D.5 E.5 '.repeat(8),b:'D1 E1 D1 E1 '+'D.5 E.5 '.repeat(8),t:'r12'},
+ tr1:{a:'D.5 E.5 '.repeat(12),b:'D.5 E.5 '.repeat(12),t:'r12'},
+ // la mà amunt: sol, fa, mi; i a tempo, els compassos de la baixada, que es toquen un sol cop
+ D:{a:'G4 F4 E4 D2 E1 F1 G2 F1 E1 D2 E1 F1 E2 D1 C1 b1 C1 D1 E1 D3 b1 E1 D1 E1 G1 F1 G1 F1 E1 D1 E1 C1 D1 b1 D1 G1 D1 b3 D1 C1 b1 C1 D1 b2 b1 D1 G2 G1 D1',
+    b:'G4 F4 E4 b2 C1 D1 E2 D1 C1 b2 C1 D1 C2 b1 a1 g1 a1 b1 C1 b3 g1 C1 b1 C1 E1 D1 E1 D1 C1 b1 C1 a1 b1 g1 b1 D1 b1 g3 b1 a1 g1 a1 b1 g2 g1 b1 D2 D1 b1',
+    t:"r12 >2 1 1 >2 1 1 >2 1 1 >2 1 1 r2 1 1 >2 z1 1 1 r3 1 r3 >1 1 1 1 >1 1 1 1 r4 >1 1 1 1 >2 1 1 >2 1 1"},
+ llarga:{a:'g6 a2 b2 C2 D2 G2 F2 E2 D2 F1.33333 E1.33333 D1.33334 F1.33333 E1.33333 D1.33334 E6 b4 C2 D2 E2 E1 E1 E.66667 E.66667 E.66666 E12',t:'r6 z56'},
+ curta:{a:'g6 a2 b1.9 C1.8 D1.7 E1.6 F1.5 G9',t:'r16.5 r2 >2 >2 >3'}};
+for(const k in P)if(!P[k].b)P[k].b=P[k].a;
+const nts=q=>q.trim().split(/\s+/).map(x=>{const m=/^([gabCDEFGz])([\d.]+)$/.exec(x);if(!m)throw Error('toc: '+x);return [m[1]==='z'?0:NT[m[1]],+m[2]]}),
+ cops=q=>q.trim().split(/\s+/).map(x=>{const m=/^([rz>]?)([\d.]+)$/.exec(x);if(!m)throw Error('toc: '+x);return [m[1],+m[2]]}),
+ llarg=q=>q.reduce((s,x)=>s+x[1],0),U=()=>15/CFG.bpm;
+for(const k in P){const p=P[k];p.na=nts(p.a);p.nb=nts(p.b);p.nt=cops(p.t);p.n=llarg(p.na);
+ // on es pot passar a una altra part: a temps, on comença una nota; o a mig d'una nota llarga o d'un silenci, també a temps
+ p.c=[];let t=0;const s=new Set();for(const [n,l] of p.na){s.add(+t.toFixed(3));if(l>=8||!n)for(let i=Math.ceil(t/4)*4;i<t+l;i+=4)s.add(i);t+=l}for(let i=0;i<p.n;i++)if(s.has(i)&&(i%4===0||k==='tr1'&&i%1===0||k==='tr0'&&i>=4))p.c.push(i)}
+// ---------- el timbal: tabal de fusta, amb pell i baquetes. Es fabrica a mà ----------
+let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+function pell(f,d,cl){const n=SR*d*4.5|0,o=new Float32Array(n);let l=0,l2=0;for(let i=0;i<n;i++){const t=i/SR,e=Math.exp(-t/d),w=2*Math.PI*f*(t+.012*(1-Math.exp(-t/.02)));l+=(rn()*2-1-l)*.34;l2+=(l-l2)*.08;const at=Math.min(1,i/40);
+ o[i]=at*(.8*Math.sin(w)*e+.34*Math.sin(w*1.593)*Math.exp(-t/(d*.55))+.20*Math.sin(w*2.136)*Math.exp(-t/(d*.4))+cl*(l-l2)*Math.exp(-t/.016)+cl*.24*(l-l2)*Math.exp(-t/.075))}return o}
+let PL=null;
+function timbal(o,p,u){PL=PL||[pell(118,.095,.75),pell(121,.080,.85),pell(126,.055,.95)];
+ const hit=(t,v,k)=>{const b=PL[k],i0=Math.max(0,(t+(rn()-.5)*.005)*SR|0),n=Math.min(b.length,o.length-i0);v*=.93+rn()*.14;for(let i=0;i<n;i++)o[i0+i]+=b[i]*v};
+ let t=0,m=0;for(const [k,l] of p.nt){if(k==='r'){const n=Math.max(2,Math.round(l*u/.0625)),d=l*u/n,g=l>=6;for(let i=0;i<n;i++)hit(t*u+i*d,i===0?.60:(g?.26+.14*Math.min(1,i/n):.24)*(i%2?.88:1),i===0?1:2)}else if(k!=='z')hit(t*u,k==='>'?.86:Math.abs(t%4)<.01?.60:Math.abs(t%2)<.01?.44:.36,k==='>'?0:1);t+=l}}
+// ---------- la gralla: canya doble, tub cònic. Un sol oscil·lador que lliga les notes, amb llengua, vibrat tardà i un fil d'aire ----------
+function gralla(X,out,q,u,cent,dt,vol,ona,aire){const o=X.createOscillator(),g=X.createGain(),f1=X.createBiquadFilter(),f2=X.createBiquadFilter(),lp=X.createBiquadFilter(),hp=X.createBiquadFilter(),vb=X.createOscillator(),vg=X.createGain();
+ o.setPeriodicWave(ona);o.detune.value=cent;vb.frequency.value=5.1+cent*.03;vb.connect(vg).connect(o.detune);vg.gain.value=0;hp.type='highpass';hp.frequency.value=330;f1.type='peaking';f1.frequency.value=1150;f1.Q.value=1.1;f1.gain.value=5;f2.type='peaking';f2.frequency.value=2500;f2.Q.value=1.3;f2.gain.value=1.5;lp.type='lowpass';lp.frequency.value=3700;lp.Q.value=.4;
+ o.connect(hp).connect(f1).connect(f2).connect(lp).connect(g).connect(out);g.gain.value=0;const an=X.createGain(),af=X.createBiquadFilter();af.type='bandpass';af.frequency.value=2100;af.Q.value=.8;an.gain.value=.030;aire.connect(af).connect(an).connect(g);
+ let t=0,ant=0;for(let i=0;i<q.length;i++){const [n,l]=q[i],a=t*u+dt,d=l*u;if(n){const hz=440*Math.pow(2,(n-69)/12),v=vol*(n>76?.90:n<70?1.06:1)*(l<=1?.93:1),nou=!ant||l>=2||n===ant,ff=Math.min(.012,d*.2);
+   o.frequency.setTargetAtTime(hz,Math.max(0,a-.003),ant?.0045:.001);if(!ant&&i===0)o.frequency.setValueAtTime(hz,0);
+   // l'atac: amb llengua a les notes llargues i a les repetides; lligat a les curtes
+   if(!ant){g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.022)}else{g.gain.setValueAtTime(v*.94,a-ff);g.gain.linearRampToValueAtTime(v*(n===ant?.10:nou?.45:.78),a);g.gain.linearRampToValueAtTime(v,a+Math.min(.020,d*.3))}
+   if(d>.34){g.gain.setTargetAtTime(v*.86,a+.12,.35);vg.gain.setValueAtTime(0,a+.18);vg.gain.linearRampToValueAtTime(11,a+.55);vg.gain.setValueAtTime(11,Math.max(a+.55,a+d-.05));vg.gain.linearRampToValueAtTime(0,Math.max(a+.56,a+d))}
+   // abans d'un silenci o al final, la nota acaba rodona
+   const s=q[i+1];if(!s||!s[0]){g.gain.setTargetAtTime(0,a+d-Math.min(.05,d*.25),.018);ant=0}else ant=n}else ant=0;t+=l}
+ for(const x of [o,vb]){x.start(0);x.stop(t*u+dt+CUA)}}
+// ---------- fabricar les parts, una rere l'altra; la màquina de so ho fa fora del fil de la imatge ----------
+let MEM={},clau='',prom=null;const kk=()=>[CFG.bpm,CFG.rep,CFG.gr,CFG.tb,CFG.v2].join();
+async function fabrica(k){const p=P[k],u=U(),n=Math.ceil((p.n*u+CUA)*SR),OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,X=new OC(1,n,SR),out=X.createGain(),sec=X.createGain(),rv=X.createConvolver(),w=X.createGain();
+ const ir=X.createBuffer(1,SR*.8|0,SR),d=ir.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){y+=(rn()*2-1-y)*.45;d[i]=y*Math.pow(1-i/d.length,3)*(i<SR*.011?0:1)}rv.buffer=ir;w.gain.value=.16;out.connect(sec).connect(X.destination);out.connect(rv).connect(w).connect(X.destination);
+ const tb=X.createBuffer(1,n,SR);timbal(tb.getChannelData(0),p,u);const ts=X.createBufferSource(),tg=X.createGain();ts.buffer=tb;tg.gain.value=.40*CFG.tb;ts.connect(tg).connect(out);ts.start(0);
+ const H=[0,.62,1,.74,.50,.36,.24,.17,.11,.07,.045,.03],ona=X.createPeriodicWave(new Float32Array(H.length),new Float32Array(H)),ab=X.createBuffer(1,SR*2,SR),ad=ab.getChannelData(0);for(let i=0;i<ad.length;i++)ad[i]=rn()*2-1;const as=X.createBufferSource();as.buffer=ab;as.loop=true;as.start(0);
+ gralla(X,out,p.na,u,-3,0,.135*CFG.gr,ona,as);gralla(X,out,p.na,u,4,.009,.090*CFG.gr,ona,as);if(CFG.v2)gralla(X,out,p.nb,u,1,.005,.088*CFG.gr*CFG.v2,ona,as);
+ const b=await new Promise((r,x)=>{X.oncomplete=e=>r(e.renderedBuffer);const q=X.startRendering();if(q&&q.then)q.then(r,x)});return b}
+function prepara(){const c=kk();if(prom&&clau===c)return prom;clau=c;MEM={};const M=MEM;return prom=(async()=>{for(const k of ['crida','A',CFG.rep?'Bl':'B','tr0','tr1','D','curta','llarga']){const b=await fabrica(k);if(clau!==c)return;M[k]=b;for(const s of VIU)s.tick();await new Promise(r=>setTimeout(r,0))}})().catch(e=>{prom=null;clau='';throw e})}
+// ---------- la cadena: sempre hi ha música encarregada per endavant ----------
+const VIU=new Set(),MARGE=16;
+function nou(ac,dest){const g=ac.createGain();g.connect(dest);let Q=[],nt=0,seg=null,md='',vol=null;
+ const B=()=>CFG.rep?'Bl':'B',ara=()=>ac.currentTime,u=()=>U();
+ function posa(k,t,d=0){const b=MEM[k];if(!b)return false;const s=ac.createBufferSource(),q=ac.createGain();s.buffer=b;s.connect(q).connect(g);const w=ara();if(t>=w)s.start(t,d);else s.start(w,w-t+d);t-=d;const o={k,t,f:t+P[k].n*u(),s,q};s.onended=()=>{try{q.disconnect()}catch(e){}Q=Q.filter(x=>x!==o)};Q.push(o);nt=o.f;return true}
+ // talla-ho tot a l'hora t: el que havia de sonar després s'anul·la, i el que sona acaba sense petar
+ function talla(t,r=.012){const w=ara();for(const o of Q)try{if(o.t>=t-1e-4)o.s.stop(),o.q.disconnect();else if(o.f>t-1e-4||r>.02){o.q.gain.cancelScheduledValues(w);o.q.gain.setValueAtTime(1,Math.max(w,t-r));o.q.gain.linearRampToValueAtTime(0,Math.max(w+.004,t+.004));o.s.stop(Math.max(w,t)+.03)}}catch(e){}Q=Q.filter(o=>o.t<t-1e-4)}
+ // el primer temps musical on es pot canviar de part
+ function temps(d=.05){const w=ara()+d;let m=Infinity;for(const o of Q){if(o.f<w)continue;for(const c of P[o.k].c){const x=o.t+c*u();if(x>=w){m=Math.min(m,x);break}}m=Math.min(m,Math.max(w,o.f))}return m===Infinity?w:m}
+ const seguent=()=>{const k=seg[0];if(seg.length>1)seg=seg.slice(1);return k};
+ // seg: el que ve ara. L'últim element pot ser un bucle ('*AB', '*BA', '*tr') o '.' (s'acaba)
+ function tick(){if(!seg||!md)return;if(ac.state==='closed')return;if(nt<ara()+.02)nt=ara()+.08;let n=0;
+  while(seg&&nt<ara()+MARGE&&n++<40){let k=seg[0];if(k==='.'){seg=null;md=md==='fi'?'fi':'';break}
+   if(k==='*A'){k='A';if(!posa(k,nt))break;seg=['*B'];continue}if(k==='*B'){k=B();if(!posa(k,nt))break;seg=['*A'];continue}if(k==='*tr'){if(!posa('tr1',nt))break;continue}
+   if(!posa(k,nt))break;seg.shift()}}
+ function va(m,s,t){md=m;seg=s;if(t!=null)nt=t;prepara();tick()}
+ const S={
+  entra(){if(md==='puja'||md==='tr')return;talla(ara(),.03);va('puja',['crida','A','*B'],ara()+.06)},
+  refilet(){if(md!=='puja'||!MEM.tr0)return;const t=temps();talla(t);S.tT=t;va('tr',['tr0','*tr'],t)},
+  enrere(){if(md!=='tr')return;const t=temps();talla(t);va('puja',['*A'],t)},
+  corona(){if(md==='baixa')return;let t;if(md==='tr'){t=Math.max(temps(.03),S.tT+4*u())}else{const e=temps();talla(e);va('tr',['tr0','*tr'],e);S.tT=e;t=e+4*u()}talla(t);va('baixa',['D','*B'],t);S.tS=t;return t},
+  sortida(q){if(!md||md==='fi')return;const t=temps();talla(t);va('fi',[q||'curta','.'],t);S.tF=t;return t},
+  // el joc pot tancar l'AudioContext i fer-ne un altre a mig toc: desa on era, i el nou continua des de l'últim temps
+  desa(){if(!md)return null;const w=ara(),L=Q.filter(o=>o.f>w).sort((a,b)=>a.t-b.t);if(!L.length&&!seg)return null;const o=L[0],n=o?Math.max(0,(w-o.t)/u()):0;return {md,L:L.map(o=>o.k),d:o?Math.max(0,...P[o.k].c.filter(c=>c<=n)):0,seg:seg&&seg.slice()}},
+  repren(r){if(!r)return;S.calla();md=r.md;seg=r.seg&&r.seg.slice();nt=ara()+.08;S.tT=nt;r.L.forEach((k,i)=>posa(k,nt,i?0:r.d*u()));tick()},
+  calla(){talla(ara(),.05);md='';seg=null},
+  fi(){S.calla();VIU.delete(S);clearInterval(vol);setTimeout(()=>{try{g.disconnect()}catch(e){}},300)},
+  tick,get mode(){return md},get sona(){const w=ara(),o=Q.find(o=>o.t<=w&&o.f>w);return o?o.k:null},get cua(){return nt-ara()},Q:()=>Q.map(o=>[o.k,o.t,o.f]),g};
+ // la cadena s'omple amb un rellotge propi, i cada vegada que el joc en demana. Amb 16 s encarregats, cap estrebada no s'hi nota
+ vol=setInterval(tick,400);VIU.add(S);return S}
+// la sortida que toca: curta fins als castells de 7; llarga als de 8 amunt, a la torre de 7 i als pilars de 6 amunt [C, i Baròmetre Casteller]
+const gros=(pis,w)=>pis>=8||w===2&&pis>=7||w===1&&pis>=6;
+// el pis que fa començar el toc: terços (2, comptant des de zero) fins als de 7; quarts als de 8, a la torre de 7 i al pilar de 6; quints als de 9 i a la torre de 8; sisens als de 10 i a la torre de 9 [C]
+const entrada=(pis,w)=>Math.max(2,Math.min(5,pis-5+(w===1?2:w===2?1:0)));
+const adm=A=>{const G='Castells: el toc';A('toc.bpm',G,'Tempo (negra per minut)',()=>[CFG,'bpm'],96,132,1,'120 segons la partitura de timbal; 112 segons Sant Feliu');A('toc.rep',G,'Silencis llargs de la partitura de Molins de Rei',()=>[CFG,'rep'],0,1,1,'0 = curts, com a les altres dues fonts');A('toc.gr',G,'Gralles: volum',()=>[CFG,'gr'],0,2,.05,'1 = el normal');A('toc.tb',G,'Timbal: volum',()=>[CFG,'tb'],0,2,.05,'1 = el normal');A('toc.v2',G,'Segona veu',()=>[CFG,'v2'],0,1.5,.05,'0 = una veu sola')};
+return {CFG,P,U,prepara,nou,gros,entrada,adm,MEM:()=>MEM}})());
+// ================= FI DEL TOC DE CASTELLS =================
 // ---------- el so: gralles amb el toc de castells de sempre (tradicional), timbal, la plaça que calla i que esclata ----------
-const SOC=(()=>{let AC=null,out=null,mus=null,amb=null,ag=null,M=null,on=1,mo=1,ti=0;
-const NT={g:67,a:69,b:71,C:72,D:74,E:76,F:77,G:79},seq=q=>q.split(' ').map(x=>{const m=/^([gabCDEFGz])([\d.]+)(\*?)$/.exec(x);return [m[1]==='z'?0:NT[m[1]],+m[2]*(m[3]?1.9:1)]});
-const A='D3 C1 b1 D1 G1 D1 b3 D1 C1 b1 C1 E1 D1 E1 C1 D1 b2 b1 D1 G2 G1 D1',B='b1 C1 b1 C1 D2 b2 E1 D1 E1 C1 D2 b2 C2 D1 z1 b1 C1 D1 E1 D28 z8 z12 z8 G2 E1 D1 E28 z8 z9 G1 F1 E1',D='D2 E1 F1 G2 F1 E1 D2 E1 F1 E2 D1 C1 b1 C1 D1 E1 D3 b1 E1 D1 E1 G1 F1 G1 F1 E1 D1 E1 C1 D1 b1 D1 G1 D1 b3 D1 C1 b1 C1 D1 b2 b1 D1 G2 G1 D1';
-const TOC={crida:seq('G1 G1 G2* D1* E1* F1 E1 D1 C1'),up:seq(A+' '+B),down:seq(D+' '+B),fi:seq('g4* a1.8 b1.7 C1.5 D1.4 E1.3 F1.2 G8*')},U=.148;
-function obre(ctx,dest){if(AC)return;try{AC=ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}out=AC.createGain();out.gain.value=.8;out.connect(dest||AC.destination);mus=AC.createGain();mus.gain.value=mo;const rv=AC.createConvolver(),n=AC.sampleRate*1.3|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}rv.buffer=b;const w=AC.createGain();w.gain.value=.22;mus.connect(out);mus.connect(rv);rv.connect(w).connect(out);
+const SOC=(()=>{let AC=null,out=null,mus=null,amb=null,ag=null,TC=null,on=1,mo=1,ti=0;/*TOC3*/
+// la música: TOCAST (toc.js). Si el joc dona o.mus, el botó de silenciar és el mateix que als altres minijocs
+const MJ=()=>{const J=C3.J;return J&&J.o&&J.o.mus||null};
+function obre(ctx,dest){if(TC)return;TOCAST.prepara();if(AC){connecta();return}try{AC=ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}out=AC.createGain();out.gain.value=.8;out.connect(dest||AC.destination);mus=AC.createGain();mus.gain.value=mo;const rv=AC.createConvolver(),n=AC.sampleRate*1.3|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}rv.buffer=b;const w=AC.createGain();w.gain.value=.22;mus.connect(out);mus.connect(rv);rv.connect(w).connect(out);
  // la plaça: un murmuri que baixa quan el castell puja
- const nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);let x=0,y=0;for(let i=0;i<d.length;i++){x+=(Math.random()*2-1-x)*.12;y+=(x-y)*.35;d[i]=(x-y*.6)*(.7+.3*Math.sin(i/AC.sampleRate*Math.PI*2*.5))}const s=AC.createBufferSource();s.buffer=nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=.7;ag=AC.createGain();ag.gain.value=0;s.connect(f).connect(ag).connect(out);s.start()}
-function gr(t0,midi,dur,v,o){const f=440*Math.pow(2,(midi-69)/12),a=AC.createOscillator(),b=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),bp=AC.createBiquadFilter(),hp=AC.createBiquadFilter(),g=AC.createGain(),m2=AC.createGain();a.type='sawtooth';b.type='square';a.frequency.value=f;b.frequency.value=f*1.003;l.frequency.value=5.6;lg.gain.value=f*.006;l.connect(lg);lg.connect(a.frequency);lg.connect(b.frequency);bp.type='bandpass';bp.frequency.value=Math.min(3800,f*2.4);bp.Q.value=1.3;hp.type='highpass';hp.frequency.value=420;m2.gain.value=.35;a.connect(bp);b.connect(m2).connect(bp);bp.connect(hp).connect(g);g.connect(o);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.025);g.gain.setValueAtTime(v*.85,t0+dur*.8);g.gain.linearRampToValueAtTime(0,t0+dur);for(const x of [a,b,l]){x.start(t0);x.stop(t0+dur+.05)}}
-function tim(t0,v,o){const s=AC.createOscillator(),g=AC.createGain();s.frequency.setValueAtTime(128,t0);s.frequency.exponentialRampToValueAtTime(62,t0+.16);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.24);s.connect(g).connect(o);s.start(t0);s.stop(t0+.26);sor(t0,.05,v*.5,2200,o)}
+ const nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);let x=0,y=0;for(let i=0;i<d.length;i++){x+=(Math.random()*2-1-x)*.12;y+=(x-y)*.35;d[i]=(x-y*.6)*(.7+.3*Math.sin(i/AC.sampleRate*Math.PI*2*.5))}const s=AC.createBufferSource();s.buffer=nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=.7;ag=AC.createGain();ag.gain.value=0;s.connect(f).connect(ag).connect(out);s.start();connecta();
+ // amb la màquina de so pròpia, en segon pla calla i en tornar reprèn on era
+ if(!ctx&&!amb){amb=1;document.addEventListener('visibilitychange',()=>{if(AC&&AC.state!=='closed')document.hidden?AC.suspend():AC.resume()})}}
+function connecta(){const q=MJ();TC=TOCAST.nou(AC,q&&q.d?q.d():mus)}
 function sor(t0,d,v,fr,o,q=.8,ty='bandpass'){const n=AC.sampleRate*d|0,b=AC.createBuffer(1,Math.max(1,n),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type=ty;f.frequency.value=fr;f.Q.value=q;const g=AC.createGain();g.gain.value=v;s.connect(f).connect(g).connect(o||out);s.start(t0)}
-// la melodia segueix el castell: crida i A, B mentre puja; a l'aleta canvia a la baixada; calla de cop si cau
-function toca(m){if(!AC||!on)return;if(m===(M&&M.m))return;if(M&&M.g){const g=M.g;g.gain.setTargetAtTime(0,AC.currentTime,m?.05:.03);setTimeout(()=>g.disconnect(),600)}M=null;if(!m)return;const g=AC.createGain();g.gain.value=1;g.connect(mus);M={m,g,q:(m==='up'?TOC.crida.concat(TOC.up):TOC[m]).slice(),nt:AC.currentTime+.08,k:0,h:[]}}
-// el joc pot tancar el context i fer-ne un de nou (en tornar a l'app): es recorda la melodia amb les notes que encara no havien sonat, i es reprèn allà mateix
-function mem(){if(!M)return null;const t=AC.currentTime,p=M.h.filter(q=>q[0]>=t-.02),r={m:M.m,q:p.map(q=>q[1]).concat(M.q),k:p.length?p[0][2]:M.k};M=null;return r}
-function repren(r){toca(r.m);if(M){M.q=r.q;M.k=r.k}}
-function tick(dt,o){if(!AC)return;ag.gain.setTargetAtTime(on?o.amb:0,AC.currentTime,.5);if(M&&on){if(M.nt<AC.currentTime)M.nt=AC.currentTime+.03;while(M&&M.nt<AC.currentTime+.4){if(!M.q.length){if(M.m==='fi'){M=null;break}M.q=TOC[M.m].slice()}const it=M.q.shift(),[n,l]=it,d=l*U;M.h=M.h.filter(q=>q[0]>AC.currentTime-.5);M.h.push([M.nt,it,M.k]);if(n){gr(M.nt,n,d*(l>3?.96:.9),.20,M.g);gr(M.nt+.011,n+.055,d*.9,.12,M.g)}for(let k=0;k<l;k+=2)if(l<6||k<8){M.k++;tim(M.nt+k*U,(M.k%2?.17:.10)*(1+o.ris*.6),M.g)}M.nt+=d}}
+// la melodia segueix el castell. «up» arriba al pis que mana el manual de la Coordinadora (joc.js, entra)
+function toca(m){if(!TC||!on)return;if(!m){TC.calla();return}const E=C3.J&&C3.J.E;if(m==='up')TC.entra();else if(m==='down')TC.corona();else if(m==='fi'){const d=E&&E.fi==='d';TC.sortida(d&&TOCAST.gros(E.c.pis,E.c.w)?'llarga':'curta')}}
+// el joc refà el context de so a mig castell (canvia, més avall): es desa on era i continua
+function mem(){if(!TC)return null;const r=TC.desa();TC.fi();TC=null;return r}
+function repren(r){if(TC)TC.repren(r)}
+function segueix(){const J=C3.J,E=J&&J.fase==='puja'&&J.E;if(!E||E.fi)return;const n=E.L.length-1;let f=-1,u=0;for(const q of E.cl)if(q.dir>0&&q.s.f>=f){f=q.s.f;u=q.u}
+ // l'enxaneta posa el peu als dosos: refilet. Si es fa enrere, torna la melodia, sense aleta
+ if(!E.top){if(!E.baixa&&f===n&&u>.72)TC.refilet();else if(E.baixa)TC.enrere()}}
+function tick(dt,o){if(!AC)return;ag.gain.setTargetAtTime(on?o.amb:0,AC.currentTime,.5);if(TC&&on){segueix();TC.tick()}
  // el batec quan el castell tremola
  ti-=dt;if(on&&o.ris>.42&&ti<=0){ti=lp_(.95,.42,Math.min(1,(o.ris-.42)/.5));const t=AC.currentTime;pols(t,.22*o.ris);pols(t+.14,.14*o.ris)}}
 const lp_=(a,b,k)=>a+(b-a)*k,pols=(t,v)=>{const s=AC.createOscillator(),g=AC.createGain();s.frequency.setValueAtTime(74,t);s.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.17);s.connect(g).connect(out);s.start(t);s.stop(t+.2)};
@@ -40729,7 +40921,7 @@ const F={prem(v=1){sor(AC.currentTime,.16,.16*v,340,null,.9);veu(118,480,900,.20
 const fx=(k,...a)=>{if(AC&&on&&AC.state==='running')try{F[k](...a)}catch(e){}};
 // canvi de context: es torna a muntar tot damunt del nou. Sense context del joc, si el nostre s'ha tancat, en fem un altre
 function canvia(ctx,dest){if(!AC||(ctx?ctx===AC:AC.state!=='closed'))return;const r=typeof mem==='function'?mem():null;try{out&&out.disconnect()}catch(e){}AC=null;obre(ctx,dest);if(AC&&r)repren(r)}
-return {canvia,ctx:()=>AC,mel:()=>M&&{m:M.m,q:M.q.length,k:M.k},obre,toca,tick,fx,musica(v){if(v!=null){mo=v?1:0;if(mus)mus.gain.setTargetAtTime(mo,AC.currentTime,.1)}return mo},viu(){if(AC&&AC.state!=='running'&&AC.state!=='closed'){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}},fi(){toca(null);if(ag)ag.gain.setTargetAtTime(0,AC.currentTime,.1)},t:()=>AC&&AC.state}})();
+return {canvia,ctx:()=>AC,mel:()=>TC&&TC.mode?{m:TC.mode,k:TC.sona,cua:+TC.cua.toFixed(1)}:null,obre,toca,tick,fx,musica(v){const q=MJ();if(q){if(v!=null)q.p(v);return q.v()?1:0}if(v!=null){mo=v?1:0;if(mus)mus.gain.setTargetAtTime(mo,AC.currentTime,.1)}return mo},viu(){if(AC&&AC.state!=='running'&&AC.state!=='closed'){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}},fi(){if(TC){TC.fi();TC=null}if(ag)ag.gain.setTargetAtTime(0,AC.currentTime,.1)},t:()=>AC&&AC.state}})();
 // ================= EL JOC: triar, muntar, pujar i descarregar. Un sol nom cap enfora: CASTELLS3D =================
 const C3=(()=>{
 const {cl,lp,ss,NS}=SIM,TAU=Math.PI*2,PI=Math.PI,SIN=Math.sin,COS=Math.cos,hyp=Math.hypot,MAX=Math.max,MIN=Math.min,h3=MON.h3;
@@ -41106,7 +41298,7 @@ const C3DTX={ca:['Castells en 3D','Munta’l, gira’l i aguanta’l amb la piny
 function c3dHap(p){try{if(CDZ||localStorage.getItem('gos.buzz')==='0')return;const H=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(!H)return;const u=n=>{const q=n<9?H.selectionChanged():H.impact({style:n<20?'LIGHT':n<45?'MEDIUM':'HEAVY'});q&&q.catch&&q.catch(()=>{})};if(!Array.isArray(p))return u(p);let d=0;p.forEach((n,i)=>{if(i%2===0)d?setTimeout(()=>u(n),d):u(n);d+=n})}catch(e){}}
 function c3dObre(){const e=$('cgScr');if(!CG||!e||CASTELLS3D.J)return;initAudio();const me=CG;me.c3=1;let ob=null;const fi=()=>{if(ob){ob.disconnect();ob=null}me.c3=0;if(CG===me&&e.classList.contains('on'))cgMenu()};
  CASTELLS3D.so=()=>[AC,master];/* el joc pot refer el context de so a mitja partida */
- CASTELLS3D.obre({el:e,camisa:cstCol(),lang:LANG,hap:c3dHap,ac:AC,dest:master,onEnd:fi});const q=e.querySelector('.c3');if(q)q.style.zIndex=30;
+ CASTELLS3D.obre({el:e,camisa:cstCol(),lang:LANG,hap:c3dHap,ac:AC,dest:master,mus:{d:cgOut,v:()=>musicOn&&!soMut('cst'),p(v){if(!(musicOn&&soundOn)){toast(t('so.mu.g'),3);return}if(v)delete SOMU.o.cst;else SOMU.o.cst=1;if(!VIS)try{localStorage.setItem('gos.musj',JSON.stringify(SOMU.o))}catch(e){}soTick()}},onEnd:fi});const q=e.querySelector('.c3');if(q)q.style.zIndex=30;
  // si la pantalla dels castells es tanca per un altre camí, el joc en 3D també
  ob=new MutationObserver(()=>{if(!e.classList.contains('on')&&CASTELLS3D.J)CASTELLS3D.tanca()});ob.observe(e,{attributes:true,attributeFilter:['class']})}
 // ================= FI CASTELLS EN 3D =================
@@ -64278,7 +64470,7 @@ function soaTick(){const R=SOAR[SOX.k];if(!SOAV.on||!R){soaStop();return}const n
  if(P.ev)for(let i=0;i<P.ev.length;i++){if(n<SOA.nx[i])continue;const e=P.ev[i],u=soaEv(e[0],e[2]*V*psR(.6,1.15),psR(-.75,.75),e[3],e[4],e[5]*psR(.93,1.07));SOA.nx[i]=n+(u?u+psR(.35,1.65)*60/e[1]:.6)}}
 // ---------- el botó de la nota: calla la música d'aquest joc i prou. Els efectes i l'ambient continuen, i l'interruptor general d'Ajustos continua manant ----------
 // Als jocs que són la música (castells, sardana, havaneres i trepitjar el raïm) no hi és: allà la música marca què has de fer.
-const SOMU={o:{},b:null,q:null},SOMUO={somScr:1,nevScr:1,lliScr:1,fasScr:1,gomScr:1,malScr:1,nfe:1,athScr:1};try{const o=JSON.parse(localStorage.getItem('gos.musj')||'{}');if(o&&typeof o==='object')SOMU.o=o}catch(e){}
+const SOMU={o:{},b:null,q:null},SOMUO={cst:1,somScr:1,nevScr:1,lliScr:1,fasScr:1,gomScr:1,malScr:1,nfe:1,athScr:1};try{const o=JSON.parse(localStorage.getItem('gos.musj')||'{}');if(o&&typeof o==='object')SOMU.o=o}catch(e){}
 function soMuHas(k){const J=SOJ[k];return !!J&&k!=='prova'&&(J.m>0&&J.m<5||!!SOMUO[k])}
 function soMut(k){return !!(SOAV.mut&&SOMU.o[k]&&soMuHas(k))}
 // la música que un joc toca pel camí dels efectes (la fanfara del podi, les cançons del festival) passa per aquí, i així també obeeix
@@ -79516,7 +79708,7 @@ return{tria,nit,text,assaig,fet,sort,treu,G,get on(){return on}}})();
 const AJV={tx_llam:1,tx_mur:1,tx_cami:1,tx_roca:1,tx_esc:1,tx_fusta:1,tx_s_ov:1,tx_s_llit:1,tx_s_vell:1,tx_morter:1,tx_heli:1,tx_neu:1,bon3On:1,bon3Pre:1,bon3Full:1,bon3Gir:1,bon3Vent:1,bon3Omb:1,bon3Llum:1,somNit:.14,somNitMal:.3,somNitMin:5,somNitMax:16,somMal:.12,somMalNeg:.3,somMalMal:.6,gomTemps:84,gomVel:1,gomFam:1,gomDur:1.5,gomCost:1,gomGasta:.09,gomMur:.34,gomPas:1,gomRes:2,fasSens:1,fasRit:1,fasAta:1,fasPen:1,fasCor:1,fasSo:.8,fasRes:1.7,malSens:1,malVel:1,malDif:1,malClava:1.8,malBat:40,malVides:6,malTort:1,malSo:.9,malRes:1.5,av3On:1,av3Vel:1,av3Salt:1,av3Marge:1,av3Gronx:1,av3Aire:1,av3Fre:1,av3Rod:.95,av3FreR:13,av3Xve:1.5,av3Xsa:1.45,av3Xvn:1,av3Xal:1,av3Gir:1,av3Equi:1,av3EqV:1,av3Nus:0,av3Bot:0,av3Toc:.24,av3Bts:0,av3Pfi:1,av3Bre:.8,av3LlS:1,av3Tac:1,av3Temps:1,av3Est:0,av3AiM:.8,av3Vol:1,av3Vib:1,av3Bl:1,av3BlD:1,lliSens:1,lliTomb:58,lliCau:1,lliMus:.9,lliRes:1.55,nevPorta:.42,nevVora:.45,nevSo:.8,nevMus:1,somVores:1,somVel:2.5,somPista:7,somPista2:36,somMarea:95,somVaive:3.4,somSo:.8,somMus:1,saltVent:1,saltTemps:1,saltAjut:1,saltTacte:1,saltLat:30,saltFre:1,saltFreZ:1,saltFreB:2,saltNeuG:1,saltNeuR:1,bkLlR:88,bkLlZ:5,bkLlC:.5,bkLlM:.36,bkLlK:.35,bkLlV:.05,bkTh0:.14,bkTh1:.46,bkThR:.4,bkThE:.02,bkThS:.04,bkThB:.11,bkThK:.55,bkThL:.3,bkThV:.05,saltCau:1,saltFreC:1,saltObert:0,saltPub:1,avtLl0:10,avtLl1:14,avtLl2:18,avtLl3:24,avtDies:3,avtMx:4,avtSens:1,avtMant:2,avtMantD:14,avtDon:10,avtH0:9.5,avtH1:19.5,avtVent:.6,avtDur:1,avtOr0:23.2,avtOr1:32.5,avtOr2:37,avtOr3:54.2,vpMin:7,vpRnd:9,conDia:10,fanK:1,fanMin:24,fanMax:52,fanAsk:4,visDia:600,visConv:60,colSeg:4.6,duIni:.5,duPuja:.045,duBaixa:.03,frCost:700,frObra:3,frDias:1,frColl:2,frMa:4,frBsk:45,hvCost:1400,hvObra:6,hvMant:3,hvVeg:15,exOn:1,exDies:1,ex_par_arrebossat:260,ex_par_pedra:620,ex_par_fusta:540,ex_teulada:680,ex_marcs:120,ex_porticons:160,ex_porta:140,ex_tendal:150,ex_porxo:360,ex_balco:280,ex_flors:60,ex_treu:40,ehOn:1,eh_riu:280,ehD_riu:2,eh_llam:340,ehD_llam:3,eh_cairo:300,ehD_cairo:2,eh_pis:400,ehD_pis:3,eh_llosa:460,ehD_llosa:3,eh_hidra:520,ehD_hidra:3,eh_panot:380,ehD_panot:3,eh_fusta:320,ehD_fusta:2,hvCost2:1200,hvObra2:4,hvCal:8,hvEst:.7,hvFora:1.2,igBot:2.7,igMerc:2.4,igFora:1.6,presOn:1,presBat:75,presMira:8,presRT:1,presViu:1,rkHx:1,rkPat:52,croFi:1,croFiV:1};
 function ajList(){const o=[],A=(id,g,l,f,mn,mx,st,x)=>o.push({id,g,l,f,mn,mx,st,x:x||''}),V=(k,g,l,mn,mx,st,x)=>A(k,g,l,()=>[AJV,k],mn,mx,st,x),nm=k=>t('ord.k.'+k);
  for(const k in ORDT){A('ord.'+k+'.c','Ordenances',nm(k)+': preu',()=>[ORDT[k],'c'],0,6000,10,'×10 monedes de la caixa');if(ORDT[k].d)A('ord.'+k+'.d','Ordenances',nm(k)+': dies d’obra',()=>[ORDT[k],'d'],1,60,1)}
- P3.aj(A);entAJ(A);soAdm(A);soaAdm(A);CICSO.adm(A);PTNG.adm(A);A('cv.on','Cases del poble','Cases variades',()=>[CVV,'on'],0,1,1,'0 = les de sempre; 1 = variades. Qui juga ho pot canviar a Ajustos');A('cv.k','Cases del poble','Quantes en varien',()=>[CVV,'k'],0,1,.05,'0 = cap, 1 = totes');A('cv.llum','Cases del poble','Força de la llum de finestres i lluernes, de nit',()=>[CVV,'llum'],0,1.5,.05);A('cv.fum','Cases del poble','Forns de pa que també fumegen',()=>[CVV,'fum'],0,1,.05,'part de les cases que en tenen');
+ P3.aj(A);entAJ(A);soAdm(A);soaAdm(A);TOCAST.adm(A);CICSO.adm(A);PTNG.adm(A);A('cv.on','Cases del poble','Cases variades',()=>[CVV,'on'],0,1,1,'0 = les de sempre; 1 = variades. Qui juga ho pot canviar a Ajustos');A('cv.k','Cases del poble','Quantes en varien',()=>[CVV,'k'],0,1,.05,'0 = cap, 1 = totes');A('cv.llum','Cases del poble','Força de la llum de finestres i lluernes, de nit',()=>[CVV,'llum'],0,1.5,.05);A('cv.fum','Cases del poble','Forns de pa que també fumegen',()=>[CVV,'fum'],0,1,.05,'part de les cases que en tenen');
  for(const [k,l,a,b,st,x] of [['sol','La verema: segons fins que es pon el sol',30,240,5],['solp','La poda: segons fins que es pon el sol',30,240,5],['dif','Dificultat',.5,1.6,.1,'verds i podrits a la verema; gemmes més juntes a la poda']])A('vj.'+k,'La vinya: verema i poda',l,()=>[VJV,k],a,b,st,x);
  for(const [k,l,a,b,st,x] of [['on','Es pot sacsejar el mòbil',0,1,1,'0 = no; 1 = sí. Qui juga ho pot apagar en començar la partida'],['sen','Sensibilitat',.4,2.5,.1,'més alt = cal sacsejar menys fort'],['pau','Quiet abans que surtin els daus',.12,.8,.02,'segons']])A('dauv.'+k,'Pòquer de daus: sacsejar el mòbil',l,()=>[DAUV,k],a,b,st,x);
 for(const [k,l,a,b,st,x] of [['on','La vista en relleu hi és',0,1,1,'0 = només la de dalt, sense botó'],['def','Vista en obrir (qui no ha triat mai)',0,1,1,'0 = de dalt; 1 = en relleu'],['alt','Càmera: alçada',3,8,.1,'metres'],['enr','Càmera: a quina distància del darrere',3,9,.1,'metres'],['fov','Càmera: obertura',44,70,1,'graus'],['gent','Públic als bancs',0,2,1,'0 = ningú; 2 = tothom'],['fulles','Fulles als arbres',.2,1,.05,'menys = va més lleuger'],['vent','Aire a les fulles',0,3,.1,''],['dret','Tirar dret, amb els genolls poc flexionats',0,1,.05,'0 = ben ajupit'],['omb','Quant enfosqueix una ombra',.2,1,.02,'1 = com abans'],['gra','Gra i petjades del sauló',0,1,1,''],['dp','Definició màxima',1,3,.1,'punts per punt de pantalla']])A('pt3.'+k,'Petanca: vista en relleu',l,()=>[PT3.V,k],a,b,st,x);
