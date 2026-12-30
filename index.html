@@ -20465,11 +20465,12 @@ blOB.unshift(
 // Les banderoles i la senyera són tela del joc (onegen soles) i els llums, els patrons de sempre: aquí hi ha pals, fils, bombetes apagades i ferros.
 {const b8G=(W,i,q)=>{const f=u=>[-W/2+W*u,(q?104:102)-(q?64:52)*u*(1-u),0],P=[[q?'garn_pal':'garf_pal',[-W/2,0,0]],[q?'garn_pal':'garf_pal',[W/2,0,0]]];b2Fil(P,'garf_fil',f,MAX(8,Math.round(W/22)));return [P,f]};
 Object.assign(blLL,{bus_linia:1,bus_fulla:1,tren_pas:1,tren_loco:1});// de nit, els vidres encesos
+// cada cosa que es dibuixa a part ha de tenir el seu nom de model: si dues comparteixen nom, la versió lleugera només en dibuixa una
 blOB.unshift(
- [/^o\|kgrf,(\d+),(\d),([01])$/,m=>{const W=+m[1];if(W>780)return '';const [P,f]=b8G(W,0,0);if(m[3]==='1')for(let k=1;k<18;k++)P.push(['garf_bombeta_'+(k+ +m[2])%6,f(k/18)]);return b2Fon('kgrf',P)}],
+ [/^o\|kgrf,(\d+),(\d),([01])$/,m=>{const W=+m[1];if(W>780)return '';const [P,f]=b8G(W,0,0);if(m[3]==='1')for(let k=1;k<18;k++)P.push(['garf_bombeta_'+(k+ +m[2])%6,f(k/18)]);return b2Fon('kgrf'+m[2],P)}],
  [/^o\|kfpl,(\d+),(\d)$/,m=>{const W=+m[1];if(W>780)return '';const [P,f]=b8G(W,0,1);for(let k=1;k<20;k++)P.push(['garn_bombeta_'+(k+ +m[2])%5,f(k/20)]);return b2Fon('kfpl',P)}],
- [/^o\|ksenb$/,()=>'senyera_barra'],[/^o\|pisfl[012]$/,()=>'banderi_pal'],[/^o\|escpaper$/,()=>'paper_terra'],
- [/^mVg\|(loco|pas|cuba|tolva)$/,m=>'tren_'+m[1]],[/^mVg\|/,()=>'tren_tancat'],[/^mBar$/,()=>'barrera_tren_brac'],[/^mBap$/,()=>'barrera_tren_pal']);
+ [/^o\|ksenb$/,()=>'senyera_barra'],[/^o\|pisfl([012])$/,m=>b2Fon('pisfl'+m[1],[['banderi_pal',[0,0,0]]])],[/^o\|escpaper$/,()=>'paper_terra'],
+ [/^mVg\|(loco|pas|cuba|tolva)$/,m=>'tren_'+m[1]],[/^mVg\|(.+)$/,m=>b2Fon('vg'+m[1].replace(/\W/g,''),[['tren_tancat',[0,0,0]]])],[/^mBar$/,()=>'barrera_tren_brac'],[/^mBap$/,()=>'barrera_tren_pal']);
 // el braç de la barrera puja quan no ve el tren: l'angle ja el diu el joc, però no arribava al dibuix
 {const f0=flPuja;flPuja=(c,k)=>{if(c&&c===OBJ.mBar&&blOn&&S.m){const l=c.L,A=l.a||l,Q=mCels.filter(q=>q[0]==='mBar');for(let i=0;i<Q.length&&i*8+7<(l.n==null?A.length:l.n);i++){A[i*8+5]=-(Q[i][6]||0);A[i*8+7]=1}l.d=1}return f0(c,k)}}
 // el bus: V.d diu quant és oberta la porta, i B.sd a quina banda. En dibuix de dalt fa x 1,2: el model ja és a mida
@@ -22597,7 +22598,7 @@ S.kElec=(id,x,y)=>kOb('kelec,'+id,x+32,y+30,0,0,1,60);
 // el dia d'eleccions, el rètol del col·legi al costat de la porta; i, a la moció, el drap del balcó i el confeti que cau
 S.kElD=()=>{if(UPFX)kEstre();const A=VZ.ajunt;if(!A)return;const M1=MAN;if(M1&&M1.k==='cen'){if(!M1.dwn&&!M1.an){const cy=(A[1]+A[3])/2,D=A[3]-A[1];kOb('kjmv,'+((T*4|0)%6),(A[0]+A[2])/2,cy+D*.43+15.6,0,0,1,60)}
   if((M1.t-(M1.s0||0))<=30)for(const c of M1.conf){c[4]-=.016;if(c[4]>0)continue;const u=-c[4];if(u>7)continue;c[0]+=SIN(T*2+c[2])*.35;const h=74-u*12+SIN(T*3+c[2])*2;if(h>1&&!offP(c[0],c[1],20))kOb('kpap,'+c[3],c[0],c[1],T*2+c[2],h,1,8)}}
- if(!elDayOn())return;const h=gHour();if(h<8.5||h>=20.5)return;const s=t('el.sign');kOb(['kret','ele',MAX(66,Math.round(s.length*4.7+16)),s].join(),A[2]-56,A[3]+40,0,0,1,60)};
+ if(!elDayOn())return;const h=gHour();if(h<8.5||h>=20.5)return;const s=t('el.sign');kOb(['kret','ele',MAX(66,Math.round(s.length*4.7+16)),s].join(),...cartLloc('ele3',A[2]-56,A[3]+40,[-46,-14,46,14],1),0,0,1,60)};
 // la millora que s'estrena: les espurnes s'acosten, i després el cop de llum, la pols i els estels
 function kEstre(){const U=UPFX,n=U.t-U.pum;if(n<0){const k=U.t/U.pum,r=40*(1-k)+8;for(let i=0;i<14;i++){const a=i/14*TAU+U.t*2.4,h=6+26*k+SIN(U.t*7+i)*3;kHa(U.x+COS(a)*r,h,U.y+SIN(a)*r,2.2,2.2,1,1,.88,.55,.3+.65*k)}kLl(U.x,U.y,60,.15+.35*k)}
  else if(n<.6){const q=1-n/.6;kHa(U.x,22,U.y,30+n*120,24+n*70,1,1,.86,.55,.5*q);for(let i=0;i<22;i++){const a=i/22*TAU,r=10+n*120;kHa(U.x+COS(a)*r,5,U.y+SIN(a)*r,4,3,1,1,.94,.78,.7*q)}kLl(U.x,U.y,120,.7*q)}
@@ -35121,7 +35122,7 @@ function elVoteMove(n,dt){if(!elVoter(n.id)||n.bye||!elDayOn())return false;cons
  if(n._ev!==gDay()){n._ev=gDay();if(Math.hypot(n.x-tx,n.y-ty)>500){n.x=tx+(k%2?1:-1)*180;n.y=ty+260}}
  const dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);if(d<5){n.g=0;n.h+=adiff(n.h,-Math.PI/2)*Math.min(1,dt*3);return true}
  const sp=d>400?120:52;n.h+=adiff(n.h,Math.atan2(dy,dx))*Math.min(1,dt*4);n.x+=Math.cos(n.h)*sp*dt;n.y+=Math.sin(n.h)*sp*dt;n.g+=dt*3;return true}
-function drawElDay(){if(P3.bk||P3.ov||P3.rec){if(P3.rec)P3.kElD();return}if(!elDayOn())return;const h=gHour();if(h<8.5||h>=20.5)return;const A=VZ.ajunt,x=A[0]+58,y=A[3]+100;
+function drawElDay(){if(P3.bk||P3.ov||P3.rec){if(P3.rec)P3.kElD();return}if(!elDayOn())return;const h=gHour();if(h<8.5||h>=20.5)return;const A=VZ.ajunt,[x,y]=cartLloc('ele2',A[0]+58,A[3]+100,[-50,-16,50,26],1);
  // un cartell de peu a terra al costat de la porta: «Col·legi electoral»
  ctx.font='800 11px Outfit,system-ui,sans-serif';const lab=t('el.sign'),tw=ctx.measureText(lab).width+18;if(P3.pla())return;if(P3.rec){P3.kO('kret,tan,'+Math.round(Math.max(52,tw))+','+lab,x,y,0,0,1,80);return}ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-tw/2+4,y-8,tw,26);ctx.fillStyle='#6b4a2c';ctx.fillRect(x-tw/2+6,y+12,4,10);ctx.fillRect(x+tw/2-10,y+12,4,10);
  ctx.fillStyle='#f4efe4';ctx.fillRect(x-tw/2,y-12,tw,24);ctx.strokeStyle='#2e6da4';ctx.lineWidth=2;ctx.strokeRect(x-tw/2,y-12,tw,24);ctx.fillStyle='#2e3a5a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lab,x,y+.5);ctx.textBaseline='alphabetic'}
@@ -51926,9 +51927,9 @@ function qnArrive(){if(!qnOn()){toast(t('qn.closed'),4.5);return}const org=nwOrg
 const QNBAL=[[-938,790],[-1000,1760],[2815,648]];let QNPI=[];
 function qnBales(tm){if(!qnPromo())return;lzArt('qnb','v',1,()=>qnBales0(tm))}
 function qnBales0(tm){if(!qnPromo())return;const g=ctx,sn=L.season==='hivern'||L.snow,f=qnFirst()??gDay(),a=(f%GSEAL)+1;
- for(const [x,y] of QNBAL){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-30,y-8,64,30);
+ for(const [qi,[x,y]] of qnBalP().entries()){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-30,y-8,64,30);
   for(const [dx,dy] of [[-30,-4],[2,-4],[-14,-26]]){g.fillStyle='#d8b65e';g.fillRect(x+dx,y+dy,30,22);g.fillStyle='#c49c42';for(let k=1;k<4;k++)g.fillRect(x+dx,y+dy+k*5.5,30,1);g.fillStyle='#8a6a2a';g.fillRect(x+dx+8,y+dy,1.5,22);g.fillRect(x+dx+21,y+dy,1.5,22);if(sn){g.fillStyle='#fbfcfe';g.fillRect(x+dx,y+dy,30,4)}}
-  {const qi=QNBAL.findIndex(q=>q[0]===x&&q[1]===y),Q=(afaLoad().qpost||[])[qi];if(Q&&Q.img){if(!QNPI[qi]){QNPI[qi]=new Image();QNPI[qi].src=Q.img}const im=QNPI[qi];if(im.complete&&im.naturalWidth){g.save();g.translate(x,y-8);g.rotate(-.05);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(-32,-14,68,34);g.drawImage(im,-34,-16,68,30);g.fillStyle='#3a2616';g.font='700 5.5px Outfit,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t('qn.post.s',{a,b:a+5}),0,19,60);g.restore();continue}}}
+  {const Q=(afaLoad().qpost||[])[qi];if(Q&&Q.img){if(!QNPI[qi]){QNPI[qi]=new Image();QNPI[qi].src=Q.img}const im=QNPI[qi];if(im.complete&&im.naturalWidth){g.save();g.translate(x,y-8);g.rotate(-.05);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(-32,-14,68,34);g.drawImage(im,-34,-16,68,30);g.fillStyle='#3a2616';g.font='700 5.5px Outfit,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t('qn.post.s',{a,b:a+5}),0,19,60);g.restore();continue}}}
   g.save();g.translate(x,y-8);g.rotate(-.05);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(-28,-12,60,32);g.fillStyle='#fffaf0';g.fillRect(-30,-14,60,32);g.strokeStyle='#c0303a';g.lineWidth=2;g.strokeRect(-28,-12,56,28);
   g.fillStyle='#c0303a';g.textAlign='center';g.textBaseline='middle';g.font='900 8px Outfit,system-ui,sans-serif';g.fillText(t('qn.post.t'),0,-4);g.fillStyle='#3a2616';g.font='700 6px Outfit,system-ui,sans-serif';g.fillText(t('qn.post.s',{a,b:a+5}),0,7,52);g.restore()}}
 // si marxes a mitja partida, et guarden el cartró una hora (del joc) per tornar a acabar-la
@@ -52982,6 +52983,28 @@ function nfeS0(){let pt=false;try{pt=patiOn()}catch(e){}return pt?[(PATIN[0]+PAT
 // Es torna a buscar sol quan canvia el mapa. fp: el que ocupa l'acte al voltant del seu centre [x0,y0,x1,y1] · evita: altres trossos ja agafats
 const LLOCS=new Map(),LLOCC=new Map(),LLQ=20;let LLOCK='';
 function mapaKey(){let h=0;const m=v=>{h=(h*31+Math.round(v))|0};for(const k in VZ){const z=VZ[k];if(Array.isArray(z))for(const v of z)if(typeof v==='number')m(v)}for(const a of [VHOUSES,VLAMPS,VBANCS,VPAVED,LOTC||[]])for(const z of a)for(const v of z)if(typeof v==='number')m(v);try{for(const r of obRects())for(const v of r)m(v)}catch(e){}m(obs.length);for(let i=0;i<obs.length;i+=3){m(obs[i].x);m(obs[i].y)}return h+':'+(L?L.season:'')+(fyNadalBig()?'b':'')+(pesOn()?'n':'')+(nfeDay()?'f':'')}
+/*CARTELLS<*/
+// els cartells d'actes, en un lloc lliure segons el mapa: si a sota hi ha un banc, un fanal, una porta, un arbre o una paret, s'aparten al buit més proper. Si ja hi caben, no es mouen
+// fp: [x0,y0,x1,y1] al voltant del punt; cami: es pot posar damunt d'un camí o de l'empedrat; evita: altres rectangles
+function cartOcu(x,y,fp,cami,evita,mes){const R=[x+fp[0],y+fp[1],x+fp[2],y+fp[3]],a=(p,q,m)=>p>R[0]-m&&p<R[2]+m&&q>R[1]-m&&q<R[3]+m;
+ for(const b of VBANCS){const g=(b[4]||0)*Math.PI/180,c=Math.cos(g),s=Math.sin(g);for(let k=-2;k<=2;k++)if(a(b[0]+c*15*k,b[1]+s*15*k,16))return 'banc'}
+ // la parada del bus: el banc, el pal i la gent que s'espera
+ if(BUSS&&!BUSS.no){const B=BUSS,c=Math.cos(B.h),s=Math.sin(B.h);for(let f=-56;f<=56;f+=14)for(const l of [0,26])if(a(B.wx+c*f-s*B.sd*l,B.wy+s*f+c*B.sd*l,18))return 'parada'}
+ {const p=VIS?null:visSign();if(p&&a(p.x,p.y,mes?56:30))return 'cartell'}
+ for(const l of VLAMPS)if(a(l[0],l[1],16))return 'fanal';
+ for(const d of drList())for(const o of [4,24,44])if(a(d.x-Math.sin(d.a)*o,d.y+Math.cos(d.a)*o,(d.w||20)/2+6))return 'porta';
+ for(const r of evita||[])if(R[0]<r[2]&&R[2]>r[0]&&R[1]<r[3]&&R[3]>r[1])return 'cartell';
+ for(const o of obs)if(o.kind==='tree'&&a(o.x,o.y,Math.min(o.cr*.7,40)+(mes||0)))return 'arbre';
+ const nx=Math.ceil((fp[2]-fp[0])/14),ny=Math.ceil((fp[3]-fp[1])/14);for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const X=R[0]+(R[2]-R[0])*i/nx,Y=R[1]+(R[3]-R[1])*j/ny;if(vHard(X,Y))return 'paret';if(!cami&&vRoad(X,Y))return 'camí'}
+ return ''}
+// del lloc de sempre al nou, sense cap paret pel mig: mai dins d'un claustre, d'un pati o d'un tancat. Amb mes, tampoc darrere d'una casa per a la càmera del 3D, que mira des del sud-oest
+function cartVeu(x,y,X,Y,mes){if(mes)for(const q of [40,70,100,130])for(const d of [-20,20])if(vHard(X-q*.7+d*.7,Y+q*.7+d*.7))return false;const l=Math.hypot(X-x,Y-y);for(let q=40;q<l;q+=6)if(vHard(x+(X-x)*q/l,y+(Y-y)*q/l))return false;return !(X>CONVR[0]-10&&X<CONVR[2]+10&&Y>CONVR[1]-10&&Y<CONVR[3]+10)}
+function cartLloc(k,x,y,fp,cami,evita){try{lloSync();const id='cart:'+k+':'+Math.round(x)+','+Math.round(y)+(BUSS&&!BUSS.no?':b'+Math.round(BUSS.wx)+','+Math.round(BUSS.wy):''),c=LLOCS.get(id);if(c)return c;let b=[x,y];const q=cartOcu(x,y,fp,1,evita);
+  // en apartar-se, primer es busca un lloc que tampoc tingui un arbre al davant
+  if(q)t:for(const mes of [50,0])for(let r=14;r<=420;r+=14)for(let i=0,n=Math.max(8,Math.round(r/5));i<n;i++){const g=i/n*TAU,X=x+Math.cos(g)*r,Y=y+Math.sin(g)*r;if(!cartOcu(X,Y,fp,cami,evita,mes)&&cartVeu(x,y,X,Y,mes)){b=[X,Y];break t}}
+  LLOCS.set(id,b);return b}catch(e){if(frameErr++<5)console.error(e);return [x,y]}}
+const qnBalP=()=>QNBAL.map(([x,y],i)=>cartLloc('qn'+i,x,y,[-36,-34,42,30])),polPostP=()=>{const P=VZ.plaza,y=P[1]+14,F=[-4,-4,72,70],a=cartLloc('po0',P[0]+30,y,F,1);return [a,cartLloc('po1',P[0]+110,y,F,1,[[a[0]-6,a[1]-6,a[0]+74,a[1]+72]])]};
+/*>CARTELLS*/
 function lloSync(){const now=performance.now();if(LLOCS.t&&now-LLOCS.t<1500)return;const q=mapaKey();if(q!==LLOCK){if(LLOCS.ini&&now-LLOCS.ini>6000&&q.split(':')[1].slice(0,4)===LLOCK.split(':')[1].slice(0,4)&&yardOn&&!INT)for(const v of LLOCS.values())if(v&&!offP(Array.isArray(v)?v[0]:v.x,Array.isArray(v)?v[1]:v.y,220)){LLOCS.t=now;return}LLOCS.ini=now;LLOCK=q;LLOCS.clear();LLOCC.clear()}LLOCS.t=now}
 // 0: lliure i empedrat · .2: lliure sense empedrat · .8: sota una copa · 1: ocupat
 function lloOcc(x,y){const a=Math.round(x/LLQ),b=Math.round(y/LLQ),k=(a+4096)*8192+b+4096;let v=LLOCC.get(k);if(v!=null)return v;x=a*LLQ;y=b*LLQ;const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2-10;LLB=1;try{if(pesOn()&&Math.hypot(x-cx,y-cy)<(fyNadalBig()?112:74)||Math.abs(y-cy-10)<46&&(Math.abs(x-P[0]-70)<46||Math.abs(x-P[2]+70)<46)||vHard(x,y))v=1;else if(obs.some(o=>o.kind==='tree'&&Math.abs(o.x-x)<o.cr&&Math.hypot(o.x-x,o.y-y)<o.cr*.92+5))v=.8;else v=vRoad(x,y)||vPlz(x,y)?0:.2}finally{LLB=0}LLOCC.set(k,v);return v}
@@ -54095,7 +54118,7 @@ const escOn=()=>evOn('esc')?escToday():null;
 const escSpot=id=>tkEscL(escSpot0(id));
 function escSpot0(id){const P=VZ.plaza,cx=(P[0]+P[2])/2,cy=(P[1]+P[3])/2;if(id==='gallina'){const b=barTables()[1];return {x:b[0],y:b[1],px:b[0]-46,py:b[1]+14,nx:b[0]-4,ny:b[1]+44}}
  if(id==='rellotge'){const d=plPt('ajunt',0,64);return {x:d.x,y:d.y-8,px:d.x-30,py:d.y+16,nx:d.x+26,ny:d.y+14}}if(id==='enquesta'){const d=plPt('roba',34,34);return {x:d.x,y:d.y,px:d.x-34,py:d.y+6,nx:d.x+4,ny:d.y}}
- const q={banc:[P[2]-120,P[1]+150],cartell:[P[0]+110,P[3]-150],fanal:[P[2]-110,P[3]-150],paperera:[P[0]+120,P[1]+150],drone:[cx+30,cy+120]}[id]||[cx,cy+60];return {x:q[0],y:q[1],px:q[0]-38,py:q[1]+26,nx:q[0]+36,ny:q[1]+22}}
+ const q={banc:[P[2]-120,P[1]+150],cartell:cartLloc('esc',P[0]+110,P[3]-150,[-36,-16,36,20],1),fanal:[P[2]-110,P[3]-150],paperera:[P[0]+120,P[1]+150],drone:[cx+30,cy+120]}[id]||[cx,cy+60];return {x:q[0],y:q[1],px:q[0]-38,py:q[1]+26,nx:q[0]+36,ny:q[1]+22}}
 // el veí hi va caminant i s'hi queda fins que hi has passat
 setInterval(()=>{try{if(!(L&&L.casa&&yardFull)||VIS)return;const S=escOn(),id=S&&S.id,w=id&&ESCW[id];if(ESCX&&(!S||ESCX.id!==id)){const n=NPCS.find(q=>q.id===ESCX.w);if(n){n.wz=ESCX.wz;n.tx=null}ESCX=null}if(!S||!w)return;const n=NPCS.find(q=>q.id===w),p=escSpot(id);if(!n||n===vTalk||n._bq)return;if(!ESCX){ESCX={id,w,wz:n.wz};if(n.er&&n.er.ph!=='in')n.er=null}n.wz=[p.nx-7,p.ny-5,p.nx+7,p.ny+5];const far=Math.hypot(n.x-p.nx,n.y-p.ny);if(n._eh&&n.er){n._eh=0;n.er=null}
   // si és molt lluny i no es veu ni ell ni el lloc, ja hi és
@@ -54912,7 +54935,7 @@ function carTop(x,y,ang,ty,col){const g=ctx,D={suv:[50,25,3],tur:[46,21,5],esp:[
  g.fillStyle='#fff6d0';g.fillRect(l/2-2,-w/2+2,2,4);g.fillRect(l/2-2,w/2-6,2,4);g.fillStyle='#c02a20';g.fillRect(-l/2,-w/2+2,2,3);g.fillRect(-l/2,w/2-5,2,3);g.restore()}
 function houseCar(i,x,y,ang){const r=srnd(i*71+VSEED+5),ty=['suv','tur','esp','fam','suv','tur'][(r()*6)|0],c=CARC[(r()*CARC.length)|0];carTop(x,y,ang,ty,c)}
 function polCams(t){const P=polLoad();if(P.lv<2&&!(P.com&&P.com.ph==='fet'))return;VHOUSES.forEach((v,i)=>{if(srnd(i*7+3)()<.35&&P.lv<3)return;const [x,y,w,h,,a]=v;ctx.save();ctx.translate(x,y);ctx.rotate(a||0);ctx.fillStyle='#222';ctx.fillRect(w/2-10,-h/2-4,9,7);ctx.fillStyle=Math.sin(t*3+i)>.5?'#ff3a2a':'#5a1a14';ctx.fillRect(w/2-7,-h/2-2,3,3);ctx.restore()})}
-function polPosters(t){if(!polCamp())return;const P=VZ.plaza;[['ferran',P[0]+30],['montse',P[0]+110]].forEach(([id,x])=>{const y=P[1]+14;if(P3.bk||P3.ov||P3.rec){if(P3.rec)P3.kElec(id,x,y);return}ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,64,52);ctx.fillStyle='#f4efe4';ctx.fillRect(x,y,64,50);ctx.drawImage(portraitOf(id,0,undefined,1),x+10,y+3,44,44);ctx.fillStyle='#5a4a3a';ctx.fillRect(x+30,y+50,4,16)})}
+function polPosters(t){if(!polCamp())return;const P=VZ.plaza;[['ferran',0],['montse',1]].forEach(([id,i])=>{const [x,y]=polPostP()[i];if(P3.bk||P3.ov||P3.rec){if(P3.rec)P3.kElec(id,x,y);return}ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+5,64,52);ctx.fillStyle='#f4efe4';ctx.fillRect(x,y,64,50);ctx.drawImage(portraitOf(id,0,undefined,1),x+10,y+3,44,44);ctx.fillStyle='#5a4a3a';ctx.fillRect(x+30,y+50,4,16)})}
 // tot el poble s'enfosqueix quan l'ànim baixa; i l'agent, quan vigila, obre uns ulls grossos i innocents
 // mentre mana en Josep Maria, la seva estàtua i la comissaria estan impecables: ni brutícia ni la grisor del poble
 function polPristine(){const P=polLoad();if(P.may!=='ferran')return [];const o=[];if(P.com&&P.com.ph==='fet'&&!(P.re.com&&P.re.com.ok))o.push([COMZ[0],COMZ[1],COMZ[2],COMZ[3]]);if(P.est&&P.est.ph==='fet'&&!(P.re.est&&P.re.est.ok)){const cx=(VZ.plaza[0]+VZ.plaza[2])/2,cy=(VZ.plaza[1]+VZ.plaza[3])/2-10;o.push([cx-78,cy-78,cx+78,cy+80])}return o}
