@@ -43264,7 +43264,7 @@ void main(){if(vM!=1&&length(vP-uE)<7.5)discard;vec3 N=normalize(vN),A=vC*vC;flo
   if(uUr>1.5){float g=texture(uN,vP.xz*.05).g*.6+n2.g*.4;vec3 sr=mix(vec3(.80,.68,.47),vec3(.88,.77,.56),smoothstep(.35,.65,g))*(.95+.1*n1.g);if(uUr>2.5){sr=mix(vec3(.66,.55,.40),vec3(.74,.63,.47),smoothstep(.35,.65,g))*(.95+.1*n1.g);float k3=smoothstep(12.6,12.9,d+(n1.g-.5)*2.4);sr=mix(sr,ge,k3);}A=sr;}
   else if(uUr>.5){vec2 g=vP.xz/vec2(1.1,.62);float fi=floor(g.y);g.x+=hs(vec2(fi,2.))*.8;vec2 ci=floor(g),e2=(.5-abs(fract(g)-.5))*vec2(1.1,.62),w2=max(fwidth(vP.xz)*.8,vec2(.004));float q2=hs(ci),j=max(smoothstep(.016+w2.x,.016-w2.x*.3,e2.x),smoothstep(.016+w2.y,.016-w2.y*.3,e2.y));vec3 l=mix(vec3(.70,.66,.59),vec3(.79,.75,.67),q2);l=mix(l,vec3(.74,.66,.58),step(.88,q2)*.7)*(.95+.10*n1.g);vec2 fr=abs(fract(vP.xz/6.6+.5)-.5)*6.6;l*=mix(1.,.84,max(step(fr.x,.16),step(fr.y,.16)));l=mix(l,vec3(.42,.37,.32),j*mix(1.,.45,smoothstep(.01,.05,max(w2.x,w2.y))));float vo2=max(abs(vP.x),abs(vP.z));l=mix(l,vec3(.62,.60,.57)*(.95+.08*n2.g),step(16.4,vo2));l*=mix(1.,.72,step(16.25,vo2)*step(vo2,16.4));A=l;}
   A*=A;ao=1.-.55*smoothstep(4.4,.8,d);}
- float nl=dot(N,uSun);if(vM!=1&&nl<0.){N=-N;nl=-nl;}float s=sha(vS,.0006)*sh2(vP+N*.04);vec3 V=normalize(uE-vP);vec3 c=tinta(A,vM==1?normalize(vec3(uSun.x*.5,1.,uSun.z*.5)):N,vM==1?vec3(0.,1.,0.):V,s,ao);if(vM==1){c=A*mix(vec3(.55,.475,.43),vec3(1.06,1.02,.95),s)*mix(1.,ao,.72);c*=mix(vec3(.30,.25,.23),vec3(1.),smoothstep(uPR-.75,uPR+.30,length(vP.xz)));}
+ float nl=dot(N,uSun);if(vM!=1&&nl<0.){N=-N;nl=-nl;}float s=sha(vS,.0006)*sh2(vP+N*.04);vec3 V=normalize(uE-vP);vec3 c=tinta(A,vM==1?normalize(vec3(uSun.x*.5,1.,uSun.z*.5)):N,vM==1?vec3(0.,1.,0.):V,s,ao);if(vM==1){c=A*mix(vec3(.55,.475,.43),vec3(1.06,1.02,.95),s)*mix(1.,ao,.72);if(uPR>0.)c*=mix(vec3(.60,.545,.52),vec3(1.),smoothstep(uPR*.45,uPR+1.7,length(vP.xz)));}
  o=vec4(mix(sqrt(c),uFo.rgb,uFo.a*smoothstep(18.,75.,length(vP-uE))),1.);}`;
 // els models del poble (27 unitats = 1 m): paret, teulada i fusta amb la mateixa tinta
 const VMO=CAP+`layout(location=0)in vec3 a;layout(location=1)in float w_;layout(location=2)in vec3 n;layout(location=3)in float k;layout(location=4)in vec3 c;layout(location=5)in float ao;uniform mat4 uVP,uS;uniform vec4 uQ;uniform vec3 uK,uW,uT1,uT2;out vec3 vP,vN,vC,vR;out float vA;out vec4 vS;flat out int vK;
@@ -43287,7 +43287,7 @@ void main(){vec3 p=a*i1.x;p.y*=i1.w;int m=int(n.w*127.+.5);float c=cos(i0.w),s=s
  vec3 w=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c)+i0.xyz;vec3 N=normalize(vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c));vN=N;vQ=q;vM=ivec2(m,int(i3.w*.5+.1));vK=i2.rgb;
  vC=m==0?i2.rgb:m==1?i3.rgb:m==2?uCab[int(i2.w*.1)]:m==3?uCab[int(mod(i2.w,10.))]:vM.y>0?i2.rgb*.98:vec3(.36,.27,.20);
  vA=pi>.5?mix(.62,1.,smoothstep(.60,1.55,p.y)):mix(.45,1.,smoothstep(0.,.9,p.y));w+=N*uW.x;vP=w;vS=uS*vec4(w+N*.02,1.);gl_Position=uVP*vec4(w,1.);gl_Position.z+=uW.y;
- if(pi<.5&&distance(uE.xz,i0.xz)<3.2)gl_Position=vec4(2.,2.,2.,1.);}`;
+ if(pi<.5&&uE.y<5.&&distance(uE.xz,i0.xz)<3.2)gl_Position=vec4(2.,2.,2.,1.);}`;
 const FSC=CAP+TO+NI+`in vec3 vP,vN,vC,vQ;in vec4 vS;in float vA;flat in ivec2 vM;flat in vec3 vK;out vec4 o;uniform vec4 uFo;uniform vec3 uE;void main(){vec3 N=normalize(vN),A=vC*vC;float X=abs(vQ.x);
  if(vM.y>0&&(vM.x==1||vM.x==0)&&X>.24&&vQ.y<1.4){// arromangats, amb canellera
   float s=(X-.166)*.6691-(vQ.y-1.398)*.7431,w=fwidth(s)+.001;if(vM.x==1)A=mix(A*(1.-.35*smoothstep(.022,.0,abs(s-.440+.030))),vK*vK,smoothstep(-w,w,s-.440));A=mix(vec3(.030,.027,.030),A,smoothstep(-w,w,abs(s-.527)-.030));}
