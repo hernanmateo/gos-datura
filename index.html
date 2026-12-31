@@ -759,7 +759,7 @@ button{white-space:normal;overflow-wrap:break-word;min-width:0}
 .btns{align-items:flex-start}
 .more{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:0;max-height:0;overflow:hidden;opacity:0;transition:opacity .2s}
 .btns.open .more{max-width:none;max-height:none;opacity:1;overflow:visible}
-.hint{transform-origin:50% 0;transition:opacity .45s,transform .45s cubic-bezier(.3,.7,.3,1)}.hint.stay:not(.off){pointer-events:auto;cursor:pointer}.hint .hint-ok{display:block;margin:10px auto 0;padding:8px 26px;border:0;border-radius:999px;background:#efbb5c;color:#2a1c0e;font:inherit;font-weight:700;cursor:pointer}.hint.stay:not(.off)::after{content:'×';position:absolute;top:6px;right:12px;font-size:18px;opacity:.55}body:has(#dlg.on) .dogs,body:has(#dlg.on) #pracUI,body:has(#dlg.on) #otaPill,body:has(#dlg.on) #yHint,body:has(#dlg.on) .y-dogs{opacity:0!important;pointer-events:none!important;transition:opacity .25s}
+.hint{transform-origin:50% 0;transition:opacity .45s,transform .45s cubic-bezier(.3,.7,.3,1)}.hint.stay:not(.off){pointer-events:auto;cursor:pointer}.hint .hint-ok{display:block;margin:10px auto 0;padding:8px 26px;border:0;border-radius:999px;background:#efbb5c;color:#2a1c0e;font:inherit;font-weight:700;cursor:pointer}.hint.stay:not(.off)::after{content:'×';position:absolute;top:6px;right:12px;font-size:18px;opacity:.55}body:has(#dlg.on) #hint,body:has(#dlg.on) #toast,body:has(#dlg.on) #storyCap,body:has(#dlg.on) #colPop,body:has(#dlg.on) #igCard,body:has(#dlg.on) #lendCard,body:has(#dlg.on) #jtB,body:has(#dlg.on) .y-cam,body:has(#dlg.on) #radial,body:has(#dlg.on) .y-card{opacity:0!important;visibility:hidden!important;pointer-events:none!important}body:has(#dlg.on) .dogs,body:has(#dlg.on) #pracUI,body:has(#dlg.on) #otaPill,body:has(#dlg.on) #yHint,body:has(#dlg.on) .y-dogs{opacity:0!important;pointer-events:none!important;transition:opacity .25s}
 .lle-bar{position:relative;height:22px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 4px}.lle-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b5733e,#d9a05a);border-radius:999px}.lle-bar u{position:absolute;top:-2px;bottom:-2px;width:3px;background:#f5ebd9;text-decoration:none}.lle-leg{display:flex;justify-content:space-between;font-size:12.5px;opacity:.8}
 .lg-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}.lg-stage{width:100%}.lg-stage canvas{position:static;width:100%;height:min(48vh,430px);display:block;border-radius:22px;background:#5b5a8c}
 .lg-bar{position:relative;width:100%;height:34px;box-sizing:border-box;border:2px solid rgba(255,246,224,.16);border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.lg-bar i{position:absolute;top:0;bottom:0;background:rgba(239,187,92,.55);border-radius:999px}.lg-bar b{position:absolute;top:2px;bottom:2px;width:6px;margin-left:-3px;border-radius:3px;background:#f5ebd9}
@@ -28422,7 +28422,7 @@ cv.addEventListener('pointermove',e=>{if(yardFull){yardMove(e);return}
 function endPtr(e){if(yardFull){yardUp(e);return}if(BAIM&&BAIM.down===e.pointerId){const w=BAIM.pt;BAIM.down=null;if(e.type==='pointerup'&&w)pbThrowTo(w.x,w.y);else BAIM=null;pbBtn();return}if(shP&&e.pointerId===shP.id){const m=shP.moved,lg=shP.long;clearTimeout(shP.lt);shP=null;if(SH){SH.drawing=false;if(!m&&!lg&&e.type==='pointerup')shepTap()}return}if(aimDog&&aimDown===e.pointerId){aimDown=null;const d=aimDog,w=aimPt;if(e.type==='pointerup'&&w&&Math.hypot(w.x-d.x,w.y-d.y)>12){endAim();applyOrder(d,'camina',Math.atan2(w.y-d.y,w.x-d.x),wsOf(d,w))}}
  touches.delete(e.pointerId);if(pinch){if(touches.size===0)pinch=null;return}
  {const Q=panP.get(e.pointerId);if(Q){panP.delete(e.pointerId);
-  if(!Q.moved&&e.type==='pointerup'&&FGT){const k=fgHit(e.clientX,e.clientY);if(k){fgSet(k,!FGT[k].open);return}}
+  if(!Q.moved&&e.type==='pointerup'&&FGT){const k=fgHit(e.clientX,e.clientY);if(k){const G=FGT[k],o=!G.open;if(G.lock||!SH)fgSet(k,o);else ptaGo(fgSeg(k),[0,1],FZ[k],o,()=>fgSet(k,o),o?'shep.goOpen':'shep.goClose');return}}
   if(!Q.moved&&e.type==='pointerup'&&GATE&&gateHit(e.clientX,e.clientY)){gateGo();return}
   if(!Q.moved&&e.type==='pointerup'&&Q.near&&(()=>{const q=scr(Q.near);return Math.hypot(q.x-e.clientX,q.y-e.clientY)<75})()){dogTap(Q.near);return}
   if(!Q.moved&&e.type==='pointerup'){const now=performance.now();if(lastTap&&now-lastTap.t<380&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<50){const pd=lastTap.d;lastTap=null;sendTo(Q.w,pd);tev('send');LASTSEND={x:Q.w.x,y:Q.w.y,n:TEV.send}}else lastTap={t:now,x:e.clientX,y:e.clientY,d:Q.sel}}
@@ -28828,7 +28828,7 @@ function toastFree(lg){if(entUn())return false;if(BIL||POK)return false;const e=
  try{if(typeof NFE!=='undefined'&&NFE&&NFE.world)return false}catch(x){}return true}
 // els avisos de llops d'un nivell no poden sortir al poble, encara que s'hagin quedat a la cua
 const wwTxt=m=>['wolf.alfaWarn','wolf.sneakWarn','wolf.alfaLent'].some(k=>t(k)===m);
-function toastPump(){clearTimeout(toastPump.t);toastMove();if(TQ.length&&(yardOn||yardFull||L&&L.casa||homeOn()))TQ=TQ.filter(q=>!wwTxt(q[0]));if(!TQ.length)return;toastPump.t=setTimeout(()=>{if(!TQ.length)return;const q=tqAra();if(!q){toastPump();return}if(toastFree(toastLong(q[0],q[1]))||(q[3]=(q[3]||0)+1)>200){TQ.splice(TQ.indexOf(q),1);toastShow(q[0],q[1],q[2])}toastPump()},700)}
+function toastPump(){clearTimeout(toastPump.t);toastMove();if(TQ.length&&(yardOn||yardFull||L&&L.casa||homeOn()))TQ=TQ.filter(q=>!wwTxt(q[0]));if(!TQ.length)return;toastPump.t=setTimeout(()=>{if(!TQ.length)return;const q=tqAra();if(!q){toastPump();return}if(toastFree(toastLong(q[0],q[1]))||!DLG&&(q[3]=(q[3]||0)+1)>200){TQ.splice(TQ.indexOf(q),1);toastShow(q[0],q[1],q[2])}toastPump()},700)}
 function toast(m,secs,vil){if(visgMute())return;if($('menu').classList.contains('on')&&phase==='play')return;const e=$('toast');{const tk=tutKey(m);if(tk&&tutNo().includes(tk))return}
  if(e.classList.contains('on')&&e._m===m&&!e.classList.contains('sticky')){toastT=secs||2.8;clearTimeout(e._t);e._t=setTimeout(()=>{if(e._m===m)toastOff()},(secs||2.8)*1000+150);return}
  toastFree.ara=performance.now()-BATQ.t<700;const tf=toastFree(toastLong(m,secs));toastFree.ara=false;if(!tf||tqAra()){if(!TQ.some(q=>q[0]===m)&&!(e._m===m&&e.classList.contains('on')))TQ.push([m,secs,vil,0,toastCtx(),jocDins()]);toastPump();return}toastShow(m,secs,vil)}
@@ -30074,7 +30074,7 @@ $('bClose').onclick=closeMenu;$('mBack').onclick=()=>{if(fromHome)goHome();else 
 $('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
 $('bView').onclick=()=>{initAudio();introT=0;setView(!overview)};
 $('bCam').onclick=()=>setDrone(!DRONE);setDrone(DRONE);
-$('bClosePen').onclick=()=>{if(CONC){concSkip();return}if(phase==='play')finish()};
+$('bClosePen').onclick=()=>{if(CONC){concSkip();return}if(phase==='play')gateFi()};
 $('bReset').onclick=()=>{initAudio();closeMenu();reset()};
 $('bAgain').onclick=()=>{initAudio();reset()};
 $('bNext').onclick=()=>{initAudio();if(STNEXT){const f=STNEXT;STNEXT=null;f();return}loadLevel((LI+1)%LEVELS.length)};
@@ -33932,7 +33932,8 @@ const PKQ=/^(jm\.p\.[25]|pn\.(com\.2|mhcut\.1|memV\.1|xmas\.7|el\.q)|rt\.q[123]\
 const pkAdd=(id,k)=>PKL.test(k)&&!/^(kid|jmk|mhk)/.test(id)?[['quim','pk'],...(Math.random()<.6?[[id,'pq.r.'+Math.floor(Math.random()*10)]]:[])]:[];
 let PKT=0;const pkOn=()=>!!DLG&&DLG.lines[DLG.i]&&DLG.lines[DLG.i][1]==='pk';
 function pkBlink(){clearTimeout(PKT);let n=0;const f=()=>{if(!pkOn()||n>40)return;const c=n%2===1;$('dPic').src=portraitOf('quim',0,c?'pkb':'pk');const e=$('dStage').querySelector('.d-act[data-p="quim"]');if(e){const g=e.getContext('2d'),q=portraitOf('quim',1,c?'pkb':'pk',1);g.clearRect(0,0,e.width,e.height);g.drawImage(q,0,0,e.width,e.height)}n++;PKT=setTimeout(f,c?120:n===3?260:900+Math.random()*900)};f()}
-function dialogLines(lines,done,stage){if(entCua(0,()=>dialogLines(lines,done,stage))||DEV.para(()=>dialogLines(lines,done,stage)))return;if(visgMute())return;lines=lines.map(pkQ);if(lines.some(l=>l[0]==='carles')){const w=rocWho();lines=lines.map(l=>l[0]==='carles'?[w,...l.slice(1)]:l)}sqDlg(lines);if(PRUEBAS)dlogAdd(lines);try{for(const [p,k] of lines)tlAdd('dlg',Array.isArray(k)?t(k[0],k[1]):String(k).includes(' ')?k:t(k),p)}catch(e){}const cast=[...new Set(lines.map(l=>l[0]).filter(p=>p!=='narr'))].slice(0,4);
+function dlgNet(){try{const e=$('toast');if(!e.classList.contains('on')||e._m==null)return;const m=e._m,k=tutKey(m),v=e.classList.contains('vil'),c=e._ctx,l=e.classList.contains('sticky');e.classList.remove('on','sticky','tut');clearTimeout(e._t);e._m=null;toastT=0;if(!(k&&phase!=='play')&&!TQ.some(q=>q[0]===m))TQ.unshift([m,l?5:2.8,v,0,c,jocDins()]);toastPump()}catch(e){}}
+function dialogLines(lines,done,stage){if(entCua(0,()=>dialogLines(lines,done,stage))||DEV.para(()=>dialogLines(lines,done,stage)))return;if(visgMute())return;dlgNet();lines=lines.map(pkQ);if(lines.some(l=>l[0]==='carles')){const w=rocWho();lines=lines.map(l=>l[0]==='carles'?[w,...l.slice(1)]:l)}sqDlg(lines);if(PRUEBAS)dlogAdd(lines);try{for(const [p,k] of lines)tlAdd('dlg',Array.isArray(k)?t(k[0],k[1]):String(k).includes(' ')?k:t(k),p)}catch(e){}const cast=[...new Set(lines.map(l=>l[0]).filter(p=>p!=='narr'))].slice(0,4);
  // al poble, les converses sempre van damunt del mapa: sense decorat, sense cap menú obert i amb la càmera a qui parla (o al lloc que ja s'estigui ensenyant)
  const vil=dlgVil();if(INT)stage=null;if(vil){stage=null;for(const id of ['concScr','ramat','kennel','hort','jar','toyshop','ecoScr','mapScr','setScr']){const e=$(id);if(e)e.classList.remove('on')}OBSCR=false;closeRadial()}
  gvStart(cast);if(cast.includes('quim'))cast.sort((a,b)=>(b==='quim')-(a==='quim'));
@@ -62417,9 +62418,23 @@ function gateSet(open){if(!GATE||GATE.open===open)return;GATE.open=open;
   // un llop tancat a dins deixa anar la presa i només pot espantar
   for(const w of wolves)if(inPenR(w.x,w.y)){dropPrey(w);w.state='huye';w.t=0;if(!GATE.trapSaid){GATE.trapSaid=1;setTimeout(()=>toast(t('gate.trap'),4),900)}}}
  NAV=null;pbSfx('pum');buzz(20);toast(t(open?'gate.opened':'gate.closed'),2)}
-function gateGo(){if(!GATE||!SH)return;const p=gatePt(55);if(Math.hypot(SH.x-p.x,SH.y-p.y)<80){gateSet(!GATE.open);return}SH.gateGo=performance.now();SH.path=[p];SH.said=1.4;SH.sayK=GATE.open?'shep.goClose':'shep.goOpen'}
-function gateUpd(dt){if(!GATE)return;GATE.k+=((GATE.open?1:0)-GATE.k)*Math.min(1,dt*7);
- if(SH&&SH.gateGo){const p=gatePt(55);if(Math.hypot(SH.x-p.x,SH.y-p.y)<80){SH.gateGo=0;SH.path=[];gateSet(!GATE.open)}else if(performance.now()-SH.gateGo>30000)SH.gateGo=0}}
+/*PTAPROP*/const PTA={d:16,r:11};
+// q: la porta, n: cap enfora, R: el corral, obre: 1 si l'ha d'obrir, fn: què fa quan hi és
+function ptaGo(q,n,R,obre,fn,say){if(!SH)return;const cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2,ins=SH.x>R[0]&&SH.x<R[2]&&SH.y>R[1]&&SH.y<R[3],sd=obre&&ins?-1:1,D=PTA.d+(ins&&!obre?12:0),p={x:cx+n[0]*D*sd,y:cy+n[1]*D*sd},P=[];
+ if(!ins){const u=[-n[1],n[0]],dn=(SH.x-cx)*n[0]+(SH.y-cy)*n[1],l=(SH.x-cx)*u[0]+(SH.y-cy)*u[1],e=[[R[0],R[1]],[R[2],R[1]],[R[2],R[3]],[R[0],R[3]]].map(c=>[(c[0]-cx)*n[0]+(c[1]-cy)*n[1],(c[0]-cx)*u[0]+(c[1]-cy)*u[1]]),b=Math.min(...e.map(c=>c[0])),l0=Math.min(...e.map(c=>c[1])),l1=Math.max(...e.map(c=>c[1])),g=l>(l0+l1)/2?l1+42:l0-42,W=(a,c)=>P.push({x:cx+n[0]*a+u[0]*c,y:cy+n[1]*a+u[1]*c});
+  if(dn<20){if(l>l0-20&&l<l1+20)W(b-42,g);W(42,g)}}
+ P.push(p);SH.pta={p,q,n:[n[0]*sd,n[1]*sd],fn,t:0,b:1e9,bt:0};SH.path=P;if(say){SH.said=1.4;SH.sayK=say}}
+function ptaUpd(dt){const s=SH,A=s&&s.pta;if(s&&s.ptaH){const h=Math.atan2(-s.ptaH.n[1],-s.ptaH.n[0]);s.ptaH.t-=dt;if(s.path.length||s.ptaH.t<=0)s.ptaH=null;else s.h+=adiff(s.h,h)*Math.min(1,dt*9)}
+ if(!A)return;if(phase!=='play'){s.pta=null;return}A.t+=dt;const d=Math.hypot(s.x-A.p.x,s.y-A.p.y),e=s.path[s.path.length-1];
+ if(s.drawing||e&&e!==A.p){s.pta=null;return}
+ if(d<A.b-3){A.b=d;A.bt=0}else A.bt+=dt;
+ if(d<PTA.r||A.bt>1.6&&segDist(s.x,s.y,A.q[0],A.q[1],A.q[2],A.q[3])[0]<42){s.pta=null;s.path=[];s.ptaH={n:A.n,t:.8};A.fn();return}
+ if(A.t>40){s.pta=null;if(A.fi)A.fi();return}if(!s.path.length)s.path=[A.p]}
+const penRc=()=>[PEN.x0,PEN.y0,PEN.x1,PEN.y1];
+function gateGo(){if(!GATE||!SH)return;const o=!GATE.open;ptaGo(gateSeg(),gateN(),penRc(),o,()=>gateSet(o),o?'shep.goOpen':'shep.goClose')}
+// el botó «Tancar la cleda»: primer la tanca en Quim, després s'acaba
+function gateFi(){if(!GATE||!GATE.open||!SH){finish();return}if(SH.pta&&SH.pta.fi)return;const fi=()=>{if(phase==='play')finish()};ptaGo(gateSeg(),gateN(),penRc(),0,()=>{gateSet(false);setTimeout(fi,650)},'shep.goClose');SH.pta.fi=fi}
+function gateUpd(dt){ptaUpd(dt);if(!GATE)return;GATE.k+=((GATE.open?1:0)-GATE.k)*Math.min(1,dt*7)}
 // les portes dels corrals de la granja (al prat): es toquen per obrir-les o tancar-les
 const fgSeg=k=>{const R0=FZ[k],cx=(R0[0]+R0[2])/2;return [cx-FGATE/2,R0[3],cx+FGATE/2,R0[3]]};
 function fgReset(){FGT=null;if(!(L&&L.prac&&typeof ramOn==='function'&&ramOn()))return;if(!RAM)ramLoad();if(!RAM)return;const bz=farmBusyK();FGT={};for(const k of ['mk','sh']){const idle=bz===k?null:farmIdle(k);FGT[k]={open:bz!==k&&!idle,k:bz===k||idle?0:1,w:null,lock:bz===k||!!idle,why:idle};
@@ -62780,7 +62795,7 @@ function frameBody(now){
   music(dt);
  }
  fadeT+=dt;if(L.casa&&yardOn)fadeT=0;if(fadeT>.5){fadeT=0;tg.globalCompositeOperation='destination-out';tg.fillStyle=`rgba(0,0,0,${L.trail[1]})`;tg.fillRect(-TM,-TM-OT,W+2*TM,H+2*TM+OT);tg.globalCompositeOperation='source-over'}
- if(hintTimer>0){hintTimer-=dt;if(hintTimer<=0)hideHint()}
+ if(hintTimer>0&&!(DLG&&$('dlg').classList.contains('on'))){hintTimer-=dt;if(hintTimer<=0)hideHint()}
  if(hintOff()&&!hint.classList.contains('off'))hideHint();
  draw(T);
  seeT+=dt;if(yardFull){seeT=0;hudT=0}if(seeT>.15){seeT=0;for(const el of document.querySelectorAll('.chip,.btns button,#info')){const r=el.getBoundingClientRect();let hit=false;if(r.width)for(const d of dogs){const p=scr(d);if(p.x>r.left-14&&p.x<r.right+14&&p.y>r.top-14&&p.y<r.bottom+14){hit=true;break}}el.classList.toggle('see',hit&&!uiOpen)}}
